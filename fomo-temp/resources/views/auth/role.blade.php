@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pilih Peran - FOMO</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="flex min-h-screen items-center justify-center bg-[#FFE0E3] px-4 py-10 font-['Plus_Jakarta_Sans'] antialiased">
+
+    <div class="relative w-full max-w-[410px] overflow-hidden rounded-[28px] bg-[#FFF8F7] px-8 py-12 shadow-[0_20px_50px_rgba(117,0,15,0.15)]">
+
+        {{-- Dekorasi sudut --}}
+        <div class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#FFE4E6] blur-2xl"></div>
+        <div class="pointer-events-none absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-[#FFE0E3] blur-2xl"></div>
+
+        <div class="relative">
+            <h1 class="text-center text-[26px] font-extrabold text-[#4A0510]">Daftar sebagai apa?</h1>
+            <p class="mx-auto mt-3 max-w-[280px] text-center text-sm leading-relaxed text-[#9B2C4A]">
+                Pilih peran akunmu. Peran ini tidak bisa diubah setelah akun dibuat.
+            </p>
+
+          <form action="#" onsubmit="return false" class="mt-8">
+            <div class="grid grid-cols-2 gap-3">
+
+                    {{-- Pilihan: Peserta --}}
+                    <label class="relative block cursor-pointer">
+                        <input type="radio" name="role" value="peserta" class="peer sr-only" checked>
+                        <div class="h-full rounded-2xl border-2 border-transparent bg-[#FFEDEE] p-4 transition peer-checked:border-[#75000F] peer-checked:bg-[#FFE4E6]">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#75000F]">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0"/></svg>
+                            </div>
+                            <h2 class="mt-4 text-base font-bold text-[#4A0510]">Peserta</h2>
+                            <p class="mt-1 text-xs leading-snug text-[#9B2C4A]">Cari dan ikuti event seru di sekitarmu.</p>
+                            <p class="mt-3 text-xs font-semibold text-[#4A0510]">Eksplorasi →</p>
+                        </div>
+                        {{-- Indikator --}}
+                        <div class="absolute right-4 top-4 flex h-5 w-5 items-center justify-center rounded-full bg-[#FBD5DD] text-transparent transition peer-checked:bg-[#75000F] peer-checked:text-white">
+                            <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        </div>
+                    </label>
+
+                    {{-- Pilihan: Penyelenggara --}}
+                    <label class="relative block cursor-pointer">
+                        <input type="radio" name="role" value="penyelenggara" class="peer sr-only">
+                        <div class="h-full rounded-2xl border-2 border-transparent bg-[#FFEDEE] p-4 transition peer-checked:border-[#75000F] peer-checked:bg-[#FFE4E6]">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#75000F]">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+                            </div>
+                            <h2 class="mt-4 text-base font-bold text-[#4A0510]">Penyelenggara</h2>
+                            <p class="mt-1 text-xs leading-snug text-[#9B2C4A]">Buat dan kelola event untuk komunitasmu.</p>
+                            <p class="mt-3 text-xs font-semibold text-[#4A0510]">Kelola Event →</p>
+                        </div>
+                        <div class="absolute right-4 top-4 flex h-5 w-5 items-center justify-center rounded-full bg-[#FBD5DD] text-transparent transition peer-checked:bg-[#75000F] peer-checked:text-white">
+                            <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        </div>
+                    </label>
+                </div>
+
+                {{-- Tombol lanjutkan --}}
+                <button type="submit"
+                        class="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#75000F] py-4 text-sm font-semibold text-white shadow-lg shadow-[#75000F]/25 transition hover:bg-[#5E000C]">
+                    Lanjutkan
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>
+                </button>
+            </form>
+
+            <p class="mt-6 text-center text-xs text-[#9B2C4A]">
+                Sudah pernah daftar? <a href="{{ route('login') }}" class="font-bold text-[#4A0510]">Masuk di sini</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>
