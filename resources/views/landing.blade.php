@@ -27,7 +27,7 @@
 
             <ul class="hidden items-center gap-8 text-sm font-medium text-[#9B2C4A] md:flex">
                 <li><a href="{{ route('home') }}" class="border-b-2 border-[#75000F] pb-1 font-semibold text-[#75000F]">Beranda</a></li>
-                <li><a href="#event" class="transition hover:text-[#75000F]">Jelajah</a></li>
+                <li><a href="{{ route('jelajah') }}" class="transition hover:text-[#75000F]">Jelajah</a></li>
                 <li><a href="#" class="transition hover:text-[#75000F]">Tiket Saya</a></li>
             </ul>
 
@@ -52,7 +52,7 @@
                     Event komunitas dan penyelenggara favoritmu, semua di satu tempat.
                 </p>
 
-                <a href="#event"
+                <a href="{{ route('jelajah') }}"
                    class="mt-7 inline-flex items-center gap-2 rounded-full border border-white/70 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white hover:text-[#75000F]">
                     Jelajah event
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>
