@@ -57,7 +57,6 @@
                        onblur="if (!this.value) this.type='text'"
                        class="w-full bg-transparent text-sm text-[#4A0510] outline-none placeholder:text-[#E58BA0] [&::-webkit-calendar-picker-indicator]:hidden">
             </label>
-
             <button type="submit"
                     class="flex items-center justify-center gap-2 rounded-full bg-[#75000F] px-8 py-3 text-sm font-semibold text-white transition hover:bg-[#5E000C]">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -114,9 +113,9 @@
                                     {{ $e['harga'] === 0 ? 'Gratis' : 'Rp ' . number_format($e['harga'], 0, ',', '.') }}
                                 </p>
                             </div>
-                            <a href="{{ route('login') }}"
+                            <a href="#"
                                class="inline-flex items-center gap-1.5 rounded-full bg-[#75000F] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
-                                Daftar
+                                Detail
                                 <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>
                             </a>
                         </div>
