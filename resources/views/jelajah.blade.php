@@ -11,14 +11,15 @@
     ];
 
     $events = [
-        ['img' => 'events/meetup-komunitas-kreatif.png', 'kategori' => 'Kreatif & Gaya Hidup', 'label' => 'true', 'waktu' => 'Sabtu, 4 Okt 2025 • 15:00 WIB', 'title' => 'Meetup komunitas kreatif', 'desc' => 'Kumpul santai kolaborasi desainer, seniman, dan penggiat visual untuk berbagi proyek masa depan.', 'harga' => 0],
-        ['img' => 'events/workshop-umkm-digital.png', 'kategori' => 'Karier & Bisnis', 'label' => 'true', 'waktu' => 'Minggu, 5 Okt 2025 • 09:30 WIB', 'title' => 'Workshop UMKM digital', 'desc' => 'Pelajari strategi go-digital, optimalisasi pasar lokal, dan penataan display visual brand lokal.', 'harga' => 75000],
-        ['img' => 'events/malam-musik-komunitas.png', 'kategori' => 'Lainnya', 'label' => 'true', 'waktu' => 'Jumat, 10 Okt 2025 • 19:30 WIB', 'title' => 'Malam musik komunitas', 'desc' => 'Pertunjukan musik akustik hangat dan intim bersama talenta independen kota dari berbagai genre.', 'harga' => 50000],
-        ['img' => 'events/malam-musik-komunitas.png', 'kategori' => 'Edukasi & Soft Skills', 'label' => 'true', 'waktu' => 'Sabtu, 11 Okt 2025 • 10:00 WIB', 'title' => 'Sesi Berbagi Desain & Kopi', 'desc' => 'Sesi santai mengulas portofolio, bedah tipografi, dan mencicipi seduhan kopi lokal pilihan.', 'harga' => 0],
-        ['img' => 'events/festival-kuliner.png', 'kategori' => 'Lainnya', 'label' => 'true', 'waktu' => 'Minggu, 12 Okt 2025 • 11:00 WIB', 'title' => 'Festival Kuliner & Budaya Lokal', 'desc' => 'Jelajahi sajian kuliner resep warisan nusantara disertai kekayaan seni budaya langsung.', 'harga' => 25000],
-        ['img' => 'events/akustik-indie-senja.png', 'kategori' => 'Lainnya', 'label' => 'true', 'waktu' => 'Sabtu, 18 Okt 2025 • 17:00 WIB', 'title' => 'Akustik Indie Senja', 'desc' => 'Menikmati momen matahari terbenam dengan alunan petikan gitar dan melodi lembut independen.', 'harga' => 40000],
+        ['slug' => 'meetup-komunitas-kreatif', 'img' => 'events/meetup-komunitas-kreatif.png', 'kategori' => 'Kreatif & Gaya Hidup', 'label' => 'true', 'waktu' => 'Sabtu, 4 Okt 2025 • 15:00 WIB', 'title' => 'Meetup komunitas kreatif', 'desc' => 'Kumpul santai kolaborasi desainer, seniman, dan penggiat visual untuk berbagi proyek masa depan.', 'harga' => 0],
+        ['slug' => 'workshop-umkm-digital', 'img' => 'events/workshop-umkm-digital.png', 'kategori' => 'Karier & Bisnis', 'label' => 'true', 'waktu' => 'Minggu, 5 Okt 2025 • 09:30 WIB', 'title' => 'Workshop UMKM digital', 'desc' => 'Pelajari strategi go-digital, optimalisasi pasar lokal, dan penataan display visual brand lokal.', 'harga' => 75000],
+        ['slug' => 'malam-musik-komunitas', 'img' => 'events/malam-musik-komunitas.png', 'kategori' => 'Lainnya', 'label' => 'true', 'waktu' => 'Jumat, 10 Okt 2025 • 19:30 WIB', 'title' => 'Malam musik komunitas', 'desc' => 'Pertunjukan musik akustik hangat dan intim bersama talenta independen kota dari berbagai genre.', 'harga' => 50000],
+        ['slug' => 'sesi-berbagi-desain-kopi', 'img' => 'events/malam-musik-komunitas.png', 'kategori' => 'Edukasi & Soft Skills', 'label' => 'true', 'waktu' => 'Sabtu, 11 Okt 2025 • 10:00 WIB', 'title' => 'Sesi Berbagi Desain & Kopi', 'desc' => 'Sesi santai mengulas portofolio, bedah tipografi, dan mencicipi seduhan kopi lokal pilihan.', 'harga' => 0],
+        ['slug' => 'festival-kuliner-budaya-lokal', 'img' => 'events/festival-kuliner.png', 'kategori' => 'Lainnya', 'label' => 'true', 'waktu' => 'Minggu, 12 Okt 2025 • 11:00 WIB', 'title' => 'Festival Kuliner & Budaya Lokal', 'desc' => 'Jelajahi sajian kuliner resep warisan nusantara disertai kekayaan seni budaya langsung.', 'harga' => 25000],
+        ['slug' => 'akustik-indie-senja', 'img' => 'events/akustik-indie-senja.png', 'kategori' => 'Lainnya', 'label' => 'true', 'waktu' => 'Sabtu, 18 Okt 2025 • 17:00 WIB', 'title' => 'Akustik Indie Senja', 'desc' => 'Menikmati momen matahari terbenam dengan alunan petikan gitar dan melodi lembut independen.', 'harga' => 40000],
     ];
 @endphp
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -113,8 +114,8 @@
                                     {{ $e['harga'] === 0 ? 'Gratis' : 'Rp ' . number_format($e['harga'], 0, ',', '.') }}
                                 </p>
                             </div>
-                            <a href="#"
-                               class="inline-flex items-center gap-1.5 rounded-full bg-[#75000F] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
+                            <a href="{{ route('event.detail', \Illuminate\Support\Str::slug($e['title'])) }}"
+                                class="inline-flex items-center gap-1.5 rounded-full bg-[#75000F] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
                                 Detail
                                 <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>
                             </a>
