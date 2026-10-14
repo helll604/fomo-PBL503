@@ -23,7 +23,7 @@
                 Pilih peran akunmu. Peran ini tidak bisa diubah setelah akun dibuat.
             </p>
 
-          <form action="#" onsubmit="return false" class="mt-8">
+          <form method="GET" action="{{ route('register.form') }}" class="mt-8">
             <div class="grid grid-cols-2 gap-3">
 
                     {{-- Pilihan: Peserta --}}
