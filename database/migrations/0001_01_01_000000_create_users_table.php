@@ -13,11 +13,7 @@ return new class extends Migration
             $table->string('name',100);
             $table->string('email',150)->unique();
             $table->string('password');
-            $table->enum('role', [
-                'peserta'.
-                'penyelenggara',
-                'admin'
-            ]);
+           $table->enum('role', ['peserta', 'penyelenggara', 'admin']);   
             $table->enum('status', [
                 'aktif',
                 'diblokir'
@@ -28,6 +24,6 @@ return new class extends Migration
 
     public function down():void
     {
-        Schema:dropIfExists('users');
+        Schema::dropIfExists('users');
     }
 };
