@@ -27,7 +27,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>FOMO - Platform Event Komunitas</title>
+    <title>FOMO - Platform Kegiatan Komunitas</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,17 +60,17 @@
                 </span>
 
                 <h1 class="mt-5 font-['Plus_Jakarta_Sans'] text-4xl font-medium leading-tight tracking-tight md:text-5xl">
-                    Temukan event seru<br class="hidden md:block">
+                    Temukan kegiatan seru<br class="hidden md:block">
                     dengan mudah
                 </h1>
 
                 <p class="mt-4 max-w-md text-sm leading-relaxed text-[#FBD5DD]">
-                    Event komunitas dan penyelenggara favoritmu, semua di satu tempat.
+                    Kegiatan komunitas dan penyelenggara favoritmu, semua di satu tempat.
                 </p>
 
                 <a href="{{ route('jelajah') }}"
                    class="mt-7 inline-flex items-center gap-2 rounded-full border border-white/70 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white hover:text-[#75000F]">
-                    Jelajah event
+                    Jelajah kegiatan
 
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/>
@@ -159,7 +159,7 @@
             >
         </div>
 
-        {{-- TEKS (tombol "Jelajahi Event" sudah dihapus) --}}
+        {{-- TEKS (tombol "Jelajahi Kegiatan" sudah dihapus) --}}
         <div class="reveal w-full min-w-0" style="--delay: 150ms">
             <span class="inline-block rounded-full bg-[#FFE4E6] px-3 py-1 text-[10px] font-bold tracking-widest text-[#75000F]">
                 TENTANG KAMI
@@ -170,7 +170,7 @@
             </h2>
 
             <p class="mt-3 max-w-md text-sm leading-relaxed text-[#9B2C4A]">
-                FOMO membantu kamu menemukan informasi event yang sesuai
+                FOMO membantu kamu menemukan informasi kegiatan yang sesuai
                 dengan minat, hobi, dan kebutuhanmu. Mulai dari workshop,
                 seminar, kegiatan komunitas, hingga acara hiburan,
                 semuanya bisa kamu jelajahi dalam satu tempat.
@@ -180,7 +180,7 @@
     </section>
 
 
-    {{-- EVENT PILIHAN --}}
+    {{-- KEGIATAN PILIHAN --}}
     <section id="event" class="rounded-t-[40px] bg-[#F6BBCF] py-16">
         <div class="mx-auto w-full max-w-[1800px] px-6 md:px-[6%]">
 
@@ -191,7 +191,7 @@
                     </span>
 
                     <h2 class="mt-1 text-2xl font-extrabold text-[#75000F]">
-                        Event pilihan minggu ini
+                        Kegiatan pilihan minggu ini
                     </h2>
                 </div>
 
@@ -199,7 +199,7 @@
                     href="{{ route('jelajah') }}"
                     class="text-sm font-semibold text-[#75000F] transition hover:underline"
                 >
-                    Lihat semua event →
+                    Lihat semua kegiatan →
                 </a>
             </div>
 
@@ -225,7 +225,7 @@
                                 @endif
                             </div>
 
-                            {{-- INFORMASI EVENT --}}
+                            {{-- INFORMASI KEGIATAN --}}
                             <div class="flex items-end justify-between gap-3 p-4">
                                 <div>
                                     <h3 class="text-base font-bold text-[#4A0510]">
@@ -243,7 +243,7 @@
                                     href="{{ session('user.role') === 'peserta' ? route('jelajah') : route('login') }}"
                                     class="shrink-0 rounded-full bg-[#75000F] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#5E000C]"
                                 >
-                                    {{ session('user.role') === 'peserta' ? 'Lihat Event' : 'Daftar' }}
+                                    {{ session('user.role') === 'peserta' ? 'Lihat Kegiatan' : 'Daftar' }}
                                 </a>
                             </div>
 
@@ -256,12 +256,12 @@
     </section>
 
 
-    {{-- AJAKAN JELAJAH EVENT --}}
+    {{-- AJAKAN JELAJAH KEGIATAN --}}
     <section class="bg-[#FFF5F5] px-6 py-16">
         <div class="reveal mx-auto max-w-5xl rounded-3xl bg-[#FFE4E6] px-6 py-10 text-center md:px-12 md:py-14">
 
             <h2 class="text-2xl font-extrabold text-[#75000F] md:text-3xl">
-                Siap menemukan event favoritmu?
+                Siap menemukan kegiatan favoritmu?
             </h2>
 
             <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#9B2C4A]">
@@ -297,12 +297,12 @@
                     >
 
                     <span class="text-xs font-medium text-[#FBD5DD]">
-                        Platform Event Komunitas
+                        Platform Kegiatan Komunitas
                     </span>
                 </div>
 
                 <p class="mt-2 max-w-xs text-xs leading-relaxed text-[#FBD5DD]">
-                    Jelajahi, temukan, dan ikuti event komunitas favoritmu.
+                    Jelajahi, temukan, dan ikuti kegiatan komunitas favoritmu.
                 </p>
             </div>
 
@@ -310,7 +310,7 @@
                 <ul class="flex flex-wrap items-center gap-x-4 gap-y-1 md:justify-end">
                     <li>
                         <a href="{{ route('jelajah') }}" class="hover:text-white">
-                            Jelajah Event
+                            Jelajah Kegiatan
                         </a>
                     </li>
 

@@ -202,8 +202,8 @@
                                     {{ $e->ticket_type === 'gratis' ? 'Gratis' : 'Rp ' . number_format($e->price, 0, ',', '.') }}
                                 </p>
                             </div>
-                            <a href="{{ route('event.detail', \Illuminate\Support\Str::slug($e->title)) }}"
-                                class="inline-flex items-center gap-1.5 rounded-full bg-[#75000F] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
+                            <a href="#"
+                               class="inline-flex items-center gap-1.5 rounded-full bg-[#75000F] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
                                 Detail
                                 <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>
                             </a>
