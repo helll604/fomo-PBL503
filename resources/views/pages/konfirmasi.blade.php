@@ -2,52 +2,52 @@
     // Data dummy (sama dengan halaman detail). Nanti pindahkan ke controller/model.
     $semua = [
         [
-            'img' => 'events/meetup-komunitas-kreatif.png', 
-            'kategori' => 'Pengembangan Diri', 
-            'waktu' => 'Sabtu, 4 Okt 2025 • 15:00 WIB', 
+            'img' => 'events/meetup-komunitas-kreatif.png',
+            'kategori' => 'Pengembangan Diri',
+            'waktu' => 'Sabtu, 4 Okt 2025 • 15:00 WIB',
             'judul' => 'Kelas Komunitas Kreatif: Sesi Kolaborasi & Portofolio Review',
-            'title' => 'meetup-komunitas-kreatif', 
-            'harga' => 0
+            'title' => 'meetup-komunitas-kreatif',
+            'harga' => 0,
         ],
         [
-            'img' => 'events/workshop-umkm-digital.png', 
-            'kategori' => 'Karier & Bisnis', 
-            'waktu' => 'Minggu, 5 Okt 2025 • 09:30 WIB', 
+            'img' => 'events/workshop-umkm-digital.png',
+            'kategori' => 'Karier & Bisnis',
+            'waktu' => 'Minggu, 5 Okt 2025 • 09:30 WIB',
             'judul' => 'Workshop UMKM digital',
-            'title' => 'workshop-umkm-digital', 
-            'harga' => 75000
+            'title' => 'workshop-umkm-digital',
+            'harga' => 75000,
         ],
         [
-            'img' => 'events/malam-musik-komunitas.png', 
-            'kategori' => 'Lainnya', 
-            'waktu' => 'Jumat, 10 Okt 2025 • 19:30 WIB', 
+            'img' => 'events/malam-musik-komunitas.png',
+            'kategori' => 'Lainnya',
+            'waktu' => 'Jumat, 10 Okt 2025 • 19:30 WIB',
             'judul' => 'Malam musik komunitas',
-            'title' => 'malam-musik-komunitas', 
-            'harga' => 50000
+            'title' => 'malam-musik-komunitas',
+            'harga' => 50000,
         ],
         [
-            'img' => 'events/sesi-desain-kopi.png', 
-            'kategori' => 'Edukasi & Soft Skills', 
-            'waktu' => 'Sabtu, 11 Okt 2025 • 10:00 WIB', 
+            'img' => 'events/sesi-desain-kopi.png',
+            'kategori' => 'Edukasi & Soft Skills',
+            'waktu' => 'Sabtu, 11 Okt 2025 • 10:00 WIB',
             'judul' => 'Sesi Berbagi Desain & Kopi',
-            'title' => 'sesi-desain-kopi', 
-            'harga' => 0
+            'title' => 'sesi-desain-kopi',
+            'harga' => 0,
         ],
         [
-            'img' => 'events/festival-kuliner.png', 
-            'kategori' => 'Lainnya', 
-            'waktu' => 'Minggu, 12 Okt 2025 • 11:00 WIB', 
+            'img' => 'events/festival-kuliner.png',
+            'kategori' => 'Lainnya',
+            'waktu' => 'Minggu, 12 Okt 2025 • 11:00 WIB',
             'judul' => 'Festival Kuliner & Budaya Lokal',
-            'title' => 'festival-kuliner', 
-            'harga' => 25000
+            'title' => 'festival-kuliner',
+            'harga' => 25000,
         ],
         [
-            'img' => 'events/akustik-indie-senja.png', 
-            'kategori' => 'Lainnya', 
-            'waktu' => 'Sabtu, 18 Okt 2025 • 17:00 WIB', 
+            'img' => 'events/akustik-indie-senja.png',
+            'kategori' => 'Lainnya',
+            'waktu' => 'Sabtu, 18 Okt 2025 • 17:00 WIB',
             'judul' => 'Akustik Indie Senja',
-            'title' => 'akustik-indie-senja', 
-            'harga' => 60000
+            'title' => 'akustik-indie-senja',
+            'harga' => 60000,
         ],
     ];
 
@@ -68,7 +68,12 @@
         ? 'Gratis (Rp 0)'
         : 'Rp ' . number_format($event['harga'], 0, ',', '.');
 
-    // Data peserta dari session (sesuaikan dengan isi session('user') kamu)
+    // Rincian biaya (khusus berbayar)
+    $biayaLayanan = $gratis ? 0 : 2000; // DUMMY
+    $total = $event['harga'] + $biayaLayanan;
+    $rp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
+
+    // Data peserta dari session
     $user = session('user');
     $nama = data_get($user, 'nama') ?? 'Peserta FOMO';
     $email = data_get($user, 'email') ?? '-';
@@ -92,6 +97,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <style>
+        @keyframes modalMasuk {
+            from { opacity: 0; transform: translateY(12px) scale(0.96); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+    </style>
 </head>
 <body class="flex min-h-screen flex-col bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
@@ -106,13 +118,14 @@
 
             {{-- Baris atas --}}
             <div class="flex items-center justify-between">
-                <a href="{{ route('event.detail', ['slug' => $slug]) }}"
-                   class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#75000F] transition hover:underline">
+                {{-- Tombol Kembali: membuka pop-up konfirmasi pembatalan --}}
+                <button type="button" id="btnKembali"
+                        class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#75000F] transition hover:underline">
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
                     Kembali
-                </a>
+                </button>
 
                 <span class="rounded-full bg-[#FFE4E6] px-3 py-1 text-[10px] font-semibold text-[#75000F]">
                     Tiket {{ $kodeTiket }}
@@ -124,6 +137,7 @@
                 Selesaikan pendaftaran untuk mengamankan tiketmu sebelum kehabisan.
             </p>
 
+            {{-- Penanda jenis tiket --}}
             <div class="mt-4 flex rounded-full bg-[#FCE3E8] p-1 text-xs font-semibold text-[#75000F]">
                 <div class="flex-1 rounded-full py-2 text-center {{ ! $gratis ? 'bg-[#75000F] text-white shadow-sm' : 'text-[#9B2C4A]' }}">
                     Berbayar
@@ -178,54 +192,160 @@
                 </div>
             </section>
 
-            {{-- Rincian tiket --}}
-            <section class="mt-4 rounded-2xl bg-white p-4 shadow-sm">
-                <p class="text-xs font-bold text-[#4A0510]">
-                    {{ $gratis ? 'Tiket Gratis' : 'Tiket Reguler' }}
-                </p>
-                <p class="mt-0.5 text-[11px] text-[#9B2C4A]">
-                    {{ $gratis
-                        ? 'Pendaftaran gratis tanpa dipungut biaya apapun.'
-                        : 'Selesaikan pembayaran untuk mengamankan tiketmu.' }}
-                </p>
+            @if ($gratis)
 
-                <div class="mt-3 flex items-center justify-between border-t border-[#FCE3E8] pt-3">
-                    <p class="text-xs text-[#4A0510]">Biaya Tiket</p>
-                    <p class="text-sm font-extrabold text-[#75000F]">
-                        {{ $gratis ? 'Rp 0' : 'Rp ' . number_format($event['harga'], 0, ',', '.') }}
-                        @if ($gratis)
-                            <span class="text-[10px] font-medium text-[#9B2C4A]">(Bebas Biaya)</span>
-                        @endif
+                {{-- ============================================================ --}}
+                {{-- EVENT GRATIS (tidak diubah sama sekali)                      --}}
+                {{-- ============================================================ --}}
+
+                {{-- Rincian tiket --}}
+                <section class="mt-4 rounded-2xl bg-white p-4 shadow-sm">
+                    <p class="text-xs font-bold text-[#4A0510]">Tiket Gratis</p>
+                    <p class="mt-0.5 text-[11px] text-[#9B2C4A]">
+                        Pendaftaran gratis tanpa dipungut biaya apapun.
                     </p>
-                </div>
-            </section>
 
-            {{-- Data peserta --}}
-            <section class="mt-4 flex items-center gap-3 rounded-xl bg-[#FFE4E6] p-3">
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#75000F] text-[10px] font-bold text-white">
-                    {{ $inisial }}
-                </span>
-                <div class="min-w-0">
-                    <p class="truncate text-xs font-bold text-[#4A0510]">{{ $nama }}</p>
-                    <p class="truncate text-[11px] text-[#9B2C4A]">{{ $email }}</p>
-                </div>
-            </section>
+                    <div class="mt-3 flex items-center justify-between border-t border-[#FCE3E8] pt-3">
+                        <p class="text-xs text-[#4A0510]">Biaya Tiket</p>
+                        <p class="text-sm font-extrabold text-[#75000F]">
+                            Rp 0
+                            <span class="text-[10px] font-medium text-[#9B2C4A]">(Bebas Biaya)</span>
+                        </p>
+                    </div>
+                </section>
 
-            {{-- Tombol konfirmasi --}}
-            <form action="{{ route('event.daftar.proses', ['slug' => $slug]) }}" method="POST" class="mt-5">
-                @csrf
-                <button type="submit"
-                        class="flex w-full items-center justify-center gap-2 rounded-full bg-[#75000F] py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#75000F]/25 transition hover:bg-[#5E000C]">
-                    {{ $gratis ? 'Konfirmasi Pendaftaran' : 'Lanjut ke Pembayaran' }}
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/>
-                    </svg>
-                </button>
-            </form>
+                {{-- Data peserta --}}
+                <section class="mt-4 flex items-center gap-3 rounded-xl bg-[#FFE4E6] p-3">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#75000F] text-[10px] font-bold text-white">
+                        {{ $inisial }}
+                    </span>
+                    <div class="min-w-0">
+                        <p class="truncate text-xs font-bold text-[#4A0510]">{{ $nama }}</p>
+                        <p class="truncate text-[11px] text-[#9B2C4A]">{{ $email }}</p>
+                    </div>
+                </section>
 
-            <p class="mt-4 text-center text-[11px] leading-relaxed text-[#9B2C4A]">
-                E-tiket dan kode registrasi akan langsung dikirimkan ke emailmu setelah konfirmasi.
-            </p>
+                {{-- Tombol konfirmasi --}}
+                <form action="{{ route('event.daftar.proses', ['slug' => $slug]) }}" method="POST" class="mt-5">
+                    @csrf
+                    <button type="submit"
+                            class="flex w-full items-center justify-center gap-2 rounded-full bg-[#75000F] py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#75000F]/25 transition hover:bg-[#5E000C]">
+                        Konfirmasi Pendaftaran
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/>
+                        </svg>
+                    </button>
+                </form>
+
+                <p class="mt-4 text-center text-[11px] leading-relaxed text-[#9B2C4A]">
+                    E-tiket dan kode registrasi akan langsung dikirimkan ke emailmu setelah konfirmasi.
+                </p>
+
+            @else
+
+                {{-- ============================================================ --}}
+                {{-- EVENT BERBAYAR (sesuai Figma G4)                             --}}
+                {{-- ============================================================ --}}
+
+                <form action="{{ route('event.daftar.proses', ['slug' => $slug]) }}" method="POST">
+                    @csrf
+
+                    {{-- Pilih metode pembayaran --}}
+                    <div class="mt-5 flex items-center justify-between">
+                        <p class="text-xs font-bold text-[#4A0510]">Pilih metode pembayaran</p>
+                        <span class="rounded-full bg-[#FFE4E6] px-2.5 py-0.5 text-[10px] font-semibold text-[#75000F]">
+                            Instan &amp; Aman
+                        </span>
+                    </div>
+
+                    <div class="mt-3 grid grid-cols-2 gap-3">
+                        {{-- QRIS --}}
+                        <label class="relative cursor-pointer">
+                            <input type="radio" name="metode" value="qris" class="peer sr-only" checked>
+                            <span class="absolute right-2 top-2 hidden h-4 w-4 items-center justify-center rounded-full bg-[#75000F] text-white peer-checked:flex">
+                                <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </span>
+                            <div class="flex flex-col items-center rounded-xl border-2 border-transparent bg-white px-3 py-3 text-center shadow-sm transition peer-checked:border-[#75000F] peer-checked:bg-[#FFF0F1]">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3m1 0h3m-7 4h3m1-4v4"/>
+                                    </svg>
+                                </span>
+                                <p class="mt-1.5 text-[11px] font-bold text-[#4A0510]">QRIS</p>
+                                <p class="text-[10px] text-[#9B2C4A]">Semua E-Wallet</p>
+                            </div>
+                        </label>
+
+                        {{-- Transfer --}}
+                        <label class="relative cursor-pointer">
+                            <input type="radio" name="metode" value="transfer" class="peer sr-only">
+                            <span class="absolute right-2 top-2 hidden h-4 w-4 items-center justify-center rounded-full bg-[#75000F] text-white peer-checked:flex">
+                                <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </span>
+                            <div class="flex flex-col items-center rounded-xl border-2 border-transparent bg-white px-3 py-3 text-center shadow-sm transition peer-checked:border-[#75000F] peer-checked:bg-[#FFF0F1]">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-6 9 6M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18"/>
+                                    </svg>
+                                </span>
+                                <p class="mt-1.5 text-[11px] font-bold text-[#4A0510]">Transfer</p>
+                                <p class="text-[10px] text-[#9B2C4A]">BCA / Mandiri</p>
+                            </div>
+                        </label>
+                    </div>
+
+                    {{-- Rincian biaya --}}
+                    <section class="mt-4 rounded-2xl bg-white p-4 shadow-sm">
+                        <div class="flex items-center justify-between text-[11px] text-[#4A0510]">
+                            <p>Tiket Reguler (1x)</p>
+                            <p>{{ $rp($event['harga']) }}</p>
+                        </div>
+                        <div class="mt-2 flex items-center justify-between text-[11px] text-[#4A0510]">
+                            <p class="flex items-center gap-1">
+                                Biaya Layanan
+                                <svg class="h-3 w-3 text-[#9B2C4A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path stroke-linecap="round" d="M12 8h.01M11 12h1v4h1"/>
+                                </svg>
+                            </p>
+                            <p>{{ $rp($biayaLayanan) }}</p>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between border-t border-[#FCE3E8] pt-3">
+                            <p class="text-xs font-bold text-[#4A0510]">Total Pembayaran</p>
+                            <p class="text-sm font-extrabold text-[#75000F]">{{ $rp($total) }}</p>
+                        </div>
+                    </section>
+
+                    {{-- Data peserta --}}
+                    <section class="mt-4 flex items-center gap-3 rounded-xl bg-[#FFE4E6] p-3">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#75000F] text-[10px] font-bold text-white">
+                            {{ $inisial }}
+                        </span>
+                        <div class="min-w-0">
+                            <p class="truncate text-xs font-bold text-[#4A0510]">{{ $nama }}</p>
+                            <p class="truncate text-[11px] text-[#9B2C4A]">{{ $email }}</p>
+                        </div>
+                    </section>
+
+                    {{-- Tombol bayar --}}
+                    <button type="submit"
+                            class="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#75000F] py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#75000F]/25 transition hover:bg-[#5E000C]">
+                        Bayar Sekarang
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/>
+                        </svg>
+                    </button>
+                </form>
+
+                <p class="mt-4 text-center text-[11px] leading-relaxed text-[#9B2C4A]">
+                    Kode registrasi akan dikirim ke emailmu setelah pembayaran berhasil.
+                </p>
+
+            @endif
         </div>
     </main>
 
@@ -245,8 +365,88 @@
             </div>
         </div>
         <p class="mx-auto w-full max-w-[1800px] px-6 py-8 text-xs text-[#FBD5DD] md:px-[6%]">
-            E-tiket dan kode registrasi akan langsung dikirimkan ke emailmu setelah konfirmasi.
+            @if ($gratis)
+                E-tiket dan kode registrasi akan langsung dikirimkan ke emailmu setelah konfirmasi.
+            @else
+                © 2026 FOMO Inc. Hak cipta dilindungi.
+            @endif
         </p>
     </footer>
+
+    {{-- MODAL BATALKAN PENDAFTARAN --}}
+    <div id="modalBatal"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-[#4A0510]/25 px-4 backdrop-blur-md"
+         role="dialog" aria-modal="true" aria-labelledby="judulBatal">
+
+        <div class="relative w-full max-w-[540px] animate-[modalMasuk_0.2s_ease-out] rounded-3xl bg-white px-6 pb-8 pt-10 text-center shadow-[0_25px_60px_rgba(117,0,15,0.25)] sm:px-12">
+
+            {{-- Tombol tutup (X) --}}
+            <button type="button" data-tutup-modal aria-label="Tutup"
+                    class="absolute right-5 top-5 flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F] transition hover:bg-[#FBD5DD]">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            {{-- Ikon peringatan --}}
+            <span class="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
+                <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.008v.008H12v-.008z"/>
+                </svg>
+            </span>
+
+            <h2 id="judulBatal" class="mt-5 text-2xl font-semibold text-[#75000F]">
+                Batalkan pendaftaran ini?
+            </h2>
+
+            <p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[#9B2C4A]">
+                Pendaftaranmu akan dibatalkan dan kursimu akan dilepaskan untuk peserta lain.
+            </p>
+
+            <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <button type="button" data-tutup-modal
+                        class="flex h-[42px] w-full items-center justify-center rounded-full border border-[#F5C6D0] bg-white px-5 py-2 text-center text-xs font-semibold leading-tight text-[#75000F] transition duration-200 ease-in-out hover:bg-[#FFF0F1] active:bg-[#FFE4E6] sm:w-[210px]">
+                    <span>Tidak, Lanjutkan<br>Pendaftaran</span>
+                </button>
+                <a href="{{ route('event.detail', ['slug' => $slug]) }}"
+                   class="flex h-[42px] w-full items-center justify-center rounded-full bg-[#75000F] px-5 py-2 text-center text-xs font-semibold leading-tight text-white transition duration-200 ease-in-out hover:bg-[#5E000C] active:bg-[#4A0510] sm:w-[210px]">
+                    <span>Ya, batalkan<br>pendaftaran</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {{-- SCRIPT MODAL --}}
+    <script>
+        const modalBatal = document.getElementById('modalBatal');
+
+        function bukaModal() {
+            modalBatal.classList.remove('hidden');
+            modalBatal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function tutupModal() {
+            modalBatal.classList.add('hidden');
+            modalBatal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        document.getElementById('btnKembali').addEventListener('click', bukaModal);
+
+        document.querySelectorAll('[data-tutup-modal]').forEach(el =>
+            el.addEventListener('click', tutupModal)
+        );
+
+        // Klik area gelap di luar kartu = tutup
+        modalBatal.addEventListener('click', (e) => {
+            if (e.target === modalBatal) tutupModal();
+        });
+
+        // Tombol Esc = tutup
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') tutupModal();
+        });
+    </script>
 </body>
 </html>
