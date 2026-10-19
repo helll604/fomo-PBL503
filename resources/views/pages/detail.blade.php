@@ -135,7 +135,9 @@
 
     $sisa = $kuota - $terdaftar;
     $persen = $kuota > 0 ? round($terdaftar / $kuota * 100) : 0;
-    $daftarUrl = session('user') ? '#' : route('login');
+    $daftarUrl = session('user.role') === 'peserta' 
+    ? route('event.daftar', ['slug' => $slug])
+    : route('login');
 
     // Kumpulan path SVG icon
     $ic = [
@@ -156,6 +158,7 @@
         'ticket' => 'M4 5h16v4a3 3 0 000 6v4H4v-4a3 3 0 000-6V5z M12 8v8',
         'align-left' => 'M4 6h16M4 10h16M4 14h16M4 18h16',
         'box' => 'M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z M3.3 7l8.7 5 8.7-5 M12 22V12',
+        'chat' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
     ];
 
     $icon = function ($n, $c = 'h-4 w-4') use ($ic) {
@@ -175,12 +178,6 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="' . $ic[$n] . '"/>
         </svg>';
     };
-
-    $info = [
-        ['ikon' => 'cal', 'label' => 'Tanggal & Waktu', 'nilai' => $tanggal, 'sub' => $jam],
-        ['ikon' => 'pin', 'label' => 'Lokasi', 'nilai' => $venue, 'sub' => $alamat],
-        ['ikon' => 'money', 'label' => 'Biaya Tiket', 'nilai' => $hargaTeks, 'sub' => 'Per peserta'],
-    ];
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -194,8 +191,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#FFF0F2] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
-    @include('partials.navbar', ['active' => 'jelajah'])
+<body class="bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
+    @if (session('user.role') === 'peserta')
+        @include('partials.navbar-peserta')
+    @else
+        @include('partials.navbar-guest')
+    @endif
     <main class="mx-auto w-full max-w-[1800px] px-6 pb-16 pt-4 md:px-[6%]">
         {{-- HERO --}}
         <section class="relative overflow-hidden rounded-3xl">
@@ -204,7 +205,9 @@
                 alt="{{ $judul }}"
                 class="h-72 w-full bg-[#FBD5DD] object-cover md:h-[380px]"
             >
-            <div class="absolute inset-0 bg-gradient-to-t from-[#4A0510]/95 via-[#75000F]/50 to-[#75000F]/20"></div>
+            {{-- GRADASI (bawah aja) --}}
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#75000F]/90 via-[#75000F]/40 to-transparent"></div>
+            
             <div class="absolute inset-x-0 bottom-0 p-6 text-white md:p-8">
                 <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
                     <span class="rounded-full bg-[#FFD9E0] px-3 py-1 text-xs font-semibold text-[#75000F] shadow-sm">
@@ -411,7 +414,7 @@
                     </div>
                 </section>
 
-                {{-- Biaya + tombol daftar (Sesuai Gambar 2 Figma) --}}
+                {{-- Biaya + tombol daftar --}}
                 <section class="space-y-4">
                     <div class="flex items-end justify-between">
                         <div>
@@ -420,7 +423,6 @@
                         </div>
                         <p class="text-xs font-medium text-[#9B2C4A]">Pendaftaran ditutup {{ $tutup }}</p>
                     </div>
-
                     <a
                         href="{{ $daftarUrl }}"
                         class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#75000F] py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#5a000b]"
@@ -434,7 +436,7 @@
                     </div>
                 </section>
 
-                {{-- Peserta (Sesuai Gambar 2 Figma) --}}
+                {{-- Peserta --}}
                 <section class="space-y-3">
                     <h2 class="flex items-center gap-2 text-lg font-bold text-[#75000F]">
                         {!! $icon('users', 'h-5 w-5') !!}
@@ -451,7 +453,6 @@
 
             {{-- SIDEBAR --}}
             <aside class="space-y-5 lg:sticky lg:top-6 lg:self-start">
-    
                 {{-- Peta lokasi --}}
                 <section class="rounded-2xl bg-white p-5 shadow-sm">
                     <p class="text-[10px] font-bold tracking-widest text-[#9B2C4A]">
@@ -477,39 +478,38 @@
                 </section>
 
                 {{-- Bagikan acara --}}
-              {{-- Bagikan acara --}}
-<section class="rounded-2xl bg-white p-5 shadow-sm space-y-3">
-    <p class="text-[10px] font-bold tracking-widest text-[#9B2C4A]">
-        BAGIKAN ACARA
-    </p>
-    <p class="text-xs leading-relaxed text-[#9B2C4A]">
-        Ajak teman seprofesi atau teman satu kampus untuk hadir bersama!
-    </p>
-    <div class="grid grid-cols-2 gap-2">
-        <a
-            href="https://wa.me/?text={{ urlencode($judul . ' - ' . url()->current()) }}"
-            target="_blank"
-            rel="noopener"
-            class="flex items-center justify-center gap-1.5 rounded-xl bg-[#FFF0F1] py-2.5 text-xs font-semibold text-[#75000F] transition hover:bg-[#FFE4E6]"
-        >
-            {!! $icon('chat', 'h-4 w-4') !!}
-            WhatsApp
-        </a>
-        <button
-            type="button"
-            id="salin"
-            class="flex items-center justify-center gap-1.5 rounded-xl bg-[#FFF0F1] py-2.5 text-xs font-semibold text-[#75000F] transition hover:bg-[#FFE4E6]"
-        >
-            {!! $icon('link', 'h-4 w-4') !!}
-            <span id="salinTeks">Salin Tautan</span>
-        </button>
-    </div>
-</section>
+                <section class="space-y-3 rounded-2xl bg-white p-5 shadow-sm">
+                    <p class="text-[10px] font-bold tracking-widest text-[#9B2C4A]">
+                        BAGIKAN ACARA
+                    </p>
+                    <p class="text-xs leading-relaxed text-[#9B2C4A]">
+                        Ajak teman seprofesi atau teman satu kampus untuk hadir bersama!
+                    </p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <a
+                            href="https://wa.me/?text={{ urlencode($judul . ' - ' . url()->current()) }}"
+                            target="_blank"
+                            rel="noopener"
+                            class="flex items-center justify-center gap-1.5 rounded-xl bg-[#FFF0F1] py-2.5 text-xs font-semibold text-[#75000F] transition hover:bg-[#FFE4E6]"
+                        >
+                            {!! $icon('chat', 'h-4 w-4') !!}
+                            WhatsApp
+                        </a>
+                        <button
+                            type="button"
+                            id="salin"
+                            class="flex items-center justify-center gap-1.5 rounded-xl bg-[#FFF0F1] py-2.5 text-xs font-semibold text-[#75000F] transition hover:bg-[#FFE4E6]"
+                        >
+                            {!! $icon('link', 'h-4 w-4') !!}
+                            <span id="salinTeks">Salin Tautan</span>
+                        </button>
+                    </div>
+                </section>
             </aside>
         </div>
     </main>
 
-    {{-- FOOTER --}}
+    {{-- FOOTER (Disamakan dengan Figma) --}}
     <footer class="bg-[#75000F] text-white">
         <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-8 px-6 pt-10 md:flex-row md:justify-between md:px-[6%]">
             <div>
@@ -556,7 +556,7 @@
             </div>
         </div>
         <p class="mx-auto w-full max-w-[1800px] px-6 py-8 text-xs text-[#FBD5DD] md:px-[6%]">
-            © 2026 FOMO Inc. Hak cipta dilindungi.
+            © 2026 FOMO. Hak cipta dilindungi.
         </p>
     </footer>
 

@@ -1,12 +1,100 @@
+
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EventController;
 
-Route::view('/', 'landing')->name('home');
+// HALAMAN LOGIN
 Route::view('/login', 'auth.login')->name('login');
+
+// PROSES LOGIN DUMMY
+Route::post('/login', function (Request $request) {
+    $akun = [
+        'peserta@fomo.test' => [
+            'password' => 'peserta123',
+            'nama' => 'Peserta Dummy',
+            'role' => 'peserta',
+        ],
+        'host@fomo.test' => [
+            'password' => 'host123',
+            'nama' => 'Host Dummy',
+            'role' => 'penyelenggara',
+        ],
+    ];
+
+    $email = strtolower($request->input('email', ''));
+    $password = $request->input('password', '');
+
+    if (
+        !isset($akun[$email]) ||
+        $akun[$email]['password'] !== $password
+    ) {
+        return back()
+            ->withInput($request->only('email'))
+            ->with('error', 'Email atau password salah.');
+    }
+
+    $user = $akun[$email];
+
+    $request->session()->regenerate();
+
+    $request->session()->put('user', [
+        'email' => $email,
+        'nama' => $user['nama'],
+        'role' => $user['role'],
+    ]);
+
+    return redirect()->route('home');
+})->name('login.process');
+
+// HALAMAN LANDING FE
+Route::view('/', 'pages.landing')->name('home');
+
+// HALAMAN REGISTER
 Route::view('/register', 'auth.role')->name('register');
 Route::view('/register/form', 'auth.register')->name('register.form');
 Route::view('/register/otp', 'auth.otp')->name('register.otp');
-Route::get('/jelajah', [EventController::class, 'index'])->name('jelajah');
-Route::get('/jelajah/{slug}', fn (string $slug) => view('detail', ['slug' => $slug]))->name('event.detail');
+
+// HALAMAN JELAJAH
+// Tetap menggunakan controller backend temanmu.
+Route::get('/jelajah', [EventController::class, 'index'])
+    ->name('jelajah');
+
+// DETAIL EVENT FE
+Route::get('/jelajah/{slug}', function (string $slug) {
+    return view('pages.detail', ['slug' => $slug]);
+})->name('event.detail');
+
+// TIKET SAYA
+Route::view('/tiket-saya', 'pages.tiket-saya')
+    ->name('tiket.saya');
+
+// LOGOUT
+Route::post('/logout', function (Request $request) {
+    $request->session()->forget('user');
+    $request->session()->regenerateToken();
+
+    return redirect()->route('home');
+})->name('logout');
+
+// PENDAFTARAN EVENT - HALAMAN KONFIRMASI
+Route::get('/event/{slug}/daftar', function (string $slug) {
+    if (session('user.role') !== 'peserta') {
+        return redirect()->route('login');
+    }
+
+    return view('pages.konfirmasi', ['slug' => $slug]);
+})->name('event.daftar');
+
+// PROSES PENDAFTARAN EVENT
+Route::post('/event/{slug}/daftar', function (string $slug) {
+    if (session('user.role') !== 'peserta') {
+        return redirect()->route('login');
+    }
+
+    // Sementara menggunakan proses dummy.
+    // Penyimpanan ke database dapat ditambahkan kemudian.
+    return redirect()->route('jelajah')
+        ->with('sukses', 'Pendaftaran berhasil!');
+})->name('event.daftar.proses');

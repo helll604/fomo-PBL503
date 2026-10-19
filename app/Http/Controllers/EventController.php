@@ -56,6 +56,6 @@ class EventController extends Controller
             ->limit(3)
             ->get();
 
-        return view('jelajah', compact('events', 'categories', 'rekomendasi'));
+        return view('pages.jelajah', compact('events', 'categories', 'rekomendasi'));
     }
 }
