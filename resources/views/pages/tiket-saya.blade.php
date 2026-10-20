@@ -1,563 +1,348 @@
-{{-- resources/views/pages/tiket-saya.blade.php --}}
+@php
+    // Data dummy. Nanti diganti data pendaftaran peserta dari database.
+    $akanDatang = [
+        [
+            'slug' => 'meetup-komunitas-kreatif',
+            'img' => 'events/meetup-komunitas-kreatif.png',
+            'label' => 'Desain & Kopi',
+            'ikon' => 'palette',
+            'judul' => 'Meetup Komunitas Kreatif: Sesi Kolaborasi & Portofolio Review',
+            'tanggal' => 'Sabtu, 4 Oktober 2025',
+            'jam' => '15:00 WIB',
+            'lokasi' => 'Kroma Creative Hub, Panglima Polim, Jakarta Selatan',
+            'jenis' => 'Tiket Reguler',
+            'harga' => 0,
+            'kode' => 'FOMO-7K3QX9',
+        ],
+        [
+            'slug' => 'malam-musik-komunitas',
+            'img' => 'events/malam-musik-komunitas.png',
+            'label' => 'Live Session',
+            'ikon' => 'music',
+            'judul' => 'Malam Musik Komunitas: Intimate Acoustic Session',
+            'tanggal' => 'Jumat, 10 Oktober 2025',
+            'jam' => '19:30 WIB',
+            'lokasi' => 'Kroma Cafe Space, Kebayoran Baru, Jakarta Selatan',
+            'jenis' => 'Tiket Masuk',
+            'harga' => 50000,
+            'kode' => 'FOMO-8B2NL4',
+        ],
+    ];
+
+    $riwayat = [
+        [
+            'slug' => 'festival-kuliner',
+            'img' => 'events/festival-kuliner.png',
+            'label' => 'Kuliner & Budaya',
+            'ikon' => 'music',
+            'judul' => 'Festival Kuliner & Budaya Lokal',
+            'tanggal' => 'Sabtu, 20 September 2025',
+            'jam' => '11:00 WIB',
+            'lokasi' => 'Lapangan Merdeka, Jakarta Pusat',
+            'jenis' => 'Tiket Reguler',
+            'harga' => 25000,
+            'kode' => 'FOMO-3C9PD2',
+        ],
+        [
+            'slug' => 'workshop-umkm-digital',
+            'img' => 'events/workshop-umkm-digital.png',
+            'label' => 'Bisnis & Karier',
+            'ikon' => 'palette',
+            'judul' => 'Workshop UMKM Digital: Strategi Pemasaran',
+            'tanggal' => 'Minggu, 14 September 2025',
+            'jam' => '09:30 WIB',
+            'lokasi' => 'Co-Working Space Hub, Jakarta Selatan',
+            'jenis' => 'Tiket Reguler',
+            'harga' => 75000,
+            'kode' => 'FOMO-5H1WQ8',
+        ],
+    ];
+
+    $daftarTab = [
+        'akan' => $akanDatang,
+        'riwayat' => $riwayat,
+    ];
+
+    $rp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tiket Saya | FOMO</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tiket Saya - FOMO</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <style>
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            background: #FFFCFA;
-        }
-
-        .ticket-card {
-            transition: transform .2s ease, box-shadow .2s ease;
-        }
-
-        .ticket-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 30px rgba(117, 0, 15, .08);
-        }
-
-        .ticket-divider {
-            border-top: 2px dashed #E8C8CC;
-        }
-
-        .tab-active {
-            background: #75000F;
-            color: white;
-        }
-
-        .tab-inactive {
-            background: white;
-            color: #75000F;
-            border: 1px solid #F0DADD;
-        }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
+<body class="flex min-h-screen flex-col bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
-<body class="min-h-screen text-[#3D2024]">
+    {{-- NAVBAR --}}
+    <header class="bg-[#FFF0F1]">
+        @include('partials.navbar-peserta', ['active' => 'tiket'])
+    </header>
 
-    {{-- Navbar peserta --}}
-    @include('partials.navbar-peserta')
+    {{-- KONTEN --}}
+    <main class="flex-1 px-4 pb-20 pt-10">
+        <div class="mx-auto w-full max-w-[976px]">
 
-    @php
-        /*
-         * Data contoh untuk tampilan awal.
-         * Nantinya data ini dapat diganti dengan data tiket dari database.
-         */
-        $tiketSaya = [
-            [
-                'id' => 'FOMO-2026-001',
-                'judul' => 'Creative Meetup: Build Your Portfolio',
-                'kategori' => 'Kreatif & Gaya Hidup',
-                'tanggal' => 'Sabtu, 24 Oktober 2026',
-                'waktu' => '15.00 - 17.00 WIB',
-                'lokasi' => 'Online via Zoom',
-                'penyelenggara' => 'Creative Space Indonesia',
-                'kode' => 'FOMO-A8K2M',
-                'status' => 'Mendatang',
-                'jenis' => 'Gratis',
-                'warna' => 'bg-rose-50',
-                'ikon' => '🎨',
-            ],
-            [
-                'id' => 'FOMO-2026-002',
-                'judul' => 'Web Development Workshop',
-                'kategori' => 'Teknologi',
-                'tanggal' => 'Minggu, 25 Oktober 2026',
-                'waktu' => '09.00 - 12.00 WIB',
-                'lokasi' => 'Politeknik Negeri Batam',
-                'penyelenggara' => 'Tech Community Batam',
-                'kode' => 'FOMO-P4R7X',
-                'status' => 'Mendatang',
-                'jenis' => 'Berbayar',
-                'warna' => 'bg-amber-50',
-                'ikon' => '💻',
-            ],
-            [
-                'id' => 'FOMO-2026-003',
-                'judul' => 'Public Speaking for Beginners',
-                'kategori' => 'Pengembangan Diri',
-                'tanggal' => 'Sabtu, 3 Oktober 2026',
-                'waktu' => '13.00 - 15.00 WIB',
-                'lokasi' => 'Online via Google Meet',
-                'penyelenggara' => 'Grow Together',
-                'kode' => 'FOMO-T9N3B',
-                'status' => 'Selesai',
-                'jenis' => 'Gratis',
-                'warna' => 'bg-sky-50',
-                'ikon' => '🎤',
-            ],
-        ];
-    @endphp
-
-    <main class="mx-auto max-w-7xl px-5 py-10 md:px-8">
-
-        {{-- Header halaman --}}
-        <section class="mb-8">
-            <p class="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#B66A76]">
-                Area Peserta
-            </p>
-
-            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                <div>
-                    <h1 class="text-3xl font-bold tracking-tight text-[#75000F] md:text-4xl">
-                        Tiket Saya
-                    </h1>
-
-                    <p class="mt-3 max-w-2xl text-sm leading-6 text-[#88666B] md:text-base">
-                        Semua event yang kamu ikuti tersimpan di sini.
-                        Temukan kode tiket dan cek informasi event sebelum hadir.
+            {{-- Judul + ringkasan --}}
+            <div class="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+                <div class="min-w-0">
+                    <h1 class="text-4xl font-extrabold tracking-tight text-[#75000F]">Tiket Saya</h1>
+                    <p class="mt-2 max-w-xl text-[13px] leading-relaxed text-[#9B2C4A]">
+                        Kelola e-tiket, kode registrasi unik, dan status kehadiran partisipasi kegiatan komunitasmu.
                     </p>
                 </div>
 
-                <a href="{{ route('jelajah') }}"
-                   class="inline-flex w-fit items-center justify-center gap-2 rounded-xl bg-[#75000F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#59000B]">
-                    <span>+</span>
-                    Jelajahi Event
-                </a>
-            </div>
-        </section>
-
-        {{-- Ringkasan tiket --}}
-        <section class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div class="rounded-2xl border border-[#F1DFE1] bg-white p-5">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm text-[#88666B]">Total Tiket</p>
-                        <p class="mt-2 text-3xl font-bold text-[#75000F]">
-                            {{ count($tiketSaya) }}
-                        </p>
-                    </div>
-
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-2xl">
-                        🎟️
-                    </div>
-                </div>
-            </div>
-
-            <div class="rounded-2xl border border-[#F1DFE1] bg-white p-5">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm text-[#88666B]">Event Mendatang</p>
-                        <p class="mt-2 text-3xl font-bold text-[#75000F]">
-                            {{ collect($tiketSaya)->where('status', 'Mendatang')->count() }}
-                        </p>
-                    </div>
-
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-2xl">
-                        📅
-                    </div>
-                </div>
-            </div>
-
-            <div class="rounded-2xl border border-[#F1DFE1] bg-white p-5">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm text-[#88666B]">Event Selesai</p>
-                        <p class="mt-2 text-3xl font-bold text-[#75000F]">
-                            {{ collect($tiketSaya)->where('status', 'Selesai')->count() }}
-                        </p>
-                    </div>
-
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-2xl">
-                        ✓
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {{-- Pencarian tiket --}}
-        <section class="mb-5">
-            <div class="relative">
-                <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-[#B66A76]">
-                    ⌕
-                </span>
-
-                <input
-                    type="text"
-                    id="searchTicket"
-                    placeholder="Cari nama event atau kode tiket..."
-                    class="w-full rounded-xl border border-[#EBD5D8] bg-white py-3.5 pl-12 pr-4 text-sm outline-none transition placeholder:text-[#B99A9E] focus:border-[#75000F] focus:ring-2 focus:ring-[#75000F]/10"
-                >
-            </div>
-        </section>
-
-        {{-- Filter status --}}
-        <section class="mb-7 flex flex-wrap gap-2">
-            <button type="button"
-                    class="ticket-tab tab-active rounded-full px-5 py-2.5 text-sm font-semibold transition"
-                    data-filter="Semua">
-                Semua
-            </button>
-
-            <button type="button"
-                    class="ticket-tab tab-inactive rounded-full px-5 py-2.5 text-sm font-semibold transition"
-                    data-filter="Mendatang">
-                Mendatang
-            </button>
-
-            <button type="button"
-                    class="ticket-tab tab-inactive rounded-full px-5 py-2.5 text-sm font-semibold transition"
-                    data-filter="Selesai">
-                Selesai
-            </button>
-
-            <button type="button"
-                    class="ticket-tab tab-inactive rounded-full px-5 py-2.5 text-sm font-semibold transition"
-                    data-filter="Dibatalkan">
-                Dibatalkan
-            </button>
-        </section>
-
-        {{-- Daftar tiket --}}
-        <section>
-            <div class="mb-5 flex items-center justify-between gap-3">
-                <h2 class="text-lg font-bold text-[#75000F]">
-                    Daftar Tiket
-                </h2>
-
-                <span id="ticketCount" class="text-sm text-[#88666B]">
-                    {{ count($tiketSaya) }} tiket
-                </span>
-            </div>
-
-            <div id="ticketList" class="grid grid-cols-1 gap-5 lg:grid-cols-2">
-
-                @foreach ($tiketSaya as $tiket)
-                    <article
-                        class="ticket-card ticket-item overflow-hidden rounded-2xl border border-[#F0DADD] bg-white"
-                        data-status="{{ $tiket['status'] }}"
-                        data-search="{{ strtolower($tiket['judul'] . ' ' . $tiket['kode'] . ' ' . $tiket['kategori']) }}"
-                    >
-                        {{-- Bagian atas kartu --}}
-                        <div class="p-5 sm:p-6">
-                            <div class="mb-4 flex items-start justify-between gap-3">
-                                <div class="flex min-w-0 items-start gap-3">
-                                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl {{ $tiket['warna'] }} text-2xl">
-                                        {{ $tiket['ikon'] }}
-                                    </div>
-
-                                    <div class="min-w-0">
-                                        <p class="mb-1 text-xs font-semibold text-[#B66A76]">
-                                            {{ $tiket['kategori'] }}
-                                        </p>
-
-                                        <h3 class="text-base font-bold leading-snug text-[#75000F] sm:text-lg">
-                                            {{ $tiket['judul'] }}
-                                        </h3>
-
-                                        <p class="mt-1 text-xs text-[#88666B]">
-                                            {{ $tiket['penyelenggara'] }}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                @if ($tiket['status'] === 'Mendatang')
-                                    <span class="shrink-0 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
-                                        Mendatang
-                                    </span>
-                                @elseif ($tiket['status'] === 'Selesai')
-                                    <span class="shrink-0 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-600">
-                                        Selesai
-                                    </span>
-                                @else
-                                    <span class="shrink-0 rounded-full bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700">
-                                        Dibatalkan
-                                    </span>
-                                @endif
-                            </div>
-
-                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                <div class="flex items-start gap-3">
-                                    <span class="mt-0.5">📅</span>
-                                    <div>
-                                        <p class="text-xs text-[#88666B]">Tanggal</p>
-                                        <p class="mt-1 text-sm font-medium">{{ $tiket['tanggal'] }}</p>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-start gap-3">
-                                    <span class="mt-0.5">🕒</span>
-                                    <div>
-                                        <p class="text-xs text-[#88666B]">Waktu</p>
-                                        <p class="mt-1 text-sm font-medium">{{ $tiket['waktu'] }}</p>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-start gap-3 sm:col-span-2">
-                                    <span class="mt-0.5">📍</span>
-                                    <div>
-                                        <p class="text-xs text-[#88666B]">Lokasi</p>
-                                        <p class="mt-1 text-sm font-medium">{{ $tiket['lokasi'] }}</p>
-                                    </div>
-                                </div>
-                            </div>
+                {{-- Quick summary stats card --}}
+                <div class="flex shrink-0 items-center gap-4 rounded-2xl border border-[#FFD9E0]/40 bg-white p-3 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFE4E6] text-[#75000F]">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <p class="text-base font-extrabold leading-none text-[#4A0510]">{{ count($akanDatang) }}</p>
+                            <p class="mt-1 text-[10px] text-[#9B2C4A]">Akan Datang</p>
                         </div>
+                    </div>
 
-                        {{-- Garis pemisah seperti tiket --}}
-                        <div class="ticket-divider mx-5 sm:mx-6"></div>
+                    <span class="h-8 w-px bg-[#FFD9E0]"></span>
 
-                        {{-- Bagian kode tiket --}}
-                        <div class="flex flex-col gap-4 bg-[#FFFAF9] p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                            <div>
-                                <p class="text-xs text-[#88666B]">Kode Tiket</p>
-
-                                <p class="mt-1 font-mono text-lg font-bold tracking-wider text-[#75000F]">
-                                    {{ $tiket['kode'] }}
-                                </p>
-
-                                <p class="mt-1 text-xs text-[#88666B]">
-                                    {{ $tiket['jenis'] }}
-                                </p>
-                            </div>
-
-                            <button
-                                type="button"
-                                class="detail-ticket inline-flex items-center justify-center gap-2 rounded-xl border border-[#75000F] px-4 py-2.5 text-sm font-semibold text-[#75000F] transition hover:bg-[#75000F] hover:text-white"
-                                data-ticket="{{ $tiket['id'] }}"
-                                data-title="{{ $tiket['judul'] }}"
-                                data-code="{{ $tiket['kode'] }}"
-                                data-date="{{ $tiket['tanggal'] }}"
-                                data-time="{{ $tiket['waktu'] }}"
-                                data-location="{{ $tiket['lokasi'] }}"
-                                data-organizer="{{ $tiket['penyelenggara'] }}"
-                                data-status="{{ $tiket['status'] }}"
-                            >
-                                Lihat Tiket
-                                <span>→</span>
-                            </button>
+                    <div class="flex items-center gap-3">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFE4E6] text-[#75000F]">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8M3 3v5h5"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <p class="text-base font-extrabold leading-none text-[#4A0510]">{{ count($riwayat) }}</p>
+                            <p class="mt-1 text-[10px] text-[#9B2C4A]">Riwayat Selesai</p>
                         </div>
-                    </article>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Tab --}}
+            <div class="mt-7 inline-flex items-center gap-1 rounded-full bg-[#FFE4E6] p-1 text-xs font-semibold">
+                <button type="button" data-tab="akan"
+                        class="inline-flex items-center gap-2 rounded-full bg-[#75000F] px-5 py-2.5 text-white shadow-sm transition">
+                    Akan Datang
+                    <span data-badge class="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FFB3C6] px-1 text-[10px] font-bold text-[#75000F]">
+                        {{ count($akanDatang) }}
+                    </span>
+                </button>
+
+                <button type="button" data-tab="riwayat"
+                        class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[#75000F] transition">
+                    Riwayat
+                    <span data-badge class="flex h-5 min-w-5 items-center justify-center rounded-full bg-white/70 px-1 text-[10px] font-bold text-[#9B2C4A]">
+                        {{ count($riwayat) }}
+                    </span>
+                </button>
+            </div>
+
+            {{-- Daftar tiket --}}
+            <div class="mt-6">
+                @foreach ($daftarTab as $kunci => $daftar)
+                    <div data-panel="{{ $kunci }}" class="{{ $kunci === 'akan' ? '' : 'hidden' }} flex flex-col gap-6">
+
+                        @forelse ($daftar as $t)
+                            <article class="relative flex flex-col gap-5 rounded-3xl bg-white p-4 shadow-[0_10px_30px_rgba(117,0,15,0.06)] md:flex-row md:items-center md:gap-6">
+
+                                {{-- Lekukan tiket kiri & kanan --}}
+                                <span class="pointer-events-none absolute -left-2.5 top-1/2 hidden h-5 w-5 -translate-y-1/2 rounded-full bg-[#FFE9EB] md:block"></span>
+                                <span class="pointer-events-none absolute -right-2.5 top-1/2 hidden h-5 w-5 -translate-y-1/2 rounded-full bg-[#FFE9EB] md:block"></span>
+
+                                {{-- Gambar --}}
+                                <div class="relative h-[130px] w-full shrink-0 overflow-hidden rounded-2xl bg-[#FBD5DD] md:h-[113px] md:w-[140px]">
+                                    <img src="{{ asset('images/' . $t['img']) }}"
+                                         alt="{{ $t['judul'] }}"
+                                         class="h-full w-full object-cover"
+                                         onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+
+                                    <span class="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 text-[10px] font-semibold text-white backdrop-blur">
+                                        @if ($t['ikon'] === 'music')
+                                            <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+                                            </svg>
+                                        @else
+                                            <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 100 18c1.1 0 1.5-.8 1.2-1.6-.4-1 .2-2.1 1.3-2.1H17a4 4 0 004-4c0-5-4-10.3-9-10.3z"/>
+                                                <circle cx="8" cy="11" r="1"/><circle cx="12" cy="8" r="1"/><circle cx="16" cy="11" r="1"/>
+                                            </svg>
+                                        @endif
+                                        {{ $t['label'] }}
+                                    </span>
+                                </div>
+
+                                {{-- Info tiket --}}
+                                <div class="min-w-0 flex-1">
+                                    @if ($kunci === 'akan')
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-[#D9F7E6] px-2.5 py-1 text-[11px] font-semibold text-[#1E7A4C]">
+                                            <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.58 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z" clip-rule="evenodd"/>
+                                            </svg>
+                                            Terdaftar
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-[#F3E3E6] px-2.5 py-1 text-[11px] font-semibold text-[#9B2C4A]">
+                                            <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.58 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z" clip-rule="evenodd"/>
+                                            </svg>
+                                            Selesai
+                                        </span>
+                                    @endif
+
+                                    <h2 class="mt-2 max-w-[300px] text-[17px] font-bold leading-snug text-[#75000F]">
+                                        {{ $t['judul'] }}
+                                    </h2>
+
+                                    <ul class="mt-2.5 space-y-1.5 text-xs">
+                                        <li class="flex items-center gap-2 text-[#4A0510]">
+                                            <svg class="h-3.5 w-3.5 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>
+                                            </svg>
+                                            <span>{{ $t['tanggal'] }}</span>
+                                            <span class="text-[#E58BA0]">•</span>
+                                            <span class="text-[#E58BA0]">{{ $t['jam'] }}</span>
+                                        </li>
+
+                                        <li class="flex items-center gap-2 text-[#9B2C4A]">
+                                            <svg class="h-3.5 w-3.5 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            </svg>
+                                            {{ $t['lokasi'] }}
+                                        </li>
+
+                                        <li class="flex items-center gap-2 text-[#4A0510]">
+                                            @if ($t['harga'] === 0)
+                                                <svg class="h-3.5 w-3.5 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3zM6 6h.008v.008H6V6z"/>
+                                                </svg>
+                                                <span>1x {{ $t['jenis'] }} (<span class="font-bold">Gratis</span>)</span>
+                                            @else
+                                                <svg class="h-3.5 w-3.5 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v4a3 3 0 000 6v4H4v-4a3 3 0 000-6V5z"/>
+                                                </svg>
+                                                <span>1x {{ $t['jenis'] }} <span class="text-[#E58BA0]">•</span> <span class="font-bold">{{ $rp($t['harga']) }}</span></span>
+                                            @endif
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                {{-- Kode registrasi + tombol --}}
+                                <div class="flex w-full shrink-0 flex-col items-end gap-3 md:w-[240px]">
+                                    <div class="flex w-full items-center justify-between rounded-xl border border-[#FFD9E0] bg-[#FFE9EB] p-3.5">
+                                        <div class="min-w-0">
+                                            <p class="text-[10px] font-bold tracking-widest text-[#9B2C4A]">KODE REGISTRASI</p>
+                                            <p class="mt-1 font-mono text-[15px] font-bold tracking-wide text-[#75000F]">{{ $t['kode'] }}</p>
+                                        </div>
+
+                                        <button type="button" data-salin="{{ $t['kode'] }}" aria-label="Salin kode registrasi"
+                                                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#75000F] shadow-sm transition hover:bg-[#FFF0F1]">
+                                            <svg data-ikon-salin class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                                <rect x="9" y="9" width="11" height="11" rx="2"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 15V6a2 2 0 012-2h9"/>
+                                            </svg>
+                                            <svg data-ikon-ok class="hidden h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+
+                                    {{-- Halaman Detail Tiket belum dibuat: ganti href="#" nanti --}}
+                                    <a href="#"
+                                       class="inline-flex items-center justify-center rounded-full bg-[#75000F] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
+                                        Lihat Detail
+                                    </a>
+                                </div>
+                            </article>
+                        @empty
+                            <div class="rounded-3xl bg-white p-10 text-center text-sm text-[#9B2C4A] shadow-sm">
+                                Belum ada tiket di bagian ini.
+                            </div>
+                        @endforelse
+
+                    </div>
                 @endforeach
-
-            </div>
-
-            {{-- Kondisi pencarian/filter tidak menemukan tiket --}}
-            <div id="emptyTickets" class="hidden rounded-2xl border border-dashed border-[#E8C8CC] bg-white px-6 py-14 text-center">
-                <div class="mb-4 text-5xl">🎟️</div>
-
-                <h3 class="text-lg font-bold text-[#75000F]">
-                    Tiket tidak ditemukan
-                </h3>
-
-                <p class="mt-2 text-sm text-[#88666B]">
-                    Coba gunakan kata kunci lain atau pilih filter yang berbeda.
-                </p>
-
-                <a href="{{ route('jelajah') }}"
-                   class="mt-5 inline-flex rounded-xl bg-[#75000F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#59000B]">
-                    Cari Event
-                </a>
-            </div>
-        </section>
-    </main>
-
-    {{-- Modal detail tiket --}}
-    <div id="ticketModal"
-         class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
-
-        <div class="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div class="flex items-center justify-between bg-[#75000F] px-6 py-5 text-white">
-                <div>
-                    <p class="text-xs text-white/70">FOMO E-TICKET</p>
-                    <h2 class="mt-1 text-xl font-bold">Detail Tiket</h2>
-                </div>
-
-                <button type="button"
-                        id="closeTicketModal"
-                        aria-label="Tutup detail tiket"
-                        class="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-xl transition hover:bg-white/20">
-                    &times;
-                </button>
-            </div>
-
-            <div class="p-6">
-                <p class="text-xs font-semibold uppercase tracking-wider text-[#B66A76]">
-                    Nama Event
-                </p>
-
-                <h3 id="modalTitle" class="mt-2 text-xl font-bold leading-snug text-[#75000F]"></h3>
-
-                <div class="mt-5 space-y-4">
-                    <div>
-                        <p class="text-xs text-[#88666B]">Kode Tiket</p>
-                        <p id="modalCode" class="mt-1 font-mono text-lg font-bold tracking-wider text-[#75000F]"></p>
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div>
-                            <p class="text-xs text-[#88666B]">Tanggal</p>
-                            <p id="modalDate" class="mt-1 text-sm font-semibold"></p>
-                        </div>
-
-                        <div>
-                            <p class="text-xs text-[#88666B]">Waktu</p>
-                            <p id="modalTime" class="mt-1 text-sm font-semibold"></p>
-                        </div>
-                    </div>
-
-                    <div>
-                        <p class="text-xs text-[#88666B]">Lokasi</p>
-                        <p id="modalLocation" class="mt-1 text-sm font-semibold"></p>
-                    </div>
-
-                    <div>
-                        <p class="text-xs text-[#88666B]">Penyelenggara</p>
-                        <p id="modalOrganizer" class="mt-1 text-sm font-semibold"></p>
-                    </div>
-
-                    <div class="rounded-xl bg-rose-50 p-4">
-                        <p class="text-xs text-[#88666B]">Status Pendaftaran</p>
-                        <p id="modalStatus" class="mt-1 text-sm font-bold text-[#75000F]"></p>
-                    </div>
-                </div>
-
-                <p class="mt-5 text-xs leading-5 text-[#88666B]">
-                    Tunjukkan kode tiket kepada panitia jika diperlukan.
-                    Simpan kode ini dengan baik.
-                </p>
-
-                <button type="button"
-                        id="copyTicketCode"
-                        class="mt-5 w-full rounded-xl bg-[#75000F] px-5 py-3 font-semibold text-white transition hover:bg-[#59000B]">
-                    Salin Kode Tiket
-                </button>
-
-                <p id="copyMessage" class="mt-2 hidden text-center text-sm text-emerald-700">
-                    Kode tiket berhasil disalin.
-                </p>
             </div>
         </div>
-    </div>
+    </main>
+
+    {{-- FOOTER --}}
+    <footer class="bg-[#75000F] text-white">
+        <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-8 px-6 pt-10 md:flex-row md:justify-between md:px-[6%]">
+            <div>
+                <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-6 w-auto brightness-0 invert">
+                <p class="mt-3 max-w-sm text-xs leading-relaxed text-[#FBD5DD]">
+                    Platform kegiatan komunitas untuk menemukan pengalaman, pertemanan, dan kolaborasi kreatif terbaik.
+                </p>
+            </div>
+
+            <div class="text-xs">
+                <p class="font-bold tracking-widest">NAVIGASI</p>
+                <ul class="mt-3 space-y-2 text-[#FBD5DD]">
+                    <li><a href="#" class="hover:text-white">Perusahaan</a></li>
+                    <li><a href="#" class="hover:text-white">Syarat &amp; Ketentuan</a></li>
+                    <li><a href="#" class="hover:text-white">Kebijakan Privasi</a></li>
+                </ul>
+            </div>
+        </div>
+        <p class="mx-auto w-full max-w-[1800px] px-6 py-8 text-xs text-[#FBD5DD] md:px-[6%]">
+            © {{ date('Y') }} FOMO Inc. Hak cipta dilindungi.
+        </p>
+    </footer>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const tabs = document.querySelectorAll('.ticket-tab');
-            const searchInput = document.getElementById('searchTicket');
-            const ticketItems = document.querySelectorAll('.ticket-item');
-            const ticketCount = document.getElementById('ticketCount');
-            const emptyTickets = document.getElementById('emptyTickets');
+        // ===== TAB AKAN DATANG / RIWAYAT =====
+        const tabs = document.querySelectorAll('[data-tab]');
+        const panels = document.querySelectorAll('[data-panel]');
 
-            const modal = document.getElementById('ticketModal');
-            const closeModalButton = document.getElementById('closeTicketModal');
-            const copyButton = document.getElementById('copyTicketCode');
-            const copyMessage = document.getElementById('copyMessage');
+        const kelasAktif = ['bg-[#75000F]', 'text-white', 'shadow-sm'];
+        const kelasNonaktif = ['text-[#75000F]'];
+        const badgeAktif = ['bg-[#FFB3C6]', 'text-[#75000F]'];
+        const badgeNonaktif = ['bg-white/70', 'text-[#9B2C4A]'];
 
-            let activeFilter = 'Semua';
-            let selectedCode = '';
+        tabs.forEach(tab => tab.addEventListener('click', () => {
+            tabs.forEach(t => {
+                const aktif = t === tab;
+                const badge = t.querySelector('[data-badge]');
 
-            function filterTickets() {
-                const keyword = searchInput.value.trim().toLowerCase();
-                let visibleCount = 0;
+                t.classList.remove(...kelasAktif, ...kelasNonaktif);
+                t.classList.add(...(aktif ? kelasAktif : kelasNonaktif));
 
-                ticketItems.forEach(function (ticket) {
-                    const status = ticket.dataset.status;
-                    const searchableText = ticket.dataset.search || '';
+                badge.classList.remove(...badgeAktif, ...badgeNonaktif);
+                badge.classList.add(...(aktif ? badgeAktif : badgeNonaktif));
+            });
 
-                    const matchesStatus =
-                        activeFilter === 'Semua' || status === activeFilter;
+            panels.forEach(p => p.classList.toggle('hidden', p.dataset.panel !== tab.dataset.tab));
+        }));
 
-                    const matchesSearch = searchableText.includes(keyword);
-                    const shouldShow = matchesStatus && matchesSearch;
-
-                    ticket.classList.toggle('hidden', !shouldShow);
-
-                    if (shouldShow) {
-                        visibleCount++;
-                    }
-                });
-
-                ticketCount.textContent = visibleCount + ' tiket';
-                emptyTickets.classList.toggle('hidden', visibleCount > 0);
+        // ===== SALIN KODE REGISTRASI =====
+        document.querySelectorAll('[data-salin]').forEach(btn => btn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(btn.dataset.salin);
+            } catch (e) {
+                return;
             }
 
-            tabs.forEach(function (tab) {
-                tab.addEventListener('click', function () {
-                    activeFilter = this.dataset.filter;
+            const ikon = btn.querySelector('[data-ikon-salin]');
+            const ok = btn.querySelector('[data-ikon-ok]');
 
-                    tabs.forEach(function (item) {
-                        item.classList.remove('tab-active');
-                        item.classList.add('tab-inactive');
-                    });
+            ikon.classList.add('hidden');
+            ok.classList.remove('hidden');
 
-                    this.classList.remove('tab-inactive');
-                    this.classList.add('tab-active');
-
-                    filterTickets();
-                });
-            });
-
-            searchInput.addEventListener('input', filterTickets);
-
-            document.querySelectorAll('.detail-ticket').forEach(function (button) {
-                button.addEventListener('click', function () {
-                    selectedCode = this.dataset.code;
-
-                    document.getElementById('modalTitle').textContent =
-                        this.dataset.title;
-                    document.getElementById('modalCode').textContent =
-                        selectedCode;
-                    document.getElementById('modalDate').textContent =
-                        this.dataset.date;
-                    document.getElementById('modalTime').textContent =
-                        this.dataset.time;
-                    document.getElementById('modalLocation').textContent =
-                        this.dataset.location;
-                    document.getElementById('modalOrganizer').textContent =
-                        this.dataset.organizer;
-                    document.getElementById('modalStatus').textContent =
-                        this.dataset.status;
-
-                    copyMessage.classList.add('hidden');
-                    modal.classList.remove('hidden');
-                    modal.classList.add('flex');
-                    document.body.classList.add('overflow-hidden');
-                });
-            });
-
-            function closeModal() {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-                document.body.classList.remove('overflow-hidden');
-            }
-
-            closeModalButton.addEventListener('click', closeModal);
-
-            modal.addEventListener('click', function (event) {
-                if (event.target === modal) {
-                    closeModal();
-                }
-            });
-
-            document.addEventListener('keydown', function (event) {
-                if (event.key === 'Escape') {
-                    closeModal();
-                }
-            });
-
-            copyButton.addEventListener('click', async function () {
-                if (!selectedCode) return;
-
-                try {
-                    await navigator.clipboard.writeText(selectedCode);
-                    copyMessage.textContent = 'Kode tiket berhasil disalin.';
-                    copyMessage.classList.remove('hidden');
-                } catch (error) {
-                    copyMessage.textContent =
-                        'Kode: ' + selectedCode + '. Salin kode ini secara manual.';
-                    copyMessage.classList.remove('hidden');
-                }
-            });
-
-            filterTickets();
-        });
+            setTimeout(() => {
+                ikon.classList.remove('hidden');
+                ok.classList.add('hidden');
+            }, 1500);
+        }));
     </script>
-
 </body>
 </html>

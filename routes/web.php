@@ -1,9 +1,9 @@
-
 <?php
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EventController;
+use Illuminate\Support\Str;
 
 // HALAMAN LOGIN
 Route::view('/login', 'auth.login')->name('login');
@@ -67,8 +67,13 @@ Route::get('/jelajah/{slug}', function (string $slug) {
 })->name('event.detail');
 
 // TIKET SAYA
-Route::view('/tiket-saya', 'pages.tiket-saya')
-    ->name('tiket.saya');
+Route::get('/tiket-saya', function () {
+    if (session('user.role') !== 'peserta') {
+        return redirect()->route('login');
+    }
+
+    return view('pages.tiket-saya');
+})->name('tiket.saya');
 
 // LOGOUT
 Route::post('/logout', function (Request $request) {
@@ -93,8 +98,32 @@ Route::post('/event/{slug}/daftar', function (string $slug) {
         return redirect()->route('login');
     }
 
-    // Sementara menggunakan proses dummy.
+    // Sementara (dummy): buat kode registrasi, simpan di session.
     // Penyimpanan ke database dapat ditambahkan kemudian.
-    return redirect()->route('jelajah')
-        ->with('sukses', 'Pendaftaran berhasil!');
+    if (! session("pendaftaran.$slug")) {
+        session()->put("pendaftaran.$slug", strtoupper(Str::random(6)));
+    }
+
+    return redirect()->route('event.berhasil', ['slug' => $slug]);
 })->name('event.daftar.proses');
+
+// HALAMAN PENDAFTARAN BERHASIL
+Route::get('/event/{slug}/berhasil', function (string $slug) {
+    if (session('user.role') !== 'peserta') {
+        return redirect()->route('login');
+    }
+
+    $kode = session("pendaftaran.$slug");
+
+    // Belum pernah daftar → balik ke halaman konfirmasi
+    if (! $kode) {
+        return redirect()->route('event.daftar', ['slug' => $slug]);
+    }
+
+    return view('pages.berhasil', ['slug' => $slug, 'kode' => $kode]);
+})->name('event.berhasil');
+
+//DETAIL TIKET
+Route::get('/detail-tiket', function () {
+    return view('pages.detail-tiket');
+})->name('tiket.detail');
