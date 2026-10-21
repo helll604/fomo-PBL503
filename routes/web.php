@@ -4,15 +4,21 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EventController;
-use App\Http\Controllers\OrganizerRegisterController; 
+use App\Http\Controllers\OrganizerRegisterController;
+use Illuminate\Support\Str;
 
-// LANDING PAGE
+// ==========================================
+// LANDING PAGE & JELAJAH
+// ==========================================
 Route::get('/', [EventController::class, 'home'])->name('home');
+Route::get('/jelajah', [EventController::class, 'index'])->name('jelajah');
+Route::get('/jelajah/{slug}', [EventController::class, 'show'])->name('event.detail');
 
-// LOGIN
+// ==========================================
+// AUTENTIKASI (LOGIN & REGISTER)
+// ==========================================
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.process');
-
 
 // Halaman Pilih Peran
 Route::view('/register', 'auth.role')->name('register.role');
@@ -28,17 +34,17 @@ Route::get('/register/form', function (Request $request) {
     return view('auth.register'); 
 })->name('register.form');
 
-// HALAMAN SUKSES DAFTAR PENYELENGGARA
+// Halaman Sukses Daftar Penyelenggara
 Route::view('/register/success', 'auth.register-success')->name('register.success');
 
-// Proses Daftar Peserta 
+// Proses Daftar Peserta
 Route::post('/register/peserta', [AuthController::class, 'register'])->name('register.process');
 
-// Form & Proses Daftar Penyelenggara 
+// Form & Proses Daftar Penyelenggara
 Route::get('/register/penyelenggara', [OrganizerRegisterController::class, 'showForm'])->name('register.organizer');
 Route::post('/register/penyelenggara', [OrganizerRegisterController::class, 'register'])->name('register.organizer.submit');
 
-// REGISTER GOOGLE
+// Register via Google
 Route::get('/register/google', [AuthController::class, 'redirectToGoogle'])->name('register.google');
 Route::get('/register/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('register.google.callback');
 
@@ -47,34 +53,47 @@ Route::get('/register/otp', [AuthController::class, 'showOtp'])->name('register.
 Route::post('/register/otp/verify', [AuthController::class, 'verifyOtp'])->name('register.otp.verify');
 Route::post('/register/otp/resend', [AuthController::class, 'resendOtp'])->name('register.otp.resend');
 
-// JELAJAH
-Route::get('/jelajah', [EventController::class, 'index'])->name('jelajah');
+// ==========================================
+// PENDAFTARAN EVENT & TIKET
+// ==========================================
 
-// DETAIL EVENT
-Route::get('/jelajah/{slug}', [EventController::class, 'show'])->name('event.detail');
+// Pendaftaran Event (Konfirmasi & Proses)
+Route::get('/event/{slug}/daftar', [EventController::class, 'konfirmasiDaftar'])->name('event.daftar');
+Route::post('/event/{slug}/daftar', [EventController::class, 'prosesDaftar'])->name('event.daftar.proses');
 
-// TIKET SAYA
-Route::view('/tiket-saya', 'pages.tiket-saya')->name('tiket.saya');
+// Halaman Pembayaran (Dummy)
+Route::view('/pembayaran', 'pages.pembayaran')->name('pembayaran');
 
+// Tiket Saya
+Route::get('/tiket-saya', function () {
+    if (session('user.role') !== 'peserta') {
+        return redirect()->route('login');
+    }
+    return view('pages.tiket-saya');
+})->name('tiket.saya');
+
+// Halaman Pendaftaran Berhasil
+Route::get('/event/{slug}/berhasil', function (string $slug) {
+    if (session('user.role') !== 'peserta') {
+        return redirect()->route('login');
+    }
+    $kode = session("pendaftaran.$slug");
+    if (!$kode) {
+        return redirect()->route('event.daftar', ['slug' => $slug]);
+    }
+    return view('pages.berhasil', ['slug' => $slug, 'kode' => $kode]);
+})->name('event.berhasil');
+
+// Detail Tiket
+Route::get('/detail-tiket', function () {
+    return view('pages.detail-tiket');
+})->name('tiket.detail');
+
+// ==========================================
 // LOGOUT
+// ==========================================
 Route::post('/logout', function (Request $request) {
     $request->session()->forget('user');
     $request->session()->regenerateToken();
     return redirect()->route('home');
 })->name('logout');
-
-// HALAMAN KONFIRMASI PENDAFTARAN EVENT
-Route::get('/event/{slug}/daftar', function (string $slug) {
-    if (session('user.role') !== 'peserta') {
-        return redirect()->route('login');
-    }
-    return view('pages.konfirmasi', ['slug' => $slug]);
-})->name('event.daftar');
-
-// PROSES PENDAFTARAN EVENT
-Route::post('/event/{slug}/daftar', function (string $slug) {
-    if (session('user.role') !== 'peserta') {
-        return redirect()->route('login');
-    }
-    return redirect()->route('jelajah')->with('sukses', 'Pendaftaran berhasil!');
-})->name('event.daftar.proses');

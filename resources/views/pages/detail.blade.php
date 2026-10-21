@@ -1,143 +1,30 @@
 @php
-    $semua = [
-        [
-            'judul' => 'Meetup Komunitas Kreatif: Sesi Kolaborasi & Portfolio Review',
-            'img' => 'events/meetup-komunitas-kreatif.png',
-            'kategori' => 'Kreatif & Gaya Hidup',
-            'waktu' => 'Sabtu, 4 Okt 2025 • 15:00 WIB',
-            'title' => 'Meetup komunitas kreatif',
-            'harga' => 0,
-        ],
-        [
-            'img' => 'events/workshop-umkm-digital.png',
-            'kategori' => 'Karier & Bisnis',
-            'waktu' => 'Minggu, 5 Okt 2025 • 09:30 WIB',
-            'title' => 'Workshop UMKM digital',
-            'harga' => 75000,
-        ],
-        [
-            'img' => 'events/malam-musik-komunitas.png',
-            'kategori' => 'Lainnya',
-            'waktu' => 'Jumat, 10 Okt 2025 • 19:30 WIB',
-            'title' => 'Malam musik komunitas',
-            'harga' => 50000,
-        ],
-        [
-            'img' => 'events/sesi-desain-kopi.png',
-            'kategori' => 'Edukasi & Soft Skills',
-            'waktu' => 'Sabtu, 11 Okt 2025 • 10:00 WIB',
-            'title' => 'Sesi Berbagi Desain & Kopi',
-            'harga' => 0,
-        ],
-        [
-            'img' => 'events/festival-kuliner.png',
-            'kategori' => 'Lainnya',
-            'waktu' => 'Minggu, 12 Okt 2025 • 11:00 WIB',
-            'title' => 'Festival Kuliner & Budaya Lokal',
-            'harga' => 25000,
-        ],
-        [
-            'img' => 'events/akustik-indie-senja.png',
-            'kategori' => 'Lainnya',
-            'waktu' => 'Sabtu, 18 Okt 2025 • 17:00 WIB',
-            'title' => 'Akustik Indie Senja',
-            'harga' => 60000,
-        ],
-    ];
+    // Variabel dari Controller: $event, $terdaftar, $kuota, $sisa_slot, $persentase, $slug
+    
+    $judul = $event->title;
+    $badgeKategori = $event->categories->first()->name ?? 'Lainnya';
+    $gratis = $event->ticket_type === 'gratis';
+    $hargaTeks = $gratis ? 'Gratis (Rp 0)' : 'Rp ' . number_format($event->price, 0, ',', '.');
+    $daftarUrl = session('user.role') === 'peserta' 
+        ? route('event.daftar', ['slug' => $slug]) 
+        : route('login');
 
-    $event = collect($semua)->first(
-        fn ($e) => \Illuminate\Support\Str::slug($e['title']) === $slug
-    );
-
-    abort_if(! $event, 404);
-
-    // Detail event dummy
-    $penyelenggara = 'Komunitas Desain Grafis Jakarta';
-
-    $host = [
-        'nama' => 'KDG Jakarta',
-        'inisial' => 'KD',
-        'bio' => 'Komunitas desainer dan kreator visual yang rutin mengadakan sesi belajar bareng, kolaborasi, dan pameran kecil di Jakarta.',
-    ];
-
-    $venue = 'Kroma Creative Hub';
-    $alamat = 'Jl. Pasar Minggu Raya No. 12, Jakarta Selatan';
-    $kuota = 50;
-    $terdaftar = 38;
-    $tutup = '3 Okt 2025';
-
-    $tentang = [
-        'Kumpul santai bersama desainer, seniman, dan penggiat visual untuk berbagi proyek, saling memberi masukan, dan membangun kolaborasi baru di komunitas kreatif.',
-        'Di sesi ini kamu bisa membawa portofolio terbaikmu untuk direview langsung oleh para mentor, lalu lanjut ngobrol santai dan bertukar kontak dengan sesama peserta.',
-    ];
-
+    // Data Dummy untuk Rundown & Pembicara (karena belum ada di database)
     $agenda = [
-        [
-            'jam' => '15:00 – 15:30',
-            'judul' => 'Welcoming, Registrasi & Coffee Break',
-            'desc' => 'Sambut peserta, ambil name tag, dan nikmati kopi sebelum acara dimulai.',
-        ],
-        [
-            'jam' => '15:30 – 16:30',
-            'judul' => 'Portfolio Review & Sharing Session',
-            'desc' => 'Mentor mereview portofolio peserta, dilanjut sesi berbagi pengalaman.',
-        ],
-        [
-            'jam' => '16:30 – 18:00',
-            'judul' => 'Open Networking & Kolaborasi',
-            'desc' => 'Ngobrol bebas, cari partner proyek, dan foto bersama.',
-        ],
+        ['jam' => '15:00 – 15:30', 'judul' => 'Welcoming, Registrasi & Coffee Break', 'desc' => 'Sambut peserta, ambil name tag, dan nikmati kopi sebelum acara dimulai.'],
+        ['jam' => '15:30 – 16:30', 'judul' => 'Portfolio Review & Sharing Session', 'desc' => 'Mentor mereview portofolio peserta, dilanjut sesi berbagi pengalaman.'],
+        ['jam' => '16:30 – 18:00', 'judul' => 'Open Networking & Kolaborasi', 'desc' => 'Ngobrol bebas, cari partner proyek, dan foto bersama.'],
     ];
 
     $pembicara = [
-        [
-            'nama' => 'Ardiansyah Pratama',
-            'foto' => 'events/ardiansyah-pratama.png',
-            'peran' => 'Lead Brand Designer di Studio Kroma',
-            'desc' => '10+ tahun merancang identitas visual untuk brand global dan lokal.',
-        ],
-        [
-            'nama' => 'Nadia Larasati',
-            'foto' => 'events/nadia-larasati.png',
-            'peran' => 'Senior Typography & Type Designer',
-            'desc' => 'Spesialis tipografi eksploratif dan kurator pameran huruf Nusantara.',
-        ],
-        [
-            'nama' => 'Bima Wicaksana',
-            'foto' => 'events/bima-wicaksana.png',
-            'peran' => 'Creative Director & Founder KDGJ',
-            'desc' => 'Fasilitator portfolio review dan penggerak inisiatif desain kolaboratif.',
-        ],
+        ['nama' => 'Ardiansyah Pratama', 'foto' => 'events/ardiansyah-pratama.png', 'peran' => 'Lead Brand Designer', 'desc' => '10+ tahun merancang identitas visual.'],
+        ['nama' => 'Nadia Larasati', 'foto' => 'events/nadia-larasati.png', 'peran' => 'Senior Typography', 'desc' => 'Spesialis tipografi eksploratif.'],
+        ['nama' => 'Bima Wicaksana', 'foto' => 'events/bima-wicaksana.png', 'peran' => 'Creative Director', 'desc' => 'Fasilitator portfolio review.'],
     ];
 
-    $persiapan = [
-        [
-            'ikon' => 'laptop',
-            'judul' => 'Laptop / Portofolio Fisik',
-            'desc' => 'Bawa karya terbaikmu (digital atau cetak) untuk direview bareng.',
-        ],
-        [
-            'ikon' => 'mail',
-            'judul' => 'Konfirmasi E-Tiket',
-            'desc' => 'E-tiket dikirim ke email setelah daftar, tunjukkan saat registrasi.',
-        ],
-    ];
-
-    $judul = $event['judul'] ?? $event['title'];
-    $bagian = explode(' • ', $event['waktu']);
-    $tanggal = $bagian[0];
-    $jam = $bagian[1] ?? '';
-
-    $gratis = $event['harga'] === 0;
-    $hargaTeks = $gratis
-        ? 'Gratis (Rp 0)'
-        : 'Rp ' . number_format($event['harga'], 0, ',', '.');
-
-    $sisa = $kuota - $terdaftar;
-    $persen = $kuota > 0 ? round($terdaftar / $kuota * 100) : 0;
-    $daftarUrl = session('user.role') === 'peserta' 
-    ? route('event.daftar', ['slug' => $slug])
-    : route('login');
+    // URL Google Maps & WhatsApp
+    $mapsUrl = "https://www.google.com/maps/search/?api=1&query=" . urlencode($event->location_detail);
+    $waUrl = "https://wa.me/?text=" . urlencode("Yuk hadiri " . $event->title . " di FOMO! " . url()->current());
 
     // Kumpulan path SVG icon
     $ic = [
@@ -164,19 +51,12 @@
     $icon = function ($n, $c = 'h-4 w-4') use ($ic) {
         if ($n === 'ticket') {
             return '<svg class="' . $c . '" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M4 5h16v4a3 3 0 000 6v4H4v-4a3 3 0 000-6V5z"/>
-                <path stroke-linecap="round" stroke-dasharray="0.5 4"
-                    stroke-width="3" d="M12 8v8"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v4a3 3 0 000 6v4H4v-4a3 3 0 000-6V5z"/>
+                <path stroke-linecap="round" stroke-dasharray="0.5 4" stroke-width="3" d="M12 8v8"/>
             </svg>';
         }
-
-        if (! isset($ic[$n])) {
-            return '';
-        }
-        return '<svg class="' . $c . '" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="' . $ic[$n] . '"/>
-        </svg>';
+        if (! isset($ic[$n])) return '';
+        return '<svg class="' . $c . '" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="' . $ic[$n] . '"/></svg>';
     };
 @endphp
 <!DOCTYPE html>
@@ -197,13 +77,15 @@
     @else
         @include('partials.navbar-guest')
     @endif
+    
     <main class="mx-auto w-full max-w-[1800px] px-6 pb-16 pt-4 md:px-[6%]">
         {{-- HERO --}}
         <section class="relative overflow-hidden rounded-3xl">
             <img
-                src="{{ asset('images/' . $event['img']) }}"
+                src="{{ asset('images/events/' . $event->image) }}"
                 alt="{{ $judul }}"
                 class="h-72 w-full bg-[#FBD5DD] object-cover md:h-[380px]"
+                onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"
             >
             {{-- GRADASI (bawah aja) --}}
             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#75000F]/90 via-[#75000F]/40 to-transparent"></div>
@@ -211,7 +93,7 @@
             <div class="absolute inset-x-0 bottom-0 p-6 text-white md:p-8">
                 <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
                     <span class="rounded-full bg-[#FFD9E0] px-3 py-1 text-xs font-semibold text-[#75000F] shadow-sm">
-                        {{ $event['kategori'] }}
+                        {{ $badgeKategori }}
                     </span>
                     @if ($gratis)
                         <span class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#75000F] shadow-sm">
@@ -219,7 +101,7 @@
                         </span>
                     @endif
                     <span class="rounded-full bg-white/20 px-3 py-1 backdrop-blur">
-                        Tersisa {{ $sisa }} slot
+                        Tersisa {{ $sisa_slot }} slot
                     </span>
                 </div>
                 <h1 class="mt-3 max-w-4xl text-[36px] font-semibold leading-[44px] tracking-[-0.72px] text-white">
@@ -228,15 +110,15 @@
                 <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 text-xs text-[#FBD5DD]">
                     <span class="inline-flex items-center gap-1.5">
                         {!! $icon('cal', 'h-4 w-4') !!}
-                        {{ $tanggal }}
+                        {{ $event->start_at->translatedFormat('l, d F Y') }}
                     </span>
                     <span class="inline-flex items-center gap-1.5">
                         {!! $icon('clock', 'h-4 w-4') !!}
-                        {{ $jam }}
+                        {{ $event->start_at->format('H:i') }} WIB
                     </span>
                     <span class="inline-flex items-center gap-1.5">
                         {!! $icon('pin', 'h-4 w-4') !!}
-                        {{ $venue }}, Batam
+                        {{ $event->location_detail }}
                     </span>
                 </div>
             </div>
@@ -249,12 +131,12 @@
                 <div class="flex items-center justify-between border-b border-[#FFE1E4]/60 pb-4">
                     <div class="flex items-center gap-3">
                         <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[#FFE4E6] text-xs font-bold text-[#75000F]">
-                            {{ $host['inisial'] }}
+                            OR
                         </span>
                         <div>
                             <p class="text-[11px] text-[#9B2C4A]">Penyelenggara Acara</p>
                             <p class="flex items-center gap-1 text-sm font-bold text-[#4A0510]">
-                                {{ $penyelenggara }}
+                                Organizer FOMO
                                 <span class="text-[#75000F]">
                                     {!! $icon('check', 'h-4 w-4') !!}
                                 </span>
@@ -262,7 +144,7 @@
                         </div>
                     </div>
                     <span class="rounded-full bg-[#FFE9EB] px-3.5 py-1 text-xs font-medium text-[#75000F]">
-                        Kolektif Kreatif
+                        Terverifikasi
                     </span>
                 </div>
 
@@ -274,8 +156,8 @@
                         </span>
                         <div class="min-w-0">
                             <p class="text-[11px] text-[#9B2C4A]">Hari & Tanggal</p>
-                            <p class="text-xs font-bold text-[#4A0510]">4 Oktober 2025</p>
-                            <p class="text-[11px] text-[#9B2C4A]">15:00 - 18:00 WIB</p>
+                            <p class="text-xs font-bold text-[#4A0510]">{{ $event->start_at->translatedFormat('d F Y') }}</p>
+                            <p class="text-[11px] text-[#9B2C4A]">{{ $event->start_at->format('H:i') }} WIB</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-3">
@@ -284,8 +166,8 @@
                         </span>
                         <div class="min-w-0">
                             <p class="text-[11px] text-[#9B2C4A]">Lokasi Pertemuan</p>
-                            <p class="truncate text-xs font-bold text-[#4A0510]">Kroma Creative Hub</p>
-                            <p class="truncate text-[11px] text-[#9B2C4A]">Panglima Polim, Batam</p>
+                            <p class="truncate text-xs font-bold text-[#4A0510]">{{ $event->location_detail }}</p>
+                            <p class="truncate text-[11px] text-[#9B2C4A]">(Detail Alamat)</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-3">
@@ -294,7 +176,7 @@
                         </span>
                         <div class="min-w-0">
                             <p class="text-[11px] text-[#9B2C4A]">Akses Masuk</p>
-                            <p class="text-xs font-bold text-[#4A0510]">100% Gratis</p>
+                            <p class="text-xs font-bold text-[#4A0510]">{{ $gratis ? '100% Gratis' : 'Tiket Berbayar' }}</p>
                             <p class="text-[11px] text-[#9B2C4A]">Terbuka Untuk Umum</p>
                         </div>
                     </div>
@@ -307,7 +189,7 @@
                             {!! $icon('users', 'h-4 w-4 text-[#75000F]') !!}
                             <span>
                                 Sisa slot:
-                                <span class="text-[#75000F]">{{ $sisa }} dari {{ $kuota }} peserta</span>
+                                <span class="text-[#75000F]">{{ $sisa_slot }} dari {{ $kuota }} peserta</span>
                             </span>
                         </p>
                         <p class="text-[11px] font-medium text-[#75000F]">
@@ -315,11 +197,11 @@
                         </p>
                     </div>
                     <div class="h-2.5 w-full overflow-hidden rounded-full bg-white">
-                        <div class="h-full rounded-full bg-[#75000F]" style="width: {{ $persen }}%"></div>
+                        <div class="h-full rounded-full bg-[#75000F]" style="width: {{ $persentase }}%"></div>
                     </div>
                     <div class="flex items-center justify-between text-[11px] text-[#9B2C4A]">
                         <span>{{ $terdaftar }} Telah Terdaftar</span>
-                        <span class="font-bold text-[#75000F]">{{ $persen }}% Terisi</span>
+                        <span class="font-bold text-[#75000F]">{{ $persentase }}% Terisi</span>
                     </div>
                 </div>
 
@@ -330,9 +212,7 @@
                         Tentang Acara Ini
                     </h2>
                     <div class="space-y-3 text-sm leading-relaxed text-[#75000F]/90">
-                        @foreach ($tentang as $p)
-                            <p>{{ $p }}</p>
-                        @endforeach
+                        <p>{{ $event->description }}</p>
                     </div>
                 </section>
 
@@ -374,6 +254,7 @@
                                     src="{{ asset('images/' . $s['foto']) }}"
                                     alt="{{ $s['nama'] }}"
                                     class="mx-auto h-16 w-16 rounded-full object-cover shadow-sm"
+                                    onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"
                                 >
                                 <p class="mt-3 text-sm font-bold text-[#4A0510]">
                                     {{ $s['nama'] }}
@@ -396,21 +277,24 @@
                         Hal yang Perlu Disiapkan
                     </h2>
                     <div class="grid gap-4 sm:grid-cols-2">
-                        @foreach ($persiapan as $p)
-                            <div class="flex items-start gap-3 rounded-xl border border-[#FFE1E4]/60 bg-[#FFF0F1] p-4">
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#75000F] shadow-sm">
-                                    {!! $icon($p['ikon'], 'h-5 w-5') !!}
-                                </span>
-                                <div>
-                                    <p class="text-xs font-bold text-[#4A0510]">
-                                        {{ $p['judul'] }}
-                                    </p>
-                                    <p class="mt-1 text-[11px] leading-relaxed text-[#9B2C4A]">
-                                        {{ $p['desc'] }}
-                                    </p>
-                                </div>
+                        <div class="flex items-start gap-3 rounded-xl border border-[#FFE1E4]/60 bg-[#FFF0F1] p-4">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#75000F] shadow-sm">
+                                {!! $icon('laptop', 'h-5 w-5') !!}
+                            </span>
+                            <div>
+                                <p class="text-xs font-bold text-[#4A0510]">Laptop / Portofolio Fisik</p>
+                                <p class="mt-1 text-[11px] leading-relaxed text-[#9B2C4A]">Bawa karya terbaikmu (digital atau cetak) untuk direview bareng.</p>
                             </div>
-                        @endforeach
+                        </div>
+                        <div class="flex items-start gap-3 rounded-xl border border-[#FFE1E4]/60 bg-[#FFF0F1] p-4">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#75000F] shadow-sm">
+                                {!! $icon('mail', 'h-5 w-5') !!}
+                            </span>
+                            <div>
+                                <p class="text-xs font-bold text-[#4A0510]">Konfirmasi E-Tiket</p>
+                                <p class="mt-1 text-[11px] leading-relaxed text-[#9B2C4A]">E-tiket dikirim ke email setelah daftar, tunjukkan saat registrasi.</p>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -421,7 +305,7 @@
                             <p class="text-xs text-[#9B2C4A]">Biaya Pendaftaran</p>
                             <p class="text-2xl font-black text-[#4A0510]">{{ $hargaTeks }}</p>
                         </div>
-                        <p class="text-xs font-medium text-[#9B2C4A]">Pendaftaran ditutup {{ $tutup }}</p>
+                        <p class="text-xs font-medium text-[#9B2C4A]">Pendaftaran ditutup Segera</p>
                     </div>
                     <a
                         href="{{ $daftarUrl }}"
@@ -461,13 +345,12 @@
                     <div class="mt-3 flex h-36 items-center justify-center rounded-xl bg-[#F6BBCF]/60">
                         <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-[#75000F] shadow">
                             {!! $icon('pin', 'h-3.5 w-3.5') !!}
-                            {{ $venue }}
+                            {{ $event->location_detail }}
                         </span>
                     </div>
-                    <p class="mt-3 text-sm font-bold">{{ $venue }}</p>
-                    <p class="text-xs text-[#9B2C4A]">{{ $alamat }}</p>
+                    <p class="mt-3 text-sm font-bold">{{ $event->location_detail }}</p>
                     <a
-                        href="https://www.google.com/maps/search/?api=1&query={{ urlencode($venue . ' ' . $alamat) }}"
+                        href="{{ $mapsUrl }}"
                         target="_blank"
                         rel="noopener"
                         class="mt-4 flex items-center justify-center gap-2 rounded-full border border-[#FBD5DD] py-2 text-xs font-semibold text-[#75000F] transition hover:bg-[#FFE4E6]"
@@ -487,7 +370,7 @@
                     </p>
                     <div class="grid grid-cols-2 gap-2">
                         <a
-                            href="https://wa.me/?text={{ urlencode($judul . ' - ' . url()->current()) }}"
+                            href="{{ $waUrl }}"
                             target="_blank"
                             rel="noopener"
                             class="flex items-center justify-center gap-1.5 rounded-xl bg-[#FFF0F1] py-2.5 text-xs font-semibold text-[#75000F] transition hover:bg-[#FFE4E6]"
@@ -509,7 +392,7 @@
         </div>
     </main>
 
-    {{-- FOOTER (Disamakan dengan Figma) --}}
+    {{-- FOOTER --}}
     <footer class="bg-[#75000F] text-white">
         <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-8 px-6 pt-10 md:flex-row md:justify-between md:px-[6%]">
             <div>

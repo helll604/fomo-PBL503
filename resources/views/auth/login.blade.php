@@ -66,7 +66,7 @@
         <div class="h-px flex-1 bg-[#F5C6D0]"></div>
     </div>
 
-    <a href="{{ route('register') }}"
+    <a href="{{ route('register.role') }}"
        class="block rounded-xl border border-[#FBD5DD] bg-white py-3 text-center text-sm text-[#3B0A12] transition hover:bg-[#FFF5F7]">
         Belum punya akun?
         <span class="font-semibold text-[#8B0A1F]">Daftar</span>
