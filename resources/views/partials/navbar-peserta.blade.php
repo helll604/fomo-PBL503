@@ -98,7 +98,8 @@
             {{-- Profil Peserta --}}
             <div class="relative">
                 @php
-                    $namaPengguna = trim(session('user.nama', 'Peserta'));
+                    $user = Auth::user();
+                    $namaPengguna = $user ? trim($user->name) : 'Peserta';
                     $kataNama = preg_split('/\s+/', $namaPengguna);
                     $inisial = '';
 
@@ -150,12 +151,12 @@
                         {{ $namaPengguna }}
                     </p>
 
-                    <p class="mt-1 break-all text-xs text-[#9B2C4A]">
-                        {{ session('user.email', '') }}
+                                        <p class="mt-1 break-all text-xs text-[#9B2C4A]">
+                        {{ Auth::user()->email ?? '' }}
                     </p>
 
                     <span class="mt-2 inline-block rounded-full bg-[#FFE4E6] px-3 py-1 text-[10px] font-semibold capitalize text-[#75000F]">
-                        {{ session('user.role', 'peserta') }}
+                        {{ Auth::user()->role ?? 'peserta' }}
                     </span>
 
                     <div class="my-3 border-t border-[#FBD5DD]"></div>

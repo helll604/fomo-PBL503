@@ -8,6 +8,7 @@ use App\Models\Registration;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 
 class EventController extends Controller
 {
@@ -72,9 +73,8 @@ class EventController extends Controller
     } 
 
     // 1. Fungsi untuk halaman Detail Event (Hanya ada SATU fungsi show)
-    public function show(string $slug)
+        public function show(string $slug)
     {
-        // Cari berdasarkan slug judul (fitur temanmu yang baru)
         $event = Event::with('categories')->get()->first(function ($e) use ($slug) {
             return Str::slug($e->title) === $slug;
         });
@@ -88,7 +88,16 @@ class EventController extends Controller
         $sisa_slot = max(0, $kuota - $terdaftar);
         $persentase = $kuota > 0 ? round(($terdaftar / $kuota) * 100) : 0;
 
-        return view('pages.detail', compact('event', 'terdaftar', 'kuota', 'sisa_slot', 'persentase', 'slug'));
+        // TAMBAHKAN INI: Cek apakah user yang login sudah daftar di event ini
+        $sudahDaftar = false;
+        if (\Illuminate\Support\Facades\Auth::check()) {
+            $sudahDaftar = Registration::where('event_id', $event->id)
+                            ->where('user_id', \Illuminate\Support\Facades\Auth::id())
+                            ->exists();
+        }
+
+        // Kirim variabel $sudahDaftar ke view
+        return view('pages.detail', compact('event', 'terdaftar', 'kuota', 'sisa_slot', 'persentase', 'slug', 'sudahDaftar'));
     }
 
     // 2. Fungsi untuk Halaman Konfirmasi Pendaftaran
@@ -109,12 +118,11 @@ class EventController extends Controller
         return view('pages.konfirmasi', compact('event', 'slug'));
     }
 
-    // 3. Fungsi untuk Memproses Pendaftaran (Gratis / Berbayar)
+        // 3. Fungsi untuk Memproses Pendaftaran (Gratis / Berbayar)
     public function prosesDaftar(Request $request, $slug)
     {
-        // 1. Pastikan user sudah login sebagai peserta
-        $userSession = session('user');
-        if (!$userSession || ($userSession['role'] ?? '') !== 'peserta') {
+        // 1. Pastikan user sudah login sebagai peserta menggunakan Auth
+        if (!Auth::check() || Auth::user()->role !== 'peserta') {
             return redirect()->route('login')->with('error', 'Silakan login sebagai peserta terlebih dahulu.');
         }
 
@@ -127,22 +135,11 @@ class EventController extends Controller
             abort(404);
         }
 
-        // 3. Ambil data User dari database berdasarkan email session
-        $user = \App\Models\User::where('email', $userSession['email'])->first();
-        
-        // Jika user tidak ada di tabel users, buatkan otomatis (untuk testing)
-        if (!$user) {
-            $user = \App\Models\User::create([
-                'name' => $userSession['nama'] ?? 'Peserta FOMO',
-                'email' => $userSession['email'],
-                'password' => bcrypt('password123'),
-                'role' => 'peserta',
-                'status' => 'aktif',
-            ]);
-        }
+        // 3. Ambil data User dari Auth
+        $user = Auth::user();
 
         // 4. Cek apakah sudah pernah daftar
-        $sudahDaftar = \App\Models\Registration::where('event_id', $event->id)
+        $sudahDaftar = Registration::where('event_id', $event->id)
                         ->where('user_id', $user->id)
                         ->exists();
 
@@ -156,11 +153,12 @@ class EventController extends Controller
         }
 
         // 6. Jika Gratis, simpan ke database
-        \App\Models\Registration::create([
+        Registration::create([
             'event_id' => $event->id,
             'user_id' => $user->id,
-            'ticket_code' => 'TKT-' . strtoupper(\Illuminate\Support\Str::random(6)),
+            'registration_code' => 'TKT-' . strtoupper(\Illuminate\Support\Str::slug(\Illuminate\Support\Str::random(6))),
             'status' => 'terdaftar',
+            'registered_at' => now(),
         ]);
 
         return redirect()->route('tiket.saya')->with('sukses', 'Pendaftaran gratis berhasil!');

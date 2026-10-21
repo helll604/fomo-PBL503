@@ -12,9 +12,14 @@ class Registration extends Model
     protected $fillable = [
         'event_id',
         'user_id',
-        'ticket_code',
+        'registration_code',
         'status',
+        'registered_at',
+        'expires_at',
+        'attended_at',
     ];
+
+    public $timestamps = false; 
 
     // Relasi ke Event
     public function event()

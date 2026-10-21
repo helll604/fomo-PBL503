@@ -89,11 +89,10 @@ Route::get('/detail-tiket', function () {
     return view('pages.detail-tiket');
 })->name('tiket.detail');
 
-// ==========================================
 // LOGOUT
-// ==========================================
 Route::post('/logout', function (Request $request) {
-    $request->session()->forget('user');
+    \Illuminate\Support\Facades\Auth::logout();
+    $request->session()->invalidate();
     $request->session()->regenerateToken();
     return redirect()->route('home');
 })->name('logout');

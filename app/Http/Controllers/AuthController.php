@@ -33,10 +33,10 @@ class AuthController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
+            if (Auth::attempt($credentials)) {
+                $request->session()->regenerate();
 
-            $user = Auth::user();
+                $user = Auth::user();
 
             if ($user->status !== 'aktif') {
                 Auth::logout();
@@ -45,6 +45,13 @@ class AuthController extends Controller
                     'email' => 'Akun kamu sedang diblokir.',
                 ])->onlyInput('email');
             }
+
+            $request->session()->put('user', [
+                'id' => $user->id,
+                'nama' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+            ]);
 
             return redirect()->route('home');
         }

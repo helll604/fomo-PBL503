@@ -307,12 +307,22 @@
                         </div>
                         <p class="text-xs font-medium text-[#9B2C4A]">Pendaftaran ditutup Segera</p>
                     </div>
-                    <a
-                        href="{{ $daftarUrl }}"
-                        class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#75000F] py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#5a000b]"
-                    >
-                        Daftar Sekarang <span class="text-lg">→</span>
-                    </a>
+                                        @if ($sudahDaftar)
+                        {{-- Tombol Abu-abu jika sudah terdaftar --}}
+                        <button disabled
+                                class="flex w-full items-center justify-center gap-2 rounded-xl bg-gray-300 py-3.5 text-sm font-bold text-gray-500 cursor-not-allowed">
+                            Sudah Terdaftar
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        </button>
+                    @else
+                        {{-- Tombol Merah Normal jika belum terdaftar --}}
+                        <a
+                            href="{{ $daftarUrl }}"
+                            class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#75000F] py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#5a000b]"
+                        >
+                            Daftar Sekarang <span class="text-lg">→</span>
+                        </a>
+                    @endif
 
                     <div class="text-center text-[11px] leading-relaxed text-[#9B2C4A]">
                         <p>Tiket instan akan dikirimkan ke profil FOMO dan alamat email kamu.</p>

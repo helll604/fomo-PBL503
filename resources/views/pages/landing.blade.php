@@ -1,6 +1,3 @@
-@php
-    $isPeserta = session('user.role') === 'peserta';
-@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -17,13 +14,11 @@
 
 <body class="bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
-    {{-- NAVBAR: TERPISAH BERDASARKAN STATUS LOGIN --}}
-    @if ($isPeserta)
+    @if (Auth::check())
         @include('partials.navbar-peserta')
     @else
         @include('partials.navbar-guest')
     @endif
-
 
     {{-- HERO --}}
     <section class="bg-[#75000F] pb-24 pt-14 text-white">
@@ -224,9 +219,9 @@
                         </p>
                     </div>
 
-                    <a href="{{ $isPeserta ? route('event.detail', $event->share_slug) : route('login') }}"
-                       class="shrink-0 rounded-full bg-[#75000F] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
-                        {{ $isPeserta ? 'Lihat Kegiatan' : 'Daftar' }}
+                    <a href="{{ Auth::check() ? route('event.detail', $event->share_slug) : route('login') }}"
+                    class="shrink-0 rounded-full bg-[#75000F] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
+                        {{ Auth::check() ? 'Lihat Kegiatan' : 'Daftar' }}
                     </a>
                 </div>
             </article>

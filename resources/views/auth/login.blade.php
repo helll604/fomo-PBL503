@@ -26,37 +26,12 @@
             placeholder="Masukkan password"
             icon="M16 11V7a4 4 0 00-8 0v4m-2 4h12a1 1 0 011 1v7a1 1 0 01-1 1H6a1 1 0 01-1-1v-7a1 1 0 011-1z"/>
 
-        @if ($errors->any())
-            <p class="text-sm text-red-600">{{ $errors->first() }}</p>
-        @endif
-
         <button
             type="submit"
             class="w-full rounded-xl bg-gradient-to-r from-[#8B0A1F] to-[#6B0716] py-3 text-sm font-semibold text-white shadow-lg shadow-[#8B0A1F]/30 transition hover:opacity-90">
             Masuk Akun
         </button>
     </form>
-
-    {{-- Data akun dummy untuk pengujian --}}
-    <!--<div class="mt-5 rounded-xl border border-[#FBD5DD] bg-[#FFF5F7] p-4">
-        <p class="text-sm font-bold text-[#8B0A1F]">
-            Akun Dummy untuk Pengujian
-        </p>
-
-        <div class="mt-3 space-y-3 text-xs text-[#6B0716]">
-            <div>
-                <p class="font-semibold">Peserta</p>
-                <p>Email: peserta@fomo.test</p>
-                <p>Password: peserta123</p>
-            </div>
-
-            <div class="border-t border-[#F5C6D0] pt-3">
-                <p class="font-semibold">Penyelenggara</p>
-                <p>Email: host@fomo.test</p>
-                <p>Password: host123</p>
-            </div>
-        </div>
-    </div>-->
 
     <div class="my-5 flex items-center gap-3">
         <div class="h-px flex-1 bg-[#F5C6D0]"></div>
