@@ -136,7 +136,7 @@
                              class="aspect-[16/9] w-full bg-[#FBD5DD] object-cover transition duration-300 hover:scale-105"
                              onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
                         <span class="absolute left-3 top-3 rounded-full bg-[#FFF5F5]/95 px-3 py-1.5 text-xs font-semibold text-[#75000F]">
-                            {{ $e->location_detail }}
+                            {{ $e->categories->isNotEmpty() ? $e->categories->first()->name : 'Umum' }}
                         </span>
                     </div>
                     <div class="p-5">

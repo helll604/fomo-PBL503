@@ -9,15 +9,7 @@
         Masuk untuk temukan dan ikuti event seru di sekitarmu.
     </p>
 
-    {{-- Pesan error --}}
-    @if (session('error'))
-        <div class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-600">
-            {{ session('error') }}
-        </div>
-    @endif
-
-    <form action="{{ route('login.process') }}" method="POST"
-          class="mt-6 space-y-4">
+    <form action="{{ route('login.process') }}" method="POST" class="mt-6 space-y-4">
         @csrf
 
         <x-auth-input
@@ -25,18 +17,21 @@
             name="email"
             type="email"
             placeholder="nama@email.com"
-            icon="M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-        />
+            icon="M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
 
         <x-auth-input
             label="Password"
             name="password"
             type="password"
             placeholder="Masukkan password"
-            icon="M16 11V7a4 4 0 00-8 0v4m-2 0h12a1 1 0 011 1v7a1 1 0 01-1 1H6a1 1 0 01-1-1v-7a1 1 0 011-1z"
-        />
+            icon="M16 11V7a4 4 0 00-8 0v4m-2 4h12a1 1 0 011 1v7a1 1 0 01-1 1H6a1 1 0 01-1-1v-7a1 1 0 011-1z"/>
 
-        <button type="submit"
+        @if ($errors->any())
+            <p class="text-sm text-red-600">{{ $errors->first() }}</p>
+        @endif
+
+        <button
+            type="submit"
             class="w-full rounded-xl bg-gradient-to-r from-[#8B0A1F] to-[#6B0716] py-3 text-sm font-semibold text-white shadow-lg shadow-[#8B0A1F]/30 transition hover:opacity-90">
             Masuk Akun
         </button>

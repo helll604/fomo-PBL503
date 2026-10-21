@@ -8,6 +8,26 @@ use Illuminate\Http\Request;
 
 class EventController extends Controller
 {
+    public function home()
+    {
+        $events = Event::with('categories')
+            ->where('status', 'published')
+            ->orderBy('start_at', 'asc')
+            ->limit(3)
+            ->get();
+
+        return view('pages.landing', compact('events')); 
+    }
+
+    public function show(string $slug)
+    {
+        $event = Event::with('categories')
+            ->where('share_slug', $slug)
+            ->firstOrFail();
+
+        return view('pages.detail', compact('event', 'slug'));
+    }
+
     public function index(Request $request)
     {
         $query = Event::with('categories');
@@ -36,7 +56,7 @@ class EventController extends Controller
     $query->where('ticket_type', $request->tiket);
 }
 
-        // Filter KATEGORI (bisa multiple, dipisah koma)
+        // Filter KATEGORI
       if ($request->filled('kategori')) {
     $query->whereHas('categories', function ($q) use ($request) {
         $q->where('slug', $request->kategori);
