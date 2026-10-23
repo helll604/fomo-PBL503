@@ -2,75 +2,79 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\OrganizerRegisterController;
+use App\Http\Controllers\AdminDashboardController;
 use Illuminate\Support\Str;
 
-// HALAMAN LOGIN
-Route::view('/login', 'auth.login')->name('login');
+// ==========================================
+// LANDING PAGE & JELAJAH
+// ==========================================
+Route::get('/', [EventController::class, 'home'])->name('home');
+Route::get('/jelajah', [EventController::class, 'index'])->name('jelajah');
+Route::get('/jelajah/{slug}', [EventController::class, 'show'])->name('event.detail');
 
-// PROSES LOGIN DUMMY
-Route::post('/login', function (Request $request) {
-    $akun = [
-        'peserta@fomo.test' => [
-            'password' => 'peserta123',
-            'nama' => 'Peserta Dummy',
-            'role' => 'peserta',
-        ],
-        'host@fomo.test' => [
-            'password' => 'host123',
-            'nama' => 'Host Dummy',
-            'role' => 'penyelenggara',
-        ],
-    ];
+// ==========================================
+// AUTENTIKASI (LOGIN & REGISTER)
+// ==========================================
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.process');
 
-    $email = strtolower($request->input('email', ''));
-    $password = $request->input('password', '');
+// Halaman Pilih Peran
+Route::view('/register', 'auth.role')->name('register.role');
 
-    if (
-        !isset($akun[$email]) ||
-        $akun[$email]['password'] !== $password
-    ) {
-        return back()
-            ->withInput($request->only('email'))
-            ->with('error', 'Email atau password salah.');
+// Router untuk menampilkan form pendaftaran berdasarkan peran
+Route::get('/register/form', function (Request $request) {
+    $role = $request->query('role', 'peserta');
+    
+    if ($role === 'penyelenggara') {
+        return redirect()->route('register.organizer');
     }
+    
+    return view('auth.register'); 
+})->name('register.form');
 
-    $user = $akun[$email];
+// Halaman Sukses Daftar Penyelenggara
+Route::view('/register/success', 'auth.register-success')->name('register.success');
 
-    $request->session()->regenerate();
+// Proses Daftar Peserta
+Route::post('/register/peserta', [AuthController::class, 'register'])->name('register.process');
 
-    $request->session()->put('user', [
-        'email' => $email,
-        'nama' => $user['nama'],
-        'role' => $user['role'],
-    ]);
+// Form & Proses Daftar Penyelenggara
+Route::get('/register/penyelenggara', [OrganizerRegisterController::class, 'showForm'])->name('register.organizer');
+Route::post('/register/penyelenggara', [OrganizerRegisterController::class, 'register'])->name('register.organizer.submit');
 
-    return redirect()->route('home');
-})->name('login.process');
+// Register via Google
+Route::get('/register/google', [AuthController::class, 'redirectToGoogle'])->name('register.google');
+Route::get('/register/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('register.google.callback');
 
-// HALAMAN LANDING FE
-Route::view('/', 'pages.landing')->name('home');
+// OTP
+Route::get('/register/otp', [AuthController::class, 'showOtp'])->name('register.otp');
+Route::post('/register/otp/verify', [AuthController::class, 'verifyOtp'])->name('register.otp.verify');
+Route::post('/register/otp/resend', [AuthController::class, 'resendOtp'])->name('register.otp.resend');
 
-// HALAMAN REGISTER
-Route::view('/register', 'auth.role')->name('register');
-Route::view('/register/form', 'auth.register')->name('register.form');
-Route::view('/register/otp', 'auth.otp')->name('register.otp');
+// ==========================================
+// PENDAFTARAN EVENT & TIKET
+// ==========================================
+
 
 // HALAMAN JELAJAH
 Route::get('/jelajah', [EventController::class, 'index'])
     ->name('jelajah');
 
-// DETAIL EVENT FE
-Route::get('/jelajah/{slug}', function (string $slug) {
-    return view('pages.detail', ['slug' => $slug]);
-})->name('event.detail');
+// Pendaftaran Event (Konfirmasi & Proses)
+Route::get('/event/{slug}/daftar', [EventController::class, 'konfirmasiDaftar'])->name('event.daftar');
+Route::post('/event/{slug}/daftar', [EventController::class, 'prosesDaftar'])->name('event.daftar.proses');
 
-// TIKET SAYA
+// Halaman Pembayaran (Dummy)
+Route::view('/pembayaran', 'pages.pembayaran')->name('pembayaran');
+
+// Tiket Saya
 Route::get('/tiket-saya', function () {
     if (session('user.role') !== 'peserta') {
         return redirect()->route('login');
     }
-
     return view('pages.tiket-saya');
 })->name('tiket.saya');
 
@@ -115,18 +119,14 @@ Route::get('/event/{slug}/berhasil', function (string $slug) {
     if (session('user.role') !== 'peserta') {
         return redirect()->route('login');
     }
-
     $kode = session("pendaftaran.$slug");
-
-    // Belum pernah daftar → balik ke halaman konfirmasi
-    if (! $kode) {
+    if (!$kode) {
         return redirect()->route('event.daftar', ['slug' => $slug]);
     }
-
     return view('pages.berhasil', ['slug' => $slug, 'kode' => $kode]);
 })->name('event.berhasil');
 
-//DETAIL TIKET
+// Detail Tiket
 Route::get('/detail-tiket', function () {
     if (session('user.role') !== 'peserta') {
         return redirect()->route('login');
@@ -143,3 +143,21 @@ Route::get('/event/{slug}/gagal', function (string $slug) {
 
     return view('pages.gagal', ['slug' => $slug]);
 })->name('event.gagal');
+
+// LOGOUT
+Route::post('/logout', function (Request $request) {
+    \Illuminate\Support\Facades\Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+    return redirect()->route('home');
+})->name('logout');
+
+// ==========================================
+// ADMIN
+// ==========================================
+Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+ 
+// TAMBAHKAN dua route ini tepat di bawahnya (untuk tombol Setujui & Tolak):
+Route::post('/admin/penyelenggara/{id}/setujui', [AdminDashboardController::class, 'approve'])->name('admin.organizers.approve');
+Route::post('/admin/penyelenggara/{id}/tolak',   [AdminDashboardController::class, 'reject'])->name('admin.organizers.reject');
+

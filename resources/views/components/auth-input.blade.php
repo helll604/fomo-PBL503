@@ -1,9 +1,13 @@
 @props(['label', 'name', 'type' => 'text', 'placeholder' => '', 'icon'])
 
 <div>
-    <label for="{{ $name }}" class="mb-1 block text-xs font-semibold text-[#3B0A12]">{{ $label }}</label>
+    <label for="{{ $name }}" class="mb-1 block text-xs font-semibold text-[#3B0A12]">
+        {{ $label }}
+    </label>
+
     <div class="relative">
-        <svg class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#E58BA0]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <svg class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#E58BA0]"
+             fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}"/>
         </svg>
 
@@ -36,4 +40,30 @@
             </button>
         @endif
     </div>
+
+    @error($name)
+        <p class="mt-1 text-xs leading-4 text-red-500">{{ $message }}</p>
+    @enderror
 </div>
+
+@if ($type === 'password')
+    @once
+        <script>
+            function togglePassword(id, button) {
+                const input = document.getElementById(id);
+                const isPassword = input.type === 'password';
+
+                input.type = isPassword ? 'text' : 'password';
+
+                button.setAttribute(
+                    'aria-label',
+                    isPassword ? 'Sembunyikan password' : 'Tampilkan password'
+                );
+                button.setAttribute(
+                    'title',
+                    isPassword ? 'Sembunyikan password' : 'Tampilkan password'
+                );
+            }
+        </script>
+    @endonce
+@endif

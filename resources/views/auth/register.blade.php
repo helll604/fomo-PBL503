@@ -18,11 +18,20 @@
             <h1 class="text-2xl font-extrabold text-[#75000F]">Daftar ke FOMO</h1>
             <p class="mt-1 text-sm text-[#B5546A]">Daftar untuk temukan dan ikuti event seru di sekitarmu.</p>
 
-            <form id="registerForm" class="mt-6 space-y-4">
-                <input type="hidden" name="role" value="{{ request('role', 'peserta') }}">
+        <form id="registerForm"
+            action="{{ route('register.process') }}"
+            method="POST"
+            nonvalidate
+            class="mt-6 space-y-4">
+            @csrf
+
+            <input type="hidden" name="role" value="{{ request('role', 'peserta') }}">                
 
                 <x-auth-input label="Alamat Email" name="email" type="email" placeholder="nama@email.com"
                     icon="M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+
+                <x-auth-input label="Nama Pengguna" name="name" type="text" placeholder="Masukkan nama pengguna"
+                    icon="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z"/>
 
                 <x-auth-input label="Password" name="password" type="password" placeholder="Minimal 8 karakter"
                     icon="M16 11V7a4 4 0 00-8 0v4m-2 0h12a1 1 0 011 1v7a1 1 0 01-1 1H6a1 1 0 01-1-1v-7a1 1 0 011-1z" />
@@ -40,8 +49,8 @@
                 <div class="h-px flex-1 bg-[#F5C6D0]"></div>
             </div>
 
-            <button type="button"
-                    class="flex w-full items-center justify-center gap-2 rounded-full border border-[#FBD5DD] bg-white py-3.5 text-sm font-medium text-[#3B0A12] transition hover:bg-[#FFF5F7]">
+            <a href="{{ route('register.google', ['role' => request('role', 'peserta')]) }}"
+                class="flex w-full items-center justify-center gap-2 rounded-full border border-[#FBD5DD] bg-white py-3.5 text-sm font-medium text-[#3B0A12] transition hover:bg-[#FFF5F7]">
                 <svg class="h-4 w-4" viewBox="0 0 48 48">
                     <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/>
                     <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/>
@@ -49,19 +58,9 @@
                     <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/>
                 </svg>
                 Lanjutkan dengan Google
-            </button>
+            </a>
         </div>
     </div>
 
-    <script>
-        // Sementara: pindah ke halaman OTP (nanti diganti kirim ke backend)
-        document.getElementById('registerForm').addEventListener('submit', function (e) {
-            e.preventDefault();
-            const email = this.elements['email'].value;
-            const role = this.elements['role'].value;
-            if (!email) return;
-            window.location.href = "{{ route('register.otp') }}?email=" + encodeURIComponent(email) + "&role=" + encodeURIComponent(role);
-        });
-    </script>
 </body>
 </html>
