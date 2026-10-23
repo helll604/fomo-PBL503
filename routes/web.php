@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\OrganizerRegisterController;
+use App\Http\Controllers\AdminDashboardController;
 use Illuminate\Support\Str;
 
 // ==========================================
@@ -96,3 +97,13 @@ Route::post('/logout', function (Request $request) {
     $request->session()->regenerateToken();
     return redirect()->route('home');
 })->name('logout');
+
+// ==========================================
+// ADMIN
+// ==========================================
+Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+ 
+// TAMBAHKAN dua route ini tepat di bawahnya (untuk tombol Setujui & Tolak):
+Route::post('/admin/penyelenggara/{id}/setujui', [AdminDashboardController::class, 'approve'])->name('admin.organizers.approve');
+Route::post('/admin/penyelenggara/{id}/tolak',   [AdminDashboardController::class, 'reject'])->name('admin.organizers.reject');
+ 
