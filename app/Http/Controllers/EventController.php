@@ -118,11 +118,12 @@ class EventController extends Controller
         return view('pages.konfirmasi', compact('event', 'slug'));
     }
 
-        // 3. Fungsi untuk Memproses Pendaftaran (Gratis / Berbayar)
+          // 3. Fungsi untuk Memproses Pendaftaran (Gratis / Berbayar)
     public function prosesDaftar(Request $request, $slug)
     {
-        // 1. Pastikan user sudah login sebagai peserta menggunakan Auth
-        if (!Auth::check() || Auth::user()->role !== 'peserta') {
+        // 1. Cek Login menggunakan Session (sesuai sistem login temanmu)
+        $userSession = session('user');
+        if (!$userSession || ($userSession['role'] ?? '') !== 'peserta') {
             return redirect()->route('login')->with('error', 'Silakan login sebagai peserta terlebih dahulu.');
         }
 
@@ -135,8 +136,19 @@ class EventController extends Controller
             abort(404);
         }
 
-        // 3. Ambil data User dari Auth
-        $user = Auth::user();
+        // 3. Ambil data User dari database berdasarkan email session
+        $user = \App\Models\User::where('email', $userSession['email'])->first();
+        
+        // Jika user belum ada di tabel users, buatkan otomatis
+        if (!$user) {
+            $user = \App\Models\User::create([
+                'name' => $userSession['nama'],
+                'email' => $userSession['email'],
+                'password' => bcrypt('password123'),
+                'role' => 'peserta',
+                'status' => 'aktif',
+            ]);
+        }
 
         // 4. Cek apakah sudah pernah daftar
         $sudahDaftar = Registration::where('event_id', $event->id)
@@ -152,13 +164,13 @@ class EventController extends Controller
             return redirect()->route('pembayaran')->with('info', 'Silakan selesaikan pembayaran.');
         }
 
-        // 6. Jika Gratis, simpan ke database
+               // 6. Jika Gratis, simpan ke database
         Registration::create([
             'event_id' => $event->id,
             'user_id' => $user->id,
-            'registration_code' => 'TKT-' . strtoupper(\Illuminate\Support\Str::slug(\Illuminate\Support\Str::random(6))),
+            'registration_code' => 'FOMO-' . strtoupper(\Illuminate\Support\Str::random(6)), // Sesuaikan nama kolom
             'status' => 'terdaftar',
-            'registered_at' => now(),
+            'registered_at' => now(), 
         ]);
 
         return redirect()->route('tiket.saya')->with('sukses', 'Pendaftaran gratis berhasil!');

@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\OrganizerRegisterController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\RegistrationController;
 use Illuminate\Support\Str;
 
 // ==========================================
@@ -71,12 +72,8 @@ Route::post('/event/{slug}/daftar', [EventController::class, 'prosesDaftar'])->n
 Route::view('/pembayaran', 'pages.pembayaran')->name('pembayaran');
 
 // Tiket Saya
-Route::get('/tiket-saya', function () {
-    if (session('user.role') !== 'peserta') {
-        return redirect()->route('login');
-    }
-    return view('pages.tiket-saya');
-})->name('tiket.saya');
+Route::get('/tiket-saya', [RegistrationController::class, 'index'])->name('tiket.saya');
+
 
 // LOGOUT
 Route::post('/logout', function (Request $request) {
