@@ -57,7 +57,6 @@ Route::view('/register/form', 'auth.register')->name('register.form');
 Route::view('/register/otp', 'auth.otp')->name('register.otp');
 
 // HALAMAN JELAJAH
-// Tetap menggunakan controller backend temanmu.
 Route::get('/jelajah', [EventController::class, 'index'])
     ->name('jelajah');
 
@@ -77,13 +76,13 @@ Route::get('/tiket-saya', function () {
 
 // LOGOUT
 Route::post('/logout', function (Request $request) {
-    $request->session()->forget('user');
+    $request->session()->forget(['user', 'pendaftaran']);
     $request->session()->regenerateToken();
 
     return redirect()->route('home');
 })->name('logout');
 
-// PENDAFTARAN EVENT - HALAMAN KONFIRMASI
+// HALAMAN KONFIRMASI
 Route::get('/event/{slug}/daftar', function (string $slug) {
     if (session('user.role') !== 'peserta') {
         return redirect()->route('login');
@@ -92,14 +91,18 @@ Route::get('/event/{slug}/daftar', function (string $slug) {
     return view('pages.konfirmasi', ['slug' => $slug]);
 })->name('event.daftar');
 
+
 // PROSES PENDAFTARAN EVENT
-Route::post('/event/{slug}/daftar', function (string $slug) {
+Route::post('/event/{slug}/daftar', function (Request $request, string $slug) {
     if (session('user.role') !== 'peserta') {
         return redirect()->route('login');
     }
 
-    // Sementara (dummy): buat kode registrasi, simpan di session.
-    // Penyimpanan ke database dapat ditambahkan kemudian.
+    // DUMMY: tambah ?simulasi=gagal di URL konfirmasi untuk menguji halaman gagal
+    if ($request->input('simulasi') === 'gagal') {
+        return redirect()->route('event.gagal', ['slug' => $slug]);
+    }
+
     if (! session("pendaftaran.$slug")) {
         session()->put("pendaftaran.$slug", strtoupper(Str::random(6)));
     }
@@ -125,5 +128,18 @@ Route::get('/event/{slug}/berhasil', function (string $slug) {
 
 //DETAIL TIKET
 Route::get('/detail-tiket', function () {
+    if (session('user.role') !== 'peserta') {
+        return redirect()->route('login');
+    }
+
     return view('pages.detail-tiket');
 })->name('tiket.detail');
+
+// HALAMAN PENDAFTARAN GAGAL
+Route::get('/event/{slug}/gagal', function (string $slug) {
+    if (session('user.role') !== 'peserta') {
+        return redirect()->route('login');
+    }
+
+    return view('pages.gagal', ['slug' => $slug]);
+})->name('event.gagal');

@@ -257,10 +257,10 @@
                                     </div>
 
                                     {{-- Halaman Detail Tiket belum dibuat: ganti href="#" nanti --}}
-                                    <a href="#"
-                                       class="inline-flex items-center justify-center rounded-full bg-[#75000F] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
-                                        Lihat Detail
-                                    </a>
+                                    <a href="{{ route('tiket.detail', ['kode' => $t['kode']]) }}"
+                                    class="inline-flex items-center justify-center rounded-full bg-[#75000F] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
+                                    Lihat Detail
+                                </a>
                                 </div>
                             </article>
                         @empty

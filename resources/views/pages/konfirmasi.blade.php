@@ -243,13 +243,9 @@
 
             @else
 
-                {{-- ============================================================ --}}
-                {{-- EVENT BERBAYAR (sesuai Figma G4)                             --}}
-                {{-- ============================================================ --}}
-
                 <form action="{{ route('event.daftar.proses', ['slug' => $slug]) }}" method="POST">
                     @csrf
-
+                    <input type="hidden" name="simulasi" value="{{ request('simulasi') }}"> 
                     {{-- Pilih metode pembayaran --}}
                     <div class="mt-5 flex items-center justify-between">
                         <p class="text-xs font-bold text-[#4A0510]">Pilih metode pembayaran</p>
