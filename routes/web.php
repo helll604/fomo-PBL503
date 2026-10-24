@@ -6,7 +6,11 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\OrganizerRegisterController;
 use App\Http\Controllers\AdminDashboardController;
+<<<<<<< HEAD
 use App\Http\Controllers\AdminEventController;
+=======
+use App\Http\Controllers\RegistrationController;
+>>>>>>> 2469c7e67b6db54816f5cb7d3cc7dc547ecf464f
 use Illuminate\Support\Str;
 
 // ==========================================
@@ -63,6 +67,11 @@ Route::post('/register/otp/resend', [AuthController::class, 'resendOtp'])->name(
 // PENDAFTARAN EVENT & TIKET
 // ==========================================
 
+
+// HALAMAN JELAJAH
+Route::get('/jelajah', [EventController::class, 'index'])
+    ->name('jelajah');
+
 // Pendaftaran Event (Konfirmasi & Proses)
 Route::get('/event/{slug}/daftar', [EventController::class, 'konfirmasiDaftar'])->name('event.daftar');
 Route::post('/event/{slug}/daftar', [EventController::class, 'prosesDaftar'])->name('event.daftar.proses');
@@ -71,14 +80,46 @@ Route::post('/event/{slug}/daftar', [EventController::class, 'prosesDaftar'])->n
 Route::view('/pembayaran', 'pages.pembayaran')->name('pembayaran');
 
 // Tiket Saya
-Route::get('/tiket-saya', function () {
+Route::get('/tiket-saya', [RegistrationController::class, 'index'])->name('tiket.saya');
+
+
+// LOGOUT
+Route::post('/logout', function (Request $request) {
+    $request->session()->forget(['user', 'pendaftaran']);
+    $request->session()->regenerateToken();
+
+    return redirect()->route('home');
+})->name('logout');
+
+// HALAMAN KONFIRMASI
+Route::get('/event/{slug}/daftar', function (string $slug) {
     if (session('user.role') !== 'peserta') {
         return redirect()->route('login');
     }
-    return view('pages.tiket-saya');
-})->name('tiket.saya');
 
-// Halaman Pendaftaran Berhasil
+    return view('pages.konfirmasi', ['slug' => $slug]);
+})->name('event.daftar');
+
+
+// PROSES PENDAFTARAN EVENT
+Route::post('/event/{slug}/daftar', function (Request $request, string $slug) {
+    if (session('user.role') !== 'peserta') {
+        return redirect()->route('login');
+    }
+
+    // DUMMY: tambah ?simulasi=gagal di URL konfirmasi untuk menguji halaman gagal
+    if ($request->input('simulasi') === 'gagal') {
+        return redirect()->route('event.gagal', ['slug' => $slug]);
+    }
+
+    if (! session("pendaftaran.$slug")) {
+        session()->put("pendaftaran.$slug", strtoupper(Str::random(6)));
+    }
+
+    return redirect()->route('event.berhasil', ['slug' => $slug]);
+})->name('event.daftar.proses');
+
+// HALAMAN PENDAFTARAN BERHASIL
 Route::get('/event/{slug}/berhasil', function (string $slug) {
     if (session('user.role') !== 'peserta') {
         return redirect()->route('login');
@@ -92,8 +133,21 @@ Route::get('/event/{slug}/berhasil', function (string $slug) {
 
 // Detail Tiket
 Route::get('/detail-tiket', function () {
+    if (session('user.role') !== 'peserta') {
+        return redirect()->route('login');
+    }
+
     return view('pages.detail-tiket');
 })->name('tiket.detail');
+
+// HALAMAN PENDAFTARAN GAGAL
+Route::get('/event/{slug}/gagal', function (string $slug) {
+    if (session('user.role') !== 'peserta') {
+        return redirect()->route('login');
+    }
+
+    return view('pages.gagal', ['slug' => $slug]);
+})->name('event.gagal');
 
 // LOGOUT
 Route::post('/logout', function (Request $request) {
@@ -109,6 +163,7 @@ Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name
 Route::post('/admin/penyelenggara/{id}/setujui', [AdminDashboardController::class, 'approve'])->name('admin.organizers.approve');
 Route::post('/admin/penyelenggara/{id}/tolak',   [AdminDashboardController::class, 'reject'])->name('admin.organizers.reject');
 
+<<<<<<< HEAD
 //Events admin 
 Route::get('/admin/kegiatan', [AdminEventController::class, 'index'])->name('admin.events');
 Route::get('/admin/kegiatan/ekspor', [AdminEventController::class, 'export'])->name('admin.events.export');
@@ -116,3 +171,5 @@ Route::get('/admin/kegiatan/ekspor', [AdminEventController::class, 'export'])->n
     Route::post('/admin/penyelenggara/{id}/status', [AdminEventController::class, 'updateHostStatus'])->whereNumber('id')->name('admin.hosts.status');
 
  
+=======
+>>>>>>> 2469c7e67b6db54816f5cb7d3cc7dc547ecf464f
