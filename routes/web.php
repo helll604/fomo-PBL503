@@ -79,6 +79,8 @@ Route::view('/pembayaran', 'pages.pembayaran')->name('pembayaran');
 // Tiket Saya
 Route::get('/tiket-saya', [RegistrationController::class, 'index'])->name('tiket.saya');
 
+// Halaman Detail Tiket
+Route::get('/tiket-saya/{kode}', [RegistrationController::class, 'show'])->name('tiket.detail');
 
 // LOGOUT
 Route::post('/logout', function (Request $request) {

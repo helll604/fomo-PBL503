@@ -177,10 +177,10 @@
                                         </button>
                                     </div>
 
-                                    <a href="{{ route('event.detail', \Illuminate\Support\Str::slug($tiket->event->title)) }}"
-                                       class="inline-flex items-center justify-center rounded-full bg-[#75000F] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
-                                        Lihat Detail
-                                    </a>
+                                    <a href="{{ route('tiket.detail', $tiket->registration_code) }}"
+   class="inline-flex items-center justify-center rounded-full bg-[#75000F] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
+    Lihat Detail
+</a>
                                 </div>
                             </article>
                         @empty
