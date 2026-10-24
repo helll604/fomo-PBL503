@@ -6,12 +6,17 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\OrganizerRegisterController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminEventController;
 use Illuminate\Support\Str;
 
 // ==========================================
 // LANDING PAGE & JELAJAH
 // ==========================================
-Route::get('/', [EventController::class, 'home'])->name('home');
+Route::get('/', function () {
+    if (auth()->check() && auth()->user()->role === 'admin') {
+        return redirect()->route('admin.dashboard'); }
+    return app()->call([app(EventController::class), 'home']);
+})->name('home');
 Route::get('/jelajah', [EventController::class, 'index'])->name('jelajah');
 Route::get('/jelajah/{slug}', [EventController::class, 'show'])->name('event.detail');
 
@@ -98,12 +103,16 @@ Route::post('/logout', function (Request $request) {
     return redirect()->route('home');
 })->name('logout');
 
-// ==========================================
-// ADMIN
-// ==========================================
+// Dashboard admin
 Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
- 
-// TAMBAHKAN dua route ini tepat di bawahnya (untuk tombol Setujui & Tolak):
+// untuk tombol Setujui & Tolak
 Route::post('/admin/penyelenggara/{id}/setujui', [AdminDashboardController::class, 'approve'])->name('admin.organizers.approve');
 Route::post('/admin/penyelenggara/{id}/tolak',   [AdminDashboardController::class, 'reject'])->name('admin.organizers.reject');
+
+//Events admin 
+Route::get('/admin/kegiatan', [AdminEventController::class, 'index'])->name('admin.events');
+Route::get('/admin/kegiatan/ekspor', [AdminEventController::class, 'export'])->name('admin.events.export');
+    Route::get('/admin/kegiatan/{id}', [AdminEventController::class, 'show'])->whereNumber('id')->name('admin.events.show');
+    Route::post('/admin/penyelenggara/{id}/status', [AdminEventController::class, 'updateHostStatus'])->whereNumber('id')->name('admin.hosts.status');
+
  
