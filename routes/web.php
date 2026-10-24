@@ -6,11 +6,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\OrganizerRegisterController;
 use App\Http\Controllers\AdminDashboardController;
-<<<<<<< HEAD
 use App\Http\Controllers\AdminEventController;
-=======
 use App\Http\Controllers\RegistrationController;
->>>>>>> 2469c7e67b6db54816f5cb7d3cc7dc547ecf464f
 use Illuminate\Support\Str;
 
 // ==========================================
