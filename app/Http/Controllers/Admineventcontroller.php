@@ -11,7 +11,6 @@ use Illuminate\Support\Str;
 class AdminEventController extends Controller
 {
     private const PER_PAGE    = 6;
-    private const POPULAR_MIN = 2;   // minimal kegiatan agar sebuah kategori dihitung populer
 
     public function index(Request $request)
     {
@@ -47,20 +46,9 @@ class AdminEventController extends Controller
             ];
         });
 
-        // Kartu 1: kegiatan berstatus published
-        // Kartu 2: kategori "populer" = kategori yang punya minimal POPULAR_MIN kegiatan published
-        $popular = DB::table('event_categories as ec')
-            ->join('events as e', 'e.id', '=', 'ec.event_id')
-            ->where('e.status', 'published')
-            ->groupBy('ec.category_id')
-            ->havingRaw('count(*) >= ?', [self::POPULAR_MIN])
-            ->select('ec.category_id')
-            ->get()
-            ->count();
-
         $stats = [
-            'active'  => DB::table('events')->where('status', 'published')->count(),
-            'popular' => $popular,
+            'active'    => DB::table('events')->where('status', 'published')->count(),
+            'completed' => DB::table('events')->where('status', 'selesai')->count(),
         ];
 
         return view('admin.events', compact('events', 'stats', 'q'));

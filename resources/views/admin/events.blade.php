@@ -27,10 +27,10 @@
 
       <article class="card kstat">
         <div>
-          <div class="kstat-label">Kategori Populer</div>
-          <div class="kstat-value">{{ number_format($stats['popular'], 0, ',', '.') }}</div>
+          <div class="kstat-label">Total Kegiatan Selesai</div>
+          <div class="kstat-value">{{ number_format($stats['completed'], 0, ',', '.') }}</div>
         </div>
-        <span class="kstat-icon"><svg class="ico"><use href="#i-clipboardclock"/></svg></span>
+        <span class="kstat-icon"><svg class="ico"><use href="#i-calendarcheck"/></svg></span>
       </article>
     </section>
 
