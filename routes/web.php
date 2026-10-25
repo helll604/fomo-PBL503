@@ -161,4 +161,9 @@ Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name
 // untuk tombol Setujui & Tolak
 Route::post('/admin/penyelenggara/{id}/setujui', [AdminDashboardController::class, 'approve'])->name('admin.organizers.approve');
 Route::post('/admin/penyelenggara/{id}/tolak',   [AdminDashboardController::class, 'reject'])->name('admin.organizers.reject');
+//event admin
+Route::get('/admin/kegiatan', [AdminEventController::class, 'index'])->name('admin.events');
+Route::get('/admin/kegiatan/ekspor', [AdminEventController::class, 'export'])->name('admin.events.export');
+Route::get('/admin/kegiatan/{id}', [AdminEventController::class, 'show'])->whereNumber('id')->name('admin.events.show');
+Route::post('/admin/penyelenggara/{id}/status', [AdminEventController::class, 'updateHostStatus'])->whereNumber('id')->name('admin.hosts.status');
 

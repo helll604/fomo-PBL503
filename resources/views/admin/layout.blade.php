@@ -56,6 +56,7 @@
     <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
     <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-chevleft" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
   </defs>
 </svg>
@@ -83,10 +84,7 @@
       <strong>{{ auth()->user()->name ?? 'Admin' }}</strong>
       <span>Administrator</span>
     </div>
-    <form method="POST" action="{{ route('logout') }}" class="user-logout-form">
-      @csrf
-      <button class="user-logout" type="submit" aria-label="Keluar"><svg class="ico"><use href="#i-logout"/></svg></button>
-    </form>
+    <button class="user-logout" type="button" aria-label="Keluar" data-logout-open><svg class="ico"><use href="#i-logout"/></svg></button>
   </div>
 </aside>
 
@@ -100,6 +98,49 @@
 @yield('content')
   </div>
 </div>
+
+{{-- ===== DIALOG KONFIRMASI KELUAR ===== --}}
+<dialog id="logout-dialog" class="lg-dialog" aria-labelledby="lg-title" aria-describedby="lg-desc">
+  <div class="lg-card">
+    <button type="button" class="lg-close" aria-label="Tutup" data-logout-close><svg class="ico"><use href="#i-x"/></svg></button>
+
+    <div class="lg-icon"><svg class="ico"><use href="#i-alerttri"/></svg></div>
+
+    <h2 id="lg-title">Anda yakin keluar?</h2>
+    <p id="lg-desc">Kamu akan keluar dari akun admin. Pastikan semua perubahan sudah tersimpan.</p>
+
+    <div class="lg-user">
+      <span class="av">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->name ?? 'A', 0, 1)) }}</span>
+      <span><b>{{ auth()->user()->name ?? 'Admin' }}</b><small>{{ auth()->user()->email ?? '' }}</small></span>
+    </div>
+
+    <form method="POST" action="{{ route('logout') }}" class="lg-actions">
+      @csrf
+      <button type="button" class="lg-btn lg-btn-ghost" data-logout-close>Tidak</button>
+      <button type="submit" class="lg-btn lg-btn-solid"><svg class="ico"><use href="#i-logout"/></svg>Keluar</button>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  (function () {
+    var dlg = document.getElementById('logout-dialog');
+    if (!dlg) return;
+
+    document.querySelectorAll('[data-logout-open]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+      });
+    });
+
+    function close() { if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); }
+
+    dlg.querySelectorAll('[data-logout-close]').forEach(function (btn) { btn.addEventListener('click', close); });
+
+    // klik di luar kartu (pada latar buram) menutup dialog
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+  })();
+</script>
 
 </body>
 </html>

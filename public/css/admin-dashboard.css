@@ -71,8 +71,8 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 .user-meta { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
 .user-meta strong { font-size: 12px; font-weight: 700; }
 .user-meta span   { font-size: 11px; color: rgba(255,255,255,.75); }
-.user-logout-form { margin-left: auto; display: flex; }
-.user-logout { opacity: .9; }
+.user-logout { margin-left: auto; opacity: .85; transition: opacity .15s, transform .15s; }
+.user-logout:hover { opacity: 1; transform: translateX(2px); }
 
 /* ================= MAIN ================= */
 .main { margin-left: 250px; min-height: 100vh; }
@@ -224,8 +224,8 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 .content--events .card { background: #fff; border-color: #FDE6E9; }
 
 .content--events .page-head { align-items: center; margin-bottom: 24px; }
-.content--events .page-head h1 { font-size: 34px; }
-.content--events .page-head p { max-width: none; white-space: nowrap; margin-top: 4px; font-size: 13px; color: #584140; }
+.content--events .page-head h1 { font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -.5px; color: var(--maroon); }
+.content--events .page-head p { margin-top: 6px; max-width: 520px; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
 
 .btn-export {
   display: inline-flex; align-items: center; gap: 8px;
@@ -450,4 +450,75 @@ a.pg-next:hover { background: #FFE9EB; }
   .dt-stats { grid-template-columns: repeat(2, 1fr); }
   .dt-grid { grid-template-columns: 1fr; }
   .dt-hero h1 { font-size: 28px; }
+}
+
+
+/* =====================================================
+   DIALOG KONFIRMASI KELUAR
+   ===================================================== */
+.lg-dialog {
+  border: 0; padding: 0; margin: auto; background: transparent; overflow: visible;
+  width: min(420px, calc(100% - 32px)); max-width: none; color: var(--maroon);
+}
+.lg-dialog::backdrop {
+  background: radial-gradient(circle at 50% 40%, rgba(112,2,15,.38), rgba(40,0,5,.66));
+  backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+}
+.lg-dialog[open] { animation: lg-pop .26s cubic-bezier(.2,.9,.3,1.15); }
+.lg-dialog[open]::backdrop { animation: lg-fade .2s ease; }
+@keyframes lg-pop  { from { opacity: 0; transform: translateY(12px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes lg-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.lg-card {
+  position: relative; padding: 36px 30px 26px; text-align: center;
+  background: linear-gradient(180deg, #fff 0%, #FFF6F7 100%);
+  border-radius: 28px;
+  box-shadow: 0 34px 70px -22px rgba(40,0,5,.7), inset 0 0 0 1px rgba(255,255,255,.7);
+}
+.lg-close {
+  position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; background: #FFE9EB; color: var(--maroon);
+  transition: background .15s, transform .15s;
+}
+.lg-close .ico { width: 14px; height: 14px; stroke-width: 2.2; }
+.lg-close:hover { background: var(--pink-tint); transform: rotate(90deg); }
+
+.lg-icon {
+  width: 76px; height: 76px; margin: 0 auto 20px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--maroon);
+  background: radial-gradient(circle, #FFE1E4 0%, #FFD9E0 100%);
+  box-shadow: 0 0 0 9px rgba(255,217,224,.5), 0 0 0 18px rgba(255,217,224,.24);
+}
+.lg-icon .ico { width: 32px; height: 32px; stroke-width: 1.9; }
+
+.lg-card h2 { font-size: 23px; font-weight: 800; letter-spacing: -.5px; }
+.lg-card p  { margin: 8px auto 0; max-width: 300px; font-size: 12.5px; line-height: 1.6; color: #584140; }
+
+.lg-user {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 18px;
+  padding: 6px 16px 6px 6px; border-radius: 999px; text-align: left;
+  background: #FFF0F1; border: 1px solid #FFE1E4;
+}
+.lg-user .av {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--pink), var(--maroon)); color: #fff; font-size: 12px; font-weight: 800;
+}
+.lg-user b { display: block; font-size: 11.5px; font-weight: 700; line-height: 1.25; color: #28171A; }
+.lg-user small { display: block; font-size: 10px; color: #584140; }
+
+.lg-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 26px; }
+.lg-btn {
+  height: 46px; border-radius: 999px; font-size: 13px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform .15s, box-shadow .15s, background .15s;
+}
+.lg-btn .ico { width: 16px; height: 16px; }
+.lg-btn-ghost { background: #fff; color: var(--maroon); border: 1.5px solid #F2C4CB; }
+.lg-btn-ghost:hover { background: #FFF0F1; }
+.lg-btn-solid { background: linear-gradient(135deg, var(--maroon), var(--maroon-deep)); color: #fff; box-shadow: 0 16px 28px -14px rgba(112,2,15,.9); }
+.lg-btn-solid:hover { transform: translateY(-1px); box-shadow: 0 20px 30px -14px rgba(112,2,15,.95); }
+.lg-btn:focus-visible, .lg-close:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-dialog[open], .lg-dialog[open]::backdrop { animation: none; }
 }
