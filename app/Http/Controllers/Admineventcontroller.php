@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 class AdminEventController extends Controller
 {
     private const PER_PAGE    = 6;
+    private const POPULAR_MIN = 2;   /* minimal kegiatan agar sebuah kategori dihitung populer */
 
     public function index(Request $request)
     {
@@ -18,8 +19,9 @@ class AdminEventController extends Controller
         Carbon::setLocale('id');
 
         $q = trim((string) $request->query('q', ''));
+        $status = $this->statusParam($request->query('status'));
 
-        $paginator = $this->baseQuery($q)
+        $paginator = $this->baseQuery($q, $status)
             ->orderByDesc('e.id')
             ->paginate(self::PER_PAGE)
             ->withQueryString();
@@ -42,16 +44,41 @@ class AdminEventController extends Controller
                         default         => 'Belum Terverifikasi',
                     },
                 'category' => $r->category ?? 'Tanpa Kategori',
+                'status'   => $this->statusInfo($r->status, $r->end_at)['label'],
                 'date'     => Carbon::parse($r->start_at)->translatedFormat('j M Y • H:i') . ' WIB',
             ];
         });
 
+        /* Selesai = berstatus selesai, ATAU masih published tetapi waktu berakhirnya sudah lewat */
+        $selesai = DB::table('events')
+            ->where(function ($w) {
+                $w->where('status', 'selesai')
+                  ->orWhere(function ($w2) {
+                      $w2->where('status', 'published')->where('end_at', '<', now());
+                  });
+            })
+            ->count();
+
+        /* Aktif = published dan belum berakhir */
+        $aktif = DB::table('events')
+            ->where('status', 'published')
+            ->where('end_at', '>=', now())
+            ->count();
+
         $stats = [
-            'active'    => DB::table('events')->where('status', 'published')->count(),
-            'completed' => DB::table('events')->where('status', 'selesai')->count(),
+            'active'   => $aktif,
+            'finished' => $selesai,
+            'selesai'  => $selesai,   /* alias, supaya cocok dengan nama key di Blade */
         ];
 
-        return view('admin.events', compact('events', 'stats', 'q'));
+        /* Jumlah kegiatan untuk tiap pilihan filter */
+        $counts = [
+            'semua'  => DB::table('events')->count(),
+            'aktif'  => $aktif,
+            'selesai' => $selesai,
+        ];
+
+        return view('admin.events', compact('events', 'stats', 'q', 'status', 'counts'));
     }
 
     /** Ekspor CSV (mengikuti kata kunci pencarian yang sedang aktif). */
@@ -60,13 +87,13 @@ class AdminEventController extends Controller
         $this->authorizeAdmin();
         Carbon::setLocale('id');
 
-        $rows = $this->baseQuery(trim((string) $request->query('q', '')))
+        $rows = $this->baseQuery(trim((string) $request->query('q', '')), $this->statusParam($request->query('status')))
             ->orderByDesc('e.id')
             ->get();
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // BOM supaya Excel membaca UTF-8
+            fwrite($out, "\xEF\xBB\xBF"); /* BOM supaya Excel membaca UTF-8 */
             fputcsv($out, ['ID', 'Nama Kegiatan', 'Host', 'Kategori', 'Tanggal', 'Status']);
             foreach ($rows as $r) {
                 fputcsv($out, [
@@ -75,7 +102,7 @@ class AdminEventController extends Controller
                     $r->organization_name ?: $r->host_user,
                     $r->category ?? '',
                     Carbon::parse($r->start_at)->translatedFormat('j M Y H:i') . ' WIB',
-                    $r->status,
+                    $this->statusInfo($r->status, $r->end_at)['label'],
                 ]);
             }
             fclose($out);
@@ -118,6 +145,7 @@ class AdminEventController extends Controller
 
         $quota     = (int) $e->quota;
         $remaining = (int) $e->remaining_quota;
+        $info      = $this->statusInfo($e->status, $e->end_at);
 
         $event = [
             'id'              => $e->id,
@@ -125,11 +153,8 @@ class AdminEventController extends Controller
             'title'           => $e->title,
             'description'     => $e->description,
             'image'           => $e->image ? asset('images/events/' . $e->image) : null,
-            'status_key'      => $e->status,
-            'status'          => match ($e->status) {
-                'published' => 'Dipublikasikan', 'draft' => 'Draft',
-                'selesai'   => 'Selesai',        default => 'Dibatalkan',
-            },
+            'status_key'      => $info['key'],
+            'status'          => $info['label'],
             'categories'      => $categories->all(),
             'date'            => $start->translatedFormat('l, j F Y'),
             'time'            => $start->format('H:i') . '–' . $end->format('H:i') . ' WIB',
@@ -166,7 +191,7 @@ class AdminEventController extends Controller
                 'terverifikasi' => 'ok', 'pending' => 'pending', default => 'no',
             },
             'joined'           => Carbon::parse($e->host_joined)->translatedFormat('j F Y'),
-            'status'           => $e->host_status,   // aktif | diblokir
+            'status'           => $e->host_status,   /* aktif | diblokir */
             'events'           => DB::table('events')->where('organizer_id', $e->host_id)->count(),
         ];
 
@@ -180,13 +205,13 @@ class AdminEventController extends Controller
 
         $data = $request->validate(['status' => ['required', 'in:aktif,diblokir']]);
 
-        // Hanya akun penyelenggara yang boleh diubah (admin/peserta tidak bisa)
+        /* Hanya akun penyelenggara yang boleh diubah (admin/peserta tidak bisa) */
         $host = DB::table('users')->where('id', $id)->where('role', 'penyelenggara')->first();
         abort_if(!$host, 404);
 
         DB::table('users')->where('id', $id)->update(['status' => $data['status'], 'updated_at' => now()]);
 
-        // Kalau diblokir, paksa keluar dari semua sesi yang sedang aktif
+        /* Kalau diblokir, paksa keluar dari semua sesi yang sedang aktif */
         if ($data['status'] === 'diblokir' && Schema::hasTable('sessions')) {
             DB::table('sessions')->where('user_id', $id)->delete();
         }
@@ -196,15 +221,14 @@ class AdminEventController extends Controller
             : 'Akun penyelenggara diaktifkan kembali.');
     }
 
-    /* ------------------------------------------------------------------ */
 
-    private function baseQuery(string $q)
+    private function baseQuery(string $q, string $status = 'semua')
     {
         $query = DB::table('events as e')
             ->join('users as u', 'u.id', '=', 'e.organizer_id')
             ->leftJoin('organizer_profiles as op', 'op.user_id', '=', 'e.organizer_id')
             ->selectRaw("
-                e.id, e.title, e.image, e.start_at, e.status,
+                e.id, e.title, e.image, e.start_at, e.end_at, e.status,
                 u.name as host_user, u.status as host_status, op.organization_name, op.verification_status,
                 (select c.name from event_categories ec
                    join categories c on c.id = ec.category_id
@@ -213,7 +237,7 @@ class AdminEventController extends Controller
 
         if ($q !== '') {
             $digits     = preg_replace('/\D/', '', $q);
-            $looksLikeId = preg_match('/^#?(KEG-?)?\d+$/i', $q) === 1;   // contoh: #KEG-0012
+            $looksLikeId = preg_match('/^#?(KEG-?)?\d+$/i', $q) === 1;   /* contoh: #KEG-0012 */
 
             $query->where(function ($w) use ($q, $digits, $looksLikeId) {
                 $w->where('e.title', 'like', "%{$q}%")
@@ -227,7 +251,40 @@ class AdminEventController extends Controller
             });
         }
 
+        /* Filter status: aktif = published dan belum berakhir, selesai = sudah berakhir */
+        if ($status === 'aktif') {
+            $query->where('e.status', 'published')->where('e.end_at', '>=', now());
+        } elseif ($status === 'selesai') {
+            $query->where(function ($w) {
+                $w->where('e.status', 'selesai')
+                  ->orWhere(function ($w2) {
+                      $w2->where('e.status', 'published')->where('e.end_at', '<', now());
+                  });
+            });
+        }
+
         return $query;
+    }
+
+    /* Status yang ditampilkan: Aktif / Selesai / Draft / Dibatalkan */
+    private function statusInfo(?string $status, $endAt): array
+    {
+        $finished = $status === 'selesai' || ($status === 'published' && $endAt && Carbon::parse($endAt)->lt(now()));
+
+        if ($finished) {
+            return ['key' => 'selesai', 'label' => 'Selesai'];
+        }
+
+        return match ($status) {
+            'published' => ['key' => 'aktif', 'label' => 'Aktif'],
+            'draft'     => ['key' => 'draft', 'label' => 'Draft'],
+            default     => ['key' => 'dibatalkan', 'label' => 'Dibatalkan'],
+        };
+    }
+
+    private function statusParam($value): string
+    {
+        return in_array($value, ['aktif', 'selesai'], true) ? $value : 'semua';
     }
 
     private function initials(?string $name): string

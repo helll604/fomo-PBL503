@@ -359,7 +359,7 @@ class AdminDashboardController extends Controller
         return [
             'done'     => false,
             'late'     => $remaining < 0,
-            'state'    => $state,   /* ok | warn | urgent | late */
+            'state'    => $state,  
             'label'    => $remaining < 0 ? "Terlambat {$text}" : "Sisa {$text}",
             'pct'      => max(0, min(100, (int) round((1 - $remaining / $total) * 100))),
             'deadline' => $deadline->translatedFormat('l, j F Y • H:i') . ' WIB',

@@ -17,13 +17,15 @@
     ['label' => 'Kegiatan',      'icon' => 'ticket',
      'href' => \Illuminate\Support\Facades\Route::has('admin.events') ? route('admin.events') : '#',
      'active' => request()->routeIs('admin.events*')],
-    ['label' => 'Peserta',       'icon' => 'users',    'href' => '#'],
+    ['label' => 'Peserta',       'icon' => 'users',
+     'href' => \Illuminate\Support\Facades\Route::has('admin.participants') ? route('admin.participants') : '#',
+     'active' => request()->routeIs('admin.participants*')],
     ['label' => 'Penyelenggara', 'icon' => 'badge',    'href' => '#'],
     ['label' => 'Notifikasi',    'icon' => 'bell',     'href' => '#', 'badge' => 5],
   ];
 @endphp
 
-{{-- ===== SPRITE IKON ===== --}}
+{{-- Sprite ikon --}}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
@@ -61,7 +63,7 @@
   </defs>
 </svg>
 
-{{-- ===== SIDEBAR ===== --}}
+{{-- Sidebar --}}
 <aside class="sidebar">
   <div class="brand">
     <div class="brand-logo">FOMO</div>
@@ -88,7 +90,7 @@
   </div>
 </aside>
 
-{{-- ===== MAIN ===== --}}
+{{-- Main --}}
 <div class="main">
   <div class="topbar">
     <button class="top-avatar" type="button" aria-label="Akun"><svg class="ico"><use href="#i-person"/></svg></button>
@@ -99,7 +101,7 @@
   </div>
 </div>
 
-{{-- ===== DIALOG KONFIRMASI KELUAR ===== --}}
+{{-- Dialog konfirmasi keluar --}}
 <dialog id="logout-dialog" class="lg-dialog" aria-labelledby="lg-title" aria-describedby="lg-desc">
   <div class="lg-card">
     <button type="button" class="lg-close" aria-label="Tutup" data-logout-close><svg class="ico"><use href="#i-x"/></svg></button>
@@ -137,7 +139,7 @@
 
     dlg.querySelectorAll('[data-logout-close]').forEach(function (btn) { btn.addEventListener('click', close); });
 
-    // klik di luar kartu (pada latar buram) menutup dialog
+    /* klik di luar kartu (pada latar buram) menutup dialog */
     dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
   })();
 </script>

@@ -12,10 +12,10 @@
       <p class="flash dt-flash">{{ session('status') }}</p>
     @endif
 
-    {{-- ===== HERO ===== --}}
+    {{-- Hero --}}
     <section class="dt-hero" @if ($event['image']) style="--img: url('{{ $event['image'] }}')" @endif>
       <div class="dt-hero-top">
-        <span class="dt-glass"><i class="dot dot-{{ $event['status_key'] }}"></i>{{ $event['status'] }}</span>
+        <span class="dt-glass dt-status-{{ $event['status_key'] }}"><i class="dot dot-{{ $event['status_key'] }}"></i>{{ $event['status'] }}</span>
         @foreach ($event['categories'] as $cat)
           <span class="dt-glass">{{ $cat }}</span>
         @endforeach
@@ -32,7 +32,7 @@
       </div>
     </section>
 
-    {{-- ===== STATISTIK RINGKAS ===== --}}
+    {{-- Statistik ringkas --}}
     <section class="dt-stats">
       <article class="dt-stat">
         <span class="dt-ico"><svg class="ico"><use href="#i-users"/></svg></span>
@@ -60,7 +60,7 @@
       </article>
     </section>
 
-    {{-- ===== KONTEN UTAMA ===== --}}
+    {{-- Konten utama --}}
     <section class="dt-grid">
 
       {{-- KIRI: penyelenggara --}}
@@ -108,7 +108,7 @@
         </div>
       </article>
 
-      {{-- KANAN --}}
+      {{-- Kanan --}}
       <div class="dt-col">
 
         {{-- Status akun --}}

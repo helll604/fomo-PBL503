@@ -9,7 +9,7 @@
         <h1>Manajemen Kegiatan</h1>
         <p>Pantau, moderasi, dan kelola seluruh publikasi kegiatan komunitas secara terpusat.</p>
       </div>
-      <a href="{{ route('admin.events.export', array_filter(['q' => $q])) }}" class="btn-export">
+      <a href="{{ route('admin.events.export', array_filter(['q' => $q, 'status' => $status === 'semua' ? null : $status])) }}" class="btn-export">
         <svg class="ico"><use href="#i-download"/></svg>
         Ekspor Data
       </a>
@@ -28,19 +28,29 @@
       <article class="card kstat">
         <div>
           <div class="kstat-label">Total Kegiatan Selesai</div>
-          <div class="kstat-value">{{ number_format($stats['completed'], 0, ',', '.') }}</div>
+          <div class="kstat-value">{{ number_format($stats['finished'], 0, ',', '.') }}</div>
         </div>
-        <span class="kstat-icon"><svg class="ico"><use href="#i-calendarcheck"/></svg></span>
+        <span class="kstat-icon"><svg class="ico"><use href="#i-clipboardclock"/></svg></span>
       </article>
     </section>
 
     {{-- Pencarian --}}
-    <form method="GET" action="{{ route('admin.events') }}" role="search" class="search-form">
-      <div class="search">
-        <button type="submit" class="search-btn" aria-label="Cari"><svg class="ico"><use href="#i-search"/></svg></button>
-        <input type="search" name="q" value="{{ $q }}" placeholder="Cari nama kegiatan, host, atau ID (#KEG-...)" autocomplete="off" />
+    <div class="toolbar">
+      <form method="GET" action="{{ route('admin.events') }}" role="search" class="search-form">
+        @if ($status !== 'semua')<input type="hidden" name="status" value="{{ $status }}">@endif
+        <div class="search">
+          <button type="submit" class="search-btn" aria-label="Cari"><svg class="ico"><use href="#i-search"/></svg></button>
+          <input type="search" name="q" value="{{ $q }}" placeholder="Cari nama kegiatan, host, atau ID (#KEG-...)" autocomplete="off" />
+        </div>
+      </form>
+
+      <div class="seg seg-lg" role="group" aria-label="Filter status">
+        @foreach (['semua' => 'Semua', 'aktif' => 'Aktif', 'selesai' => 'Selesai'] as $key => $label)
+          <a href="{{ route('admin.events', array_filter(['q' => $q, 'status' => $key === 'semua' ? null : $key])) }}"
+             class="{{ $status === $key ? 'is-on' : '' }}">{{ $label }}<em>{{ $counts[$key] }}</em></a>
+        @endforeach
       </div>
-    </form>
+    </div>
 
     {{-- Tabel --}}
     <section class="card table-card">

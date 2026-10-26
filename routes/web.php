@@ -7,6 +7,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\OrganizerRegisterController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdmineventController;
+use App\Http\Controllers\AdminParticipantController;
 use App\Http\Controllers\RegistrationController;
 
 // Landing Page & Jelajah
@@ -96,4 +98,9 @@ Route::middleware('auth')->group(function () {
     // BARU: detail kegiatan + blokir/aktifkan penyelenggara
     Route::get('/admin/kegiatan/{id}', [AdminEventController::class, 'show'])->whereNumber('id')->name('admin.events.show');
     Route::post('/admin/penyelenggara/{id}/status', [AdminEventController::class, 'updateHostStatus'])->whereNumber('id')->name('admin.hosts.status');
+
+    // Halaman kelola peserta //
+    Route::get('/admin/peserta', [AdminParticipantController::class, 'index'])->name('admin.participants');
+    Route::post('/admin/peserta/{id}/blokir', [AdminParticipantController::class, 'block'])->whereNumber('id')->name('admin.participants.block');
+    Route::post('/admin/peserta/{id}/buka-blokir', [AdminParticipantController::class, 'unblock'])->whereNumber('id')->name('admin.participants.unblock');
 });
