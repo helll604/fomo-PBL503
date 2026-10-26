@@ -7,16 +7,13 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\OrganizerRegisterController;
 use Illuminate\Support\Str;
 
-// ==========================================
 // LANDING PAGE & JELAJAH
-// ==========================================
 Route::get('/', [EventController::class, 'home'])->name('home');
 Route::get('/jelajah', [EventController::class, 'index'])->name('jelajah');
+
 Route::get('/jelajah/{slug}', [EventController::class, 'show'])->name('event.detail');
 
-// ==========================================
 // AUTENTIKASI (LOGIN & REGISTER)
-// ==========================================
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.process');
 
@@ -53,11 +50,7 @@ Route::get('/register/otp', [AuthController::class, 'showOtp'])->name('register.
 Route::post('/register/otp/verify', [AuthController::class, 'verifyOtp'])->name('register.otp.verify');
 Route::post('/register/otp/resend', [AuthController::class, 'resendOtp'])->name('register.otp.resend');
 
-// ==========================================
 // PENDAFTARAN EVENT & TIKET
-// ==========================================
-
-// Pendaftaran Event (Konfirmasi & Proses)
 Route::get('/event/{slug}/daftar', [EventController::class, 'konfirmasiDaftar'])->name('event.daftar');
 Route::post('/event/{slug}/daftar', [EventController::class, 'prosesDaftar'])->name('event.daftar.proses');
 

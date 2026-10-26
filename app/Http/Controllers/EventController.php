@@ -72,23 +72,17 @@ class EventController extends Controller
         return view('pages.jelajah', compact('events', 'categories', 'rekomendasi'));
     } 
 
-    // 1. Fungsi untuk halaman Detail Event (Hanya ada SATU fungsi show)
-        public function show(string $slug)
+    // 1. Fungsi untuk halaman Detail Event
+    public function show(string $slug)
     {
-        $event = Event::with('categories')->get()->first(function ($e) use ($slug) {
-            return Str::slug($e->title) === $slug;
-        });
-
-        if (!$event) {
-            abort(404, 'Event tidak ditemukan');
-        }
+        // Cari langsung ke database berdasarkan kolom 'share_slug'
+        $event = Event::with('categories')->where('share_slug', $slug)->firstOrFail();
 
         $terdaftar = Registration::where('event_id', $event->id)->count();
         $kuota = $event->quota ?? 50; 
         $sisa_slot = max(0, $kuota - $terdaftar);
         $persentase = $kuota > 0 ? round(($terdaftar / $kuota) * 100) : 0;
 
-        // TAMBAHKAN INI: Cek apakah user yang login sudah daftar di event ini
         $sudahDaftar = false;
         if (\Illuminate\Support\Facades\Auth::check()) {
             $sudahDaftar = Registration::where('event_id', $event->id)
@@ -96,7 +90,6 @@ class EventController extends Controller
                             ->exists();
         }
 
-        // Kirim variabel $sudahDaftar ke view
         return view('pages.detail', compact('event', 'terdaftar', 'kuota', 'sisa_slot', 'persentase', 'slug', 'sudahDaftar'));
     }
 
@@ -107,38 +100,24 @@ class EventController extends Controller
             return redirect()->route('login');
         }
 
-        $event = Event::with('categories')->get()->first(function ($e) use ($slug) {
-            return Str::slug($e->title) === $slug;
-        });
-
-        if (!$event) {
-            abort(404);
-        }
+        // Cari langsung ke database berdasarkan kolom 'slug'
+        $event = Event::with('categories')->where('share_slug', $slug)->firstOrFail();
 
         return view('pages.konfirmasi', compact('event', 'slug'));
     }
 
         // 3. Fungsi untuk Memproses Pendaftaran (Gratis / Berbayar)
-    public function prosesDaftar(Request $request, $slug)
+        public function prosesDaftar(Request $request, $slug)
     {
-        // 1. Pastikan user sudah login sebagai peserta menggunakan Auth
         if (!Auth::check() || Auth::user()->role !== 'peserta') {
             return redirect()->route('login')->with('error', 'Silakan login sebagai peserta terlebih dahulu.');
         }
 
-        // 2. Cari Event
-        $event = Event::get()->first(function ($e) use ($slug) {
-            return \Illuminate\Support\Str::slug($e->title) === $slug;
-        });
+        // UBAH DI SINI: Jangan pakai Str::slug manual, langsung query share_slug
+        $event = Event::where('share_slug', $slug)->firstOrFail();
 
-        if (!$event) {
-            abort(404);
-        }
-
-        // 3. Ambil data User dari Auth
         $user = Auth::user();
 
-        // 4. Cek apakah sudah pernah daftar
         $sudahDaftar = Registration::where('event_id', $event->id)
                         ->where('user_id', $user->id)
                         ->exists();
@@ -147,16 +126,14 @@ class EventController extends Controller
             return redirect()->route('event.detail', $slug)->with('error', 'Kamu sudah terdaftar di acara ini!');
         }
 
-        // 5. Jika Berbayar, arahkan ke halaman pembayaran
         if ($event->ticket_type === 'berbayar') {
             return redirect()->route('pembayaran')->with('info', 'Silakan selesaikan pembayaran.');
         }
 
-        // 6. Jika Gratis, simpan ke database
         Registration::create([
             'event_id' => $event->id,
             'user_id' => $user->id,
-            'registration_code' => 'TKT-' . strtoupper(\Illuminate\Support\Str::slug(\Illuminate\Support\Str::random(6))),
+            'registration_code' => 'TKT-' . strtoupper(\Illuminate\Support\Str::random(6)),
             'status' => 'terdaftar',
             'registered_at' => now(),
         ]);
