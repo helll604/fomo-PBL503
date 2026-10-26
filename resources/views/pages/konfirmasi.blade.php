@@ -92,6 +92,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Konfirmasi Pendaftaran - FOMO</title>
 
+    {{-- SCRIPT MIDTRANS DITARUH DI HEAD --}}
+    <script type="text/javascript"
+            src="https://app.sandbox.midtrans.com/snap/snap.js"
+            data-client-key="{{ env('MIDTRANS_CLIENT_KEY') }}"></script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -225,17 +230,18 @@
                     </div>
                 </section>
 
-                {{-- Tombol konfirmasi --}}
-                <form action="{{ route('event.daftar.proses', ['slug' => $slug]) }}" method="POST" class="mt-5">
-                    @csrf
-                    <button type="submit"
-                            class="flex w-full items-center justify-center gap-2 rounded-full bg-[#75000F] py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#75000F]/25 transition hover:bg-[#5E000C]">
-                        Konfirmasi Pendaftaran
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/>
-                        </svg>
-                    </button>
-                </form>
+                {{-- Tombol konfirmasi GRATIS --}}
+               {{-- Tombol konfirmasi --}}
+<form action="{{ route('event.daftar.proses', ['slug' => $slug]) }}" method="POST" class="mt-5">
+    @csrf
+    <button type="submit"
+            class="flex w-full items-center justify-center gap-2 rounded-full bg-[#75000F] py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#75000F]/25 transition hover:bg-[#5E000C]">
+        Konfirmasi Pendaftaran
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/>
+        </svg>
+    </button>
+</form>
 
                 <p class="mt-4 text-center text-[11px] leading-relaxed text-[#9B2C4A]">
                     E-tiket dan kode registrasi akan langsung dikirimkan ke emailmu setelah konfirmasi.
@@ -243,99 +249,99 @@
 
             @else
 
-                <form action="{{ route('event.daftar.proses', ['slug' => $slug]) }}" method="POST">
-                    @csrf
-                    <input type="hidden" name="simulasi" value="{{ request('simulasi') }}"> 
-                    {{-- Pilih metode pembayaran --}}
-                    <div class="mt-5 flex items-center justify-between">
-                        <p class="text-xs font-bold text-[#4A0510]">Pilih metode pembayaran</p>
-                        <span class="rounded-full bg-[#FFE4E6] px-2.5 py-0.5 text-[10px] font-semibold text-[#75000F]">
-                            Instan &amp; Aman
-                        </span>
-                    </div>
+                {{-- ============================================================ --}}
+                {{-- EVENT BERBAYAR (MIDTRANS)                                    --}}
+                {{-- ============================================================ --}}
 
-                    <div class="mt-3 grid grid-cols-2 gap-3">
-                        {{-- QRIS --}}
-                        <label class="relative cursor-pointer">
-                            <input type="radio" name="metode" value="qris" class="peer sr-only" checked>
-                            <span class="absolute right-2 top-2 hidden h-4 w-4 items-center justify-center rounded-full bg-[#75000F] text-white peer-checked:flex">
-                                <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                {{-- Pilih metode pembayaran --}}
+                <div class="mt-5 flex items-center justify-between">
+                    <p class="text-xs font-bold text-[#4A0510]">Pilih metode pembayaran</p>
+                    <span class="rounded-full bg-[#FFE4E6] px-2.5 py-0.5 text-[10px] font-semibold text-[#75000F]">
+                        Instan &amp; Aman
+                    </span>
+                </div>
+
+                <div class="mt-3 grid grid-cols-2 gap-3">
+                    {{-- QRIS --}}
+                    <label class="relative cursor-pointer">
+                        <input type="radio" name="metode" value="qris" class="peer sr-only" checked>
+                        <span class="absolute right-2 top-2 hidden h-4 w-4 items-center justify-center rounded-full bg-[#75000F] text-white peer-checked:flex">
+                            <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </span>
+                        <div class="flex flex-col items-center rounded-xl border-2 border-transparent bg-white px-3 py-3 text-center shadow-sm transition peer-checked:border-[#75000F] peer-checked:bg-[#FFF0F1]">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3m1 0h3m-7 4h3m1-4v4"/>
                                 </svg>
                             </span>
-                            <div class="flex flex-col items-center rounded-xl border-2 border-transparent bg-white px-3 py-3 text-center shadow-sm transition peer-checked:border-[#75000F] peer-checked:bg-[#FFF0F1]">
-                                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3m1 0h3m-7 4h3m1-4v4"/>
-                                    </svg>
-                                </span>
-                                <p class="mt-1.5 text-[11px] font-bold text-[#4A0510]">QRIS</p>
-                                <p class="text-[10px] text-[#9B2C4A]">Semua E-Wallet</p>
-                            </div>
-                        </label>
+                            <p class="mt-1.5 text-[11px] font-bold text-[#4A0510]">QRIS</p>
+                            <p class="text-[10px] text-[#9B2C4A]">Semua E-Wallet</p>
+                        </div>
+                    </label>
 
-                        {{-- Transfer --}}
-                        <label class="relative cursor-pointer">
-                            <input type="radio" name="metode" value="transfer" class="peer sr-only">
-                            <span class="absolute right-2 top-2 hidden h-4 w-4 items-center justify-center rounded-full bg-[#75000F] text-white peer-checked:flex">
-                                <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    {{-- Transfer --}}
+                    <label class="relative cursor-pointer">
+                        <input type="radio" name="metode" value="transfer" class="peer sr-only">
+                        <span class="absolute right-2 top-2 hidden h-4 w-4 items-center justify-center rounded-full bg-[#75000F] text-white peer-checked:flex">
+                            <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </span>
+                        <div class="flex flex-col items-center rounded-xl border-2 border-transparent bg-white px-3 py-3 text-center shadow-sm transition peer-checked:border-[#75000F] peer-checked:bg-[#FFF0F1]">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-6 9 6M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18"/>
                                 </svg>
                             </span>
-                            <div class="flex flex-col items-center rounded-xl border-2 border-transparent bg-white px-3 py-3 text-center shadow-sm transition peer-checked:border-[#75000F] peer-checked:bg-[#FFF0F1]">
-                                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-6 9 6M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18"/>
-                                    </svg>
-                                </span>
-                                <p class="mt-1.5 text-[11px] font-bold text-[#4A0510]">Transfer</p>
-                                <p class="text-[10px] text-[#9B2C4A]">BCA / Mandiri</p>
-                            </div>
-                        </label>
+                            <p class="mt-1.5 text-[11px] font-bold text-[#4A0510]">Transfer</p>
+                            <p class="text-[10px] text-[#9B2C4A]">BCA / Mandiri</p>
+                        </div>
+                    </label>
+                </div>
+
+                {{-- Rincian biaya --}}
+                <section class="mt-4 rounded-2xl bg-white p-4 shadow-sm">
+                    <div class="flex items-center justify-between text-[11px] text-[#4A0510]">
+                        <p>Tiket Reguler (1x)</p>
+                        <p>{{ $rp($event['harga']) }}</p>
                     </div>
+                    <div class="mt-2 flex items-center justify-between text-[11px] text-[#4A0510]">
+                        <p class="flex items-center gap-1">
+                            Biaya Layanan
+                            <svg class="h-3 w-3 text-[#9B2C4A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path stroke-linecap="round" d="M12 8h.01M11 12h1v4h1"/>
+                            </svg>
+                        </p>
+                        <p>{{ $rp($biayaLayanan) }}</p>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between border-t border-[#FCE3E8] pt-3">
+                        <p class="text-xs font-bold text-[#4A0510]">Total Pembayaran</p>
+                        <p class="text-sm font-extrabold text-[#75000F]">{{ $rp($total) }}</p>
+                    </div>
+                </section>
 
-                    {{-- Rincian biaya --}}
-                    <section class="mt-4 rounded-2xl bg-white p-4 shadow-sm">
-                        <div class="flex items-center justify-between text-[11px] text-[#4A0510]">
-                            <p>Tiket Reguler (1x)</p>
-                            <p>{{ $rp($event['harga']) }}</p>
-                        </div>
-                        <div class="mt-2 flex items-center justify-between text-[11px] text-[#4A0510]">
-                            <p class="flex items-center gap-1">
-                                Biaya Layanan
-                                <svg class="h-3 w-3 text-[#9B2C4A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <circle cx="12" cy="12" r="9"/>
-                                    <path stroke-linecap="round" d="M12 8h.01M11 12h1v4h1"/>
-                                </svg>
-                            </p>
-                            <p>{{ $rp($biayaLayanan) }}</p>
-                        </div>
-                        <div class="mt-3 flex items-center justify-between border-t border-[#FCE3E8] pt-3">
-                            <p class="text-xs font-bold text-[#4A0510]">Total Pembayaran</p>
-                            <p class="text-sm font-extrabold text-[#75000F]">{{ $rp($total) }}</p>
-                        </div>
-                    </section>
+                {{-- Data peserta --}}
+                <section class="mt-4 flex items-center gap-3 rounded-xl bg-[#FFE4E6] p-3">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#75000F] text-[10px] font-bold text-white">
+                        {{ $inisial }}
+                    </span>
+                    <div class="min-w-0">
+                        <p class="truncate text-xs font-bold text-[#4A0510]">{{ $nama }}</p>
+                        <p class="truncate text-[11px] text-[#9B2C4A]">{{ $email }}</p>
+                    </div>
+                </section>
 
-                    {{-- Data peserta --}}
-                    <section class="mt-4 flex items-center gap-3 rounded-xl bg-[#FFE4E6] p-3">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#75000F] text-[10px] font-bold text-white">
-                            {{ $inisial }}
-                        </span>
-                        <div class="min-w-0">
-                            <p class="truncate text-xs font-bold text-[#4A0510]">{{ $nama }}</p>
-                            <p class="truncate text-[11px] text-[#9B2C4A]">{{ $email }}</p>
-                        </div>
-                    </section>
-
-                    {{-- Tombol bayar --}}
-                    <button type="submit"
-                            class="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#75000F] py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#75000F]/25 transition hover:bg-[#5E000C]">
-                        Bayar Sekarang
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/>
-                        </svg>
-                    </button>
-                </form>
+                {{-- Tombol bayar MIDTRANS --}}
+                <button type="button" id="pay-button"
+                        class="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#75000F] py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#75000F]/25 transition hover:bg-[#5E000C]">
+                    Bayar Sekarang
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/>
+                    </svg>
+                </button>
 
                 <p class="mt-4 text-center text-[11px] leading-relaxed text-[#9B2C4A]">
                     Kode registrasi akan dikirim ke emailmu setelah pembayaran berhasil.
@@ -443,6 +449,24 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') tutupModal();
         });
+    </script>
+
+    {{-- SCRIPT MIDTRANS (DIPANGGIL SAAT KLIK BAYAR) --}}
+    <script type="text/javascript">
+        document.getElementById('pay-button').onclick = function () {
+            snap.pay('{{ $snapToken ?? '' }}', {
+                onSuccess: function(result){
+                    // Jika pembayaran sukses, arahkan ke halaman Tiket Saya
+                    window.location.href = "{{ route('tiket.saya') }}";
+                },
+                onPending: function(result){
+                    alert("Menunggu pembayaran kamu!"); 
+                },
+                onError: function(result){
+                    alert("Pembayaran gagal!"); 
+                }
+            });
+        };
     </script>
 </body>
 </html>
