@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -63,29 +64,30 @@ return new class extends Migration
             $table->index('organizer_id', 'idx_events_organizer');
         });
 
-        DB::statement("
-            ALTER TABLE events
-            ADD CONSTRAINT chk_events_end_after_start
-            CHECK (end_at > start_at)
-        ");
+        if (DB::connection()->getDriverName() !== 'sqlite') {
+            DB::statement("
+                ALTER TABLE events
+                ADD CONSTRAINT chk_events_end_after_start
+                CHECK (end_at > start_at)
+            ");
 
-        DB::statement("
-            ALTER TABLE events
-            ADD CONSTRAINT chk_events_remaining_quota
-            CHECK (remaining_quota <= quota)
-        ");
+            DB::statement("
+                ALTER TABLE events
+                ADD CONSTRAINT chk_events_remaining_quota
+                CHECK (remaining_quota <= quota)
+            ");
 
-        DB::statement("
-            ALTER TABLE events
-            ADD CONSTRAINT chk_events_ticket_price
-            CHECK (
-                (ticket_type = 'gratis' AND price = 0)
-                OR
-                (ticket_type = 'berbayar' AND price > 0)
-            )
-        ");
+            DB::statement("
+                ALTER TABLE events
+                ADD CONSTRAINT chk_events_ticket_price
+                CHECK (
+                    (ticket_type = 'gratis' AND price = 0)
+                    OR
+                    (ticket_type = 'berbayar' AND price > 0)
+                )
+            ");
+         }
     }
-
     public function down(): void
     {
         Schema::dropIfExists('events');

@@ -40,13 +40,14 @@ return new class extends Migration
                 ->on('payment_accounts')
                 ->restrictOnDelete();
         });
-
+    if (DB::connection()->getDriverName() !== 'sqlite') {
         DB::statement("
             ALTER TABLE payments
             ADD CONSTRAINT chk_payments_amount_positive
             CHECK (amount > 0)
         ");
     }
+}
 
     public function down(): void
     {

@@ -68,7 +68,7 @@ class EventSeeder extends Seeder
                 'categories' => ['Kreatif & Gaya Hidup'],
             ],
             [
-                'title' => 'Sesi Berbagi Desain & Kopi',
+                'title' => 'Sesi Berbagi Desain dan Kopi',
                 'description' => 'Sesi santai mengulas portofolio, bedah tipografi, dan mencicipi seduhan kopi lokal pilihan.',
                 'image' => 'sesi-desain-kopi.png',
                 'start_at' => '2025-10-11 10:00:00',
@@ -80,7 +80,7 @@ class EventSeeder extends Seeder
                 'categories' => ['Kreatif & Gaya Hidup', 'Edukasi & Soft Skills'],
             ],
             [
-                'title' => 'Festival Kuliner & Budaya Lokal',
+                'title' => 'Festival Kuliner dan Budaya Lokal',
                 'description' => 'Jelajahi sajian kuliner resep warisan nusantara disertai kekayaan seni budaya langsung.',
                 'image' => 'festival-kuliner.png',
                 'start_at' => '2025-10-12 11:00:00',
@@ -112,7 +112,7 @@ class EventSeeder extends Seeder
             $event = Event::create(array_merge($eventData, [
                 'organizer_id' => $user->id,
                 'visibility' => 'publik',
-                'share_slug' => Str::slug($eventData['title']) . '-' . uniqid(),
+                'share_slug' => Str::slug($eventData['title']) ,
                 'quota' => 100,
                 'remaining_quota' => 100,
                 'status' => 'published',

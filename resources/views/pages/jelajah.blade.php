@@ -14,7 +14,7 @@
 {{---Header:Navbar + Search + Filter}} 
 <header class="bg-[#FFF0F1]">
 
-    {{-- NAVBAR BERDASARKAN STATUS LOGIN (Dari temanmu) --}}
+    {{-- NAVBAR BERDASARKAN STATUS LOGIN --}}
     @if (session('user.role') === 'peserta')
         @include('partials.navbar-peserta')
     @else
@@ -23,7 +23,7 @@
 
     <main class="mx-auto w-full max-w-[1800px] px-6 pb-16 pt-6 md:px-[6%]">
 
-        {{-- SEARCH BAR (Server-Side Punyamu) --}}
+        {{-- SEARCH BAR --}}
         <form action="{{ route('jelajah') }}" method="GET"
               class="flex flex-col gap-3 rounded-3xl bg-white p-3 shadow-[0_10px_30px_rgba(117,0,15,0.10)] md:flex-row md:items-center md:rounded-full md:p-2.5">
 
@@ -47,19 +47,16 @@
 
             <div class="hidden h-8 w-px bg-[#F5C6D0] md:block"></div>
 
-           <label for="tanggal" class="flex flex-1 items-center gap-3 px-4 py-1 cursor-pointer">
-    {{-- Ikon Kalender (bisa diklik untuk buka kalender) --}}
-    <svg class="h-5 w-5 shrink-0 text-[#75000F] cursor-pointer" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" onclick="document.getElementById('tanggal').showPicker();">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>
-    </svg>
-    
-    <span class="block w-full">
-        <span class="block text-[9px] font-bold tracking-widest text-[#9B2C4A]">TANGGAL</span>
-        {{-- Class [&::-webkit-calendar-picker-indicator]... menyembunyikan ikon kalender bawaan browser --}}
-        <input id="tanggal" type="date" name="tanggal" value="{{ request('tanggal') }}" 
-               class="w-full bg-transparent text-sm font-medium text-[#4A0510] outline-none placeholder:text-[#D9A0AD] [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:w-full">
-    </span>
-</label>
+            <label for="tanggal" class="flex flex-1 items-center gap-3 px-4 py-1 cursor-pointer">
+                <svg class="h-5 w-5 shrink-0 text-[#75000F] cursor-pointer" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" onclick="document.getElementById('tanggal').showPicker();">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>
+                </svg>
+                <span class="block w-full">
+                    <span class="block text-[9px] font-bold tracking-widest text-[#9B2C4A]">TANGGAL</span>
+                    <input id="tanggal" type="date" name="tanggal" value="{{ request('tanggal') }}" 
+                           class="w-full bg-transparent text-sm font-medium text-[#4A0510] outline-none placeholder:text-[#D9A0AD] [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:w-full">
+                </span>
+            </label>
 
             <button type="submit" class="flex items-center justify-center gap-2 rounded-full bg-[#75000F] px-8 py-3 text-sm font-semibold text-white transition hover:bg-[#5E000C]">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path stroke-linecap="round" d="m15.5 15.5 5 5"/></svg>
@@ -67,7 +64,7 @@
             </button>
         </form>
 
-        {{-- FILTER KATEGORI (Server-Side Single-Select Punyamu) --}}
+        {{-- FILTER KATEGORI --}}
         <div class="mt-5 flex flex-wrap gap-2">
             <a href="{{ route('jelajah', request()->except(['kategori', 'tiket'])) }}"
                class="rounded-full border px-4 py-2 text-xs font-semibold transition {{ !request('tiket') && !request('kategori') ? 'border-[#75000F] bg-[#75000F] text-white' : 'border-white bg-white text-[#75000F] hover:border-[#75000F]' }}">
@@ -89,7 +86,7 @@
             @endforeach
         </div>
 
-        {{-- FILTER AKTIF (Punyamu) --}}
+        {{-- FILTER AKTIF --}}
         @php
             $filterAktif = [];
             if (request('keyword')) $filterAktif[] = ['label' => 'Kata Kunci: "' . request('keyword') . '"', 'url' => route('jelajah', request()->except('keyword'))];
@@ -130,13 +127,24 @@
         {{-- DAFTAR EVENT (Data dari Database) --}}
         <div id="daftarEvent" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($events as $e)
+                @php
+                    // Logika Kesesuaian Badge Filter
+                    $filterAktif = request('kategori');
+                    if ($filterAktif) {
+                        $kategoriTampil = $e->categories->firstWhere('slug', $filterAktif)->name ?? 'Umum';
+                    } else {
+                        $kategoriTampil = $e->categories->first()->name ?? 'Umum';
+                    }
+                @endphp
                 <article class="overflow-hidden rounded-2xl bg-white shadow-lg shadow-[#75000F]/10 transition duration-300 hover:-translate-y-1 hover:shadow-xl">
                     <div class="relative overflow-hidden">
                         <img src="{{ asset('images/events/' . $e->image) }}" alt="{{ $e->title }}"
                              class="aspect-[16/9] w-full bg-[#FBD5DD] object-cover transition duration-300 hover:scale-105"
                              onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                        
+                        {{-- Badge Kategori --}}
                         <span class="absolute left-3 top-3 rounded-full bg-[#FFF5F5]/95 px-3 py-1.5 text-xs font-semibold text-[#75000F]">
-                            {{ $e->categories->isNotEmpty() ? $e->categories->first()->name : 'Umum' }}
+                            {{ $kategoriTampil }}
                         </span>
                     </div>
                     <div class="p-5">
@@ -194,14 +202,22 @@
                 <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($rekomendasi as $r)
                         @php
-                            $kategoriUtama = $r->categories->first();
-                            $badgeKategori = $kategoriUtama ? $kategoriUtama->name : 'Lainnya';
+                            $badgeKategori = $r->categories->first()->name ?? 'Lainnya';
+                            
+                            // Logika Kesesuaian Badge untuk Rekomendasi
+                            $filterAktifR = request('kategori');
+                            if ($filterAktifR) {
+                                $kategoriTampilR = $r->categories->firstWhere('slug', $filterAktifR)->name ?? $badgeKategori;
+                            } else {
+                                $kategoriTampilR = $badgeKategori;
+                            }
+                            
                             $hadir = rand(20, 100);
                         @endphp
                         <article class="group overflow-hidden rounded-2xl bg-white shadow-lg shadow-[#75000F]/5 transition hover:shadow-xl hover:shadow-[#75000F]/10">
                             <div class="relative">
                                 <img src="{{ asset('images/events/' . $r->image) }}" alt="{{ $r->title }}" class="aspect-[16/10] w-full bg-[#FBD5DD] object-cover" onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
-                                <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold text-[#75000F] shadow-sm">{{ $badgeKategori }}</span>
+                                <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold text-[#75000F] shadow-sm">{{ $kategoriTampilR }}</span>
                                 <span class="absolute bottom-3 right-3 rounded-full bg-[#75000F] px-3 py-1.5 text-[10px] font-bold text-white shadow-sm">{{ $r->ticket_type === 'gratis' ? 'Gratis' : 'Rp ' . number_format($r->price, 0, ',', '.') }}</span>
                             </div>
                             <div class="p-4">
