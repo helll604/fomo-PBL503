@@ -65,15 +65,11 @@ class EventController extends Controller
         return view('pages.jelajah', compact('events', 'categories', 'rekomendasi'));
     } 
 
+    // 1. Fungsi untuk halaman Detail Event
     public function show(string $slug)
     {
-       $event = Event::with('categories')->get()->first(function ($e) use ($slug) {
-            return Str::slug($e->title) === $slug;
-        });
-
-        if (!$event) {
-            abort(404, 'Event tidak ditemukan');
-        } 
+        // Menggunakan share_slug (Punya Anda)
+        $event = Event::with('categories')->where('share_slug', $slug)->firstOrFail();
 
         $terdaftar = Registration::where('event_id', $event->id)->count();
         $kuota = $event->quota ?? 50; 
@@ -90,23 +86,19 @@ class EventController extends Controller
         return view('pages.detail', compact('event', 'terdaftar', 'kuota', 'sisa_slot', 'persentase', 'slug', 'sudahDaftar'));
     }
 
+    // 2. Fungsi Konfirmasi Pendaftaran
     public function konfirmasiDaftar($slug)
     {
         if (session('user.role') !== 'peserta') {
             return redirect()->route('login');
         }
 
-        $event = Event::with('categories')->get()->first(function ($e) use ($slug) {
-            return Str::slug($e->title) === $slug;
-        });
-
-       if (!$event) {
-    abort(404, 'DEBUG konfirmasiDaftar: ' . $slug . ' | ' . Event::pluck('title')->map(fn ($t) => Str::slug($t))->implode(', '));
-}
+        // Menggunakan share_slug (Punya Anda)
+        $event = Event::with('categories')->where('share_slug', $slug)->firstOrFail();
 
         $snapToken = null;
 
-        // Jika event berbayar, buat token Midtrans
+        // Jika event berbayar, buat token Midtrans (Punya Teman)
         if ($event->ticket_type === 'berbayar') {
             $userSession = session('user');
             $orderId = 'FOMO-' . strtoupper(Str::random(6));
@@ -129,7 +121,6 @@ class EventController extends Controller
                 ],
             ];
 
-            // TANPA TRY-CATCH: Biar error aslinya muncul di layar
             $snapToken = \Midtrans\Snap::getSnapToken($params);
             session()->put("midtrans_order_$slug", $orderId);
         }
@@ -137,32 +128,17 @@ class EventController extends Controller
         return view('pages.konfirmasi', compact('event', 'slug', 'snapToken'));
     }
 
+    // 3. Fungsi Memproses Pendaftaran Gratis
     public function prosesDaftar(Request $request, $slug)
     {
-        $userSession = session('user');
-        if (!$userSession || ($userSession['role'] ?? '') !== 'peserta') {
+        if (!Auth::check() || Auth::user()->role !== 'peserta') {
             return redirect()->route('login')->with('error', 'Silakan login sebagai peserta terlebih dahulu.');
         }
 
-        $event = Event::get()->first(function ($e) use ($slug) {
-            return Str::slug($e->title) === $slug;
-        });
+        // Menggunakan share_slug (Punya Anda)
+        $event = Event::where('share_slug', $slug)->firstOrFail();
 
-        if (!$event) {
-            abort(404);
-        }
-
-        $user = User::where('email', $userSession['email'])->first();
-        
-        if (!$user) {
-            $user = User::create([
-                'name' => $userSession['nama'],
-                'email' => $userSession['email'],
-                'password' => bcrypt('password123'),
-                'role' => 'peserta',
-                'status' => 'aktif',
-            ]);
-        }
+        $user = Auth::user();
 
         $sudahDaftar = Registration::where('event_id', $event->id)
                         ->where('user_id', $user->id)
@@ -172,12 +148,10 @@ class EventController extends Controller
             return redirect()->route('event.detail', $slug)->with('error', 'Kamu sudah terdaftar di acara ini!');
         }
 
-        // Jika Berbayar, arahkan ke halaman pembayaran (Midtrans)
         if ($event->ticket_type === 'berbayar') {
             return redirect()->route('pembayaran', ['slug' => $slug])->with('info', 'Silakan selesaikan pembayaran.');
         }
 
-        // Jika Gratis, simpan ke database
         Registration::create([
             'event_id' => $event->id,
             'user_id' => $user->id,
@@ -195,11 +169,8 @@ class EventController extends Controller
             return redirect()->route('login');
         }
 
-        $event = Event::get()->first(function ($e) use ($slug) {
-            return Str::slug($e->title) === $slug;
-        });
-
-        if (!$event) abort(404, 'Event tidak ditemukan');
+        // Menggunakan share_slug (Punya Anda)
+        $event = Event::where('share_slug', $slug)->firstOrFail();
 
         $userSession = session('user');
         $orderId = 'FOMO-' . strtoupper(Str::random(6));
@@ -240,11 +211,8 @@ class EventController extends Controller
         $userSession = session('user');
         if (!$userSession) return response()->json(['message' => 'Unauthorized'], 401);
 
-        $event = Event::get()->first(function ($e) use ($slug) {
-            return Str::slug($e->title) === $slug;
-        });
-
-        if (!$event) return response()->json(['message' => 'Event not found'], 404);
+        // Menggunakan share_slug (Punya Anda)
+        $event = Event::where('share_slug', $slug)->firstOrFail();
 
         $user = User::where('email', $userSession['email'])->first();
         if (!$user) {

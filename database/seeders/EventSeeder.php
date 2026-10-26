@@ -13,6 +13,8 @@ class EventSeeder extends Seeder
 {
     public function run(): void
     {
+        Event::query()->delete(); 
+
         // 1. Bikin user organizer
         $user = User::firstOrCreate(
             ['email' => 'organizer@fomo.test'],

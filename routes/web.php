@@ -74,6 +74,27 @@ Route::post('/pembayaran/selesai/{slug}', [EventController::class, 'simpanPendaf
 Route::get('/tiket-saya', [RegistrationController::class, 'index'])->name('tiket.saya');
 Route::get('/tiket-saya/{kode}', [RegistrationController::class, 'show'])->name('tiket.detail');
 
+// Notifikasi & Akun
+Route::middleware('auth')->group(function () {
+    Route::get('/notifikasi', function (Request $request) {
+        $filter = $request->query('filter', 'semua');
+        if (! in_array($filter, ['semua', 'tiket', 'pengingat'], true)) {
+            $filter = 'semua';
+        }
+        return view('pages.notifikasi', compact('filter'));
+    })->name('notifikasi');
+
+    Route::post('/notifikasi/tandai-semua', function (Request $request) {
+        session(['notifikasi_dibaca_semua' => true]);
+        return redirect()->route('notifikasi', ['filter' => $request->input('filter', 'semua')]);
+    })->name('notifikasi.tandai-semua');
+
+    Route::get('/akun', fn () => view('pages.pengaturan-akun'))->name('akun');
+    Route::post('/akun', function () {
+        return redirect()->route('akun')->with('sukses', 'Perubahan berhasil disimpan.');
+    })->name('akun.update');
+});
+
 // Logout
 Route::post('/logout', function (Request $request) {
     Auth::logout();
@@ -82,7 +103,7 @@ Route::post('/logout', function (Request $request) {
     return redirect()->route('home');
 })->name('logout');
 
-// ADMIN (Hanya satu grup middleware)
+// Admin
 Route::middleware('auth')->group(function () {
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('/admin/penyelenggara/{id}/berkas', [AdminDashboardController::class, 'review'])->whereNumber('id')->name('admin.organizers.review');
