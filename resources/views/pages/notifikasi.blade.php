@@ -1,7 +1,22 @@
 @php
     // Variabel $notifications dan $filter dikirim dari NotificationController
     $filter = request()->query('filter', 'semua');
-
+ $user = Auth::user();
+    $namaUser = $user->name ?? 'Peserta';
+    $emailUser = $user->email ?? '-';
+    
+    // Format isi pesan (gunakan \n untuk enter, dan urlencode agar aman di URL)
+    $subjek = "Pengaduan FOMO - " . $namaUser;
+    $bodyPesan = "Halo Tim Admin FOMO,\n\nSaya ingin mengajukan kendala dengan detail sebagai berikut:\n\n" .
+                 "Nama Pengguna : " . $namaUser . "\n" .
+                 "Email         : " . $emailUser . "\n" .
+                 "Kategori      : [Tulis kategori: Pembayaran / Tiket / Akun / Event]\n" .
+                 "Detail Aduan  : [Tulis detail kendala Anda di sini...]\n\n" .
+                 "Terima kasih.";
+    
+    // Encode agar bisa dipakai di URL Gmail
+    $subjekUrl = urlencode($subjek);
+    $bodyUrl = urlencode($bodyPesan);
     // Filter notifikasi
     $notifikasiTampil = $notifications;
     if ($filter !== 'semua') {
@@ -156,11 +171,15 @@
                         </span>
                         <p class="mt-3 text-[13px] font-bold text-[#75000F]">Pusat Bantuan FOMO</p>
                         <p class="mt-1 text-[11px] leading-relaxed text-[#7A3B46]">Mengalami kendala saat check-in atau tiket belum terbit di email? Tim dukungan kami siap membantu.</p>
-                        <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer"
-                           class="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2 text-[11px] font-semibold text-[#75000F] shadow-sm transition hover:bg-[#FFF0F1]">
-                            {!! $ikon('chat', 'h-3.5 w-3.5') !!}
-                            Hubungi Dukungan
-                        </a>
+                      <a
+    href="https://mail.google.com/mail/?view=cm&fs=1&to=admin@gmail.com&su={{ $subjekUrl }}&body={{ $bodyUrl }}"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2 text-[11px] font-semibold text-[#75000F] shadow-sm transition hover:bg-[#FFF0F1]"
+>
+    {!! $ikon('mail', 'h-3.5 w-3.5') !!}
+    Hubungi Dukungan
+</a>
                     </div>
                 </aside>
             </div>
