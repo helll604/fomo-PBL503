@@ -53,25 +53,23 @@
                 <span class="chip chip-sla sla-{{ $r['sla']['state'] }}"><svg class="ico"><use href="#i-clock"/></svg>{{ $r['sla']['label'] }}</span>
               </div>
               <div class="req-pj">Penanggung Jawab: {{ $r['pj'] }} • Diajukan {{ $r['time'] }}</div>
+              
+              {{-- Tombol aksi dihapus --}}
               <div class="req-bottom">
                 <span class="req-info"><svg class="ico"><use href="#i-{{ $r['icon'] }}"/></svg>{{ $r['info'] }}</span>
-                <span class="req-actions">
-                  <a href="{{ route('admin.organizers.review', $r['id']) }}" class="btn btn-ghost">Tinjau Berkas</a>
-                  @if ($r['reject'])
-                    <form method="POST" action="{{ route('admin.organizers.reject', $r['id']) }}">@csrf
-                      <button type="submit" class="btn btn-pink">Tolak</button>
-                    </form>
-                  @else
-                    <form method="POST" action="{{ route('admin.organizers.approve', $r['id']) }}">@csrf
-                      <button type="submit" class="btn btn-solid">Setujui</button>
-                    </form>
-                  @endif
-                </span>
               </div>
             </div>
           @empty
             <p class="empty">Tidak ada pengajuan yang menunggu.</p>
           @endforelse
+        </div>
+
+        {{-- TOMBOL KE HALAMAN KELOLA PENYELENGGARA --}}
+        <div style="margin-top: 16px; text-align: center;">
+          <a href="{{ route('admin.hosts') }}" class="btn-preview-all">
+            Lihat Semua Pengajuan
+            <svg class="ico"><use href="#i-chevron"/></svg>
+          </a>
         </div>
       </article>
 
