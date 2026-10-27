@@ -18,12 +18,17 @@ Route::get('/register', function () {
 
 // Landing Page & Jelajah
 Route::get('/', function () {
-    if (Auth::check() && Auth::user()->role === 'admin') {
-        return redirect()->route('admin.dashboard');
+    if (Auth::check()) {
+        $role = Auth::user()->role;
+        if ($role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
+        if (in_array($role, ['penyelenggara', 'organizer'], true)) {
+            return redirect()->route('penyelenggara.dashboard');
+        }
     }
     return app()->call([app(EventController::class), 'home']);
 })->name('home');
-
 Route::get('/jelajah', [EventController::class, 'index'])->name('jelajah');
 Route::get('/jelajah/{slug}', [EventController::class, 'show'])->name('event.detail');
 
@@ -120,4 +125,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/peserta', [AdminParticipantController::class, 'index'])->name('admin.participants');
     Route::post('/admin/peserta/{id}/blokir', [AdminParticipantController::class, 'block'])->whereNumber('id')->name('admin.participants.block');
     Route::post('/admin/peserta/{id}/buka-blokir', [AdminParticipantController::class, 'unblock'])->whereNumber('id')->name('admin.participants.unblock');
+
 });
+// DASBOR PENYELENGGARA
+Route::middleware('auth')
+    ->prefix('penyelenggara')
+    ->name('penyelenggara.')
+    ->group(function () {
+        Route::get('/dashboard', function () {
+            if (! in_array(auth()->user()->role, ['penyelenggara', 'organizer'], true)) {
+                return redirect()->route('home');
+            }
+
+            return view('penyelenggara.dashboard-penyelenggara');
+        })->name('dashboard');
+    });
