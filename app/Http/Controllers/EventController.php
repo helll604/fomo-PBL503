@@ -152,12 +152,23 @@ class EventController extends Controller
             return redirect()->route('pembayaran', ['slug' => $slug])->with('info', 'Silakan selesaikan pembayaran.');
         }
 
-        Registration::create([
+        // Simpan pendaftaran ke variabel $registration
+        $registration = Registration::create([
             'event_id' => $event->id,
             'user_id' => $user->id,
             'registration_code' => 'FOMO-' . strtoupper(Str::random(6)),
             'status' => 'terdaftar',
             'registered_at' => now(), 
+        ]);
+
+        // Buat notifikasi
+        \App\Models\Notification::create([
+            'user_id' => $user->id,
+            'registration_id' => $registration->id,
+            'type' => 'konfirmasi',
+            'channel' => 'app',
+            'status' => 'queued',
+            'sent_at' => now(),
         ]);
 
         return redirect()->route('tiket.saya')->with('sukses', 'Pendaftaran gratis berhasil!');

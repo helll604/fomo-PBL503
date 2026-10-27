@@ -47,7 +47,7 @@
 @endphp
 
 <header class="relative z-50 bg-[#FFF5F5]">
-    <nav class="mx-auto grid w-full max-w-[1800px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3 sm:px-6 md:px-[6%]">
+    <nav class="mx-auto flex w-full max-w-[1800px] items-center justify-between px-4 py-3 sm:px-6 md:px-[6%]">
 
         {{-- Logo FOMO --}}
         <a href="{{ route('home') }}" class="w-fit shrink-0">
@@ -114,7 +114,18 @@
                 </svg>
 
                 {{-- Indikator notifikasi --}}
-                <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500"></span>
+@php
+    $adaNotifBaru = false;
+    if (Auth::check()) {
+        $adaNotifBaru = \App\Models\Notification::where('user_id', Auth::id())
+            ->where('status', 'queued')
+            ->exists();
+    }
+@endphp
+
+@if ($adaNotifBaru)
+    <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500"></span>
+@endif
             </a>
 
             {{-- Profil Peserta --}}

@@ -10,6 +10,11 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminEventController;
 use App\Http\Controllers\AdminParticipantController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\NotificationController;
+
+Route::get('/register', function () {
+    return view('auth.role');
+})->name('register.role');
 
 // Landing Page & Jelajah
 Route::get('/', function () {
@@ -26,6 +31,7 @@ Route::get('/jelajah/{slug}', [EventController::class, 'show'])->name('event.det
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.process');
 
+Route::view('/register', 'auth.role')->name('register');
 Route::view('/register', 'auth.role')->name('register.role');
 
 Route::get('/register/form', function (Request $request) {
@@ -76,25 +82,19 @@ Route::get('/tiket-saya/{kode}', [RegistrationController::class, 'show'])->name(
 
 // Notifikasi & Akun
 Route::middleware('auth')->group(function () {
-    Route::get('/notifikasi', function (Request $request) {
-        $filter = $request->query('filter', 'semua');
-        if (! in_array($filter, ['semua', 'tiket', 'pengingat'], true)) {
-            $filter = 'semua';
-        }
-        return view('pages.notifikasi', compact('filter'));
-    })->name('notifikasi');
-
+    // Notifikasi
+    Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifikasi');
     Route::post('/notifikasi/tandai-semua', function (Request $request) {
-        session(['notifikasi_dibaca_semua' => true]);
         return redirect()->route('notifikasi', ['filter' => $request->input('filter', 'semua')]);
     })->name('notifikasi.tandai-semua');
 
+    // Akun
     Route::get('/akun', fn () => view('pages.pengaturan-akun'))->name('akun');
     Route::post('/akun', function () {
         return redirect()->route('akun')->with('sukses', 'Perubahan berhasil disimpan.');
     })->name('akun.update');
 });
-
+ 
 // Logout
 Route::post('/logout', function (Request $request) {
     Auth::logout();
