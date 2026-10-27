@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class AdminParticipantController extends Controller
 {
-    private const PER_PAGE = 5;
+    private const PER_PAGE = 15;
 
     private const BLOCK_REASONS = [
         'Anomali Aktivitas',

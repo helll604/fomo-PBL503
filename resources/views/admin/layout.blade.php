@@ -20,7 +20,9 @@
     ['label' => 'Peserta',       'icon' => 'users',
      'href' => \Illuminate\Support\Facades\Route::has('admin.participants') ? route('admin.participants') : '#',
      'active' => request()->routeIs('admin.participants*')],
-    ['label' => 'Penyelenggara', 'icon' => 'badge',    'href' => '#'],
+    ['label' => 'Penyelenggara', 'icon' => 'badge',
+     'href' => \Illuminate\Support\Facades\Route::has('admin.hosts') ? route('admin.hosts') : '#',
+     'active' => request()->routeIs('admin.hosts*') || request()->routeIs('admin.organizers.review')],
     ['label' => 'Notifikasi',    'icon' => 'bell',     'href' => '#', 'badge' => 5],
   ];
 @endphp
@@ -59,6 +61,8 @@
     <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-chevdown" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></symbol>
     <symbol id="i-chevleft" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
   </defs>
 </svg>

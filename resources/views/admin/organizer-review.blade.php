@@ -4,8 +4,9 @@
 @section('content_class', 'content--events')
 
 @section('content')
-    <a href="{{ route('admin.dashboard') }}" class="dt-back">
-      <svg class="ico"><use href="#i-chevleft"/></svg> Kembali ke Ringkasan
+    {{-- UBAH LINK KEMBALI KE HALAMAN PENYELENGGARA --}}
+    <a href="{{ route('admin.hosts') }}" class="dt-back">
+      <svg class="ico"><use href="#i-chevleft"/></svg> Kembali ke Penyelenggara
     </a>
 
     @if (session('status'))
