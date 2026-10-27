@@ -93,6 +93,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/akun', function () {
         return redirect()->route('akun')->with('sukses', 'Perubahan berhasil disimpan.');
     })->name('akun.update');
+    Route::get('/akun', [\App\Http\Controllers\ProfileController::class, 'index'])->name('akun');
+    Route::post('/akun', [\App\Http\Controllers\ProfileController::class, 'update'])->name('akun.update');
 });
  
 // Logout
