@@ -24,11 +24,6 @@
 
     $akunAktif = request()->routeIs('akun');
 
-    /*
-    |--------------------------------------------------------------------------
-    | DATA PROFIL
-    |--------------------------------------------------------------------------
-    */
 
     $user = Auth::user();
     $namaPengguna = $user ? trim($user->name) : 'Peserta';
@@ -125,11 +120,15 @@
                     aria-label="Menu profil"
                     aria-expanded="false"
                     aria-controls="panelProfil"
-                    class="flex items-center gap-1.5 rounded-full border border-[#FBD5DD] bg-white py-1 pl-1 pr-2 transition hover:bg-[#FFE4E6] {{ $akunAktif ? 'border-[#75000F]' : '' }}"
+                    class="flex items-center gap-1 rounded-full p-0.5"
                 >
-                    <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#75000F] text-[10px] font-bold text-white">
-                        {{ $inisial }}
-                    </span>
+                    @if($user && $user->avatar)
+                        <img src="{{ asset('storage/avatars/' . $user->avatar) }}" alt="Foto Profil" class="h-7 w-7 rounded-full object-cover">
+                    @else
+                        <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#75000F] text-[10px] font-bold text-white">
+                            {{ $inisial }}
+                        </span>
+                    @endif
 
                     <svg
                         class="h-3.5 w-3.5 text-[#75000F]"

@@ -91,10 +91,8 @@ Route::middleware('auth')->group(function () {
         return redirect()->route('notifikasi', ['filter' => $request->input('filter', 'semua')]);
     })->name('notifikasi.tandai-semua');
 
-    Route::get('/akun', fn () => view('pages.pengaturan-akun'))->name('akun');
-    Route::post('/akun', function () {
-        return redirect()->route('akun')->with('sukses', 'Perubahan berhasil disimpan.');
-    })->name('akun.update');
+    Route::get('/akun', [\App\Http\Controllers\ProfileController::class, 'index'])->name('akun');
+    Route::post('/akun', [\App\Http\Controllers\ProfileController::class, 'update'])->name('akun.update');
 });
 
 // LOGOUT (pakai Auth)
