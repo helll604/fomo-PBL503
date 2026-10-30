@@ -4,9 +4,8 @@
 @section('content_class', 'content--events')
 
 @section('content')
-    {{-- UBAH LINK KEMBALI KE HALAMAN PENYELENGGARA --}}
-    <a href="{{ route('admin.hosts') }}" class="dt-back">
-      <svg class="ico"><use href="#i-chevleft"/></svg> Kembali ke Penyelenggara
+    <a href="{{ $backUrl }}" class="dt-back">
+      <svg class="ico"><use href="#i-chevleft"/></svg> {{ $backLabel }}
     </a>
 
     @if (session('status'))
@@ -16,7 +15,7 @@
       <p class="flash flash-error dt-flash">{{ session('error') }}</p>
     @endif
 
-    {{-- ===== HERO ===== --}}
+    {{-- Hero --}}
     <section class="rv-hero">
       <div class="rv-id">
         <span class="rv-avatar">{{ $profile['initials'] }}</span>
@@ -40,7 +39,7 @@
 
     <section class="rv-grid">
 
-      {{-- ===== KIRI: pemeriksaan berkas ===== --}}
+      {{-- KIRI: pemeriksaan berkas --}}
       <article class="dt-card">
         <header class="dt-card-head">
           <span class="dt-ico"><svg class="ico"><use href="#i-clipboard"/></svg></span>
@@ -67,7 +66,7 @@
         @endforeach
       </article>
 
-      {{-- ===== KANAN ===== --}}
+      {{-- Kanan --}}
       <div class="dt-col rv-side">
 
         {{-- Keputusan --}}

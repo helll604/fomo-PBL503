@@ -10,6 +10,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminEventController;
 use App\Http\Controllers\AdminParticipantController;
 use App\Http\Controllers\AdminHostController; 
+use App\Http\Controllers\AdminNotificationController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\NotificationController;
 
@@ -132,7 +133,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/penyelenggara/{id}/blokir', [AdminHostController::class, 'block'])->whereNumber('id')->name('admin.hosts.block');
     Route::post('/admin/penyelenggara/{id}/buka-blokir', [AdminHostController::class, 'unblock'])->whereNumber('id')->name('admin.hosts.unblock');
 
+    /* Notifikasi admin */
+    Route::get('/admin/notifikasi', [AdminNotificationController::class, 'index'])->name('admin.notifications');
+    Route::get('/admin/notifikasi/{id}/buka', [AdminNotificationController::class, 'open'])->whereNumber('id')->name('admin.notifications.open');
+    Route::post('/admin/notifikasi/baca-semua', [AdminNotificationController::class, 'readAll'])->name('admin.notifications.readall');
+
 });
+
 // DASBOR PENYELENGGARA
 Route::middleware('auth')
     ->prefix('penyelenggara')
@@ -145,4 +152,4 @@ Route::middleware('auth')
 
             return view('penyelenggara.dashboard-penyelenggara');
         })->name('dashboard');
-    });
+});

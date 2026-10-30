@@ -39,7 +39,7 @@
             <div class="pt-prof">
               <span class="pt-av">{{ $p['initials'] }}</span>
               <button type="button" class="pt-name" data-pt-toggle aria-expanded="false" aria-controls="pt-drop-{{ $p['id'] }}">
-                <strong class="pt-name-text">{{ $p['name'] }}</strong>
+                <strong>{{ $p['name'] }}</strong>
                 <svg class="ico pt-caret"><use href="#i-chevron"/></svg>
               </button>
             </div>
@@ -82,8 +82,8 @@
                 <div class="pt-drop-body">
 
                   @if ($d['blocked'])
-                    <div class="rv-verdict rv-verdict-bad pt-alert">
-                      <span class="rv-verdict-ico"><svg class="ico"><use href="#i-ban"/></svg></span>
+                    <div class="pd-alert">
+                      <span class="pd-alert-ico"><svg class="ico"><use href="#i-ban"/></svg></span>
                       <div>
                         <strong>{{ $d['reason'] ?: 'Akun diblokir' }}</strong>
                         <p>{{ $d['note'] ?: 'Tidak ada alasan tertulis yang tersimpan.' }}@if ($d['blocked_at']) Diblokir pada {{ $d['blocked_at'] }}.@endif</p>
@@ -91,64 +91,47 @@
                     </div>
                   @endif
 
-                  <div class="pt-d-grid">
-                    <div>
-                      <h3 class="rv-sec">Informasi Akun</h3>
-                      {{-- DESAIN PANEL INFORMASI AKUN --}}
-                      <div class="info-panel">
-                        <div class="info-item">
-                          <div class="info-label"><svg class="ico"><use href="#i-pin"/></svg> Domisili</div>
-                          <div class="info-value {{ $d['city'] === 'Belum diisi' || empty($d['city']) ? 'is-empty' : '' }}">{{ $d['city'] }}</div>
-                        </div>
-                        <div class="info-item">
-                          <div class="info-label"><svg class="ico"><use href="#i-phone"/></svg> Telepon</div>
-                          <div class="info-value {{ $d['phone'] === 'Belum diisi' || empty($d['phone']) ? 'is-empty' : '' }}">{{ $d['phone'] }}</div>
-                        </div>
-                        <div class="info-item">
-                          <div class="info-label"><svg class="ico"><use href="#i-calendar"/></svg> Bergabung</div>
-                          <div class="info-value">{{ $d['joined'] }}</div>
-                        </div>
-                        <div class="info-item">
-                          <div class="info-label"><svg class="ico"><use href="#i-clock"/></svg> Terakhir aktif</div>
-                          <div class="info-value">{{ $d['last_active'] }}</div>
-                        </div>
-                        <div class="info-item">
-                          <div class="info-label"><svg class="ico"><use href="#i-shield"/></svg> Metode masuk</div>
-                          <div class="info-value">{{ $d['login'] }}</div>
-                        </div>
-                      </div>
-                    </div>
+                  <div class="pd-grid">
+                    <section>
+                      <h3 class="pd-sec">Informasi Akun</h3>
+                      <ul class="pd-list">
+                        <li><span class="pd-ico"><svg class="ico"><use href="#i-pin"/></svg></span><div><small>Domisili</small><b>{{ $d['city'] }}</b></div></li>
+                        <li><span class="pd-ico"><svg class="ico"><use href="#i-phone"/></svg></span><div><small>Telepon</small><b>{{ $d['phone'] }}</b></div></li>
+                        <li><span class="pd-ico"><svg class="ico"><use href="#i-calendar"/></svg></span><div><small>Bergabung</small><b>{{ $d['joined'] }}</b></div></li>
+                        <li><span class="pd-ico"><svg class="ico"><use href="#i-clock"/></svg></span><div><small>Terakhir aktif</small><b>{{ $d['last_active'] }}</b></div></li>
+                        <li><span class="pd-ico"><svg class="ico"><use href="#i-shield"/></svg></span><div><small>Metode masuk</small><b>{{ $d['login'] }}</b></div></li>
+                      </ul>
+                    </section>
 
-                    <div>
-                      <h3 class="rv-sec">Ringkasan Partisipasi</h3>
-                      {{-- 3 KOLOM TANPA "DIBATALKAN" --}}
-                      <div class="pt-mini-3">
+                    <section>
+                      <h3 class="pd-sec">Ringkasan Partisipasi</h3>
+                      <div class="pd-mini">
                         <div><strong>{{ $d['events'] }}</strong><small>Event diikuti</small></div>
                         <div><strong>{{ $d['tickets'] }}</strong><small>Tiket aktif</small></div>
                         <div><strong>{{ $d['attended'] }}</strong><small>Hadir</small></div>
+                        <div><strong>{{ $d['cancelled'] }}</strong><small>Dibatalkan</small></div>
                       </div>
-                      
-                      <div class="pt-spent"><small>Total transaksi berhasil</small><strong>{{ $d['spent'] }}</strong></div>
+                      <div class="pd-spent"><small>Total transaksi berhasil</small><strong>{{ $d['spent'] }}</strong></div>
 
                       @if (count($d['interests']))
-                        <h3 class="rv-sec">Minat Kategori</h3>
-                        <div class="dt-cats">
+                        <h3 class="pd-sec pd-sec-gap">Minat Kategori</h3>
+                        <div class="pd-chips">
                           @foreach ($d['interests'] as $it)<span>{{ $it }}</span>@endforeach
                         </div>
                       @endif
-                    </div>
+                    </section>
 
-                    <div>
-                      <h3 class="rv-sec">Riwayat Pendaftaran</h3>
+                    <section>
+                      <h3 class="pd-sec">Riwayat Pendaftaran</h3>
                       @forelse ($d['history'] as $h)
-                        <div class="rv-ev">
+                        <div class="pd-hist">
                           <div><strong>{{ $h['title'] }}</strong><small>{{ $h['code'] }} · {{ $h['date'] }}</small></div>
-                          <span class="dt-tag pt-tag-{{ $h['key'] }}">{{ $h['status'] }}</span>
+                          <span class="pd-tag pd-tag-{{ $h['key'] }}">{{ $h['status'] }}</span>
                         </div>
                       @empty
-                        <p class="rv-empty">Belum pernah mendaftar ke kegiatan apa pun.</p>
+                        <p class="pd-empty">Belum pernah mendaftar ke kegiatan apa pun.</p>
                       @endforelse
-                    </div>
+                    </section>
                   </div>
                 </div>
               </div>
@@ -261,9 +244,11 @@
         function close() { if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); }
         dlg.querySelectorAll('[data-block-close]').forEach(function (b) { b.addEventListener('click', close); });
 
+        /* Klik di area buram menutup dialog */
         dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
       })();
 
+      /* Dropdown detail peserta: hanya satu baris yang terbuka dalam satu waktu */
       (function () {
         function setOpen(item, open) {
           item.classList.toggle('is-open', open);

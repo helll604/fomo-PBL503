@@ -84,7 +84,7 @@
               <p class="hp-wait"><i></i>Menunggu Review Admin</p>
               <p class="hp-date">Didaftarkan: {{ $h['submitted'] }}</p>
             </div>
-            <a href="{{ route('admin.organizers.review', $h['id']) }}" class="hp-outline">Lihat Detail</a>
+            <a href="{{ route('admin.organizers.review', ['id' => $h['id'], 'back' => request()->getRequestUri()]) }}" class="hp-outline">Lihat Detail</a>
           </header>
 
           <div class="hp-panel">
@@ -192,21 +192,18 @@
           </form>
         </header>
 
-        {{-- TIMPA BAGIAN TABEL PAKAI INLINE CSS INI BIAR 100% LURUS --}}
-        <div class="hp-table" style="margin-top: 18px; border-radius: 14px; overflow: hidden;">
-          
-          <div class="hp-thead" style="display: grid; grid-template-columns: 27% 17% 15% 17% 24%; align-items: center; min-height: 46px; padding: 0 16px; background: #FFE9EB; font-size: 9.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #A03A5B;">
+        <div class="hp-table">
+          <div class="hp-thead">
             <span>Nama Komunitas &amp; Kategori</span>
             <span>Penanggung Jawab</span>
             <span>Rekening Escrow</span>
             <span>Status Akun</span>
-            <span style="text-align: right; padding-right: 20px;">Tindakan Moderasi</span>
+            <span>Tindakan Moderasi</span>
           </div>
 
           @forelse ($hosts as $h)
-            <div class="hp-row {{ $h['state'] === 'diblokir' ? 'is-blocked' : '' }}" style="display: grid; grid-template-columns: 27% 17% 15% 17% 24%; align-items: center; min-height: 84px; padding: 12px 16px; border-bottom: 1px solid #FFE1E4; background: {{ $h['state'] === 'diblokir' ? '#FFECEC' : 'transparent' }};">
-              
-              <div class="hp-name" style="display: flex; align-items: center; gap: 12px; min-width: 0; padding-right: 12px;">
+            <div class="hp-row {{ $h['state'] === 'diblokir' ? 'is-blocked' : '' }}">
+              <div class="hp-name">
                 <span class="hp-av {{ $h['state'] === 'menunggu' ? 'is-solid' : '' }}">{{ $h['initials'] }}</span>
                 <div>
                   <strong>{{ $h['org'] }}</strong>
@@ -244,29 +241,31 @@
                 @endswitch
               </div>
 
-              {{-- TOMBOL DIPAKSA RATA KANAN PAKAI INLINE CSS --}}
-              <div class="hp-acts" style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-right: 20px;">
+              <div class="hp-acts">
                 @if ($h['state'] === 'menunggu')
-                  <a href="{{ route('admin.organizers.review', $h['id']) }}" class="hp-btn hp-btn-solid" style="display: inline-flex; margin: 0;">Tinjau Berkas</a>
-                  <form method="POST" action="{{ route('admin.organizers.reject', $h['id']) }}" onsubmit="return confirm('Tolak pengajuan {{ addslashes($h['org']) }}?')" style="display: inline-flex; margin: 0;">
+                  <a href="{{ route('admin.organizers.review', ['id' => $h['id'], 'back' => request()->getRequestUri()]) }}" class="hp-btn hp-btn-solid">Tinjau Berkas</a>
+                  <form method="POST" action="{{ route('admin.organizers.reject', $h['id']) }}"
+                        onsubmit="return confirm('Tolak pengajuan {{ addslashes($h['org']) }}?')">
                     @csrf
-                    <button type="submit" class="hp-btn hp-btn-soft" style="display: inline-flex; margin: 0;">Tolak</button>
+                    <button type="submit" class="hp-btn hp-btn-soft">Tolak</button>
                   </form>
 
                 @elseif ($h['state'] === 'disetujui')
-                  <a href="{{ route('admin.organizers.review', $h['id']) }}" class="hp-btn hp-btn-plain" style="display: inline-flex; margin: 0;">Detail Host</a>
-                  <button type="button" class="hp-btn hp-btn-soft" data-block-open data-id="{{ $h['id'] }}" data-name="{{ $h['org'] }}" style="display: inline-flex; margin: 0;">Blokir Akun</button>
+                  <a href="{{ route('admin.organizers.review', ['id' => $h['id'], 'back' => request()->getRequestUri()]) }}" class="hp-btn hp-btn-plain">Detail Host</a>
+                  <button type="button" class="hp-btn hp-btn-soft" data-block-open data-id="{{ $h['id'] }}" data-name="{{ $h['org'] }}">Blokir Akun</button>
 
                 @elseif ($h['state'] === 'ditolak')
-                  <a href="{{ route('admin.organizers.review', $h['id']) }}" class="hp-btn hp-btn-plain" style="display: inline-flex; margin: 0;">Detail Host</a>
-                  <a href="{{ route('admin.organizers.review', $h['id']) }}" class="hp-btn hp-btn-soft" style="display: inline-flex; margin: 0;">Tinjau Ulang</a>
+                  <a href="{{ route('admin.organizers.review', ['id' => $h['id'], 'back' => request()->getRequestUri()]) }}" class="hp-btn hp-btn-plain">Detail Host</a>
+                  <a href="{{ route('admin.organizers.review', ['id' => $h['id'], 'back' => request()->getRequestUri()]) }}" class="hp-btn hp-btn-soft">Tinjau Ulang</a>
 
                 @else
-                  <form method="POST" action="{{ route('admin.hosts.unblock', $h['id']) }}" onsubmit="return confirm('Buka blokir akun {{ addslashes($h['org']) }}?')" style="display: inline-flex; margin: 0;">
+                  <form method="POST" action="{{ route('admin.hosts.unblock', $h['id']) }}"
+                        onsubmit="return confirm('Buka blokir akun {{ addslashes($h['org']) }}?')">
                     @csrf
-                    <button type="submit" class="hp-btn hp-btn-plain" style="display: inline-flex; margin: 0;">Buka Blokir</button>
+                    <button type="submit" class="hp-btn hp-btn-plain">Buka Blokir</button>
                   </form>
-                  <button type="button" class="hp-btn hp-btn-soft" data-note-open data-name="{{ $h['org'] }}" data-reason="{{ $h['reason'] }}" data-note="{{ $h['note'] }}" data-date="{{ $h['blocked_at'] }}" style="display: inline-flex; margin: 0;">Lihat Catatan</button>
+                  <button type="button" class="hp-btn hp-btn-soft" data-note-open
+                          data-name="{{ $h['org'] }}" data-reason="{{ $h['reason'] }}" data-note="{{ $h['note'] }}" data-date="{{ $h['blocked_at'] }}">Lihat Catatan</button>
                 @endif
               </div>
             </div>
@@ -342,6 +341,7 @@
         function openDlg(d)  { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
         function closeDlg(d) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
 
+        /* Dialog blokir */
         var blk = document.getElementById('block-dialog');
         var form = document.getElementById('bk-form');
         var base = "{{ route('admin.hosts.block', ['id' => '__ID__']) }}";
@@ -357,6 +357,7 @@
         blk.querySelectorAll('[data-block-close]').forEach(function (b) { b.addEventListener('click', function () { closeDlg(blk); }); });
         blk.addEventListener('click', function (e) { if (e.target === blk) closeDlg(blk); });
 
+        /* Dialog catatan */
         var note = document.getElementById('note-dialog');
         document.querySelectorAll('[data-note-open]').forEach(function (btn) {
           btn.addEventListener('click', function () {

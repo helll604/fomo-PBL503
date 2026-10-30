@@ -11,20 +11,54 @@
 </head>
 <body>
 
+
 @php
-  $nav = [
-    ['label' => 'Ringkasan',     'icon' => 'grid',     'href' => route('admin.dashboard'), 'active' => request()->routeIs('admin.dashboard')],
-    ['label' => 'Kegiatan',      'icon' => 'ticket',
-     'href' => \Illuminate\Support\Facades\Route::has('admin.events') ? route('admin.events') : '#',
-     'active' => request()->routeIs('admin.events*')],
-    ['label' => 'Peserta',       'icon' => 'users',
-     'href' => \Illuminate\Support\Facades\Route::has('admin.participants') ? route('admin.participants') : '#',
-     'active' => request()->routeIs('admin.participants*')],
-    ['label' => 'Penyelenggara', 'icon' => 'badge',
-     'href' => \Illuminate\Support\Facades\Route::has('admin.hosts') ? route('admin.hosts') : '#',
-     'active' => request()->routeIs('admin.hosts*') || request()->routeIs('admin.organizers.review')],
-    ['label' => 'Notifikasi',    'icon' => 'bell',     'href' => '#', 'badge' => 5],
-  ];
+    $backUrl = (string) request()->query('back', '');
+    $backPath = (string) (parse_url($backUrl, PHP_URL_PATH) ?? '');
+
+    $fromNotifications = str_starts_with($backPath, '/admin/notifikasi');
+
+    $isOrganizerReview = request()->routeIs('admin.organizers.review');
+
+    $nav = [
+        [
+            'label' => 'Ringkasan',
+            'icon' => 'grid',
+            'href' => route('admin.dashboard'),
+            'active' => request()->routeIs('admin.dashboard'),
+        ],
+        [
+            'label' => 'Kegiatan',
+            'icon' => 'ticket',
+            'href' => \Illuminate\Support\Facades\Route::has('admin.events')
+                ? route('admin.events') : '#',
+            'active' => request()->routeIs('admin.events*'),
+        ],
+        [
+            'label' => 'Peserta',
+            'icon' => 'users',
+            'href' => \Illuminate\Support\Facades\Route::has('admin.participants')
+                ? route('admin.participants') : '#',
+            'active' => request()->routeIs('admin.participants*'),
+        ],
+        [
+            'label' => 'Penyelenggara',
+            'icon' => 'badge',
+            'href' => \Illuminate\Support\Facades\Route::has('admin.hosts')
+                ? route('admin.hosts') : '#',
+            'active' => request()->routeIs('admin.hosts*')
+                || ($isOrganizerReview && !$fromNotifications),
+        ],
+        [
+            'label' => 'Notifikasi',
+            'icon' => 'bell',
+            'href' => \Illuminate\Support\Facades\Route::has('admin.notifications')
+                ? route('admin.notifications') : '#',
+            'active' => request()->routeIs('admin.notifications*')
+                || ($isOrganizerReview && $fromNotifications),
+            'badge' => \App\Support\AdminNotifications::unreadCount(),
+        ],
+    ];
 @endphp
 
 {{-- Sprite ikon --}}
@@ -79,7 +113,7 @@
       <a href="{{ $item['href'] }}" class="nav-item {{ !empty($item['active']) ? 'is-active' : '' }}">
         <svg class="ico"><use href="#i-{{ $item['icon'] }}"/></svg>
         <span>{{ $item['label'] }}</span>
-        @isset($item['badge'])<span class="nav-badge">{{ $item['badge'] }}</span>@endisset
+        @if (!empty($item['badge']))<span class="nav-badge">{{ $item['badge'] }}</span>@endif
       </a>
     @endforeach
   </nav>
