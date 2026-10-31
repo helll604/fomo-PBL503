@@ -13,6 +13,7 @@ use App\Http\Controllers\AdminHostController;
 use App\Http\Controllers\AdminNotificationController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProfileController;
 
 Route::get('/register', function () {
     return view('auth.role');
@@ -140,16 +141,230 @@ Route::middleware('auth')->group(function () {
 
 });
 
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
 // DASBOR PENYELENGGARA
 Route::middleware('auth')
     ->prefix('penyelenggara')
     ->name('penyelenggara.')
     ->group(function () {
-        Route::get('/dashboard', function () {
-            if (! in_array(auth()->user()->role, ['penyelenggara', 'organizer'], true)) {
-                return redirect()->route('home');
-            }
+
+        $hanyaHost = function () {
+            return auth()->check()
+                && in_array(auth()->user()->role, ['penyelenggara', 'organizer'], true);
+        };
+
+        // Dashboard
+        Route::get('/dashboard', function () use ($hanyaHost) {
+            abort_unless($hanyaHost(), 403);
 
             return view('penyelenggara.dashboard-penyelenggara');
         })->name('dashboard');
+<<<<<<< Updated upstream
 });
+=======
+
+
+        // Kegiatan Saya
+        Route::get('/kegiatan', function () use ($hanyaHost) {
+            abort_unless($hanyaHost(), 403);
+
+            return view('penyelenggara.kegiatan-saya');
+        })->name('kegiatan');
+
+
+        // Form Buat Kegiatan
+        Route::get('/kegiatan-baru', function () use ($hanyaHost) {
+            abort_unless($hanyaHost(), 403);
+
+            return view('penyelenggara.kegiatan-baru');
+        })->name('kegiatan-baru');
+
+
+        // Proses Publish Kegiatan
+        Route::post('/kegiatan-baru', function (Request $request) use ($hanyaHost) {
+            abort_unless($hanyaHost(), 403);
+
+            $data = $request->validate([
+                'judul' => 'required|string|max:80',
+                'deskripsi' => 'nullable|string|max:2000',
+                'banner' => 'required|image|mimes:png,jpg,jpeg,webp|max:5120',
+                'format_kegiatan' => 'required|in:offline,online',
+                'lokasi' => 'required|string|max:255',
+                'tanggal' => 'required|date',
+                'waktu_mulai' => 'required|date_format:H:i',
+                'waktu_selesai' => 'required|date_format:H:i|after:waktu_mulai',
+                'visibilitas' => 'required|in:publik,privat',
+                'biaya' => 'required|in:gratis,berbayar',
+                'harga' => 'nullable|required_if:biaya,berbayar|numeric|min:1000',
+                'kuota' => 'required|integer|min:1',
+                'kategori' => 'required|string|max:100',
+                'penyelenggara' => 'required|string|max:150',
+                'whatsapp' => 'required|string|max:20',
+                'sosmed' => 'nullable|string|max:255',
+                'tutup' => 'required|date|before_or_equal:tanggal',
+
+                'agenda' => 'nullable|array',
+                'agenda.*.waktu' => 'nullable|string|max:50',
+                'agenda.*.judul' => 'nullable|string|max:150',
+                'agenda.*.deskripsi' => 'nullable|string|max:500',
+
+                'pembicara' => 'nullable|array',
+                'pembicara.*.nama' => 'nullable|string|max:150',
+                'pembicara.*.jabatan' => 'nullable|string|max:150',
+                'pembicara.*.bio' => 'nullable|string|max:500',
+                'pembicara.*.foto' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:5120',
+
+                'perlengkapan' => 'nullable|array',
+                'perlengkapan.*.nama' => 'nullable|string|max:150',
+                'perlengkapan.*.ket' => 'nullable|string|max:500',
+            ]);
+
+            // Simpan banner ke storage/app/public/kegiatan
+            $bannerPath = $request->file('banner')->store('kegiatan', 'public');
+
+            // Gabungkan tanggal dan jam mulai
+            $tanggalMulai = \Illuminate\Support\Carbon::parse(
+                $data['tanggal'] . ' ' . $data['waktu_mulai']
+            );
+
+            $tanggalSelesai = \Illuminate\Support\Carbon::parse(
+                $data['tanggal'] . ' ' . $data['waktu_selesai']
+            );
+
+            // Siapkan agenda agar cocok dengan halaman detail
+            $agenda = collect($data['agenda'] ?? [])
+                ->filter(fn ($item) => !empty($item['judul']))
+                ->map(fn ($item) => [
+                    'jam' => $item['waktu'] ?? '-',
+                    'judul' => $item['judul'],
+                    'desc' => $item['deskripsi'] ?? '',
+                ])
+                ->values()
+                ->all();
+
+            // Simpan foto pembicara dan susun datanya
+            $pembicara = [];
+
+            foreach ($data['pembicara'] ?? [] as $index => $item) {
+                if (empty($item['nama'])) {
+                    continue;
+                }
+
+                $fotoPath = null;
+
+                if ($request->hasFile("pembicara.$index.foto")) {
+                    $fotoPath = $request
+                        ->file("pembicara.$index.foto")
+                        ->store('pembicara', 'public');
+                }
+
+                $pembicara[] = [
+                    'nama' => $item['nama'],
+                    'foto' => $fotoPath,
+                    'peran' => $item['jabatan'] ?? '',
+                    'desc' => $item['bio'] ?? '',
+                ];
+            }
+
+            // Data perlengkapan
+            $perlengkapan = collect($data['perlengkapan'] ?? [])
+                ->filter(fn ($item) => !empty($item['nama']))
+                ->map(fn ($item) => [
+                    'nama' => $item['nama'],
+                    'ket' => $item['ket'] ?? '',
+                ])
+                ->values()
+                ->all();
+
+            $slugDasar = \Illuminate\Support\Str::slug($data['judul']);
+            $slug = $slugDasar . '-' . \Illuminate\Support\Str::lower(
+                \Illuminate\Support\Str::random(8)
+            );
+
+            // Struktur data yang digunakan bersama oleh card dan detail
+            $kegiatan = [
+                'slug' => $slug,
+                'judul' => $data['judul'],
+                'deskripsi' => $data['deskripsi'],
+                'gambar' => $bannerPath,
+                'kategori' => $data['kategori'],
+                'format_kegiatan' => $data['format_kegiatan'],
+                'visibilitas' => $data['visibilitas'],
+                'lokasi' => $data['lokasi'],
+                'tanggal_iso' => $data['tanggal'],
+                'tanggal' => \Illuminate\Support\Carbon::parse($data['tanggal'])
+                    ->locale('id')
+                    ->translatedFormat('l, d F Y'),
+                'jam' => $data['waktu_mulai'] . ' WIB',
+                'waktu_selesai' => $data['waktu_selesai'],
+                'start_at' => $tanggalMulai->toDateTimeString(),
+                'end_at' => $tanggalSelesai->toDateTimeString(),
+                'biaya' => $data['biaya'],
+                'harga' => $data['biaya'] === 'gratis' ? 0 : (int) $data['harga'],
+                'harga_teks' => $data['biaya'] === 'gratis'
+                    ? 'Gratis (Rp 0)'
+                    : 'Rp ' . number_format((int) $data['harga'], 0, ',', '.') . ' / tiket',
+                'kuota' => (int) $data['kuota'],
+                'terdaftar' => 0,
+                'hadir' => 0,
+                'sisa_slot' => (int) $data['kuota'],
+                'persentase' => 0,
+                'penyelenggara' => $data['penyelenggara'],
+                'whatsapp' => $data['whatsapp'],
+                'sosmed' => $data['sosmed'] ?? '',
+                'tutup' => $data['tutup'],
+                'agenda' => $agenda,
+                'pembicara' => $pembicara,
+                'perlengkapan' => $perlengkapan,
+                'status' => 'aktif',
+            ];
+
+            $daftarKegiatan = session('kegiatan_baru', []);
+
+            $daftarKegiatan[] = $kegiatan;
+
+            session(['kegiatan_baru' => $daftarKegiatan]);
+
+            return redirect()
+                ->route('penyelenggara.kegiatan')
+                ->with('sukses', 'Kegiatan berhasil dipublikasikan!');
+        })->name('kegiatan.simpan');
+
+
+        // DETAIL KEGIATAN PENYELENGGARA
+Route::get('/kegiatan/{slug}', function ($slug) use ($hanyaHost) {
+
+    abort_unless($hanyaHost(), 403);
+
+    // Ambil data dari session
+    $daftarKegiatan = session('kegiatan_baru', []);
+
+    // Cadangan jika sebelumnya masih menggunakan kegiatan_dummy
+    $daftarDummy = session('kegiatan_dummy', []);
+
+    // Gabungkan kedua sumber data
+    $semuaKegiatan = collect($daftarKegiatan)
+        ->merge($daftarDummy);
+
+    // Cari kegiatan berdasarkan slug
+    $kegiatan = $semuaKegiatan->first(function ($item) use ($slug) {
+        return ($item['slug'] ?? null) === $slug;
+    });
+
+    // Jika tidak ditemukan
+    if (!$kegiatan) {
+        abort(404, 'Data kegiatan tidak ditemukan di session.');
+    }
+
+    return view('penyelenggara.detail-penyelenggara', [
+        'kegiatan' => $kegiatan,
+        'agenda' => $kegiatan['agenda'] ?? [],
+        'pembicara' => $kegiatan['pembicara'] ?? [],
+    ]);
+
+})->name('kegiatan.detail');
+    });
+>>>>>>> Stashed changes

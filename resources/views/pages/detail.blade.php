@@ -1,10 +1,4 @@
 @php
-    /*
-    |--------------------------------------------------------------------------
-    | DATA ACARA
-    |--------------------------------------------------------------------------
-    */
-
     $judul = $event->title;
     $badgeKategori = $event->categories->first()->name ?? 'Lainnya';
     $gratis = $event->ticket_type === 'gratis';
@@ -24,6 +18,7 @@
     | notifikasi (?sumber=notifikasi), tampilkan kartu status pendaftaran
     | dan jangan sorot menu "Jelajah" di navbar.
     */
+    
 
     $dariNotifikasi = request()->query('sumber') === 'notifikasi';
 
