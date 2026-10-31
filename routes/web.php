@@ -38,8 +38,8 @@ Route::get('/jelajah/{slug}', [EventController::class, 'show'])->name('event.det
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.process');
 
-Route::view('/register', 'auth.role')->name('register');
-Route::view('/register', 'auth.role')->name('register.role');
+// Route::view('/register', 'auth.role')->name('register');
+// Route::view('/register', 'auth.role')->name('register.role');
 
 Route::get('/register/form', function (Request $request) {
     $role = $request->query('role', 'peserta');

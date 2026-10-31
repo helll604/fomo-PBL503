@@ -143,7 +143,7 @@ class AuthController extends Controller
     public function showOtp(Request $request): RedirectResponse|\Illuminate\Contracts\View\View
     {
         if (!$request->session()->has('registration_data')) {
-            return redirect()->route('register')
+            return redirect()->route('register.role')
                 ->withErrors(['email' => 'Silakan isi form pendaftaran terlebih dahulu.']);
         }
 
@@ -152,14 +152,14 @@ class AuthController extends Controller
         ]);
     }
 
-    public function verifyOtp(Request $request): RedirectResponse
+        public function verifyOtp(Request $request): RedirectResponse
     {
         $data = $request->session()->get('registration_data');
         $hashedOtp = $request->session()->get('registration_otp');
         $expires = $request->session()->get('registration_otp_expires');
 
         if (!$data || !$hashedOtp || !$expires) {
-            return redirect()->route('register')
+            return redirect()->route('register.role')
                 ->withErrors(['email' => 'Sesi OTP tidak ditemukan. Silakan daftar kembali.']);
         }
 
@@ -182,6 +182,7 @@ class AuthController extends Controller
             ]);
         }
 
+        // Buat user baru
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
@@ -191,6 +192,7 @@ class AuthController extends Controller
             'google_id' => $data['google_id'] ?? null,
         ]);
 
+        // Buat profil penyelenggara jika role-nya penyelenggara
         if ($data['role'] === 'penyelenggara') {
             \App\Models\OrganizerProfile::create([
                 'user_id'             => $user->id,
@@ -205,18 +207,35 @@ class AuthController extends Controller
             ]);
         }
 
+        // Hapus session registrasi
         $request->session()->forget([
             'registration_data',
             'registration_otp',
             'registration_otp_expires',
         ]);
 
+        // ==========================================
+        // BAGIAN YANG DIUBAH: LANGSUNG LOGIN OTOMATIS
+        // ==========================================
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        // Simpan data user ke session (sesuai format di method login)
+        $request->session()->put('user', [
+            'id' => $user->id,
+            'nama' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+        ]);
+
+        // Redirect sesuai role
         if ($data['role'] === 'penyelenggara') {
-            return redirect()->route('register.success');
+            return redirect()->route('register.success')
+                ->with('success', 'Verifikasi berhasil! Akun penyelenggara kamu sudah dibuat.');
         }
 
-        return redirect()->route('login')
-            ->with('success', 'Verifikasi berhasil! Silakan login.');
+        return redirect()->route('home')
+            ->with('success', 'Verifikasi berhasil! Selamat datang di FOMO.');
     }
 
     public function redirectToGoogle(Request $request)
@@ -240,21 +259,13 @@ class AuthController extends Controller
             ->redirect();
     }
 
-    public function handleGoogleCallback(Request $request): RedirectResponse
+        public function handleGoogleCallback(Request $request): RedirectResponse
     {
         $role = session('google_register_role', 'peserta');
 
         if (!in_array($role, ['peserta', 'penyelenggara'], true)) {
             $role = 'peserta';
         }
-
-        Log::info('Google OAuth callback', [
-            'session_id' => session()->getId(),
-            'role_from_state' => $request->input('state'),
-            'role_from_session' => session('google_register_role'),
-            'final_role' => $role,
-            'has_state' => $request->has('state'),
-        ]);
 
         try {
             $googleUser = Socialite::driver('google')->user();
@@ -264,88 +275,97 @@ class AuthController extends Controller
             $googleData = $googleUser->user;
 
             if (!$email || !$googleId || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                return redirect()->route('register')
+                return redirect()->route('register.role')
                     ->withErrors(['email' => 'Email Google tidak valid.']);
             }
 
+            // Cek email terverifikasi dari Google
             $emailVerified = $googleData['email_verified'] ?? false;
             $isVerified = in_array($emailVerified, [true, 1, 'true', '1', 'True', 'TRUE'], true);
 
-            Log::info('Google email_verified check', [
-                'raw_value' => $emailVerified,
-                'type' => gettype($emailVerified),
-                'is_verified' => $isVerified,
-            ]);
-
             if (!$isVerified) {
-                return redirect()->route('register')
+                return redirect()->route('register.role')
                     ->withErrors(['email' => 'Email Google belum terverifikasi.']);
             }
 
-            if (User::where('email', $email)->exists()) {
-                return redirect()->route('login')
-                    ->withErrors(['email' => 'Email ini sudah terdaftar. Silakan login.']);
+            // ====================================================
+            // 1. CEK APAKAH USER SUDAH TERDAFTAR
+            // ====================================================
+            $user = User::where('email', $email)->first();
+
+            if (!$user) {
+                // 2. KALAU BELUM ADA, BUAT USER BARU
+                $user = User::create([
+                    'name' => $googleUser->getName() ?: 'Pengguna FOMO',
+                    'email' => $email,
+                    'password' => Hash::make(Str::random(40)), // Password acak, tidak perlu diketahui
+                    'role' => $role,
+                    'status' => 'aktif',
+                    'google_id' => $googleId,
+                ]);
+
+                // Buat profil penyelenggara jika role-nya penyelenggara
+                if ($role === 'penyelenggara') {
+                    \App\Models\OrganizerProfile::create([
+                        'user_id'             => $user->id,
+                        'organization_name'   => $user->name,
+                        'pic_name'            => $user->name,
+                        'whatsapp'            => '-',
+                        'address'             => '-',
+                        'bank_type'           => '-',
+                        'bank_account'        => '-',
+                        'account_name'        => $user->name,
+                        'verification_status' => 'pending', 
+                    ]);
+                }
+            } else {
+                // Update google_id jika sebelumnya daftar manual tapi sekarang pakai Google
+                if (!$user->google_id) {
+                    $user->update(['google_id' => $googleId]);
+                }
             }
 
-            if (User::where('google_id', $googleId)->exists()) {
-                return redirect()->route('login')
-                    ->withErrors(['email' => 'Akun Google ini sudah digunakan. Silakan login.']);
-            }
+            // ====================================================
+            // 3. LANGSUNG LOGIN KAN USER
+            // ====================================================
+            Auth::login($user);
+            $request->session()->regenerate();
 
-            $otp = (string) random_int(100000, 999999);
-
-            $request->session()->put('registration_data', [
-                'name' => $googleUser->getName() ?: 'Pengguna FOMO',
-                'email' => $email,
-                'password' => Hash::make(Str::random(40)),
-                'role' => $role,
-                'google_id' => $googleId,
+            $request->session()->put('user', [
+                'id' => $user->id,
+                'nama' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
             ]);
 
-            $request->session()->put('registration_otp', Hash::make($otp));
-            $request->session()->put(
-                'registration_otp_expires',
-                now()->addMinutes(5)->timestamp
-            );
+            // 4. REDIRECT SESUAI ROLE
+            if ($user->role === 'admin') {
+                return redirect()->route('admin.dashboard');
+            }
+            if (in_array($user->role, ['penyelenggara', 'organizer'], true)) {
+                return redirect()->route('penyelenggara.dashboard');
+            }
 
-            Mail::to($email)->send(new OtpMail($otp, $googleUser->getName() ?: 'Pengguna FOMO'));
-
-            return redirect()->route('register.otp')
-                ->with('success', 'Periksa email kamu untuk kode OTP verifikasi akun FOMO.');
+            return redirect()->route('home')->with('success', 'Berhasil masuk dengan Google!');
 
         } catch (\Throwable $e) {
-    report($e);
+            report($e);
+            $previous = $e->getPrevious();
+            $errorMessage = $previous?->getMessage() ?? $e->getMessage() ?? 'Unknown error';
 
-    $previous = $e->getPrevious();
-    $errorMessage = $previous?->getMessage() 
-        ?? $e->getMessage() 
-        ?? 'Unknown error (cek log untuk detail)';
-
-    Log::error('Google OAuth error DETAIL', [
-        'class' => get_class($e),
-        'message' => $e->getMessage(),
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'previous_class' => $previous ? get_class($previous) : null,
-        'previous_message' => $previous?->getMessage(),
-        'request_query' => $request->query(),
-        'request_state' => $request->input('state'),
-        'has_code' => $request->has('code'),
-    ]);
-
-    return redirect()->route('register')
-        ->withErrors([
-            'email' => 'Pendaftaran Google gagal: ' . $errorMessage,
-        ]);
-}
+            return redirect()->route('register.role')
+                ->withErrors([
+                    'email' => 'Pendaftaran Google gagal: ' . $errorMessage,
+                ]);
+        }
     }
-
+    
     public function resendOtp(Request $request): RedirectResponse
     {
         $data = $request->session()->get('registration_data');
 
         if (!$data) {
-            return redirect()->route('register')
+            return redirect()->route('register.role')
                 ->withErrors(['email' => 'Silakan daftar kembali.']);
         }
 
