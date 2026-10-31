@@ -1,3 +1,4 @@
+```blade
 @extends('admin.layout')
 
 @section('title', 'FOMO Admin - Kelola Peserta')
@@ -62,20 +63,37 @@
             </div>
 
             <div class="pt-actions">
-              @if ($p['blocked'])
-                <form method="POST" action="{{ route('admin.participants.unblock', $p['id']) }}"
-                      onsubmit="return confirm('Buka blokir akun {{ addslashes($p['name']) }}?')">
-                  @csrf
-                  <button type="submit" class="pt-btn pt-btn-open">Buka Blokir</button>
-                </form>
-              @else
-                <button type="button" class="pt-btn" data-pt-toggle aria-expanded="false" aria-controls="pt-drop-{{ $p['id'] }}">Detail Peserta</button>
-                <button type="button" class="pt-btn" data-block-open data-id="{{ $p['id'] }}" data-name="{{ $p['name'] }}">Blokir Akun</button>
-              @endif
+                <button
+                    type="button"
+                    class="pt-btn"
+                    data-pt-toggle
+                    aria-expanded="false"
+                    aria-controls="pt-drop-{{ $p['id'] }}"
+                >
+                    Detail Peserta
+                </button>
+
+                @if ($p['blocked'])
+                    <form method="POST" action="{{ route('admin.participants.unblock', $p['id']) }}"
+                          onsubmit="return confirm('Buka blokir akun {{ addslashes($p['name']) }}?')">
+                        @csrf
+                        <button type="submit" class="pt-btn pt-btn-open">Buka Blokir</button>
+                    </form>
+                @else
+                    <button
+                        type="button"
+                        class="pt-btn"
+                        data-block-open
+                        data-id="{{ $p['id'] }}"
+                        data-name="{{ $p['name'] }}"
+                    >
+                        Blokir Akun
+                    </button>
+                @endif
             </div>
           </div>
 
-          {{-- Dropdown detail peserta: terbuka tepat di bawah barisnya --}}
+          {{-- Dropdown detail peserta --}}
           @if ($d)
             <div class="pt-drop" id="pt-drop-{{ $p['id'] }}">
               <div class="pt-drop-in">
@@ -222,6 +240,73 @@
         </form>
       </div>
     </dialog>
+
+    <style>
+      /* Perbaikan layout dropdown detail peserta */
+      .pt-item {
+          width: 100%;
+          min-width: 0;
+      }
+
+      .pt-row {
+          width: 100%;
+          min-width: 0;
+      }
+
+      .pt-drop {
+          display: grid;
+          grid-template-rows: 0fr;
+          width: 100%;
+          min-width: 0;
+          transition: grid-template-rows .32s ease;
+      }
+
+      .pt-item.is-open .pt-drop {
+          grid-template-rows: 1fr;
+      }
+
+      .pt-drop-in {
+          width: 100%;
+          min-width: 0;
+          min-height: 0;
+          overflow: hidden;
+      }
+
+      .pt-drop-body {
+          width: 100%;
+          min-width: 0;
+          box-sizing: border-box;
+          padding: 20px 24px 24px;
+          background: linear-gradient(180deg, #FFF8F8, #FFF3F4);
+          border-top: 1px dashed #F7D2D8;
+      }
+
+      .pd-grid {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+          gap: 28px;
+          align-items: start;
+          width: 100%;
+          min-width: 0;
+          box-sizing: border-box;
+      }
+
+      .pd-grid > * {
+          min-width: 0;
+      }
+
+      .pd-list li,
+      .pd-hist {
+          min-width: 0;
+          overflow-wrap: anywhere;
+      }
+
+      @media (max-width: 1180px) {
+          .pd-grid {
+              grid-template-columns: minmax(0, 1fr);
+          }
+      }
+    </style>
 
     <script>
       (function () {

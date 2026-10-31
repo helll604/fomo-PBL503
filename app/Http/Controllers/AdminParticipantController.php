@@ -31,11 +31,9 @@ class AdminParticipantController extends Controller
         $cols = Schema::getColumnListing('users');
         $has = fn ($c) => in_array($c, $cols, true);
 
-        $cityCol = $has('domisili')
-            ? 'u.domisili'
-            : ($has('city')
-                ? 'u.city'
-                : ($has('kota') ? 'u.kota' : 'NULL'));
+        $cityCol = $has('address')
+            ? 'u.address'
+            : 'NULL';
 
         $reasonCol = $has('block_reason')
             ? 'u.block_reason'
@@ -212,7 +210,8 @@ class AdminParticipantController extends Controller
             "Akun peserta {$user->name} diblokir. " .
                 'Alasan: ' . $request->input('block_reason') .
                 '. Keterangan: ' . trim($request->input('block_note')),
-            '/admin/peserta'
+            '/admin/peserta',
+            null
         );
 
         return back()->with(
@@ -259,7 +258,7 @@ class AdminParticipantController extends Controller
             'peserta',
             'Blokir Peserta Dibuka',
             "Blokir akun peserta {$user->name} telah dibuka oleh admin.",
-            '/admin/peserta'
+            '/admin/peserta',
         );
 
         return back()->with(
@@ -288,8 +287,7 @@ class AdminParticipantController extends Controller
             ? ($user->{$c} ?? null)
             : null;
 
-        $city = $val('domisili')
-            ?: ($val('city') ?: $val('kota'));
+        $city = $val('address');
 
         $phone = $val('phone')
             ?: ($val('no_hp') ?: $val('whatsapp'));

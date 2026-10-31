@@ -414,8 +414,8 @@ class AdminDashboardController extends Controller
                     $status === 'belum'
                         ? [
                             'state' => 'rejected',
-                            'title' => 'Belum terverifikasi',
-                            'note' => 'Pengajuan ditolak / dicabut',
+                            'title' => 'Ditolak',
+                            'note' => 'Pengajuan ditolak oleh admin',
                         ]
                         : [
                             'state' => 'todo',
@@ -570,7 +570,8 @@ class AdminDashboardController extends Controller
             'Pengajuan akun penyelenggara ' .
                 ($profile->organization_name ?: ($user->name ?? '')) .
                 ' telah disetujui oleh admin.',
-            '/admin/penyelenggara'
+            '/admin/penyelenggara',
+            (int) $id
         );
 
         return back()->with(
@@ -607,7 +608,8 @@ class AdminDashboardController extends Controller
             'Pengajuan akun penyelenggara ' .
                 ($profile->organization_name ?: ($user->name ?? '')) .
                 ' telah ditolak oleh admin.',
-            '/admin/penyelenggara'
+            '/admin/penyelenggara',
+            (int) $id
         );
 
         return back()->with(
