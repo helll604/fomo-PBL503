@@ -252,7 +252,8 @@ class AdminHostController extends Controller
             "Akun penyelenggara {$host->name} diblokir. " .
                 'Alasan: ' . $request->input('block_reason') .
                 '. Keterangan: ' . trim($request->input('block_note')),
-            '/admin/penyelenggara'
+            '/admin/penyelenggara',
+            null
         );
 
         return back()->with(
@@ -299,7 +300,8 @@ class AdminHostController extends Controller
             'penyelenggara',
             'Blokir Penyelenggara Dibuka',
             "Blokir akun penyelenggara {$host->name} telah dibuka oleh admin.",
-            '/admin/penyelenggara'
+            '/admin/penyelenggara',
+            null
         );
 
         return back()->with(

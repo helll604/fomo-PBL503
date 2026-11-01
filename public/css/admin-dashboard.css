@@ -1160,76 +1160,93 @@ a.hp-pg:hover { background: #FFD9E0; }
 .nt-chip-disetujui { background: #E8F7EC; color: #1D6B34; }
 .nt-chip-ditolak   { background: #F3E6E7; color: #584140; }
 .nt-chip-diblokir  { background: #BE1E2D; color: #fff; }
+
 .nt-empty { margin: 0; max-width: none; text-align: center; padding: 12px 0; }
 
 
-/* =========================================
-   PERBAIKAN BUBBLE WAKTU PENGAJUAN
-   Pengajuan Penyelenggara Baru
-========================================= */
+/* Kartu akun sidebar dan ikon profil navbar menjadi tautan ke Profil Admin */
+.user-link { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; border-radius: 8px; transition: opacity .15s; }
+.user-link:hover { opacity: .85; }
+.user-avatar img, .top-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.user-avatar { overflow: hidden; }
+.top-avatar { overflow: hidden; transition: transform .15s, box-shadow .15s; }
+.top-avatar:hover { transform: translateY(-1px); box-shadow: 0 8px 14px -8px rgba(112,2,15,.8); }
 
-/* Container informasi pengajuan */
-.req {
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
+/* Halaman Profil Admin */
+.pf { max-width: 900px; margin-left: 36px; }
+
+.pf-photo { display: flex; align-items: center; gap: 18px; margin-bottom: 28px; }
+.pf-avatar {
+  position: relative; width: 96px; height: 96px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center; background: linear-gradient(135deg, var(--pink), var(--maroon));
+  color: #fff; font-size: 30px; font-weight: 800; box-shadow: 0 14px 26px -14px rgba(112,2,15,.8);
 }
-
-/* Baris avatar, nama, kategori, status, dan SLA */
-.req-top {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
+.pf-avatar img {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+.pf-cam {
+  position: absolute; right: -2px; bottom: -2px; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--maroon); color: #fff; border: 3px solid var(--page);
+  transition: transform .15s, background .15s; z-index: 1;
+}
+.pf-cam .ico { width: 13px; height: 13px; }
+.pf-cam:hover { background: var(--maroon-deep); transform: scale(1.06); }
+
+.pf-photo-btns { display: flex; align-items: center; gap: 14px; }
+.pf-photo-btns form { display: inline-flex; }
+.pf-chip {
+  height: 28px; padding: 0 16px; border-radius: 999px; background: #fff;
+  font-size: 11px; font-weight: 700; color: var(--maroon); transition: background .15s, transform .15s;
+}
+.pf-chip:hover { background: #FFF0F1; transform: translateY(-1px); }
+.pf-link { font-size: 11px; font-weight: 600; color: #A03A5B; }
+.pf-link:hover { text-decoration: underline; }
+.pf-link.is-off { opacity: .5; }
+.pf-photo-side p { margin-top: 8px; max-width: 480px; font-size: 10.5px; line-height: 1.55; color: #A03A5B; }
+
+.pf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 12px; }
+.pf-wide { grid-column: 1 / -1; }
+.pf-field label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 800; color: var(--maroon); }
+
+.pf-input { position: relative; flex: 1; }
+.pf-input input {
+  width: 100%; height: 44px; padding: 0 44px 0 16px; border: 0; border-radius: 12px; outline: 0;
+  background: #fff; font: inherit; font-size: 12.5px; color: #28171A;
+  transition: box-shadow .15s;
+}
+.pf-input input::placeholder { color: #A8979A; }
+.pf-input input:focus { box-shadow: 0 0 0 3px rgba(112,2,15,.14); }
+.pf-input input:disabled { opacity: .6; }
+.pf-input .ico { position: absolute; right: 14px; top: 50%; width: 15px; height: 15px; margin-top: -7.5px; color: #C26B80; pointer-events: none; }
+.pf-input.is-locked input { background: rgba(255,255,255,.75); color: #7A6A6C; cursor: not-allowed; }
+
+.pf-phone { display: flex; gap: 8px; }
+.pf-prefix {
+  width: 56px; height: 44px; flex-shrink: 0; display: grid; place-items: center;
+  border-radius: 12px; background: #fff; font-size: 12px; font-weight: 800; color: var(--maroon);
 }
 
-/* Nama penyelenggara */
-.req-name {
-    min-width: 0;
-    overflow-wrap: anywhere;
+.pf-err { margin-top: 6px; font-size: 10.5px; font-weight: 600; color: #A4161A; }
+
+.pf-actions { display: flex; align-items: center; justify-content: flex-end; gap: 28px; margin-top: 36px; }
+.pf-cancel { font-size: 12px; font-weight: 700; color: var(--maroon); }
+.pf-cancel:hover { text-decoration: underline; }
+.pf-save {
+  height: 46px; padding: 0 32px; border-radius: 999px; background: var(--maroon); color: #fff;
+  font-size: 13px; font-weight: 800; box-shadow: 0 16px 28px -14px rgba(112,2,15,.9);
+  transition: transform .15s, background .15s, box-shadow .15s;
 }
+.pf-save:hover { background: var(--maroon-deep); transform: translateY(-1px); }
 
-/* Bubble kategori, status, dan keterlambatan */
-.req-top .chip {
-    box-sizing: border-box;
-    max-width: 100%;
-}
-
-/* Bubble waktu keterlambatan */
-.req-top .chip-sla {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    flex-shrink: 1;
-    min-width: 0;
-    max-width: 100%;
-    white-space: normal;
-    overflow-wrap: anywhere;
-}
-
-/* Ikon jam tidak ikut mengecil */
-.req-top .chip-sla .ico {
-    flex-shrink: 0;
-}
-
-/* Memastikan isi card tidak melebar */
-.req-list,
-.req {
-    overflow-wrap: break-word;
-}
-
-/* Tampilan layar kecil */
-@media (max-width: 768px) {
-    .req-top {
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .req-top .chip-sla {
-        max-width: 100%;
-    }
+@media (max-width: 900px) {
+  .pf { margin-left: 0; }
+  .pf-grid { grid-template-columns: 1fr; }
+  .pf-photo { flex-direction: column; align-items: flex-start; }
 }
