@@ -1,61 +1,68 @@
 @php
     $stats = $stats ?? [
-        'aktif'      => 3,
-        'peserta'    => 142,
+        'aktif' => 3,
+        'peserta' => 142,
         'pendapatan' => 3850000,
-        'hari_ini'   => 1,
-        'baru'       => 28,
-        'hadir'      => 88,
+        'hari_ini' => 1,
+        'baru' => 28,
+        'hadir' => 88,
     ];
 
     $todayEvent = $todayEvent ?? [
-        'title'    => 'Meetup Komunitas Kreatif: Sesi Kolaborasi & Portofolio Review',
-        'date'     => 'Sabtu, 4 Oktober 2025 • 15:00 - 18:00 WIB',
+        'title' => 'Meetup Komunitas Kreatif: Sesi Kolaborasi & Portofolio Review',
+        'date' => 'Sabtu, 4 Oktober 2025 • 15:00 - 18:00 WIB',
         'location' => 'Kroma Creative Hub, Jakarta Selatan',
-        'badge'    => 'Jaksel Hub',
-        'image'    => asset('images/events/meetup-komunitas-kreatif.png'),
-        'terisi'   => 26,
-        'kuota'    => 38,
-        'checkin'  => 38,
+        'badge' => 'Jaksel Hub',
+        'image' => asset('images/events/meetup-komunitas-kreatif.png'),
+        'terisi' => 26,
+        'kuota' => 38,
+        'checkin' => 26,
     ];
 
     $events = $events ?? [
-        ['status' => 'Published', 'date' => 'Jumat, 10 Okt 2025', 'title' => 'Malam Musik Komunitas: Intimate Acoustic Session', 'terisi' => 45, 'kuota' => 50, 'image' => asset('images/events/malam-musik-komunitas.png')],
-        ['status' => 'Published', 'date' => 'Jumat, 11 Okt 2025', 'title' => 'Malam Musik Komunitas: Intimate Acoustic Session', 'terisi' => 45, 'kuota' => 50, 'image' => asset('images/events/malam-musik-komunitas.png')],
+        [
+            'status' => 'Published',
+            'date' => 'Jumat, 10 Okt 2025',
+            'title' => 'Malam Musik Komunitas: Intimate Acoustic Session',
+            'terisi' => 45,
+            'kuota' => 50,
+            'image' => asset('images/events/malam-musik-komunitas.png'),
+        ],
+        [
+            'status' => 'Published',
+            'date' => 'Sabtu, 11 Okt 2025',
+            'title' => 'Malam Musik Komunitas: Intimate Acoustic Session',
+            'terisi' => 45,
+            'kuota' => 50,
+            'image' => asset('images/events/malam-musik-komunitas.png'),
+        ],
     ];
 
     $tools = [
-        ['ikon' => 'baru',    'title' => 'Buat Kegiatan Baru',           'desc' => 'Lengkapi rincian agenda, atur tiket gratis atau berbayar, dan publish dalam 5 menit.',   'cta' => 'Mulai Buat Kegiatan', 'href' => "{{ route('penyelenggara.kegiatan-baru') }}"],
-        ['ikon' => 'qr',      'title' => 'Presensi Tiket',               'desc' => 'Validasi tiket digital peserta dengan web tanpa antre.',                                'cta' => 'Buka Absen Web',      'href' => '#'],
-        ['ikon' => 'peserta', 'title' => 'Kelola Peserta & Export Data', 'desc' => 'Unduh data CSV peserta dan kirim pengumuman update penting langsung ke email peserta.', 'cta' => 'Buka Daftar Peserta', 'href' => '#'],
+        ['ikon' => 'baru', 'title' => 'Buat Kegiatan Baru', 'desc' => 'Buat kegiatan komunitas dengan melengkapi informasi acara, mengatur tiket, dan mempublikasikannya.'],
+        ['ikon' => 'qr', 'title' => 'Presensi Tiket', 'desc' => 'Validasi tiket digital peserta dengan mudah melalui sistem presensi kegiatan.'],
+        ['ikon' => 'peserta', 'title' => 'Kelola Peserta & Export Data', 'desc' => 'Lihat daftar peserta, pantau pendaftaran, dan unduh data peserta kegiatan.'],
     ];
 
     $persen = fn ($a, $b) => $b > 0 ? round($a / $b * 100) : 0;
-
-    // Nama untuk sapaan (data akun lainnya diambil sendiri oleh navbar)
     $namaHost = auth()->user()->name ?? 'Penyelenggara';
 
-    // ===== IKON =====
     $ic = [
         'kalender' => 'M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',
-        'peserta'  => 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8',
-        'dompet'   => 'M3 7a2 2 0 012-2h13a2 2 0 012 2v2M3 7v10a2 2 0 002 2h14a2 2 0 002-2v-2m0-6h-4a2 2 0 100 4h4V9z',
-        'pin'      => 'M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z',
-        'tiket'    => 'M4 5h16v4a3 3 0 000 6v4H4v-4a3 3 0 000-6V5z',
-        'baru'     => 'M12 3v4M12 17v4M3 12h4M17 12h4M12 8l1.5 3.5L17 13l-3.5 1.5L12 18l-1.5-3.5L7 13l3.5-1.5L12 8z',
-        'qr'       => 'M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3m1 0h3m-7 4h3m1-4v4',
-        'cek'      => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+        'peserta' => 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8',
+        'dompet' => 'M3 7a2 2 0 012-2h13a2 2 0 012 2v2M3 7v10a2 2 0 002 2h14a2 2 0 002-2v-2m0-6h-4a2 2 0 100 4h4V9z',
+        'pin' => 'M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z',
+        'tiket' => 'M4 5h16v4a3 3 0 000 6v4H4v-4a3 3 0 000-6V5z',
+        'baru' => 'M12 3v4M12 17v4M3 12h4M17 12h4M12 8l1.5 3.5L17 13l-3.5 1.5L12 18l-1.5-3.5L7 13l3.5-1.5L12 8z',
+        'qr' => 'M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3m1 0h3m-7 4h3m1-4v4',
+        'cek' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
     ];
 
-    $ikon = function ($nama, $kelas = 'h-4 w-4', $tebal = '1.8') use ($ic) {
-        if (! isset($ic[$nama])) {
-            return '';
-        }
-
-        return '<svg class="' . $kelas . '" fill="none" stroke="currentColor" stroke-width="' . $tebal . '" viewBox="0 0 24 24">'
-            . '<path stroke-linecap="round" stroke-linejoin="round" d="' . $ic[$nama] . '"/></svg>';
-    };
+    $ikon = fn ($nama, $kelas = 'h-4 w-4', $tebal = '1.8') => isset($ic[$nama])
+        ? '<svg class="' . $kelas . '" fill="none" stroke="currentColor" stroke-width="' . $tebal . '" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="' . $ic[$nama] . '"/></svg>'
+        : '';
 @endphp
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -68,80 +75,118 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <style>
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(.94); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .anim-fade-up     { animation: fadeUp .55s cubic-bezier(.22,1,.36,1) both; }
+        .anim-fade-in     { animation: fadeIn .35s ease both; }
+        .anim-pop-in      { animation: popIn .35s cubic-bezier(.22,1,.36,1) both; }
+        .anim-slide-down  { animation: slideDown .22s cubic-bezier(.22,1,.36,1) both; }
+
+        .stagger-1 { animation-delay: .05s; }
+        .stagger-2 { animation-delay: .12s; }
+        .stagger-3 { animation-delay: .19s; }
+        .stagger-4 { animation-delay: .26s; }
+        .stagger-5 { animation-delay: .33s; }
+
+        .card-lift {
+            transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease;
+            will-change: transform;
+        }
+        .card-lift:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(114, 0, 17, .10);
+        }
+
+        .btn-press { transition: transform .15s ease, background-color .2s ease; }
+        .btn-press:active { transform: scale(.96); }
+
+        .progress-fill {
+            transition: width .8s cubic-bezier(.22,1,.36,1);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .anim-fade-up, .anim-fade-in, .anim-pop-in, .anim-slide-down,
+            .card-lift, .btn-press, .progress-fill {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
 </head>
 
-{{-- Palet: maroon #720011 | latar #FFE9EB | chip pink #FFE3E3 | strip kartu #FFF8F7 | teks menu #584140 | notif #FF3B3B --}}
 <body class="flex min-h-screen flex-col bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#70020F] antialiased">
-
-    {{-- ===== NAVBAR ===== --}}
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'beranda'])
 
     <main class="mx-auto w-full max-w-[1280px] flex-1 space-y-8 px-12 py-8">
 
-        {{-- ===== 1. HERO SAPAAN ===== --}}
-        <section class="flex items-center justify-between rounded-[20px] bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-            <div>
-                <h1 class="text-[32px] font-extrabold leading-tight tracking-tight">Halo, {{ $namaHost }}!</h1>
-                <p class="mt-1.5 max-w-md text-xs leading-relaxed text-[#720011]/70">
-                    Kelola kegiatan komunitasmu, pantau penjualan tiket, dan sambut peserta dengan mudah dalam satu tempat.
+        {{-- HERO --}}
+        <section class="anim-fade-up rounded-[20px] bg-white px-8 py-7 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+            <div class="max-w-3xl">
+                <h1 class="text-[30px] font-extrabold leading-tight tracking-tight">
+                    Halo, {{ $namaHost }}!
+                </h1>
+                <p class="mt-2 text-[12px] leading-relaxed text-[#720011]/70">
+                    Kelola seluruh kegiatan komunitasmu dengan lebih mudah melalui FOMO.
+                    Pantau perkembangan pendaftaran peserta, lihat aktivitas kegiatan,
+                    kelola informasi acara, dan persiapkan pengalaman terbaik bagi setiap peserta.
                 </p>
             </div>
-
-            <a href="{{ route('penyelenggara.kegiatan-baru') }}"
-               class="inline-flex items-center gap-2 rounded-full bg-[#720011] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5a000d]">
-                <span class="text-base leading-none">+</span> Buat Kegiatan Baru
-            </a>
         </section>
 
-        {{-- ===== 2. KARTU STATISTIK ===== --}}
+        {{-- STATISTIK --}}
         <section class="grid grid-cols-3 gap-5">
-
-            {{-- Kegiatan aktif (tanpa overflow-hidden supaya panel kalender tidak terpotong) --}}
-            <div class="rounded-2xl bg-white shadow-[0_4px_4px_rgba(0,0,0,0.1)]">
+            <div class="anim-fade-up stagger-1 card-lift rounded-2xl bg-white shadow-[0_4px_4px_rgba(0,0,0,0.1)]">
                 <div class="flex items-start justify-between p-5">
                     <div>
                         <p class="text-[11px] text-[#720011]/70">Kegiatan Berjalan / Aktif</p>
                         <p class="mt-2 text-[32px] font-extrabold leading-tight">{{ $stats['aktif'] }} Kegiatan</p>
                     </div>
-
-                    {{-- Ikon kalender + panel kalender --}}
                     <div class="relative">
-                        <button type="button" id="tombolKalender" aria-label="Buka kalender" aria-expanded="false"
-                                class="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFE3E3] transition hover:bg-[#ffd3d3]">
+                        <button type="button" id="tombolKalender" aria-label="Buka kalender"
+                                class="btn-press flex h-9 w-9 items-center justify-center rounded-full bg-[#FFE3E3] transition hover:bg-[#ffd3d3]">
                             {!! $ikon('kalender', 'h-4 w-4') !!}
                         </button>
-
                         <div id="panelKalender"
-                             class="absolute right-0 top-11 z-30 hidden w-[264px] rounded-2xl border border-[#720011]/10 bg-white p-4 shadow-xl">
+                             class="anim-slide-down absolute right-0 top-11 z-30 hidden w-[264px] rounded-2xl border border-[#720011]/10 bg-white p-4 shadow-xl">
                             <div class="flex items-center justify-between">
                                 <button type="button" id="bulanPrev" aria-label="Bulan sebelumnya"
-                                        class="flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none hover:bg-[#FFE3E3]">‹</button>
+                                        class="btn-press flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none hover:bg-[#FFE3E3]">‹</button>
                                 <p id="judulBulan" class="text-xs font-bold"></p>
                                 <button type="button" id="bulanNext" aria-label="Bulan berikutnya"
-                                        class="flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none hover:bg-[#FFE3E3]">›</button>
+                                        class="btn-press flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none hover:bg-[#FFE3E3]">›</button>
                             </div>
-
                             <div class="mt-3 grid grid-cols-7 text-center text-[10px] font-semibold text-[#720011]/60">
-                                <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+                                <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span>
+                                <span>Jum</span><span>Sab</span><span>Min</span>
                             </div>
                             <div id="gridTanggal" class="mt-1 grid grid-cols-7 place-items-center gap-y-1 text-[11px]"></div>
-
-                            <button type="button" id="bulanIni"
-                                    class="mt-3 w-full rounded-full bg-[#FFE3E3] py-1.5 text-[10px] font-bold hover:bg-[#ffd3d3]">
-                                Kembali ke hari ini
-                            </button>
                         </div>
                     </div>
                 </div>
-
                 <div class="flex items-center gap-1.5 rounded-b-2xl bg-[#FFF8F7] px-5 py-2.5 text-[10px] text-[#720011]/80">
                     <span class="h-1.5 w-1.5 rounded-full bg-[#720011]"></span>
-                    {{ $stats['hari_ini'] ?? 1 }} kegiatan berlangsung hari ini
+                    {{ $stats['hari_ini'] }} kegiatan berlangsung hari ini
                 </div>
             </div>
 
-            {{-- Total peserta --}}
-            <div class="overflow-hidden rounded-2xl bg-white shadow-[0_4px_4px_rgba(0,0,0,0.1)]">
+            <div class="anim-fade-up stagger-2 card-lift overflow-hidden rounded-2xl bg-white shadow-[0_4px_4px_rgba(0,0,0,0.1)]">
                 <div class="flex items-start justify-between p-5">
                     <div>
                         <p class="text-[11px] text-[#720011]/70">Total Peserta Terdaftar</p>
@@ -152,13 +197,12 @@
                     </span>
                 </div>
                 <div class="flex items-center justify-between bg-[#FFF8F7] px-5 py-2.5 text-[10px] text-[#720011]/80">
-                    <span>+{{ $stats['baru'] ?? 28 }} pendaftar minggu ini</span>
-                    <span class="rounded-full bg-[#FFE3E3] px-2 py-0.5 font-semibold">Hadir {{ $stats['hadir'] ?? 88 }}%</span>
+                    <span>+{{ $stats['baru'] }} pendaftar minggu ini</span>
+                    <span class="rounded-full bg-[#FFE3E3] px-2 py-0.5 font-semibold">Hadir {{ $stats['hadir'] }}%</span>
                 </div>
             </div>
 
-            {{-- Pendapatan --}}
-            <div class="overflow-hidden rounded-2xl bg-white shadow-[0_4px_4px_rgba(0,0,0,0.1)]">
+            <div class="anim-fade-up stagger-3 card-lift overflow-hidden rounded-2xl bg-white shadow-[0_4px_4px_rgba(0,0,0,0.1)]">
                 <div class="flex items-start justify-between p-5">
                     <div>
                         <p class="text-[11px] text-[#720011]/70">Total Pendapatan Tiket</p>
@@ -175,10 +219,11 @@
             </div>
         </section>
 
-        {{-- ===== 3. KEGIATAN HARI INI ===== --}}
-        <section class="flex items-center gap-8 rounded-[20px] bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+        {{-- KEGIATAN HARI INI --}}
+        <section class="anim-fade-up stagger-3 card-lift flex items-center gap-8 rounded-[20px] bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
             <div class="relative h-[160px] w-[160px] shrink-0 overflow-hidden rounded-xl bg-[#FFE3E3]">
-                <img src="{{ $todayEvent['image'] }}" alt="{{ $todayEvent['title'] }}" class="h-full w-full object-cover"
+                <img src="{{ $todayEvent['image'] }}" alt="{{ $todayEvent['title'] }}"
+                     class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                      onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
                 <span class="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[9px] font-medium text-white backdrop-blur">
                     {!! $ikon('pin', 'h-2.5 w-2.5', '2') !!}
@@ -188,14 +233,21 @@
 
             <div class="min-w-0 flex-1">
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FFE3E3] px-2.5 py-1 text-[9px] font-semibold">
-                    <span class="h-1.5 w-1.5 rounded-full bg-[#720011]"></span> Berlangsung Hari Ini
+                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-[#720011]"></span>
+                    Berlangsung Hari Ini
                 </span>
 
                 <h2 class="mt-2 text-2xl font-extrabold leading-snug tracking-tight">{{ $todayEvent['title'] }}</h2>
 
                 <div class="mt-2 flex gap-x-5 text-[11px] text-[#720011]/80">
-                    <span class="inline-flex items-center gap-1.5">{!! $ikon('kalender', 'h-3.5 w-3.5') !!} {{ $todayEvent['date'] }}</span>
-                    <span class="inline-flex items-center gap-1.5">{!! $ikon('pin', 'h-3.5 w-3.5') !!} {{ $todayEvent['location'] }}</span>
+                    <span class="inline-flex items-center gap-1.5">
+                        {!! $ikon('kalender', 'h-3.5 w-3.5') !!}
+                        {{ $todayEvent['date'] }}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        {!! $ikon('pin', 'h-3.5 w-3.5') !!}
+                        {{ $todayEvent['location'] }}
+                    </span>
                 </div>
 
                 <div class="mt-4 max-w-xl">
@@ -204,32 +256,35 @@
                         <span>{{ $todayEvent['terisi'] }} / {{ $todayEvent['kuota'] }} Peserta</span>
                     </div>
                     <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#FFE3E3]">
-                        <div class="h-full rounded-full bg-[#720011]" style="width: {{ $persen($todayEvent['terisi'], $todayEvent['kuota']) }}%"></div>
+                        <div class="progress-fill h-full rounded-full bg-[#720011]"
+                             style="width: {{ $persen($todayEvent['terisi'], $todayEvent['kuota']) }}%"></div>
                     </div>
                 </div>
 
-                <a href="#"
-                   class="mt-4 inline-flex items-center gap-2 rounded-full bg-[#720011] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5a000d]">
+                <button type="button" id="tombolCheckin"
+                        class="btn-press mt-4 inline-flex items-center gap-2 rounded-full bg-[#720011] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5a000d]">
                     {!! $ikon('cek', 'h-3.5 w-3.5') !!}
                     Kelola Absen & Check-in ({{ $todayEvent['checkin'] }} Peserta)
-                </a>
+                </button>
             </div>
         </section>
 
-        {{-- ===== 4. KEGIATAN KAMU ===== --}}
-        <section>
+        {{-- KEGIATAN KAMU --}}
+        <section class="anim-fade-up stagger-4">
             <div class="mb-3 flex items-end justify-between">
                 <h2 class="text-2xl font-extrabold tracking-tight">Kegiatan Kamu</h2>
-                <a href="{{ route('penyelenggara.kegiatan') }}" class="text-[11px] font-semibold hover:underline">Lihat Semua Kegiatan →</a>
+                <a href="{{ route('penyelenggara.kegiatan') }}" class="text-[11px] font-semibold hover:underline">
+                    Lihat Semua Kegiatan →
+                </a>
             </div>
 
             <div class="grid grid-cols-2 gap-5">
                 @foreach ($events as $event)
-                    <article class="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+                    <article class="card-lift rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
                         <div class="flex gap-3">
-                            <img src="{{ $event['image'] }}" alt="" class="h-12 w-12 shrink-0 rounded-lg bg-[#FFE3E3] object-cover"
+                            <img src="{{ $event['image'] }}" alt=""
+                                 class="h-12 w-12 shrink-0 rounded-lg bg-[#FFE3E3] object-cover"
                                  onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
-
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-2 text-[9px]">
                                     <span class="rounded-full bg-[#FFE3E3] px-2 py-0.5 font-semibold">{{ $event['status'] }}</span>
@@ -238,7 +293,8 @@
                                 <h3 class="mt-1 truncate text-sm font-bold">{{ $event['title'] }}</h3>
                                 <p class="mt-0.5 flex items-center gap-1.5 text-[10px] text-[#720011]/70">
                                     {!! $ikon('tiket', 'h-3 w-3') !!}
-                                    {{ $event['terisi'] }} / {{ $event['kuota'] }} Terdaftar ({{ $persen($event['terisi'], $event['kuota']) }}% Kuota)
+                                    {{ $event['terisi'] }} / {{ $event['kuota'] }} Terdaftar
+                                    ({{ $persen($event['terisi'], $event['kuota']) }}% Kuota)
                                 </p>
                             </div>
                         </div>
@@ -246,40 +302,95 @@
                         <div class="mt-4 flex items-center justify-between">
                             <div class="flex items-center">
                                 @foreach (['A', 'R', 'M'] as $i => $huruf)
-                                    <span class="{{ $i ? '-ml-2' : '' }} flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#FFC9CE] text-[9px] font-bold">{{ $huruf }}</span>
+                                    <span class="{{ $i ? '-ml-2' : '' }} flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#FFC9CE] text-[9px] font-bold">
+                                        {{ $huruf }}
+                                    </span>
                                 @endforeach
                                 <span class="ml-1.5 text-[9px] text-[#720011]/70">+42 lainnya</span>
                             </div>
-                            <a href="{{ route('penyelenggara.kegiatan') }}" class="text-[11px] font-bold hover:underline">Kelola Kegiatan</a>
+                            <a href="{{ route('penyelenggara.kegiatan') }}" class="text-[11px] font-bold hover:underline">
+                                Kelola Kegiatan
+                            </a>
                         </div>
                     </article>
                 @endforeach
             </div>
         </section>
 
-        {{-- ===== 5. PINTASAN ALAT HOST ===== --}}
-        <section>
-            <h2 class="mb-3 text-2xl font-extrabold tracking-tight">Pintasan Alat Host</h2>
+        {{-- PINTASAN ALAT HOST --}}
+        <section class="anim-fade-up stagger-5">
+            <div class="mb-4">
+                <h2 class="text-2xl font-extrabold tracking-tight">Pintasan Alat Host</h2>
+                <p class="mt-1 text-[11px] text-[#720011]/65">Akses fitur yang membantu pengelolaan kegiatanmu.</p>
+            </div>
 
             <div class="grid grid-cols-3 gap-5">
                 @foreach ($tools as $tool)
-                    <div class="flex flex-col rounded-2xl bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FFE3E3]">
-                            {!! $ikon($tool['ikon'], 'h-[18px] w-[18px]') !!}
-                        </span>
-                        <h3 class="mt-3 text-sm font-bold">{{ $tool['title'] }}</h3>
-                        <p class="mt-1 flex-1 text-[11px] leading-relaxed text-[#720011]/70">{{ $tool['desc'] }}</p>
-                        <a href="{{ $tool['href'] }}"
-                           class="mt-4 rounded-full bg-[#FFE3E3] py-2.5 text-center text-[11px] font-bold transition hover:bg-[#ffd3d3]">
-                            {{ $tool['cta'] }}
-                        </a>
-                    </div>
+                    <article class="card-lift flex min-h-[180px] flex-col rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFE3E3] text-[#720011]">
+                            {!! $ikon($tool['ikon'], 'h-[19px] w-[19px]') !!}
+                        </div>
+                        <h3 class="mt-4 text-[14px] font-bold leading-snug text-[#720011]">{{ $tool['title'] }}</h3>
+                        <p class="mt-2 flex-1 text-[11px] leading-relaxed text-[#720011]/70">{{ $tool['desc'] }}</p>
+                    </article>
                 @endforeach
             </div>
         </section>
+
     </main>
 
-    {{-- ===== FOOTER ===== --}}
+    {{-- POP-UP DETAIL CHECK-IN --}}
+    <div id="modalCheckin" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/50 px-4 py-6">
+        <div class="anim-pop-in relative w-full max-w-lg rounded-2xl bg-white p-7 shadow-2xl">
+            <button type="button" id="tutupCheckin" aria-label="Tutup pop-up"
+                    class="btn-press absolute right-5 top-5 flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE3E3] text-[#720011] transition hover:bg-[#FFC9CE]">✕</button>
+
+            <div class="mb-6">
+                <span class="inline-flex rounded-full bg-[#FFE3E3] px-3 py-1 text-[10px] font-bold text-[#720011]">KEGIATAN HARI INI</span>
+                <h2 class="mt-3 text-xl font-extrabold text-[#720011]">Kelola Absen & Check-in</h2>
+                <p class="mt-1 text-xs text-[#720011]/60">Pantau kehadiran peserta kegiatanmu.</p>
+            </div>
+
+            <div class="rounded-xl bg-[#FFF5F5] p-4">
+                <h3 class="text-sm font-bold text-[#720011]">{{ $todayEvent['title'] }}</h3>
+                <p class="mt-2 text-xs text-[#720011]/70">{{ $todayEvent['date'] }}</p>
+                <p class="mt-1 text-xs text-[#720011]/70">{{ $todayEvent['location'] }}</p>
+            </div>
+
+            <div class="mt-5 grid grid-cols-2 gap-3">
+                <div class="rounded-xl border border-[#FFE3E3] p-4">
+                    <p class="text-[11px] text-[#720011]/60">Total Terdaftar</p>
+                    <p class="mt-2 text-2xl font-extrabold text-[#720011]">{{ $todayEvent['kuota'] }}</p>
+                    <p class="text-[10px] text-[#720011]/60">Peserta</p>
+                </div>
+                <div class="rounded-xl border border-[#FFE3E3] p-4">
+                    <p class="text-[11px] text-[#720011]/60">Sudah Check-in</p>
+                    <p class="mt-2 text-2xl font-extrabold text-green-700">{{ $todayEvent['checkin'] }}</p>
+                    <p class="text-[10px] text-[#720011]/60">Peserta</p>
+                </div>
+            </div>
+
+            <div class="mt-5">
+                <div class="mb-2 flex justify-between text-xs font-semibold text-[#720011]">
+                    <span>Progres Kehadiran</span>
+                    <span>{{ $persen($todayEvent['checkin'], $todayEvent['kuota']) }}%</span>
+                </div>
+                <div class="h-2.5 overflow-hidden rounded-full bg-[#FFE3E3]">
+                    <div class="progress-fill h-full rounded-full bg-[#720011]"
+                         style="width: {{ $persen($todayEvent['checkin'], $todayEvent['kuota']) }}%"></div>
+                </div>
+            </div>
+
+            <div class="mt-7 flex justify-end">
+                <button type="button" id="tombolSelesaiCheckin"
+                        class="btn-press rounded-full bg-[#720011] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5a000d]">
+                    Selesai
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {{-- FOOTER --}}
     <footer class="mt-8 bg-[#720011] text-white">
         <div class="mx-auto flex max-w-[1280px] items-start justify-between px-12 py-10">
             <div>
@@ -292,7 +403,6 @@
                 <a href="#" class="hover:text-white">Kebijakan Privasi</a>
             </nav>
         </div>
-
         <div class="mx-auto flex max-w-[1280px] justify-between px-12 pb-6 text-[10px] text-white/60">
             <p>© {{ date('Y') }} FOMO Inc. Hak cipta dilindungi.</p>
             <p>Mengelola &amp; Komunitas Kegiatan</p>
@@ -300,31 +410,31 @@
     </footer>
 
     <script>
-        // ===== Kalender bulanan (dropdown akun ada di navbar) =====
         const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
         const tombolKalender = document.getElementById('tombolKalender');
-        const panelKalender = document.getElementById('panelKalender');
-        const judulBulan = document.getElementById('judulBulan');
-        const gridTanggal = document.getElementById('gridTanggal');
+        const panelKalender  = document.getElementById('panelKalender');
+        const judulBulan     = document.getElementById('judulBulan');
+        const gridTanggal    = document.getElementById('gridTanggal');
+
         let tglAktif = new Date();
         tglAktif.setDate(1);
 
         function renderKalender() {
             const y = tglAktif.getFullYear();
             const m = tglAktif.getMonth();
-            const awal = (new Date(y, m, 1).getDay() + 6) % 7; // minggu dimulai Senin
+            const awal = (new Date(y, m, 1).getDay() + 6) % 7;
             const jumlah = new Date(y, m + 1, 0).getDate();
             const now = new Date();
-            let html = '';
 
             judulBulan.textContent = namaBulan[m] + ' ' + y;
 
-            for (let i = 0; i < awal; i++) html += '<span></span>';
+            let html = '<span></span>'.repeat(awal);
             for (let d = 1; d <= jumlah; d++) {
                 const hariIni = d === now.getDate() && m === now.getMonth() && y === now.getFullYear();
                 html += '<span class="flex h-7 w-7 items-center justify-center rounded-full '
-                      + (hariIni ? 'bg-[#720011] font-bold text-white' : 'hover:bg-[#FFE3E3]')
-                      + '">' + d + '</span>';
+                    + (hariIni ? 'bg-[#720011] font-bold text-white' : 'hover:bg-[#FFE3E3]')
+                    + '">' + d + '</span>';
             }
             gridTanggal.innerHTML = html;
         }
@@ -350,19 +460,42 @@
             renderKalender();
         });
 
-        document.getElementById('bulanIni').addEventListener('click', () => {
-            tglAktif = new Date();
-            tglAktif.setDate(1);
-            renderKalender();
+        // POP-UP CHECK-IN
+        const tombolCheckin        = document.getElementById('tombolCheckin');
+        const modalCheckin         = document.getElementById('modalCheckin');
+        const tutupCheckin         = document.getElementById('tutupCheckin');
+        const tombolSelesaiCheckin = document.getElementById('tombolSelesaiCheckin');
+
+        function bukaModalCheckin() {
+            modalCheckin.classList.remove('hidden');
+            modalCheckin.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+        function tutupModalCheckin() {
+            modalCheckin.classList.add('hidden');
+            modalCheckin.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        tombolCheckin.addEventListener('click', bukaModalCheckin);
+        tutupCheckin.addEventListener('click', tutupModalCheckin);
+        tombolSelesaiCheckin.addEventListener('click', tutupModalCheckin);
+
+        modalCheckin.addEventListener('click', (e) => {
+            if (e.target === modalCheckin) tutupModalCheckin();
         });
 
-        // Klik di luar panel / tekan Esc menutup kalender
+        // Satu listener global untuk Escape (kalender + modal)
         document.addEventListener('click', (e) => {
-            if (!panelKalender.contains(e.target) && !tombolKalender.contains(e.target)) tutupKalender();
+            if (!panelKalender.contains(e.target) && !tombolKalender.contains(e.target)) {
+                tutupKalender();
+            }
         });
-
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') tutupKalender();
+            if (e.key === 'Escape') {
+                tutupKalender();
+                tutupModalCheckin();
+            }
         });
     </script>
 </body>
