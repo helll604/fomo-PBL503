@@ -11,54 +11,33 @@
 </head>
 <body>
 
-
 @php
-    $backUrl = (string) request()->query('back', '');
-    $backPath = (string) (parse_url($backUrl, PHP_URL_PATH) ?? '');
+  $avatarUrl = (auth()->user()->avatar ?? null) ? asset('storage/' . auth()->user()->avatar) : null;
 
-    $fromNotifications = str_starts_with($backPath, '/admin/notifikasi');
+  // Periksa halaman asal sebelum membuka detail berkas.
+  $backUrl = request()->query('back');
 
-    $isOrganizerReview = request()->routeIs('admin.organizers.review');
+  $fromNotifications = $backUrl
+      && parse_url($backUrl, PHP_URL_PATH) === parse_url(route('admin.notifications'), PHP_URL_PATH);
 
-    $nav = [
-        [
-            'label' => 'Ringkasan',
-            'icon' => 'grid',
-            'href' => route('admin.dashboard'),
-            'active' => request()->routeIs('admin.dashboard'),
-        ],
-        [
-            'label' => 'Kegiatan',
-            'icon' => 'ticket',
-            'href' => \Illuminate\Support\Facades\Route::has('admin.events')
-                ? route('admin.events') : '#',
-            'active' => request()->routeIs('admin.events*'),
-        ],
-        [
-            'label' => 'Peserta',
-            'icon' => 'users',
-            'href' => \Illuminate\Support\Facades\Route::has('admin.participants')
-                ? route('admin.participants') : '#',
-            'active' => request()->routeIs('admin.participants*'),
-        ],
-        [
-            'label' => 'Penyelenggara',
-            'icon' => 'badge',
-            'href' => \Illuminate\Support\Facades\Route::has('admin.hosts')
-                ? route('admin.hosts') : '#',
-            'active' => request()->routeIs('admin.hosts*')
-                || ($isOrganizerReview && !$fromNotifications),
-        ],
-        [
-            'label' => 'Notifikasi',
-            'icon' => 'bell',
-            'href' => \Illuminate\Support\Facades\Route::has('admin.notifications')
-                ? route('admin.notifications') : '#',
-            'active' => request()->routeIs('admin.notifications*')
-                || ($isOrganizerReview && $fromNotifications),
-            'badge' => \App\Support\AdminNotifications::unreadCount(),
-        ],
-    ];
+  $nav = [
+    ['label' => 'Ringkasan',     'icon' => 'grid',     'href' => route('admin.dashboard'), 'active' => request()->routeIs('admin.dashboard')],
+    ['label' => 'Kegiatan',      'icon' => 'ticket',
+     'href' => \Illuminate\Support\Facades\Route::has('admin.events') ? route('admin.events') : '#',
+     'active' => request()->routeIs('admin.events*')],
+    ['label' => 'Peserta',       'icon' => 'users',
+     'href' => \Illuminate\Support\Facades\Route::has('admin.participants') ? route('admin.participants') : '#',
+     'active' => request()->routeIs('admin.participants*')],
+    ['label' => 'Penyelenggara', 'icon' => 'badge',
+     'href' => \Illuminate\Support\Facades\Route::has('admin.hosts') ? route('admin.hosts') : '#',
+     'active' => (
+    request()->routeIs('admin.hosts*') ||
+    request()->routeIs('admin.organizers.review')) && !$fromNotifications],
+    ['label' => 'Notifikasi',    'icon' => 'bell',
+     'href' => \Illuminate\Support\Facades\Route::has('admin.notifications') ? route('admin.notifications') : '#',
+     'active' => request()->routeIs('admin.notifications*') || $fromNotifications,
+     'badge' => \App\Support\AdminNotifications::unreadCount()],
+  ];
 @endphp
 
 {{-- Sprite ikon --}}
@@ -97,6 +76,9 @@
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-chevdown" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></symbol>
+    <symbol id="i-idcard" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.4 1.8-2.1 3.2-2.1s2.6.7 3.2 2.1M14.5 10h3.5M14.5 13.5H18"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4V8Z"/><circle cx="12" cy="13" r="3.4"/></symbol>
     <symbol id="i-chevleft" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
   </defs>
 </svg>
@@ -119,11 +101,15 @@
   </nav>
 
   <div class="user-card">
-    <span class="user-avatar"><svg class="ico"><use href="#i-person"/></svg></span>
-    <div class="user-meta">
-      <strong>{{ auth()->user()->name ?? 'Admin' }}</strong>
-      <span>Administrator</span>
-    </div>
+    <a href="{{ \Illuminate\Support\Facades\Route::has('admin.profile') ? route('admin.profile') : '#' }}" class="user-link" title="Kelola akun">
+      <span class="user-avatar">
+        @if ($avatarUrl)<img src="{{ $avatarUrl }}" alt="">@else<svg class="ico"><use href="#i-person"/></svg>@endif
+      </span>
+      <div class="user-meta">
+        <strong>{{ auth()->user()->name ?? 'Admin' }}</strong>
+        <span>Administrator</span>
+      </div>
+    </a>
     <button class="user-logout" type="button" aria-label="Keluar" data-logout-open><svg class="ico"><use href="#i-logout"/></svg></button>
   </div>
 </aside>
@@ -131,7 +117,9 @@
 {{-- Main --}}
 <div class="main">
   <div class="topbar">
-    <button class="top-avatar" type="button" aria-label="Akun"><svg class="ico"><use href="#i-person"/></svg></button>
+    <a href="{{ \Illuminate\Support\Facades\Route::has('admin.profile') ? route('admin.profile') : '#' }}" class="top-avatar" aria-label="Kelola akun" title="Kelola akun">
+      @if ($avatarUrl)<img src="{{ $avatarUrl }}" alt="">@else<svg class="ico"><use href="#i-person"/></svg>@endif
+    </a>
   </div>
 
   <div class="content @yield('content_class')">

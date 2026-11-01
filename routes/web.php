@@ -11,6 +11,7 @@ use App\Http\Controllers\AdminEventController;
 use App\Http\Controllers\AdminParticipantController;
 use App\Http\Controllers\AdminHostController; 
 use App\Http\Controllers\AdminNotificationController;
+use App\Http\Controllers\AdminProfileController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
@@ -139,12 +140,13 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/notifikasi/{id}/buka', [AdminNotificationController::class, 'open'])->whereNumber('id')->name('admin.notifications.open');
     Route::post('/admin/notifikasi/baca-semua', [AdminNotificationController::class, 'readAll'])->name('admin.notifications.readall');
 
+    /* Profil admin */
+    Route::get('/admin/profil', [AdminProfileController::class, 'index'])->name('admin.profile');
+    Route::post('/admin/profil', [AdminProfileController::class, 'update'])->name('admin.profile.update');
+    Route::post('/admin/profil/foto', [AdminProfileController::class, 'uploadPhoto'])->name('admin.profile.photo');
+    Route::post('/admin/profil/foto/hapus', [AdminProfileController::class, 'removePhoto'])->name('admin.profile.photo.remove');
 });
 
-<<<<<<< Updated upstream
-=======
-
->>>>>>> Stashed changes
 // DASBOR PENYELENGGARA
 Route::middleware('auth')
     ->prefix('penyelenggara')
@@ -162,9 +164,6 @@ Route::middleware('auth')
 
             return view('penyelenggara.dashboard-penyelenggara');
         })->name('dashboard');
-<<<<<<< Updated upstream
-});
-=======
 
 
         // Kegiatan Saya
@@ -365,6 +364,6 @@ Route::get('/kegiatan/{slug}', function ($slug) use ($hanyaHost) {
         'pembicara' => $kegiatan['pembicara'] ?? [],
     ]);
 
-})->name('kegiatan.detail');
-    });
->>>>>>> Stashed changes
+    })->name('kegiatan.detail');
+});
+
