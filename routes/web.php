@@ -147,12 +147,11 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/admin/profil/foto/hapus', [AdminProfileController::class, 'removePhoto'])->name('admin.profile.photo.remove');
 });
 
-// DASBOR PENYELENGGARA
-Route::middleware('auth')
-    ->prefix('penyelenggara')
-    ->name('penyelenggara.')
-    ->group(function () {
-
+        // DASBOR PENYELENGGARA
+        Route::middleware('auth')
+        ->prefix('penyelenggara')
+        ->name('penyelenggara.')
+        ->group(function () {
         $hanyaHost = function () {
             return auth()->check()
                 && in_array(auth()->user()->role, ['penyelenggara', 'organizer'], true);
@@ -332,37 +331,112 @@ Route::middleware('auth')
                 ->with('sukses', 'Kegiatan berhasil dipublikasikan!');
         })->name('kegiatan.simpan');
 
+                        // ROUTE UNTUK EDIT KEGIATAN
+        Route::get('/kegiatan/{slug}/edit', function ($slug) use ($hanyaHost) {
+            abort_unless($hanyaHost(), 403);
+
+            $semuaKegiatan = collect(session('kegiatan_baru', []))
+                ->merge(session('kegiatan_dummy', []));
+
+            $kegiatan = $semuaKegiatan->first(
+                fn ($item) => ($item['slug'] ?? null) === $slug
+            );
+
+            if (!$kegiatan) {
+                $kegiatan = [
+                    'slug' => $slug,
+                    'judul' => 'Contoh Kegiatan (Data Belum Tersambung)',
+                    'deskripsi' => 'Ini adalah data contoh karena event ini hanya dummy.',
+                    'kategori' => 'Kreatif & Desain',
+                    'lokasi' => 'Jakarta',
+                    'tanggal_iso' => date('Y-m-d'),
+                    'waktu_mulai' => '10:00',
+                    'waktu_selesai' => '12:00',
+                    'visibilitas' => 'publik',
+                    'format_kegiatan' => 'offline',
+                    'biaya' => 'gratis',
+                    'harga' => 0,
+                    'kuota' => 50,
+                    'penyelenggara' => 'Penyelenggara',
+                    'whatsapp' => '08123456789',
+                    'tutup' => date('Y-m-d'),
+                ];
+            }
+
+            return view('penyelenggara.edit-kegiatan', [
+                'kegiatan' => $kegiatan
+            ]);
+        })->name('kegiatan.edit');
+
+
+        //  PROSES UPDATE
+        Route::put('/kegiatan/{slug}/update', function (Request $request, $slug) use ($hanyaHost) {
+            abort_unless($hanyaHost(), 403);
+
+            $daftarKegiatan = session('kegiatan_baru', []);
+            $ketemu = false;
+
+            foreach ($daftarKegiatan as &$kegiatan) {
+                if ($kegiatan['slug'] === $slug) {
+                    $kegiatan['judul'] = $request->judul;
+                    $kegiatan['deskripsi'] = $request->deskripsi;
+                    $kegiatan['lokasi'] = $request->lokasi;
+                    $ketemu = true;
+                    break;
+                }
+            }
+
+            session(['kegiatan_baru' => $daftarKegiatan]);
+
+            return redirect()->route('penyelenggara.kegiatan')
+                ->with('sukses', 'Perubahan kegiatan berhasil disimpan!');
+        })->name('kegiatan.update');
+
 
         // DETAIL KEGIATAN PENYELENGGARA
-Route::get('/kegiatan/{slug}', function ($slug) use ($hanyaHost) {
+        Route::get('/kegiatan/{slug}', function ($slug) use ($hanyaHost) {
+            abort_unless($hanyaHost(), 403);
 
+            $daftarKegiatan = session('kegiatan_baru', []);
+            $daftarDummy = session('kegiatan_dummy', []);
+
+            $semuaKegiatan = collect($daftarKegiatan)->merge($daftarDummy);
+
+            $kegiatan = $semuaKegiatan->first(function ($item) use ($slug) {
+                return ($item['slug'] ?? null) === $slug;
+            });
+
+            if (!$kegiatan) {
+                abort(404, 'Data kegiatan tidak ditemukan di session.');
+            }
+
+            return view('penyelenggara.detail-penyelenggara', [
+                'kegiatan' => $kegiatan,
+                'agenda' => $kegiatan['agenda'] ?? [],
+                'pembicara' => $kegiatan['pembicara'] ?? [],
+            ]);
+
+        })->name('kegiatan.detail');
+
+            Route::get('/kegiatan/{slug}/peserta', function ($slug) use ($hanyaHost) {
     abort_unless($hanyaHost(), 403);
 
-    // Ambil data dari session
     $daftarKegiatan = session('kegiatan_baru', []);
-
-    // Cadangan jika sebelumnya masih menggunakan kegiatan_dummy
     $daftarDummy = session('kegiatan_dummy', []);
+    $kegiatan = collect($daftarKegiatan)->merge($daftarDummy)->first(fn($item) => ($item['slug'] ?? null) === $slug);
 
-    // Gabungkan kedua sumber data
-    $semuaKegiatan = collect($daftarKegiatan)
-        ->merge($daftarDummy);
-
-    // Cari kegiatan berdasarkan slug
-    $kegiatan = $semuaKegiatan->first(function ($item) use ($slug) {
-        return ($item['slug'] ?? null) === $slug;
-    });
-
-    // Jika tidak ditemukan
     if (!$kegiatan) {
-        abort(404, 'Data kegiatan tidak ditemukan di session.');
+        $kegiatan = [
+            'slug' => $slug,
+            'judul' => 'Kegiatan (Data Belum Tersambung)',
+            'terdaftar' => 0,
+            'kuota' => 0,
+            'hadir' => 0,
+            'harga' => 0,
+            'harga_teks' => 'Gratis',
+        ];
     }
 
-    return view('penyelenggara.detail-penyelenggara', [
-        'kegiatan' => $kegiatan,
-        'agenda' => $kegiatan['agenda'] ?? [],
-        'pembicara' => $kegiatan['pembicara'] ?? [],
-    ]);
-
-    })->name('kegiatan.detail');
-});
+    return view('penyelenggara.absen-peserta', ['kegiatan' => $kegiatan]); 
+})->name('kegiatan.peserta');
+    }); 
