@@ -93,8 +93,6 @@
     ])
 
     <main class="mx-auto w-full max-w-[1280px] px-4 pb-16 pt-8 sm:px-6 lg:px-12">
-
-        {{-- KEMBALI --}}
         <a href="{{ route('penyelenggara.kegiatan') }}"
            class="inline-flex items-center gap-2 text-xs font-semibold text-[#75000F] transition hover:underline">
 
@@ -103,7 +101,6 @@
                 <path stroke-linecap="round" stroke-linejoin="round"
                       d="M15 18l-6-6 6-6"/>
             </svg>
-
             Kembali ke Kegiatan Saya
         </a>
 
@@ -266,11 +263,9 @@
                     <h2 class="text-base font-extrabold text-[#75000F]">
                         Rundown Agenda Acara
                     </h2>
-
                     <p class="mt-1 text-xs text-[#9B2C4A]">
                         Susunan kegiatan selama acara berlangsung.
                     </p>
-
                     <div class="mt-5 space-y-3">
 
                         @forelse($agenda as $index => $item)

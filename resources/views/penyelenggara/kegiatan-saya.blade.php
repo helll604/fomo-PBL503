@@ -134,7 +134,7 @@
     </style>
 </head>
 
-<body class="flex min-h-screen flex-col bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#720011] antialiased">
+<body class="flex min-h-screen flex-col bg-[#FFE8EB] font-['Plus_Jakarta_Sans'] text-[#720011] antialiased">
 
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'kegiatan'])
 
@@ -318,6 +318,7 @@
                                             data-penjualan="{{ $rp($e['terdaftar'] * $e['harga']) }}"
                                             data-url="{{ $urlEvent }}"
                                             data-url-edit="{{ route('penyelenggara.kegiatan.edit', $e['slug']) }}"
+                                            data-url-peserta="{{ route('penyelenggara.kegiatan.peserta', $e['slug']) }}"
                                             class="inline-flex items-center gap-1.5 rounded-full bg-[#720011] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#5a000d]">
                                             {!! $ikon('roda', 'h-3.5 w-3.5') !!}
                                             Kelola Kegiatan
@@ -443,19 +444,20 @@
                         </a>
 
                         <a href="#" id="btnLihatPeserta"
-    class="flex items-center gap-4 rounded-2xl bg-[#FFF1F0] px-5 py-4 transition hover:bg-[#FFE9E8]">
-    {!! $ikon('peserta', 'h-5 w-5 shrink-0') !!}
-    <span class="min-w-0 flex-1">
-        <span class="flex items-center gap-2 text-sm font-bold">
-            Lihat Daftar Peserta
-            <span id="kelolaTerdaftar" class="rounded-full bg-[#FFE3E3] px-2.5 py-0.5 text-[10px] font-semibold"></span>
-        </span>
-        <span class="mt-0.5 block text-xs text-[#720011]/70">
-            Kelola absen, check-in dan ekspor data CSV
-        </span>
-    </span>
-    {!! $ikon('chevron', 'h-4 w-4 shrink-0', '2') !!}
-</a>
+                            class="flex items-center gap-4 rounded-2xl bg-[#FFF1F0] px-5 py-4 transition hover:bg-[#FFE9E8]">
+                            {!! $ikon('peserta', 'h-5 w-5 shrink-0') !!}
+                            <span class="min-w-0 flex-1">
+                                <span class="flex items-center gap-2 text-sm font-bold">
+                                    Lihat Daftar Peserta
+                                    <span id="kelolaTerdaftar" class="rounded-full bg-[#FFE3E3] px-2.5 py-0.5 text-[10px] font-semibold"></span>
+                                </span>
+                                <span class="mt-0.5 block text-xs text-[#720011]/70">
+                                    Kelola absen, check-in dan ekspor data CSV
+                                </span>
+                            </span>
+                            {!! $ikon('chevron', 'h-4 w-4 shrink-0', '2') !!}
+                        </a>
+
                         <button type="button" id="btnSalinTautan"
                             class="flex w-full items-center gap-4 rounded-2xl bg-[#FFF1F0] px-5 py-4 text-left transition hover:bg-[#FFE9E8]">
                             {!! $ikon('bagikan', 'h-5 w-5 shrink-0') !!}
@@ -737,7 +739,7 @@
                 document.getElementById('kelolaTerdaftar').textContent =
                     kegiatanDipilih.terdaftar + ' Terdaftar';
                 document.getElementById('btnEditKegiatan').href = kegiatanDipilih.urlEdit;
-                document.getElementById('btnLihatPeserta').href = "/penyelenggara/kegiatan/" + kegiatanDipilih.url.split('/').pop() + "/peserta";
+                document.getElementById('btnLihatPeserta').href = kegiatanDipilih.urlPeserta;
                 bukaModal(modalKelola);
             });
         });
