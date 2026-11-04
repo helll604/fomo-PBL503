@@ -112,7 +112,7 @@
     </style>
 </head>
 
-<body class="flex min-h-screen flex-col bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#720011] antialiased">
+<body class="flex min-h-screen flex-col bg-[#FFE8EB] font-['Plus_Jakarta_Sans'] text-[#720011] antialiased">
 
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'kegiatan'])
 
@@ -292,6 +292,8 @@
                                             data-hadir="{{ $e['hadir'] }}"
                                             data-penjualan="{{ $rp($e['terdaftar'] * $e['harga']) }}"
                                             data-url="{{ $urlEvent }}"
+                                            data-url-edit="{{ route('penyelenggara.kegiatan.edit', $e['slug']) }}"
+                                            data-url-peserta="{{ route('penyelenggara.kegiatan.peserta', $e['slug']) }}"
                                             class="inline-flex items-center gap-1.5 rounded-full bg-[#720011] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#5a000d]">
                                             {!! $ikon('roda', 'h-3.5 w-3.5') !!}
                                             Kelola Kegiatan
@@ -404,7 +406,7 @@
                     </p>
 
                     <div class="space-y-3">
-                        <a href="#"
+                        <a href="#" id="btnEditKegiatan"
                             class="flex items-center gap-4 rounded-2xl bg-[#FFF1F0] px-5 py-4 transition hover:bg-[#FFE9E8]">
                             {!! $ikon('edit', 'h-5 w-5 shrink-0') !!}
                             <span class="min-w-0 flex-1">
@@ -416,7 +418,7 @@
                             {!! $ikon('chevron', 'h-4 w-4 shrink-0', '2') !!}
                         </a>
 
-                        <a href="#"
+                        <a href="#" id="btnLihatPeserta"
                             class="flex items-center gap-4 rounded-2xl bg-[#FFF1F0] px-5 py-4 transition hover:bg-[#FFE9E8]">
                             {!! $ikon('peserta', 'h-5 w-5 shrink-0') !!}
                             <span class="min-w-0 flex-1">
@@ -711,7 +713,8 @@
                     kegiatanDipilih.tanggal + ' • ' + kegiatanDipilih.jam;
                 document.getElementById('kelolaTerdaftar').textContent =
                     kegiatanDipilih.terdaftar + ' Terdaftar';
-
+                document.getElementById('btnEditKegiatan').href = kegiatanDipilih.urlEdit;
+                document.getElementById('btnLihatPeserta').href = kegiatanDipilih.urlPeserta;
                 bukaModal(modalKelola);
             });
         });

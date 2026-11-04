@@ -1,7 +1,5 @@
 @extends('admin.layout')
-
 @section('title', 'FOMO Admin - Ringkasan Platform')
-
 @section('content')
     <div class="page-head">
       <div>
