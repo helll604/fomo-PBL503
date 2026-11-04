@@ -24,19 +24,14 @@
     $akunAktif = request()->routeIs('akun');
 
 
-    $user = Auth::user();
+        $user = Auth::user();
     $namaPengguna = $user ? trim($user->name) : 'Peserta';
-    $kataNama = preg_split('/\s+/', $namaPengguna);
-    $inisial = '';
-
-    foreach (array_slice($kataNama, 0, 2) as $kata) {
-        if ($kata !== '') {
-            $inisial .= strtoupper(substr($kata, 0, 1));
-        }
-    }
-
-    if ($inisial === '') {
-        $inisial = 'P';
+    
+    $kata = explode(' ', $namaPengguna);
+    if (count($kata) >= 2) {
+        $inisial = mb_strtoupper(mb_substr($kata[0], 0, 1) . mb_substr(end($kata), 0, 1));
+    } else {
+        $inisial = mb_strtoupper(mb_substr($namaPengguna, 0, 2));
     }
 @endphp
 

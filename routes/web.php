@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Hash;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\OrganizerRegisterController;
@@ -39,9 +40,6 @@ Route::get('/jelajah/{slug}', [EventController::class, 'show'])->name('event.det
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.process');
 
-// Route::view('/register', 'auth.role')->name('register');
-// Route::view('/register', 'auth.role')->name('register.role');
-
 Route::get('/register/form', function (Request $request) {
     $role = $request->query('role', 'peserta');
     if ($role === 'penyelenggara') {
@@ -55,13 +53,33 @@ Route::post('/register/peserta', [AuthController::class, 'register'])->name('reg
 
 Route::get('/register/penyelenggara', [OrganizerRegisterController::class, 'showForm'])->name('register.organizer');
 Route::post('/register/penyelenggara', [OrganizerRegisterController::class, 'register'])->name('register.organizer.submit');
-
-Route::get('/register/google', [AuthController::class, 'redirectToGoogle'])->name('register.google');
-Route::get('/register/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('register.google.callback');
-
 Route::get('/register/otp', [AuthController::class, 'showOtp'])->name('register.otp');
 Route::post('/register/otp/verify', [AuthController::class, 'verifyOtp'])->name('register.otp.verify');
 Route::post('/register/otp/resend', [AuthController::class, 'resendOtp'])->name('register.otp.resend');
+Route::get('/register/google', [AuthController::class, 'redirectToGoogle'])->name('register.google');
+Route::get('/register/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('register.google.callback');
+Route::get('/login/google', [AuthController::class, 'redirectToGoogleLogin'])->name('login.google');
+Route::get('/login/google/callback', [AuthController::class, 'handleGoogleLoginCallback'])->name('login.google.callback');
+
+// Lupa Password (OTP)
+Route::get('/forgot-password', function () {
+    return view('auth.forgot-password');
+})->middleware('guest')->name('password.request');
+Route::post('/forgot-password', [AuthController::class, 'sendResetOtp'])->middleware('guest')->name('password.email');
+Route::get('/reset-password-otp', function () {
+    if (!session()->has('reset_email')) {
+        return redirect()->route('password.request');
+    }
+    return view('auth.reset-password-otp');
+})->middleware('guest')->name('password.reset.otp');
+Route::post('/reset-password-otp', [AuthController::class, 'verifyResetOtp'])->middleware('guest')->name('password.verify');
+Route::get('/reset-password-baru', function () {
+    if (!session()->has('reset_otp_verified')) {
+        return redirect()->route('password.request');
+    }
+    return view('auth.reset-password-baru');
+})->middleware('guest')->name('password.reset.new');
+Route::post('/reset-password-baru', [AuthController::class, 'updatePassword'])->middleware('guest')->name('password.update');
 
 // Pendaftaran Event & Tiket
 Route::get('/event/{slug}/daftar', [EventController::class, 'konfirmasiDaftar'])->name('event.daftar');
@@ -90,19 +108,14 @@ Route::get('/tiket-saya/{kode}', [RegistrationController::class, 'show'])->name(
 
 // Notifikasi & Akun
 Route::middleware('auth')->group(function () {
-    // Notifikasi
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifikasi');
     Route::post('/notifikasi/tandai-semua', function (Request $request) {
         return redirect()->route('notifikasi', ['filter' => $request->input('filter', 'semua')]);
     })->name('notifikasi.tandai-semua');
 
-    // Akun
-    Route::get('/akun', fn () => view('pages.pengaturan-akun'))->name('akun');
-    Route::post('/akun', function () {
-        return redirect()->route('akun')->with('sukses', 'Perubahan berhasil disimpan.');
-    })->name('akun.update');
-    Route::get('/akun', [\App\Http\Controllers\ProfileController::class, 'index'])->name('akun');
-    Route::post('/akun', [\App\Http\Controllers\ProfileController::class, 'update'])->name('akun.update');
+    Route::get('/akun', [ProfileController::class, 'index'])->name('akun');
+    Route::post('/akun', [ProfileController::class, 'update'])->name('akun.update');
+    Route::post('/akun/atur-password', [ProfileController::class, 'setPassword'])->name('akun.set-password');
 });
  
 // Logout
@@ -129,22 +142,15 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/admin/peserta/{id}/blokir', [AdminParticipantController::class, 'block'])->whereNumber('id')->name('admin.participants.block');
     Route::post('/admin/peserta/{id}/buka-blokir', [AdminParticipantController::class, 'unblock'])->whereNumber('id')->name('admin.participants.unblock');
 
-    /* Kelola penyelenggara */
     Route::get('/admin/penyelenggara', [AdminHostController::class, 'index'])->name('admin.hosts');
     Route::post('/admin/penyelenggara/{id}/blokir', [AdminHostController::class, 'block'])->whereNumber('id')->name('admin.hosts.block');
     Route::post('/admin/penyelenggara/{id}/buka-blokir', [AdminHostController::class, 'unblock'])->whereNumber('id')->name('admin.hosts.unblock');
 
-    /* Notifikasi admin */
     Route::get('/admin/notifikasi', [AdminNotificationController::class, 'index'])->name('admin.notifications');
     Route::get('/admin/notifikasi/{id}/buka', [AdminNotificationController::class, 'open'])->whereNumber('id')->name('admin.notifications.open');
     Route::post('/admin/notifikasi/baca-semua', [AdminNotificationController::class, 'readAll'])->name('admin.notifications.readall');
-
 });
 
-<<<<<<< Updated upstream
-=======
-
->>>>>>> Stashed changes
 // DASBOR PENYELENGGARA
 Route::middleware('auth')
     ->prefix('penyelenggara')
@@ -159,212 +165,48 @@ Route::middleware('auth')
         // Dashboard
         Route::get('/dashboard', function () use ($hanyaHost) {
             abort_unless($hanyaHost(), 403);
-
             return view('penyelenggara.dashboard-penyelenggara');
         })->name('dashboard');
-<<<<<<< Updated upstream
-});
-=======
-
 
         // Kegiatan Saya
+                // Kegiatan Saya
         Route::get('/kegiatan', function () use ($hanyaHost) {
             abort_unless($hanyaHost(), 403);
 
-            return view('penyelenggara.kegiatan-saya');
+            // Ambil event milik penyelenggara yang login
+            $events = \App\Models\Event::where('organizer_id', auth()->id())
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            return view('penyelenggara.kegiatan-saya', compact('events'));
         })->name('kegiatan');
 
-
         // Form Buat Kegiatan
+                // Form Buat Kegiatan
         Route::get('/kegiatan-baru', function () use ($hanyaHost) {
             abort_unless($hanyaHost(), 403);
+
+            // Cek status verifikasi
+            $status = auth()->user()->organizerProfile->verification_status ?? 'pending';
+            if ($status !== 'terverifikasi') {
+                return redirect()->route('penyelenggara.dashboard')
+                    ->with('error', 'Akun kamu belum diverifikasi oleh Admin. Kamu belum bisa membuat event.');
+            }
 
             return view('penyelenggara.kegiatan-baru');
         })->name('kegiatan-baru');
 
+        // Proses Publish Kegiatan (SUDAH PAKAI CONTROLLER)
+        Route::post('/kegiatan-baru', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'store'])->name('kegiatan.simpan');
 
-        // Proses Publish Kegiatan
-        Route::post('/kegiatan-baru', function (Request $request) use ($hanyaHost) {
+        // DETAIL KEGIATAN PENYELENGGARA (SUDAH PAKAI DATABASE)
+        Route::get('/kegiatan/{slug}', function ($slug) use ($hanyaHost) {
             abort_unless($hanyaHost(), 403);
 
-            $data = $request->validate([
-                'judul' => 'required|string|max:80',
-                'deskripsi' => 'nullable|string|max:2000',
-                'banner' => 'required|image|mimes:png,jpg,jpeg,webp|max:5120',
-                'format_kegiatan' => 'required|in:offline,online',
-                'lokasi' => 'required|string|max:255',
-                'tanggal' => 'required|date',
-                'waktu_mulai' => 'required|date_format:H:i',
-                'waktu_selesai' => 'required|date_format:H:i|after:waktu_mulai',
-                'visibilitas' => 'required|in:publik,privat',
-                'biaya' => 'required|in:gratis,berbayar',
-                'harga' => 'nullable|required_if:biaya,berbayar|numeric|min:1000',
-                'kuota' => 'required|integer|min:1',
-                'kategori' => 'required|string|max:100',
-                'penyelenggara' => 'required|string|max:150',
-                'whatsapp' => 'required|string|max:20',
-                'sosmed' => 'nullable|string|max:255',
-                'tutup' => 'required|date|before_or_equal:tanggal',
+            $event = \App\Models\Event::where('share_slug', $slug)->firstOrFail();
 
-                'agenda' => 'nullable|array',
-                'agenda.*.waktu' => 'nullable|string|max:50',
-                'agenda.*.judul' => 'nullable|string|max:150',
-                'agenda.*.deskripsi' => 'nullable|string|max:500',
-
-                'pembicara' => 'nullable|array',
-                'pembicara.*.nama' => 'nullable|string|max:150',
-                'pembicara.*.jabatan' => 'nullable|string|max:150',
-                'pembicara.*.bio' => 'nullable|string|max:500',
-                'pembicara.*.foto' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:5120',
-
-                'perlengkapan' => 'nullable|array',
-                'perlengkapan.*.nama' => 'nullable|string|max:150',
-                'perlengkapan.*.ket' => 'nullable|string|max:500',
+            return view('penyelenggara.detail-penyelenggara', [
+                'kegiatan' => $event,
             ]);
-
-            // Simpan banner ke storage/app/public/kegiatan
-            $bannerPath = $request->file('banner')->store('kegiatan', 'public');
-
-            // Gabungkan tanggal dan jam mulai
-            $tanggalMulai = \Illuminate\Support\Carbon::parse(
-                $data['tanggal'] . ' ' . $data['waktu_mulai']
-            );
-
-            $tanggalSelesai = \Illuminate\Support\Carbon::parse(
-                $data['tanggal'] . ' ' . $data['waktu_selesai']
-            );
-
-            // Siapkan agenda agar cocok dengan halaman detail
-            $agenda = collect($data['agenda'] ?? [])
-                ->filter(fn ($item) => !empty($item['judul']))
-                ->map(fn ($item) => [
-                    'jam' => $item['waktu'] ?? '-',
-                    'judul' => $item['judul'],
-                    'desc' => $item['deskripsi'] ?? '',
-                ])
-                ->values()
-                ->all();
-
-            // Simpan foto pembicara dan susun datanya
-            $pembicara = [];
-
-            foreach ($data['pembicara'] ?? [] as $index => $item) {
-                if (empty($item['nama'])) {
-                    continue;
-                }
-
-                $fotoPath = null;
-
-                if ($request->hasFile("pembicara.$index.foto")) {
-                    $fotoPath = $request
-                        ->file("pembicara.$index.foto")
-                        ->store('pembicara', 'public');
-                }
-
-                $pembicara[] = [
-                    'nama' => $item['nama'],
-                    'foto' => $fotoPath,
-                    'peran' => $item['jabatan'] ?? '',
-                    'desc' => $item['bio'] ?? '',
-                ];
-            }
-
-            // Data perlengkapan
-            $perlengkapan = collect($data['perlengkapan'] ?? [])
-                ->filter(fn ($item) => !empty($item['nama']))
-                ->map(fn ($item) => [
-                    'nama' => $item['nama'],
-                    'ket' => $item['ket'] ?? '',
-                ])
-                ->values()
-                ->all();
-
-            $slugDasar = \Illuminate\Support\Str::slug($data['judul']);
-            $slug = $slugDasar . '-' . \Illuminate\Support\Str::lower(
-                \Illuminate\Support\Str::random(8)
-            );
-
-            // Struktur data yang digunakan bersama oleh card dan detail
-            $kegiatan = [
-                'slug' => $slug,
-                'judul' => $data['judul'],
-                'deskripsi' => $data['deskripsi'],
-                'gambar' => $bannerPath,
-                'kategori' => $data['kategori'],
-                'format_kegiatan' => $data['format_kegiatan'],
-                'visibilitas' => $data['visibilitas'],
-                'lokasi' => $data['lokasi'],
-                'tanggal_iso' => $data['tanggal'],
-                'tanggal' => \Illuminate\Support\Carbon::parse($data['tanggal'])
-                    ->locale('id')
-                    ->translatedFormat('l, d F Y'),
-                'jam' => $data['waktu_mulai'] . ' WIB',
-                'waktu_selesai' => $data['waktu_selesai'],
-                'start_at' => $tanggalMulai->toDateTimeString(),
-                'end_at' => $tanggalSelesai->toDateTimeString(),
-                'biaya' => $data['biaya'],
-                'harga' => $data['biaya'] === 'gratis' ? 0 : (int) $data['harga'],
-                'harga_teks' => $data['biaya'] === 'gratis'
-                    ? 'Gratis (Rp 0)'
-                    : 'Rp ' . number_format((int) $data['harga'], 0, ',', '.') . ' / tiket',
-                'kuota' => (int) $data['kuota'],
-                'terdaftar' => 0,
-                'hadir' => 0,
-                'sisa_slot' => (int) $data['kuota'],
-                'persentase' => 0,
-                'penyelenggara' => $data['penyelenggara'],
-                'whatsapp' => $data['whatsapp'],
-                'sosmed' => $data['sosmed'] ?? '',
-                'tutup' => $data['tutup'],
-                'agenda' => $agenda,
-                'pembicara' => $pembicara,
-                'perlengkapan' => $perlengkapan,
-                'status' => 'aktif',
-            ];
-
-            $daftarKegiatan = session('kegiatan_baru', []);
-
-            $daftarKegiatan[] = $kegiatan;
-
-            session(['kegiatan_baru' => $daftarKegiatan]);
-
-            return redirect()
-                ->route('penyelenggara.kegiatan')
-                ->with('sukses', 'Kegiatan berhasil dipublikasikan!');
-        })->name('kegiatan.simpan');
-
-
-        // DETAIL KEGIATAN PENYELENGGARA
-Route::get('/kegiatan/{slug}', function ($slug) use ($hanyaHost) {
-
-    abort_unless($hanyaHost(), 403);
-
-    // Ambil data dari session
-    $daftarKegiatan = session('kegiatan_baru', []);
-
-    // Cadangan jika sebelumnya masih menggunakan kegiatan_dummy
-    $daftarDummy = session('kegiatan_dummy', []);
-
-    // Gabungkan kedua sumber data
-    $semuaKegiatan = collect($daftarKegiatan)
-        ->merge($daftarDummy);
-
-    // Cari kegiatan berdasarkan slug
-    $kegiatan = $semuaKegiatan->first(function ($item) use ($slug) {
-        return ($item['slug'] ?? null) === $slug;
+        })->name('kegiatan.detail');
     });
-
-    // Jika tidak ditemukan
-    if (!$kegiatan) {
-        abort(404, 'Data kegiatan tidak ditemukan di session.');
-    }
-
-    return view('penyelenggara.detail-penyelenggara', [
-        'kegiatan' => $kegiatan,
-        'agenda' => $kegiatan['agenda'] ?? [],
-        'pembicara' => $kegiatan['pembicara'] ?? [],
-    ]);
-
-})->name('kegiatan.detail');
-    });
->>>>>>> Stashed changes

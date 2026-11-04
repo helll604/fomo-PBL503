@@ -1,38 +1,81 @@
 @php
-    $stats = $stats ?? [
-        'aktif'      => 3,
-        'peserta'    => 142,
-        'pendapatan' => 3850000,
-        'hari_ini'   => 1,
-        'baru'       => 28,
-        'hadir'      => 88,
+    // 1. Ambil semua event milik penyelenggara ini
+    $eventQuery = \App\Models\Event::where('organizer_id', auth()->id());
+    
+    // 2. Hitung Statistik
+    $totalEventAktif = (clone $eventQuery)->where('status', 'published')->count();
+    
+    // Hitung total peserta terdaftar di semua event penyelenggara ini
+    $eventIds = (clone $eventQuery)->pluck('id');
+    $totalPeserta = \App\Models\Registration::whereIn('event_id', $eventIds)->count();
+    
+    // Hitung total pendapatan (hanya dari event berbayar)
+    $totalPendapatan = \App\Models\Registration::whereIn('event_id', $eventIds)
+        ->join('events', 'registrations.event_id', '=', 'events.id')
+        ->where('events.ticket_type', 'berbayar')
+        ->sum('events.price');
+
+    $stats = [
+        'aktif'      => $totalEventAktif,
+        'peserta'    => $totalPeserta,
+        'pendapatan' => $totalPendapatan,
+        'hari_ini'   => 0, // Bisa dihitung nanti pakai whereDate('start_at', today())
+        'baru'       => 0,
+        'hadir'      => 0,
     ];
 
-    $todayEvent = $todayEvent ?? [
-        'title'    => 'Meetup Komunitas Kreatif: Sesi Kolaborasi & Portofolio Review',
-        'date'     => 'Sabtu, 4 Oktober 2025 • 15:00 - 18:00 WIB',
-        'location' => 'Kroma Creative Hub, Jakarta Selatan',
-        'badge'    => 'Jaksel Hub',
-        'image'    => asset('images/events/meetup-komunitas-kreatif.png'),
-        'terisi'   => 26,
-        'kuota'    => 38,
-        'checkin'  => 38,
-    ];
+    // 3. Ambil Event Hari Ini (Opsional)
+    $eventHariIni = (clone $eventQuery)->whereDate('start_at', \Carbon\Carbon::today())->first();
+    $todayEvent = $eventHariIni ? [
+        'title'    => $eventHariIni->title,
+        'date'     => $eventHariIni->start_at->translatedFormat('l, d F Y') . ' • ' . $eventHariIni->start_at->format('H:i') . ' WIB',
+        'location' => $eventHariIni->location_detail,
+        'badge'    => 'Lokasi',
+        'image'    => asset('storage/' . $eventHariIni->image),
+        'terisi'   => \App\Models\Registration::where('event_id', $eventHariIni->id)->count(),
+        'kuota'    => $eventHariIni->quota,
+        'checkin'  => 0,
+    ] : null; // Kalau nggak ada event hari ini, set null
 
-    $events = $events ?? [
-        ['status' => 'Published', 'date' => 'Jumat, 10 Okt 2025', 'title' => 'Malam Musik Komunitas: Intimate Acoustic Session', 'terisi' => 45, 'kuota' => 50, 'image' => asset('images/events/malam-musik-komunitas.png')],
-        ['status' => 'Published', 'date' => 'Jumat, 11 Okt 2025', 'title' => 'Malam Musik Komunitas: Intimate Acoustic Session', 'terisi' => 45, 'kuota' => 50, 'image' => asset('images/events/malam-musik-komunitas.png')],
-    ];
+        // 4. Ambil 2 Event Terbaru untuk "Kegiatan Kamu"
+    $events = (clone $eventQuery)->orderBy('created_at', 'desc')->take(2)->get()->map(function($e) {
+        
+        // 1. Ambil data pendaftar yang statusnya 'terdaftar' atau 'hadir'
+        $pendaftar = \App\Models\Registration::with('user')
+            ->where('event_id', $e->id)
+            ->whereIn('status', ['terdaftar', 'hadir'])
+            ->get();
 
+        // 2. Ambil 3 inisial pertama
+        $avatarList = $pendaftar->take(3)->map(function($reg) {
+            $nama = $reg->user->name ?? 'P';
+            $kata = explode(' ', trim($nama));
+            return strtoupper(substr($kata[0], 0, 1) . (isset($kata[1]) ? substr($kata[1], 0, 1) : ''));
+        })->toArray();
+
+        // 3. Hitung sisa pendaftar lainnya
+        $lainnya = max(0, $pendaftar->count() - 3);
+
+        return [
+            'status'   => 'Published',
+            'date'     => $e->start_at->translatedFormat('l, d M Y'),
+            'title'    => $e->title,
+            'terisi'   => $pendaftar->count(),
+            'kuota'    => $e->quota,
+            'image'    => asset('storage/' . $e->image),
+            'avatars'  => $avatarList,
+            'lainnya'  => $lainnya,
+        ];
+    })->toArray();
+
+    // 5. Alat Host (Biarkan Sama)
     $tools = [
-        ['ikon' => 'baru',    'title' => 'Buat Kegiatan Baru',           'desc' => 'Lengkapi rincian agenda, atur tiket gratis atau berbayar, dan publish dalam 5 menit.',   'cta' => 'Mulai Buat Kegiatan', 'href' => "{{ route('penyelenggara.kegiatan-baru') }}"],
-        ['ikon' => 'qr',      'title' => 'Presensi Tiket',               'desc' => 'Validasi tiket digital peserta dengan web tanpa antre.',                                'cta' => 'Buka Absen Web',      'href' => '#'],
-        ['ikon' => 'peserta', 'title' => 'Kelola Peserta & Export Data', 'desc' => 'Unduh data CSV peserta dan kirim pengumuman update penting langsung ke email peserta.', 'cta' => 'Buka Daftar Peserta', 'href' => '#'],
+        ['ikon' => 'baru',    'title' => 'Buat Kegiatan Baru',           'desc' => 'Lengkapi rincian agenda...', 'cta' => 'Mulai Buat Kegiatan', 'href' => route('penyelenggara.kegiatan-baru')],
+        ['ikon' => 'qr',      'title' => 'Presensi Tiket',               'desc' => 'Validasi tiket digital peserta...', 'cta' => 'Buka Absen Web',      'href' => '#'],
+        ['ikon' => 'peserta', 'title' => 'Kelola Peserta & Export Data', 'desc' => 'Unduh data CSV peserta...', 'cta' => 'Buka Daftar Peserta', 'href' => '#'],
     ];
 
     $persen = fn ($a, $b) => $b > 0 ? round($a / $b * 100) : 0;
-
-    // Nama untuk sapaan (data akun lainnya diambil sendiri oleh navbar)
     $namaHost = auth()->user()->name ?? 'Penyelenggara';
 
     // ===== IKON =====
@@ -78,19 +121,44 @@
 
     <main class="mx-auto w-full max-w-[1280px] flex-1 space-y-8 px-12 py-8">
 
-        {{-- ===== 1. HERO SAPAAN ===== --}}
+                @if (session('error'))
+            <div class="mb-6 flex items-center gap-3 rounded-2xl border border-[#F5C6D0] bg-[#FFF0F1] p-4 shadow-sm">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.008v.008H12v-.008z"/>
+                    </svg>
+                </span>
+                <div>
+                    <p class="text-sm font-bold text-[#75000F]">Akses Dibatasi</p>
+                    <p class="mt-1 text-xs leading-relaxed text-[#9B2C4A]">{{ session('error') }}</p>
+                </div>
+            </div>
+        @endif
+
+                {{-- ===== 1. HERO SAPAAN ===== --}}
         <section class="flex items-center justify-between rounded-[20px] bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
             <div>
-                <h1 class="text-[32px] font-extrabold leading-tight tracking-tight">Halo, {{ $namaHost }}!</h1>
+                {{-- Ambil nama komunitas, kalau nggak ada pakai nama user --}}
+                <h1 class="text-[32px] font-extrabold leading-tight tracking-tight">
+                    Halo, {{ auth()->user()->organizerProfile->organization_name ?? $namaHost }}!
+                </h1>
                 <p class="mt-1.5 max-w-md text-xs leading-relaxed text-[#720011]/70">
                     Kelola kegiatan komunitasmu, pantau penjualan tiket, dan sambut peserta dengan mudah dalam satu tempat.
                 </p>
             </div>
 
-            <a href="{{ route('penyelenggara.kegiatan-baru') }}"
-               class="inline-flex items-center gap-2 rounded-full bg-[#720011] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5a000d]">
-                <span class="text-base leading-none">+</span> Buat Kegiatan Baru
-            </a>
+            {{-- Tampilkan tombol HANYA kalau akun sudah diverifikasi --}}
+            @if ((auth()->user()->organizerProfile->verification_status ?? 'pending') === 'terverifikasi')
+                <a href="{{ route('penyelenggara.kegiatan-baru') }}"
+                   class="inline-flex items-center gap-2 rounded-full bg-[#720011] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5a000d]">
+                    <span class="text-base leading-none">+</span> Buat Kegiatan Baru
+                </a>
+            @else
+                {{-- Kalau belum diverifikasi, tampilkan badge pending --}}
+                <span class="inline-flex items-center gap-2 rounded-full bg-[#FDE8E8] px-5 py-2.5 text-xs font-semibold text-[#B4002B]">
+                    Menunggu Verifikasi Admin
+                </span>
+            @endif
         </section>
 
         {{-- ===== 2. KARTU STATISTIK ===== --}}
@@ -176,6 +244,7 @@
         </section>
 
         {{-- ===== 3. KEGIATAN HARI INI ===== --}}
+        @if ($todayEvent)
         <section class="flex items-center gap-8 rounded-[20px] bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
             <div class="relative h-[160px] w-[160px] shrink-0 overflow-hidden rounded-xl bg-[#FFE3E3]">
                 <img src="{{ $todayEvent['image'] }}" alt="{{ $todayEvent['title'] }}" class="h-full w-full object-cover"
@@ -215,8 +284,9 @@
                 </a>
             </div>
         </section>
+        @endif
 
-        {{-- ===== 4. KEGIATAN KAMU ===== --}}
+                {{-- ===== 4. KEGIATAN KAMU ===== --}}
         <section>
             <div class="mb-3 flex items-end justify-between">
                 <h2 class="text-2xl font-extrabold tracking-tight">Kegiatan Kamu</h2>
@@ -224,7 +294,7 @@
             </div>
 
             <div class="grid grid-cols-2 gap-5">
-                @foreach ($events as $event)
+                @forelse ($events as $event)
                     <article class="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
                         <div class="flex gap-3">
                             <img src="{{ $event['image'] }}" alt="" class="h-12 w-12 shrink-0 rounded-lg bg-[#FFE3E3] object-cover"
@@ -243,17 +313,32 @@
                             </div>
                         </div>
 
+                        {{-- Bagian Bawah Card --}}
                         <div class="mt-4 flex items-center justify-between">
                             <div class="flex items-center">
-                                @foreach (['A', 'R', 'M'] as $i => $huruf)
-                                    <span class="{{ $i ? '-ml-2' : '' }} flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#FFC9CE] text-[9px] font-bold">{{ $huruf }}</span>
-                                @endforeach
-                                <span class="ml-1.5 text-[9px] text-[#720011]/70">+42 lainnya</span>
+                                {{-- Avatar Pendaftar --}}
+                                @if (count($event['avatars']) > 0)
+                                    @foreach ($event['avatars'] as $i => $inisial)
+                                        <span class="{{ $i ? '-ml-2' : '' }} flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#FFC9CE] text-[9px] font-bold">
+                                            {{ $inisial }}
+                                        </span>
+                                    @endforeach
+                                    
+                                    @if ($event['lainnya'] > 0)
+                                        <span class="ml-1.5 text-[9px] text-[#720011]/70">+{{ $event['lainnya'] }} lainnya</span>
+                                    @endif
+                                @else
+                                    <span class="text-[9px] text-[#720011]/70">Belum ada pendaftar</span>
+                                @endif
                             </div>
                             <a href="{{ route('penyelenggara.kegiatan') }}" class="text-[11px] font-bold hover:underline">Kelola Kegiatan</a>
                         </div>
                     </article>
-                @endforeach
+                @empty
+                    <div class="col-span-2 rounded-2xl bg-white p-8 text-center text-sm text-[#9B2C4A] shadow-sm">
+                        Kamu belum membuat kegiatan apa pun.
+                    </div>
+                @endforelse
             </div>
         </section>
 

@@ -94,7 +94,7 @@
             {{-- Ringkasan event --}}
             <section class="mt-5 rounded-2xl bg-white p-3 shadow-sm">
                 <div class="flex gap-3">
-                    <img src="{{ asset('images/events/' . $event->image) }}"
+                    <img src="{{ $event->gambar_url }}"
                          alt="{{ $event->title }}"
                          class="h-16 w-16 shrink-0 rounded-lg bg-[#FBD5DD] object-cover"
                          onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">

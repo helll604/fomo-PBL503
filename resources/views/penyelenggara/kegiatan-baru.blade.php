@@ -185,13 +185,17 @@
                 <div>
                     <label for="lokasi" id="labelLokasi" class="{{ $kelasLabel }}">Alamat Lokasi &amp; Nama Tempat <span>*</span></label>
                     <div class="relative">
-                        <span id="ikonLokasi" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011]">
-                            {!! $ikon('pin', 'h-4 w-4') !!}
-                        </span>
-                        <input type="text" id="lokasi" name="lokasi" required
-                               value="{{ old('lokasi') }}"
-                               placeholder="Kroma Creative Hub, Jl. Panglima Polim No. 12, Melawai, Kebayoran Baru, Batam"
-                               class="{{ $kelasInput }} pl-11">
+                            <span id="ikonLokasi" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011]">
+                                {!! $ikon('pin', 'h-4 w-4') !!}
+                            </span>
+                            <input type="text" id="lokasi" name="lokasi" required autocomplete="off"
+                                value="{{ old('lokasi') }}"
+                                placeholder="Kroma Creative Hub, Jl. Panglima Polim No. 12, Melawai, Kebayoran Baru, Batam"
+                                class="{{ $kelasInput }} pl-11">
+                                
+                            {{-- TAMBAHKAN INI UNTUK DROPDOWN SARAN --}}
+                            <div id="saran-lokasi" class="absolute left-0 right-0 top-full z-50 mt-3 hidden max-h-72 overflow-y-auto rounded-2xl border border-[#F5C6D0] bg-white py-2 shadow-xl"></div>
+                        </div>
                     </div>
                     @error('lokasi') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                 </div>
@@ -201,15 +205,15 @@
                     <label class="{{ $kelasLabel }}">Jadwal Pelaksanaan <span>*</span></label>
 
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <span class="{{ $kelasSub }}">Tanggal Kegiatan</span>
-                            <div class="relative">
-                                <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011]">
-                                    {!! $ikon('kalender', 'h-4 w-4') !!}
-                                </span>
-                                <input type="date" name="tanggal" required value="{{ old('tanggal') }}" aria-label="Tanggal kegiatan"
-                                       class="{{ $kelasInput }} pl-11">
-                            </div>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011]">
+                                {!! $ikon('kalender', 'h-4 w-4') !!}
+                            </span>
+                            <input type="text" name="tanggal" required value="{{ old('tanggal') }}" placeholder="Pilih tanggal"
+                                onfocus="this.type='date'; try { this.showPicker(); } catch (e) {}"
+                                onblur="if (!this.value) this.type='text'"
+                                class="{{ $kelasInput }} pl-11 [&::-webkit-calendar-picker-indicator]:hidden">
+                        </div>
                             @error('tanggal') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                         </div>
 
@@ -686,5 +690,117 @@
             }
         });
     </script>
+       {{-- SCRIPT AUTOCOMPLETE LOKASI (Pakai Nominatim / OpenStreetMap) --}}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('lokasi');
+    const dropdown = document.getElementById('saran-lokasi');
+
+    if (!input || !dropdown) return;
+
+    let timer;
+    let controller;
+
+    input.addEventListener('input', () => {
+        clearTimeout(timer);
+        if (controller) controller.abort();
+
+        const keyword = input.value.trim();
+
+        if (keyword.length < 3) {
+            dropdown.classList.add('hidden');
+            dropdown.replaceChildren();
+            return;
+        }
+
+        timer = setTimeout(async () => {
+            controller = new AbortController();
+            dropdown.replaceChildren();
+
+            const loading = document.createElement('div');
+            loading.className = 'px-4 py-3 text-sm text-[#720011]';
+            loading.textContent = 'Mencari lokasi...';
+            dropdown.appendChild(loading);
+            dropdown.classList.remove('hidden');
+
+            try {
+                // Pakai Nominatim OpenStreetMap (Lebih kaya data POI seperti hotel)
+                const url = new URL('https://nominatim.openstreetmap.org/search');
+                url.searchParams.set('q', keyword);
+                url.searchParams.set('format', 'json');
+                url.searchParams.set('addressdetails', '1');
+                url.searchParams.set('limit', '6');
+                url.searchParams.set('countrycodes', 'id'); // Fokus Indonesia (opsional)
+
+                const response = await fetch(url, { 
+                    signal: controller.signal,
+                    headers: {
+                        'Accept-Language': 'id-ID,id;q=0.9' // Biar hasilnya bahasa Indonesia
+                    }
+                });
+                
+                if (!response.ok) throw new Error('Gagal mencari lokasi');
+
+                const result = await response.json();
+                dropdown.replaceChildren();
+
+                result.forEach(item => {
+                    // Ambil nama utama (bisa nama hotel, jalan, atau kota)
+                    const name = item.name || item.display_name.split(',')[0];
+                    
+                    // Ambil detail alamat di bawahnya
+                    const detail = item.display_name;
+
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'block w-full px-4 py-3 text-left hover:bg-[#FFF0F2]';
+
+                    const title = document.createElement('span');
+                    title.className = 'block text-sm font-semibold text-[#4A0510]';
+                    title.textContent = name;
+
+                    const subtitle = document.createElement('span');
+                    subtitle.className = 'mt-1 block text-xs text-[#720011]/80 line-clamp-1';
+                    subtitle.textContent = detail;
+
+                    button.append(title, subtitle);
+                    button.addEventListener('click', () => {
+                        // Kalau dipilih, isi dengan nama + alamat lengkap
+                        input.value = item.display_name;
+                        dropdown.classList.add('hidden');
+                        dropdown.replaceChildren();
+                    });
+
+                    dropdown.appendChild(button);
+                });
+
+                if (!dropdown.children.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'px-4 py-3 text-sm text-[#720011]/80';
+                    empty.textContent = 'Lokasi tidak ditemukan.';
+                    dropdown.appendChild(empty);
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+                dropdown.replaceChildren();
+                const message = document.createElement('div');
+                message.className = 'px-4 py-3 text-sm text-[#720011]/80';
+                message.textContent = 'Saran lokasi tidak tersedia. Coba lagi.';
+                dropdown.appendChild(message);
+            }
+        }, 800); // Delay 800ms biar nggak kena rate limit API gratisan
+    });
+
+    document.addEventListener('click', event => {
+        if (!dropdown.contains(event.target) && event.target !== input) {
+            dropdown.classList.add('hidden');
+        }
+    });
+
+    input.addEventListener('keydown', event => {
+        if (event.key === 'Escape') dropdown.classList.add('hidden');
+    });
+});
+</script>
 </body>
 </html>

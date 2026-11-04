@@ -23,10 +23,11 @@
 
     <main class="mx-auto w-full max-w-[1800px] px-6 pb-16 pt-6 md:px-[6%]">
 
-        {{-- SEARCH BAR --}}
+                {{-- SEARCH BAR --}}
         <form action="{{ route('jelajah') }}" method="GET"
               class="flex flex-col gap-3 rounded-3xl bg-white p-3 shadow-[0_10px_30px_rgba(117,0,15,0.10)] md:flex-row md:items-center md:rounded-full md:p-2.5">
 
+            {{-- KEYWORD --}}
             <label for="keyword" class="flex flex-1 items-center gap-3 px-4 py-1">
                 <svg class="h-5 w-5 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m16 16 4 4"/></svg>
                 <span class="block w-full">
@@ -37,24 +38,33 @@
 
             <div class="hidden h-8 w-px bg-[#F5C6D0] md:block"></div>
 
-            <label for="lokasi" class="flex flex-1 items-center gap-3 px-4 py-1">
-                <svg class="h-5 w-5 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                <span class="block w-full">
-                    <span class="block text-[9px] font-bold tracking-widest text-[#9B2C4A]">LOKASI</span>
-                    <input id="lokasi" type="text" name="lokasi" value="{{ request('lokasi') }}" placeholder="Kota atau lokasi" class="w-full bg-transparent text-sm font-medium text-[#4A0510] outline-none placeholder:text-[#D9A0AD]">
-                </span>
-            </label>
+            {{-- LOKASI + AUTOCOMPLETE --}}
+            <div class="relative flex-1">
+                <label for="lokasi" class="flex items-center gap-3 px-4 py-1">
+                    <svg class="h-5 w-5 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span class="block w-full">
+                        <span class="block text-[9px] font-bold tracking-widest text-[#9B2C4A]">LOKASI</span>
+                        <input id="lokasi" type="text" name="lokasi" value="{{ request('lokasi') }}" placeholder="Kota atau lokasi" autocomplete="off" class="w-full bg-transparent text-sm font-medium text-[#4A0510] outline-none placeholder:text-[#D9A0AD]">
+                    </span>
+                </label>
+                
+                {{-- Dropdown Saran Lokasi --}}
+                <div id="saran-lokasi" class="absolute left-0 right-0 top-full z-50 mt-3 hidden max-h-72 overflow-y-auto rounded-2xl border border-[#F5C6D0] bg-white py-2 shadow-xl"></div>
+            </div>
 
             <div class="hidden h-8 w-px bg-[#F5C6D0] md:block"></div>
 
+            {{-- TANGGAL --}}
             <label for="tanggal" class="flex flex-1 items-center gap-3 px-4 py-1 cursor-pointer">
-                <svg class="h-5 w-5 shrink-0 text-[#75000F] cursor-pointer" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" onclick="document.getElementById('tanggal').showPicker();">
+                <svg class="h-5 w-5 shrink-0 text-[#75000F] cursor-pointer" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" onclick="document.getElementById('tanggal').focus(); try { document.getElementById('tanggal').showPicker(); } catch (e) {}">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>
                 </svg>
                 <span class="block w-full">
                     <span class="block text-[9px] font-bold tracking-widest text-[#9B2C4A]">TANGGAL</span>
-                    <input id="tanggal" type="date" name="tanggal" value="{{ request('tanggal') }}" 
-                           class="w-full bg-transparent text-sm font-medium text-[#4A0510] outline-none placeholder:text-[#D9A0AD] [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:w-full">
+                    <input id="tanggal" type="text" name="tanggal" value="{{ request('tanggal') }}" placeholder="Tanggal kegiatan"
+                           onfocus="this.type='date'; try { this.showPicker(); } catch (e) {}"
+                           onblur="if (!this.value) this.type='text'"
+                           class="w-full bg-transparent text-sm font-medium text-[#4A0510] outline-none placeholder:text-[#D9A0AD] [&::-webkit-calendar-picker-indicator]:hidden">
                 </span>
             </label>
 
@@ -131,14 +141,14 @@
                     // Logika Kesesuaian Badge Filter
                     $filterAktif = request('kategori');
                     if ($filterAktif) {
-                        $kategoriTampil = $e->categories->firstWhere('slug', $filterAktif)->name ?? 'Umum';
+                        $kategoriTampil = $e->categories->firstWhere('slug', $filterAktif)->name ?? 'Lainnya';
                     } else {
-                        $kategoriTampil = $e->categories->first()->name ?? 'Umum';
+                        $kategoriTampil = $e->categories->first()->name ?? 'Lainnya';
                     }
                 @endphp
                 <article class="overflow-hidden rounded-2xl bg-white shadow-lg shadow-[#75000F]/10 transition duration-300 hover:-translate-y-1 hover:shadow-xl">
                     <div class="relative overflow-hidden">
-                        <img src="{{ asset('images/events/' . $e->image) }}" alt="{{ $e->title }}"
+                        <img src="{{ $e->gambar_url }}" alt="{{ $e->title }}"
                              class="aspect-[16/9] w-full bg-[#FBD5DD] object-cover transition duration-300 hover:scale-105"
                              onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
                         
@@ -216,7 +226,7 @@
                         @endphp
                         <article class="group overflow-hidden rounded-2xl bg-white shadow-lg shadow-[#75000F]/5 transition hover:shadow-xl hover:shadow-[#75000F]/10">
                             <div class="relative">
-                                <img src="{{ asset('images/events/' . $r->image) }}" alt="{{ $r->title }}" class="aspect-[16/10] w-full bg-[#FBD5DD] object-cover" onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                                <img src="{{ $r->gambar_url }}" alt="{{ $r->title }}" class="aspect-[16/10] w-full bg-[#FBD5DD] object-cover" onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
                                 <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold text-[#75000F] shadow-sm">{{ $kategoriTampilR }}</span>
                                 <span class="absolute bottom-3 right-3 rounded-full bg-[#75000F] px-3 py-1.5 text-[10px] font-bold text-white shadow-sm">{{ $r->ticket_type === 'gratis' ? 'Gratis' : 'Rp ' . number_format($r->price, 0, ',', '.') }}</span>
                             </div>
@@ -290,5 +300,108 @@
             <p class="mx-auto w-full max-w-[1800px] px-6 py-5 text-xs text-[#FBD5DD] md:px-[6%]">© {{ date('Y') }} FOMO. Hak cipta dilindungi.</p>
         </div>
     </footer>
+        {{-- SCRIPT AUTOCOMPLETE LOKASI --}}
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const input = document.getElementById('lokasi');
+        const dropdown = document.getElementById('saran-lokasi');
+
+        if (!input || !dropdown) return;
+
+        let timer;
+        let controller;
+
+        input.addEventListener('input', () => {
+            clearTimeout(timer);
+            if (controller) controller.abort();
+
+            const keyword = input.value.trim();
+
+            if (keyword.length < 2) {
+                dropdown.classList.add('hidden');
+                dropdown.replaceChildren();
+                return;
+            }
+
+            timer = setTimeout(async () => {
+                controller = new AbortController();
+                dropdown.replaceChildren();
+
+                const loading = document.createElement('div');
+                loading.className = 'px-4 py-3 text-sm text-[#9B2C4A]';
+                loading.textContent = 'Mencari lokasi...';
+                dropdown.appendChild(loading);
+                dropdown.classList.remove('hidden');
+
+                try {
+                    const url = new URL('https://photon.komoot.io/api/');
+                    url.searchParams.set('q', keyword);
+                    url.searchParams.set('limit', '6');
+
+                    const response = await fetch(url, { signal: controller.signal });
+                    if (!response.ok) throw new Error('Gagal mencari lokasi');
+
+                    const result = await response.json();
+                    dropdown.replaceChildren();
+
+                    result.features.forEach(feature => {
+                        const p = feature.properties || {};
+                        const name = p.name || p.city || p.district;
+                        if (!name) return;
+
+                        const detail = [p.city && p.city !== name ? p.city : null, p.state, p.country]
+                            .filter((v, i, arr) => v && arr.indexOf(v) === i)
+                            .join(', ');
+
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'block w-full px-4 py-3 text-left hover:bg-[#FFF0F2]';
+
+                        const title = document.createElement('span');
+                        title.className = 'block text-sm font-semibold text-[#4A0510]';
+                        title.textContent = name;
+
+                        const subtitle = document.createElement('span');
+                        subtitle.className = 'mt-1 block text-xs text-[#9B2C4A]';
+                        subtitle.textContent = detail;
+
+                        button.append(title, subtitle);
+                        button.addEventListener('click', () => {
+                            input.value = name;
+                            dropdown.classList.add('hidden');
+                            dropdown.replaceChildren();
+                        });
+
+                        dropdown.appendChild(button);
+                    });
+
+                    if (!dropdown.children.length) {
+                        const empty = document.createElement('div');
+                        empty.className = 'px-4 py-3 text-sm text-[#9B2C4A]';
+                        empty.textContent = 'Lokasi tidak ditemukan.';
+                        dropdown.appendChild(empty);
+                    }
+                } catch (error) {
+                    if (error.name === 'AbortError') return;
+                    dropdown.replaceChildren();
+                    const message = document.createElement('div');
+                    message.className = 'px-4 py-3 text-sm text-[#9B2C4A]';
+                    message.textContent = 'Saran lokasi tidak tersedia. Coba lagi.';
+                    dropdown.appendChild(message);
+                }
+            }, 500);
+        });
+
+        document.addEventListener('click', event => {
+            if (!dropdown.contains(event.target) && event.target !== input) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        input.addEventListener('keydown', event => {
+            if (event.key === 'Escape') dropdown.classList.add('hidden');
+        });
+    });
+    </script>
 </body>
 </html>

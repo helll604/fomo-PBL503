@@ -29,4 +29,9 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    
+    public function organizerProfile()
+    {
+        return $this->hasOne(\App\Models\OrganizerProfile::class, 'user_id');
+    }
 }

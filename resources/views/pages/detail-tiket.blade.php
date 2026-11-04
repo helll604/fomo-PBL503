@@ -6,7 +6,7 @@
     $kodeTampil = str_replace('FOMO-', 'FOMO - ', $tiket->registration_code);
 
     // Ambil Kategori Pertama
-    $kategori = $event->categories->first()->name ?? 'Umum';
+    $kategori = $event->categories->first()->name ?? 'Lainnya';
     
     // URL Google Maps
     $link_maps = "https://www.google.com/maps/search/?api=1&query=" . urlencode($event->location_detail);
@@ -62,7 +62,7 @@
 
                         {{-- Gambar event --}}
                         <div class="relative overflow-hidden rounded-2xl bg-[#FBD5DD]">
-                            <img src="{{ asset('images/events/' . $event->image) }}"
+                            <img src="{{ asset('storage/' . $event->image) }}"
                                  alt="{{ $event->title }}"
                                  class="h-[200px] w-full object-cover sm:h-[256px]"
                                  onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">

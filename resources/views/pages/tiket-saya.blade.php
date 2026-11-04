@@ -103,13 +103,13 @@
 
                                 {{-- Gambar --}}
                                 <div class="relative h-[130px] w-full shrink-0 overflow-hidden rounded-2xl bg-[#FBD5DD] md:h-[113px] md:w-[140px]">
-                                    <img src="{{ asset('images/events/' . $tiket->event->image) }}"
+                                        <img src="{{ $tiket->event->gambar_url }}"
                                          alt="{{ $tiket->event->title }}"
                                          class="h-full w-full object-cover"
                                          onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
 
                                     <span class="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 text-[10px] font-semibold text-white backdrop-blur">
-                                        {{ $tiket->event->categories->first()->name ?? 'Umum' }}
+                                        {{ $tiket->event->categories->first()->name ?? 'Lainnya' }}
                                     </span>
                                 </div>
 

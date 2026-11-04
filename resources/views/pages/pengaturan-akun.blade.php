@@ -126,16 +126,13 @@
                                 <label for="email" class="{{ $kelasLabel }}">Alamat Email</label>
                                 <input type="email" id="email" value="{{ $email }}" readonly class="w-full cursor-not-allowed rounded-lg border border-transparent bg-[#FFE4E6]/60 px-3.5 py-2.5 text-sm text-[#9B2C4A] outline-none">
                             </div>
-                            <div class="sm:col-span-2">
-                                <label for="phone" class="{{ $kelasLabel }}">Nomor Handphone (WhatsApp Aktif)</label>
-                                <div class="flex gap-2">
-                                    <span class="flex shrink-0 items-center rounded-lg border border-[#F8DDE1] bg-white px-3.5 text-sm font-semibold text-[#4A0510]">+62</span>
-                                    <input type="tel" id="phone" name="phone" value="{{ old('phone', $telepon) }}" placeholder="812-3456-7890" class="{{ $kelasInput }}">
-                                </div>
-                            </div>
-                            <div>
+                                                        <div>
                                 <label for="password" class="{{ $kelasLabel }}">Kata Sandi Baru (Opsional)</label>
                                 <input type="password" id="password" name="password" placeholder="Minimal 8 karakter" class="{{ $kelasInput }}">
+                                <p class="mt-1.5 text-[11px] leading-tight text-[#B5546A]">Wajib ada huruf besar, huruf kecil, angka, dan simbol.</p>
+                                @error('password')
+                                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div>
                                 <label for="password_confirmation" class="{{ $kelasLabel }}">Konfirmasi Kata Sandi</label>

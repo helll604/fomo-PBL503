@@ -195,7 +195,7 @@
                 <div class="relative overflow-hidden">
                     {{-- Sesuaikan path image: 'images/' atau 'storage/events/' --}}
                     <img
-                        src="{{ asset('images/events/' . $event->image) }}"
+                        src="{{ $event->gambar_url }}"
                         alt="{{ $event->title }}"
                         class="aspect-[366/192] w-full bg-[#FBD5DD] object-cover"
                         onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"

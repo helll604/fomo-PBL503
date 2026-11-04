@@ -288,9 +288,7 @@ class AuthController extends Controller
                     ->withErrors(['email' => 'Email Google belum terverifikasi.']);
             }
 
-            // ====================================================
             // 1. CEK APAKAH USER SUDAH TERDAFTAR
-            // ====================================================
             $user = User::where('email', $email)->first();
 
             if (!$user) {
@@ -325,9 +323,7 @@ class AuthController extends Controller
                 }
             }
 
-            // ====================================================
             // 3. LANGSUNG LOGIN KAN USER
-            // ====================================================
             Auth::login($user);
             $request->session()->regenerate();
 
@@ -360,6 +356,72 @@ class AuthController extends Controller
         }
     }
     
+    public function redirectToGoogleLogin()
+{
+    return Socialite::driver('google')
+        ->scopes(['openid', 'email', 'profile'])
+        ->redirect();
+}
+
+    public function handleGoogleLoginCallback(Request $request): RedirectResponse
+    {
+        try {
+            $googleUser = Socialite::driver('google')->user();
+            $email = $googleUser->getEmail();
+
+            if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                return redirect()->route('login')
+                    ->withErrors(['email' => 'Email Google tidak valid.']);
+            }
+
+            $user = User::where('email', $email)->first();
+
+            if (!$user) {
+                return redirect()->route('login')
+                    ->withErrors(['email' => 'Akun Google ini belum terdaftar. Silakan daftar dulu.']);
+            }
+
+            if ($user->status !== 'aktif') {
+                return redirect()->route('login')
+                    ->withErrors(['email' => 'Akun kamu sedang diblokir.']);
+            }
+
+            // Update google_id kalau user daftar manual lalu login pakai Google
+            if (!$user->google_id) {
+                $user->update(['google_id' => $googleUser->getId()]);
+            }
+
+            Auth::login($user);
+            $request->session()->regenerate();
+
+            $request->session()->put('user', [
+                'id' => $user->id,
+                'nama' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+            ]);
+
+            if ($user->role === 'admin') {
+                return redirect()->route('admin.dashboard');
+            }
+            if (in_array($user->role, ['penyelenggara', 'organizer'], true)) {
+                return redirect()->route('penyelenggara.dashboard');
+            }
+
+            return redirect()->route('home')->with('success', 'Berhasil masuk dengan Google!');
+
+        } catch (\Throwable $e) {
+            report($e);
+            $previous = $e->getPrevious();
+            $errorMessage = $previous?->getMessage() ?? $e->getMessage() ?? 'Unknown error';
+
+            return redirect()->route('login')
+                ->withErrors([
+                    'email' => 'Login Google gagal: ' . $errorMessage,
+                ]);
+        }
+    }
+
     public function resendOtp(Request $request): RedirectResponse
     {
         $data = $request->session()->get('registration_data');
@@ -386,5 +448,105 @@ class AuthController extends Controller
 
         return redirect()->route('register.otp')
             ->with('success', 'OTP baru sudah dikirim ke email kamu.');
+    }
+
+        public function sendResetOtp(Request $request): RedirectResponse
+    {
+        $request->validate(['email' => 'required|email']);
+
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user) {
+            return back()->withErrors(['email' => 'Email tidak terdaftar di sistem kami.']);
+        }
+
+        // Generate 6 digit OTP
+        $otp = (string) random_int(100000, 999999);
+
+        // Simpan data sementara di session
+        $request->session()->put('reset_email', $user->email);
+        $request->session()->put('reset_otp', Hash::make($otp));
+        $request->session()->put('reset_otp_expires', now()->addMinutes(5)->timestamp);
+
+        try {
+            Mail::to($user->email)->send(new OtpMail($otp, $user->name));
+        } catch (\Throwable $e) {
+            report($e);
+            return back()->withErrors(['email' => 'Gagal mengirim email OTP. Coba lagi nanti.']);
+        }
+
+        return redirect()->route('password.reset.otp')->with('success', 'Kode OTP sudah dikirim ke email kamu.');
+    }
+
+        public function verifyResetOtp(Request $request): RedirectResponse
+    {
+        $hashedOtp = $request->session()->get('reset_otp');
+        $expires = $request->session()->get('reset_otp_expires');
+
+        if (!$hashedOtp || !$expires) {
+            return redirect()->route('password.request')->withErrors(['email' => 'Sesi habis. Silakan ulangi.']);
+        }
+
+        // Validasi HANYA untuk OTP
+        $request->validate([
+            'otp' => ['required', 'digits:6'],
+        ], [
+            'otp.required' => 'Masukkan kode OTP.',
+            'otp.digits' => 'Kode OTP harus 6 digit.',
+        ]);
+
+        if (now()->timestamp > $expires) {
+            return back()->withErrors(['otp' => 'Kode OTP sudah kedaluwarsa. Silakan minta kode baru.']);
+        }
+
+        if (!Hash::check($request->otp, $hashedOtp)) {
+            return back()->withErrors(['otp' => 'Kode OTP salah.']);
+        }
+
+        // JIKA OTP BENAR: Buat penanda di session kalau OTP sudah lolos verifikasi
+        $request->session()->put('reset_otp_verified', true);
+        
+        // Hapus OTP dari session agar tidak bisa dipakai 2x
+        $request->session()->forget(['reset_otp', 'reset_otp_expires']);
+
+        // Arahkan ke halaman buat password baru
+        return redirect()->route('password.reset.new')->with('success', 'Kode OTP valid. Silakan buat password baru.');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $email = $request->session()->get('reset_email');
+        $isVerified = $request->session()->get('reset_otp_verified');
+
+        // Pastikan user hanya bisa mengakses ini jika sudah verifikasi OTP
+        if (!$email || !$isVerified) {
+            return redirect()->route('password.request')->withErrors(['email' => 'Sesi tidak valid. Silakan ulangi.']);
+        }
+
+        // Validasi Password Baru
+                $request->validate([
+            'password' => [
+                'required', 'string', 'min:8',
+                'regex:/[a-z]/', 'regex:/[A-Z]/',
+                'regex:/[0-9]/', 'regex:/[^A-Za-z0-9]/',
+                'confirmed'
+            ],
+        ], [
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.regex' => 'Password harus mengandung huruf besar, huruf kecil, angka, dan simbol.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+        ]);
+        
+        // Update Password User
+        $user = User::where('email', $email)->first();
+        $user->update([
+            'password' => Hash::make($request->password)
+        ]);
+
+        // Bersihkan semua session reset
+        $request->session()->forget(['reset_email', 'reset_otp_verified']);
+
+        return redirect()->route('login')->with('success', 'Password berhasil diubah! Silakan masuk dengan password baru.');
     }
 }

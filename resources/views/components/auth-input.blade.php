@@ -1,4 +1,4 @@
-@props(['label', 'name', 'type' => 'text', 'placeholder' => '', 'icon'])
+@props(['label', 'name', 'type' => 'text', 'placeholder' => '', 'icon', 'hint' => null])
 
 <div>
     <label for="{{ $name }}" class="mb-1 block text-xs font-semibold text-[#3B0A12]">
@@ -12,7 +12,9 @@
         </svg>
 
         <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" placeholder="{{ $placeholder }}"
-               class="w-full rounded-xl border border-[#FBD5DD] bg-white py-3 pl-10 {{ $type === 'password' ? 'pr-11' : 'pr-4' }} text-sm text-[#3B0A12] outline-none placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
+               value="{{ old($name) }}"
+               class="w-full rounded-xl border @error($name) border-red-500 @else border-[#FBD5DD] @enderror bg-white py-3 pl-10 {{ $type === 'password' ? 'pr-11' : 'pr-4' }} text-sm text-[#3B0A12] outline-none placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
+        
         {{-- Tombol mata (khusus password) --}}
         @if ($type === 'password')
             <button
@@ -41,29 +43,13 @@
         @endif
     </div>
 
+    {{-- Menampilkan Hint Statis (jika ada) --}}
+    @if ($hint)
+        <p class="mt-1.5 text-[11px] leading-tight text-[#B5546A]">{{ $hint }}</p>
+    @endif
+
+    {{-- Menampilkan Pesan Error Spesifik --}}
     @error($name)
-        <p class="mt-1 text-xs leading-4 text-red-500">{{ $message }}</p>
+        <p class="mt-1.5 text-xs leading-4 text-red-500">{{ $message }}</p>
     @enderror
 </div>
-
-@if ($type === 'password')
-    @once
-        <script>
-            function togglePassword(id, button) {
-                const input = document.getElementById(id);
-                const isPassword = input.type === 'password';
-
-                input.type = isPassword ? 'text' : 'password';
-
-                button.setAttribute(
-                    'aria-label',
-                    isPassword ? 'Sembunyikan password' : 'Tampilkan password'
-                );
-                button.setAttribute(
-                    'title',
-                    isPassword ? 'Sembunyikan password' : 'Tampilkan password'
-                );
-            }
-        </script>
-    @endonce
-@endif

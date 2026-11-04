@@ -50,51 +50,6 @@
 
     /*
     |--------------------------------------------------------------------------
-    | RUNDOWN DAN PEMBICARA DUMMY
-    |--------------------------------------------------------------------------
-    */
-
-    $agenda = [
-        [
-            'jam' => '15:00 – 15:30',
-            'judul' => 'Welcoming, Registrasi & Coffee Break',
-            'desc' => 'Sambut peserta, ambil name tag, dan nikmati kopi sebelum acara dimulai.',
-        ],
-        [
-            'jam' => '15:30 – 16:30',
-            'judul' => 'Portfolio Review & Sharing Session',
-            'desc' => 'Mentor mereview portofolio peserta, dilanjut sesi berbagi pengalaman.',
-        ],
-        [
-            'jam' => '16:30 – 18:00',
-            'judul' => 'Open Networking & Kolaborasi',
-            'desc' => 'Ngobrol bebas, cari partner proyek, dan foto bersama.',
-        ],
-    ];
-
-    $pembicara = [
-        [
-            'nama' => 'Ardiansyah Pratama',
-            'foto' => 'events/ardiansyah-pratama.png',
-            'peran' => 'Lead Brand Designer',
-            'desc' => '10+ tahun merancang identitas visual.',
-        ],
-        [
-            'nama' => 'Nadia Larasati',
-            'foto' => 'events/nadia-larasati.png',
-            'peran' => 'Senior Typography',
-            'desc' => 'Spesialis tipografi eksploratif.',
-        ],
-        [
-            'nama' => 'Bima Wicaksana',
-            'foto' => 'events/bima-wicaksana.png',
-            'peran' => 'Creative Director',
-            'desc' => 'Fasilitator portfolio review.',
-        ],
-    ];
-
-    /*
-    |--------------------------------------------------------------------------
     | URL
     |--------------------------------------------------------------------------
     */
@@ -189,7 +144,7 @@
         {{-- HERO --}}
         <section class="relative overflow-hidden rounded-3xl">
             <img
-                src="{{ asset('images/events/' . $event->image) }}"
+                src="{{ $event->gambar_url }}"
                 alt="{{ $judul }}"
                 class="h-72 w-full bg-[#FBD5DD] object-cover md:h-[380px]"
                 onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"
@@ -246,15 +201,26 @@
                 {{-- PENYELENGGARA --}}
                 <section class="flex items-center justify-between gap-3 border-b border-[#FFE1E4]/60 pb-4">
                     <div class="flex min-w-0 items-center gap-3">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFE4E6] text-xs font-bold text-[#75000F]">
-                            OR
-                        </span>
+                                                {{-- Cek apakah user punya foto profil --}}
+                        @if ($event->organizer->avatar)
+                            <img
+                                src="{{ asset('storage/avatars/' . $event->organizer->avatar) }}"
+                                alt="{{ $event->organizer->name }}"
+                                class="h-11 w-11 shrink-0 rounded-full object-cover shadow-sm"
+                            >
+                        @else
+                            {{-- Kalau nggak ada foto, tampilin inisial --}}
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFE4E6] text-xs font-bold text-[#75000F]">
+                                {{ strtoupper(substr($event->organizer->organizerProfile->organization_name ?? $event->organizer->name ?? 'OR', 0, 2)) }}
+                            </span>
+                        @endif
 
                         <div class="min-w-0">
                             <p class="text-[11px] text-[#9B2C4A]">Penyelenggara Acara</p>
 
                             <p class="flex flex-wrap items-center gap-1 text-sm font-bold text-[#4A0510]">
-                                Organizer FOMO
+                                {{-- Ambil nama organisasi dari database --}}
+                                {{ $event->organizer->organizerProfile->organization_name ?? $event->organizer->name ?? 'Organizer FOMO' }}
                                 <span class="text-[#75000F]">{!! $icon('check') !!}</span>
                             </p>
                         </div>
@@ -361,27 +327,29 @@
                     </h2>
 
                     <div class="space-y-3">
-                        @foreach ($agenda as $a)
+                        @forelse ($event->agenda ?? [] as $a)
                             <div class="flex flex-col gap-2 rounded-xl bg-[#FFF0F1] p-4 sm:flex-row sm:gap-4">
                                 <p class="shrink-0 text-xs font-bold text-[#75000F] sm:w-32">
-                                    {{ $a['jam'] }}
+                                    {{ $a['waktu'] ?? $a['jam'] ?? '-' }}
                                 </p>
 
                                 <div>
                                     <p class="text-sm font-bold text-[#4A0510]">
-                                        {{ $a['judul'] }}
+                                        {{ $a['judul'] ?? '' }}
                                     </p>
 
                                     <p class="mt-0.5 text-xs leading-relaxed text-[#9B2C4A]">
-                                        {{ $a['desc'] }}
+                                        {{ $a['deskripsi'] ?? $a['desc'] ?? '' }}
                                     </p>
                                 </div>
                             </div>
-                        @endforeach
+                        @empty
+                            <p class="text-sm text-[#9B2C4A]">Belum ada rundown agenda.</p>
+                        @endforelse
                     </div>
                 </section>
 
-                {{-- PEMBICARA --}}
+                                {{-- PEMBICARA --}}
                 <section class="space-y-4">
                     <h2 class="flex items-center gap-2 text-lg font-bold text-[#75000F]">
                         {!! $icon('users', 'h-5 w-5') !!}
@@ -389,31 +357,43 @@
                     </h2>
 
                     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                        @foreach ($pembicara as $s)
+                        @forelse ($event->speakers ?? [] as $s)
                             <div class="rounded-xl border border-[#FFE1E4]/60 bg-[#FFF0F1] p-4 text-center">
-                                <img
-                                    src="{{ asset('images/' . $s['foto']) }}"
-                                    alt="{{ $s['nama'] }}"
-                                    class="mx-auto h-16 w-16 rounded-full object-cover shadow-sm"
-                                    onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"
-                                >
+                                
+                                {{-- BAGIAN YANG DIUBAH --}}
+                                @if (!empty($s['foto']))
+                                    <img
+                                        src="{{ asset('storage/' . $s['foto']) }}"
+                                        alt="{{ $s['nama'] }}"
+                                        class="mx-auto h-16 w-16 rounded-full object-cover shadow-sm"
+                                        onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"
+                                    >
+                                @else
+                                    {{-- Kalau nggak ada foto, tampilkan inisial --}}
+                                    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FFE4E6] text-lg font-bold text-[#75000F] shadow-sm">
+                                        {{ strtoupper(substr($s['nama'] ?? 'P', 0, 2)) }}
+                                    </div>
+                                @endif
+                                {{-- BATAS PERUBAHAN --}}
 
                                 <p class="mt-3 text-sm font-bold text-[#4A0510]">
                                     {{ $s['nama'] }}
                                 </p>
 
                                 <p class="mt-0.5 text-[11px] font-semibold text-[#9B2C4A]">
-                                    {{ $s['peran'] }}
+                                    {{ $s['jabatan'] ?? '' }}
                                 </p>
 
                                 <p class="mt-3 text-[11px] leading-relaxed text-[#9B2C4A]">
-                                    {{ $s['desc'] }}
+                                    {{ $s['bio'] ?? '' }}
                                 </p>
                             </div>
-                        @endforeach
+                        @empty
+                            <p class="col-span-full text-sm text-[#9B2C4A]">Belum ada data pembicara.</p>
+                        @endforelse
                     </div>
                 </section>
-
+                
                 {{-- PERSIAPAN --}}
                 <section class="space-y-4 border-b border-[#FFE1E4]/60 pb-6">
                     <h2 class="flex items-center gap-2 text-lg font-bold text-[#75000F]">

@@ -13,8 +13,11 @@
 
     <div class="w-full max-w-[400px]">
 
-        <a href="{{ route('register.form') }}"
-           class="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-[11px] font-medium text-[#75000F] shadow-sm">
+        @php
+            $role = session('registration_data.role', 'peserta');
+        @endphp
+        <a href="{{ $role === 'penyelenggara' ? route('register.organizer') : route('register.form') }}"
+        class="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-[11px] font-medium text-[#75000F] shadow-sm">
             <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             Kembali ke halaman Daftar
         </a>

@@ -1,114 +1,92 @@
 @php
-    $aktif = $aktif ?? [
-        [
-            'slug' => 'meetup-komunitas-kreatif-sesi-kolaborasi-portofolio-review',
-            'judul' => 'Meetup Komunitas Kreatif: Sesi Kolaborasi & Portofolio Review',
-            'kategori' => 'Kreatif & Desain',
-            'harga_teks' => 'Rp 75.000 / tiket',
-            'harga' => 75000,
-            'tanggal_iso' => '2025-10-04',
-            'tanggal' => 'Sabtu, 4 Oktober 2025',
-            'jam' => '15:00 WIB',
-            'lokasi' => 'Kroma Creative Hub, Panglima Polim, Jaksel',
-            'terdaftar' => 38, 'kuota' => 50, 'hadir' => 26,
-            'avatar' => ['AR', 'DK', 'SP'], 'lainnya' => 35,
-            'gambar' => 'images/events/meetup-komunitas-kreatif.png',
-        ],
-        [
-            'slug' => 'malam-musik-komunitas-intimate-acoustic-session',
-            'judul' => 'Malam Musik Komunitas: Intimate Acoustic Session',
-            'kategori' => 'Musik & Seni',
-            'harga_teks' => 'Rp 120.000 / tiket',
-            'harga' => 120000,
-            'tanggal_iso' => '2025-10-10',
-            'tanggal' => 'Jumat, 10 Oktober 2025',
-            'jam' => '19:30 WIB',
-            'lokasi' => 'The Hearthside Space, Senopati, Jaksel',
-            'terdaftar' => 45, 'kuota' => 50, 'hadir' => 38,
-            'avatar' => ['MF', 'FA', 'TN'], 'lainnya' => 42,
-            'gambar' => 'images/events/malam-musik-komunitas.png',
-        ],
-        [
-            'slug' => 'festival-kopi-sesi-diskusi-desain-grafis-senja',
-            'judul' => 'Festival Kopi & Sesi Diskusi Desain Grafis Senja',
-            'kategori' => 'Komunitas & Kuliner',
-            'harga_teks' => 'Gratis (RSVP)',
-            'harga' => 0,
-            'tanggal_iso' => '2025-10-26',
-            'tanggal' => 'Minggu, 26 Oktober 2025',
-            'jam' => '16:00 WIB',
-            'lokasi' => 'Taman Literasi Martha Christina Tiahahu, Blok M',
-            'terdaftar' => 24, 'kuota' => 40, 'hadir' => 18,
-            'avatar' => ['BC', 'LK', 'WP'], 'lainnya' => 21,
-            'gambar' => 'images/events/festival-kuliner.png',
-        ],
-    ];
+    // 1. Ambil data asli dari database (hanya milik penyelenggara yang login)
+    $events = \App\Models\Event::where('organizer_id', auth()->id())
+                ->orderBy('created_at', 'desc')
+                ->get();
 
-    $selesai = $selesai ?? [
-        [
-            'slug' => 'workshop-umkm-digital-strategi-pemasaran',
-            'judul' => 'Workshop UMKM Digital: Strategi Pemasaran',
-            'kategori' => 'Bisnis & Karier',
-            'harga_teks' => 'Rp 75.000 / tiket',
-            'harga' => 75000,
-            'tanggal_iso' => '2025-09-14',
-            'tanggal' => 'Minggu, 14 September 2025',
-            'jam' => '09:30 WIB',
-            'lokasi' => 'Co-Working Space Hub, Jakarta Selatan',
-            'terdaftar' => 50, 'kuota' => 50, 'hadir' => 46,
-            'avatar' => ['NA', 'RP', 'HS'], 'lainnya' => 47,
-            'gambar' => 'images/events/workshop-umkm-digital.png',
-        ],
-        [
-            'slug' => 'sesi-berbagi-desain-kopi',
-            'judul' => 'Sesi Berbagi Desain & Kopi',
-            'kategori' => 'Edukasi & Soft Skills',
-            'harga_teks' => 'Gratis (RSVP)',
-            'harga' => 0,
-            'tanggal_iso' => '2025-09-06',
-            'tanggal' => 'Sabtu, 6 September 2025',
-            'jam' => '10:00 WIB',
-            'lokasi' => 'Kopi Senja, Kemang, Jakarta Selatan',
-            'terdaftar' => 32, 'kuota' => 40, 'hadir' => 29,
-            'avatar' => ['DM', 'YS', 'KT'], 'lainnya' => 29,
-            'gambar' => 'images/events/sesi-desain-kopi.png',
-        ],
-    ];
-    $kegiatanBaru = array_reverse(session('kegiatan_baru', []));
-    $aktif = array_merge($kegiatanBaru, $aktif);
+        // 2. Pisahkan event aktif dan selesai berdasarkan status di database
+        $aktif = $events->where('status', 'published')->map(function ($event) {
+        
+        $pendaftar = \App\Models\Registration::with('user')
+            ->where('event_id', $event->id)
+            ->whereIn('status', ['terdaftar', 'hadir'])
+            ->get();
+
+        $avatarList = $pendaftar->take(3)->map(function($reg) {
+            $nama = $reg->user->name ?? 'P';
+            $kata = explode(' ', trim($nama));
+            return strtoupper(substr($kata[0], 0, 1) . (isset($kata[1]) ? substr($kata[1], 0, 1) : ''));
+        })->toArray();
+
+        $lainnya = max(0, $pendaftar->count() - 3);
+
+        return [
+            'slug' => $event->share_slug,
+            'judul' => $event->title,
+            'kategori' => $event->categories->first()->name ?? 'Lainnya',
+            'harga_teks' => $event->ticket_type === 'gratis' ? 'Gratis' : 'Rp ' . number_format($event->price, 0, ',', '.'),
+            'harga' => $event->price,
+            'tanggal_iso' => $event->start_at->format('Y-m-d'),
+            'tanggal' => $event->start_at->translatedFormat('l, d F Y'),
+            'jam' => $event->start_at->format('H:i') . ' WIB',
+            'lokasi' => $event->location_detail,
+            'terdaftar' => $pendaftar->count(),
+            'kuota' => $event->quota,
+            'hadir' => \App\Models\Registration::where('event_id', $event->id)->where('status', 'hadir')->count(),
+            'avatar' => $avatarList,   // <-- UBAH INI
+            'lainnya' => $lainnya,     // <-- UBAH INI
+            'gambar' => 'storage/' . $event->image, 
+        ];
+    })->toArray();
+
+           $selesai = $events->where('status', 'selesai')->map(function ($event) {
+        
+        $pendaftar = \App\Models\Registration::with('user')
+            ->where('event_id', $event->id)
+            ->whereIn('status', ['terdaftar', 'hadir'])
+            ->get();
+
+        $avatarList = $pendaftar->take(3)->map(function($reg) {
+            $nama = $reg->user->name ?? 'P';
+            $kata = explode(' ', trim($nama));
+            return strtoupper(substr($kata[0], 0, 1) . (isset($kata[1]) ? substr($kata[1], 0, 1) : ''));
+        })->toArray();
+
+        $lainnya = max(0, $pendaftar->count() - 3);
+
+        return [
+            'slug' => $event->share_slug,
+            'judul' => $event->title,
+            'kategori' => $event->categories->first()->name ?? 'Lainnya',
+            'harga_teks' => $event->ticket_type === 'gratis' ? 'Gratis' : 'Rp ' . number_format($event->price, 0, ',', '.'),
+            'harga' => $event->price,
+            'tanggal_iso' => $event->start_at->format('Y-m-d'),
+            'tanggal' => $event->start_at->translatedFormat('l, d F Y'),
+            'jam' => $event->start_at->format('H:i') . ' WIB',
+            'lokasi' => $event->location_detail,
+            'terdaftar' => $pendaftar->count(),
+            'kuota' => $event->quota,
+            'hadir' => \App\Models\Registration::where('event_id', $event->id)->where('status', 'hadir')->count(),
+            'avatar' => $avatarList,
+            'lainnya' => $lainnya,
+            'gambar' => 'storage/' . $event->image,
+        ];
+    })->toArray();
+
     $daftarTab = ['aktif' => $aktif, 'selesai' => $selesai];
 
+    // 3. Fungsi bantuan
     $rp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
     $persen = fn ($a, $b) => $b > 0 ? min(100, round($a / $b * 100)) : 0;
 
-    // Mengubah path gambar menjadi URL (kegiatan baru ada di storage, dummy ada di public)
-    $urlGambar = fn ($path) => str_starts_with($path ?? '', 'kegiatan/')
-        ? asset('storage/' . $path)
+    $urlGambar = fn ($path) => str_starts_with($path ?? '', 'storage/') 
+        ? asset($path) 
         : asset($path ?? 'images/logo-fomo.png');
 
-    $ic = [
-        'kalender' => 'M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',
-        'pin' => 'M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z',
-        'cari' => 'M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z',
-        'panah-bawah' => 'M6 9l6 6 6-6',
-        'chevron' => 'M9 5l7 7-7 7',
-        'plus' => 'M12 5v14M5 12h14',
-        'tutup' => 'M6 18L18 6M6 6l12 12',
-        'atur' => 'M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4',
-        'edit' => 'M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z',
-        'peserta' => 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8',
-        'bagikan' => 'M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z',
-        'sampah' => 'M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16',
-        'roda' => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065zM15 12a3 3 0 11-6 0 3 3 0 016 0z',
-        'salin' => 'M9 9h11v11H9zM5 15V6a2 2 0 012-2h9',
-        'cek-bulat' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
-        'sampah-x' => 'M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m10 0V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16M10 11l4 4m0-4l-4 4',
-        'peringatan' => 'M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.008v.008H12v-.008z',
-    ];
-
+    // 4. Ikon
+    $ic = [ /* ... biarkan isi ikon sama persis seperti kodemu ... */ ];
     $ikon = function ($nama, $kelas = 'h-4 w-4', $tebal = '1.8') use ($ic) {
         if (!isset($ic[$nama])) return '';
-
         return '<svg class="' . $kelas . '" fill="none" stroke="currentColor" stroke-width="' . $tebal . '" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="' . $ic[$nama] . '"/></svg>';
     };
 @endphp
@@ -212,11 +190,8 @@
 
                             $sisa = max(0, $e['kuota'] - $e['terdaftar']);
                             $hampirPenuh = $persen($e['terdaftar'], $e['kuota']) >= 90;
-                            $isKegiatanBaru = collect(session('kegiatan_baru', []))
-                                ->contains('slug', $e['slug']);
-                            $urlEvent = $isKegiatanBaru
-                                ? route('penyelenggara.kegiatan.detail', ['slug' => $e['slug']])
-                                : route('event.detail', ['slug' => $e['slug']]);
+                            $urlEvent = route('penyelenggara.kegiatan.detail', ['slug' => $e['slug']]);
+                            $gambarUrl = $urlGambar($e['gambar'] ?? null);
                             $gambarUrl = $urlGambar($e['gambar'] ?? null);
                         @endphp
 

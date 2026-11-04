@@ -60,21 +60,6 @@
                 </p>
             </div>
 
-            {{-- TAMPILKAN ERROR VALIDASI --}}
-            @if ($errors->any())
-                <div class="relative mb-4 rounded border
-                            border-red-400 bg-red-100
-                            px-4 py-3 text-sm text-red-700">
-
-                    <ul class="list-disc pl-5">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-
-                </div>
-            @endif
-
             {{-- FORM PENDAFTARAN PENYELENGGARA --}}
             <form action="{{ route('register.organizer.submit') }}"
                   method="POST"
@@ -105,13 +90,16 @@
                         </div>
                         <input type="text"
                                name="organization_name"
-                               value="{{ old('organization_name') }}"
+                               value="{{ old('organization_name', session('registration_data.organization_name')) }}"
                                placeholder="Contoh: Komunitas Desain Grafis Jakarta"
                                class="w-full rounded-xl border-none
                                       bg-[#FCE3E8] py-2.5 pl-10 pr-4
                                       text-sm text-[#4A0510]
                                       placeholder-[#D9A0AD]
                                       focus:ring-2 focus:ring-[#75000F]">
+                                @error('organization_name')
+                                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                                @enderror
                     </div>
                 </div>
                 {{-- Nama PIC & WhatsApp --}}
@@ -138,14 +126,17 @@
                             <input type="text"
                                    name="pic_name"
                                    id="inputPicName"
-                                   value="{{ old('pic_name') }}"
+                                   value="{{ old('pic_name', session('registration_data.pic_name')) }}"
                                    placeholder="Nama sesuai KTP"
                                    class="w-full rounded-xl border-none
                                           bg-[#FCE3E8] py-2.5 pl-10 pr-4
                                           text-sm text-[#4A0510]
                                           placeholder-[#D9A0AD]
                                           focus:ring-2 focus:ring-[#75000F]">
-                        </div>
+                                    </div>
+                                @error('pic_name')
+                            <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     {{-- Nomor WhatsApp --}}
@@ -168,14 +159,17 @@
                             </div>
                             <input type="text"
                                    name="whatsapp"
-                                   value="{{ old('whatsapp') }}"
+                                   value="{{ old('whatsapp', session('registration_data.whatsapp')) }}"
                                    placeholder="+62 812-3456-7890"
                                    class="w-full rounded-xl border-none
                                           bg-[#FCE3E8] py-2.5 pl-10 pr-4
                                           text-sm text-[#4A0510]
                                           placeholder-[#D9A0AD]
                                           focus:ring-2 focus:ring-[#75000F]">
-                        </div>
+                                    </div>
+                        @error('whatsapp')
+                            <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
                 {{-- Alamat & Email --}}
@@ -205,14 +199,17 @@
                             </div>
                             <input type="text"
                                    name="address"
-                                   value="{{ old('address') }}"
+                                   value="{{ old('address', session('registration_data.address')) }}"
                                    placeholder="Misal: Jakarta Selatan"
                                    class="w-full rounded-xl border-none
                                           bg-[#FCE3E8] py-2.5 pl-10 pr-4
                                           text-sm text-[#4A0510]
                                           placeholder-[#D9A0AD]
                                           focus:ring-2 focus:ring-[#75000F]">
-                        </div>
+                            </div>
+                        @error('address')
+                            <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     {{-- Email Resmi --}}
@@ -235,46 +232,89 @@
                             </div>
                             <input type="email"
                                    name="email"
-                                   value="{{ old('email') }}"
+                                   value="{{ old('email', session('registration_data.email')) }}"
                                    placeholder="kontak@komunitas.id"
                                    class="w-full rounded-xl border-none
                                           bg-[#FCE3E8] py-2.5 pl-10 pr-4
                                           text-sm text-[#4A0510]
                                           placeholder-[#D9A0AD]
                                           focus:ring-2 focus:ring-[#75000F]">
-                        </div>
-                    </div>
+                                    </div>
+                                </div>
+                    @error('email')
+                        <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                    @enderror   
                 </div>
-                {{-- Password --}}
+                                {{-- Password --}}
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {{-- Password Baru --}}
                     <div>
                         <label class="mb-1 block text-sm font-semibold text-[#4A0510]">
                             Password
                         </label>
-                        <input type="password"
-                               name="password"
-                               placeholder="Minimal 8 karakter"
-                               class="w-full rounded-xl border-none
-                                      bg-[#FCE3E8] px-4 py-2.5
-                                      text-sm text-[#4A0510]
-                                      placeholder-[#D9A0AD]
-                                      focus:ring-2 focus:ring-[#75000F]">
+                        <div class="relative"> {{-- Ini penting biar tombol mata posisinya pas --}}
+                            <input type="password"
+                                   name="password"
+                                   id="password"
+                                   placeholder="Minimal 8 karakter"
+                                   class="w-full rounded-xl border-none
+                                          bg-[#FCE3E8] px-4 py-2.5 pr-10
+                                          text-sm text-[#4A0510]
+                                          placeholder-[#D9A0AD]
+                                          focus:ring-2 focus:ring-[#75000F]">
+                            
+                            {{-- Tombol Mata --}}
+                            <button type="button"
+                                    onclick="togglePassword('password')"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-[#E58BA0] transition hover:text-[#75000F]">
+                                <svg id="eye-password" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        {{-- Hint & Error di bawah input --}}
+                        <p class="mt-1.5 text-[11px] leading-tight text-[#B5546A]">Wajib mengandung huruf besar, huruf kecil, angka, dan simbol.</p>
+                        @error('password')
+                            <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                        @enderror
                     </div>
+
+                    {{-- Konfirmasi Password --}}
                     <div>
                         <label class="mb-1 block text-sm font-semibold text-[#4A0510]">
                             Konfirmasi Password
                         </label>
-                        <input type="password"
-                               name="password_confirmation"
-                               placeholder="Ulangi password"
-                               class="w-full rounded-xl border-none
-                                      bg-[#FCE3E8] px-4 py-2.5
-                                      text-sm text-[#4A0510]
-                                      placeholder-[#D9A0AD]
-                                      focus:ring-2 focus:ring-[#75000F]">
+                        <div class="relative">
+                            <input type="password"
+                                   name="password_confirmation"
+                                   id="password_confirmation"
+                                   placeholder="Ulangi password"
+                                   class="w-full rounded-xl border-none
+                                          bg-[#FCE3E8] px-4 py-2.5 pr-10
+                                          text-sm text-[#4A0510]
+                                          placeholder-[#D9A0AD]
+                                          focus:ring-2 focus:ring-[#75000F]">
+                            
+                            {{-- Tombol Mata --}}
+                            <button type="button"
+                                    onclick="togglePassword('password_confirmation')"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-[#E58BA0] transition hover:text-[#75000F]">
+                                <svg id="eye-password_confirmation" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        {{-- Error di bawah input --}}
+                        @error('password_confirmation')
+                            <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
-
+                
                 {{-- BOX VIRTUAL ACCOUNT --}}
                 <div class="mt-4 rounded-2xl border border-[#F5C6D0]
                             bg-[#FCE3E8] p-4">
@@ -326,14 +366,17 @@
                             </label>
                             <input type="text"
                                    name="bank_account"
-                                   value="{{ old('bank_account') }}"
+                                   value="{{ old('bank_account', session('registration_data.bank_account')) }}"
                                    placeholder="Contoh: 807770812345678"
                                    class="w-full rounded-xl border-none
                                           bg-white px-4 py-2.5
                                           text-sm text-[#4A0510]
                                           placeholder-[#D9A0AD]
                                           focus:ring-2 focus:ring-[#75000F]">
-                        </div>
+                                @error('bank_account')
+                            <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                        @enderror
+                    </div>
                         {{-- Nama Pemilik Rekening Otomatis --}}
                         <div class="mt-2 flex items-center gap-2 px-2">
                             <span class="flex h-4 w-4 items-center justify-center
@@ -435,6 +478,40 @@
             });
         });
     </script>
+    {{-- SCRIPT TOGGLE PASSWORD --}}
+        <script>
+        // Fungsi untuk show/hide password
+        function togglePassword(id) {
+            const input = document.getElementById(id);
+            const icon = document.getElementById('eye-' + id);
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                // Ubah ikon jadi mata dicoret (opsional, kalau mau lebih interaktif)
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>';
+            } else {
+                input.type = 'password';
+                // Kembalikan ke ikon mata terbuka
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>';
+            }
+        }
 
+        // Script Sinkronisasi Nama (yang sudah ada)
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputPicName = document.getElementById('inputPicName');
+            const textPicName = document.getElementById('textPicName');
+            
+            if (inputPicName.value) {
+                textPicName.textContent = inputPicName.value;
+            }
+            inputPicName.addEventListener('input', function () {
+                if (this.value.trim() !== '') {
+                    textPicName.textContent = this.value;
+                } else {
+                    textPicName.textContent = 'NAMA PENANGGUNG JAWAB';
+                }
+            });
+        });
+    </script>
 </body>
 </html>
