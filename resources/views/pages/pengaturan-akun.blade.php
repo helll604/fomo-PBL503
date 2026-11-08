@@ -95,7 +95,7 @@
                             <div class="relative shrink-0 group cursor-pointer" id="avatarContainer">
                                 <div class="h-[110px] w-[110px] overflow-hidden rounded-full border border-gray-200 bg-[#FFE9EB] sm:h-[130px] sm:w-[130px] transition duration-300 group-hover:opacity-80">
                                     @if($fotoProfil)
-                                        <img id="avatarFoto" src="{{ asset('storage/avatars/' . $fotoProfil) }}" alt="Foto Profil" class="h-full w-full object-cover">
+                                        <img id="avatarFoto" src="{{ Storage::url($fotoProfil) }}" alt="Foto Profil" class="h-full w-full object-cover">
                                         <div id="avatarInisial" class="hidden h-full w-full items-center justify-center bg-[#75000F] text-3xl font-bold text-white">
                                             {{ $inisial }}
                                         </div>
@@ -262,7 +262,7 @@
                 }
 
                 @if($fotoProfil)
-                    avatarFoto.src = "{{ asset('storage/avatars/' . $fotoProfil) }}";
+                    avatarFoto.src = "{{ Storage::url($fotoProfil) }}";
                     avatarFoto.classList.remove('hidden');
                     avatarInisial.classList.add('hidden');
                     avatarInisial.classList.remove('flex');

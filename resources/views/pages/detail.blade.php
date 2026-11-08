@@ -144,7 +144,7 @@
         {{-- HERO --}}
         <section class="relative overflow-hidden rounded-3xl">
             <img
-                src="{{ $event->gambar_url }}"
+                src="{{ Storage::url($event->gambar_url) }}"
                 alt="{{ $judul }}"
                 class="h-72 w-full bg-[#FBD5DD] object-cover md:h-[380px]"
                 onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"
@@ -205,7 +205,7 @@
                         @if ($event->organizer->avatar)
                             {{-- Hapus 'avatars/' agar tidak dobel folder --}}
                             <img
-                                src="{{ asset('storage/' . $event->organizer->avatar) }}"
+                                src="{{ Storage::url($event->organizer->avatar) }}"
                                 alt=""
                                 class="h-11 w-11 shrink-0 rounded-full object-cover shadow-sm"
                             >
@@ -362,7 +362,7 @@
                                 
                                 @if (!empty($s['foto']))
                                     <img
-                                        src="{{ asset('storage/' . $s['foto']) }}"
+                                        src="{{ Storage::url($s['foto']) }}"
                                         alt=""
                                         class="mx-auto h-16 w-16 rounded-full object-cover shadow-sm"
                                         onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"

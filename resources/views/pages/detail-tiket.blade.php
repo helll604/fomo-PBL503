@@ -62,7 +62,7 @@
 
                         {{-- Gambar event --}}
                         <div class="relative overflow-hidden rounded-2xl bg-[#FBD5DD]">
-                            <img src="{{ asset('storage/' . $event->image) }}"
+                            <img src="{{ Storage::url($event->gambar_url) }}"
                                  alt="{{ $event->title }}"
                                  class="h-[200px] w-full object-cover sm:h-[256px]"
                                  onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">

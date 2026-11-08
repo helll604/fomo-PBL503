@@ -103,7 +103,7 @@
 
                                 {{-- Gambar --}}
                                 <div class="relative h-[130px] w-full shrink-0 overflow-hidden rounded-2xl bg-[#FBD5DD] md:h-[113px] md:w-[140px]">
-                                        <img src="{{ $tiket->event->gambar_url }}"
+                                        <img src="{{ Storage::url($tiket->event->gambar_url) }}"
                                          alt="{{ $tiket->event->title }}"
                                          class="h-full w-full object-cover"
                                          onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
