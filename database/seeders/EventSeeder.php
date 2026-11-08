@@ -86,7 +86,7 @@ class EventSeeder extends Seeder
             [
                 'title' => 'Malam musik komunitas',
                 'description' => 'Pertunjukan musik akustik hangat dan intim bersama talenta independen kota dari berbagai genre.',
-                'image' => 'events/malam-musik-komunitas.png',
+                'image' => 'events/Malam-musik-komunitas.png',
                 'start_at' => $today->copy()->addDays(7)->setTime(19, 30),
                 'end_at' => $today->copy()->addDays(7)->setTime(22, 0),
                 'location_type' => 'offline',
