@@ -573,7 +573,7 @@ class PrototypeController extends Controller
             (object) [
                 'id' => 1, 'code' => '#KEG-001', 'title' => 'Workshop UI/UX untuk Pemula',
                 'host' => 'Komunitas Kreatif', 'host_sub' => 'Verified Host', 'host_ini' => 'KK',
-                'category' => 'Teknologi & Teknik', 'date' => '15 Des 2025', 'image' => asset('images/featured-community-event.png')
+                'category' => 'Teknologi & Teknik', 'date' => '15 Des 2025', 'image' => asset('images/Featured-community-event.png')
             ],
             (object) [
                 'id' => 2, 'code' => '#KEG-002', 'title' => 'Seminar AI & Masa Depan Kerja',
@@ -598,7 +598,7 @@ class PrototypeController extends Controller
             'time' => '09:00 WIB',
             'location_type' => 'Offline',
             'location_detail' => 'Jakarta Selatan',
-            'image' => asset('images/featured-community-event.png'),
+            'image' => asset('images/Featured-community-event.png'),
             'registrants' => 42,
             'attended' => 15,
             'remaining' => 8,

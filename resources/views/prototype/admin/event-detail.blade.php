@@ -15,7 +15,7 @@
             'time' => '09:00 WIB',
             'location_type' => 'Offline',
             'location_detail' => 'Jakarta Selatan',
-            'image' => asset('images/featured-community-event.png'),
+            'image' => asset('images/Featured-community-event.png'),
             'registrants' => 42,
             'attended' => 15,
             'remaining' => 8,

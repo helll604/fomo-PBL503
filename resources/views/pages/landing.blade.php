@@ -54,7 +54,7 @@
             {{-- GAMBAR HERO + GRADASI --}}
             <div class="reveal relative overflow-hidden rounded-3xl shadow-2xl shadow-black/30" style="--delay: 150ms">
                 <img
-                    src="{{ asset('images/featured-community-event.png') }}"
+                    src="{{ asset('images/Featured-community-event.png') }}"
                     alt="Featured community event"
                     class="h-full w-full object-cover"
                 >

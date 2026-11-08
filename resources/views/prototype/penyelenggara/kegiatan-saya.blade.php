@@ -18,7 +18,7 @@
             'hadir' => 15,
             'avatar' => ['AP', 'BS', 'CD'],
             'lainnya' => 39,
-            'gambar' => 'images/featured-community-event.png',
+            'gambar' => 'images/Featured-community-event.png',
         ],
         [
             'slug' => 'seminar-ai',
@@ -35,7 +35,7 @@
             'hadir' => 80,
             'avatar' => ['EW', 'FG'],
             'lainnya' => 83,
-            'gambar' => 'images/featured-community-event.png',
+            'gambar' => 'images/Featured-community-event.png',
         ],
     ];
 
@@ -55,7 +55,7 @@
             'hadir' => 28,
             'avatar' => ['HI', 'JK'],
             'lainnya' => 28,
-            'gambar' => 'images/featured-community-event.png',
+            'gambar' => 'images/Featured-community-event.png',
         ],
     ];
 
