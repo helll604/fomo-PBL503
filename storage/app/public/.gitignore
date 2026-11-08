@@ -2,3 +2,7 @@
 !.gitignore
 !events/
 !events/**
+!avatars/
+!avatars/**
+!pembicara/
+!pembicara/**
