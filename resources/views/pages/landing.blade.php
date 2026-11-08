@@ -235,6 +235,141 @@
         </div> {{-- Penutup mx-auto max-w-[1800px] --}}
     </section> {{-- Penutup section bg-[#F6BBCF] --}}
 
+    {{-- SECTION MEMBERSHIP / SUBSCRIPTION --}}
+<section id="membership" class="bg-[#FFF5F5] py-20">
+    <div class="mx-auto w-full max-w-[1800px] px-6 md:px-[6%]">
+
+        {{-- HEADER --}}
+        <div class="reveal mx-auto max-w-2xl text-center">
+            <span class="inline-block rounded-full bg-[#FFE4E6] px-3 py-1 text-[10px] font-bold tracking-widest text-[#75000F]">
+                MEMBERSHIP
+            </span>
+            <h2 class="mt-4 text-3xl font-extrabold text-[#75000F] md:text-4xl">
+                Upgrade pengalaman FOMO kamu
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-[#9B2C4A]">
+                Dapatkan early access, diskon tiket, dan benefit eksklusif lain
+                dengan menjadi FOMO+ Member.
+            </p>
+        </div>
+
+        {{-- CARD PLAN (dengan transisi reveal seperti card event) --}}
+        <div class="mt-10 grid gap-6 md:grid-cols-2 md:gap-8 max-w-4xl mx-auto">
+
+            {{-- CARD FREE --}}
+            <div class="reveal" style="--delay: 0ms">
+                <div class="flex h-full flex-col rounded-3xl bg-white p-8 shadow-[0_15px_40px_rgba(117,0,15,0.10)]">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-extrabold text-[#75000F]">Free</h3>
+                        <span class="rounded-full bg-[#FFF0F2] px-3 py-1 text-[10px] font-bold text-[#9B2C4A]">
+                            Plan Aktif
+                        </span>
+                    </div>
+
+                    <div class="mt-5">
+                        <span class="text-4xl font-extrabold text-[#75000F]">Rp 0</span>
+                        <span class="text-sm text-[#9B2C4A]">/selamanya</span>
+                    </div>
+
+                    <ul class="mt-6 flex-1 space-y-3 text-sm text-[#4A0510]">
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Beli tiket event publik
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Profil standar
+                        </li>
+                        <li class="flex items-start gap-2 text-[#C98A9A]">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            Early access
+                        </li>
+                        <li class="flex items-start gap-2 text-[#C98A9A]">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            Diskon tiket 10%
+                        </li>
+                        <li class="flex items-start gap-2 text-[#C98A9A]">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            Bebas service fee
+                        </li>
+                        <li class="flex items-start gap-2 text-[#C98A9A]">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            Badge FOMO+ Member
+                        </li>
+                        <li class="flex items-start gap-2 text-[#C98A9A]">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            Priority waitlist
+                        </li>
+                        <li class="flex items-start gap-2 text-[#C98A9A]">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            Support prioritas
+                        </li>
+                    </ul>
+
+                    <button disabled
+                            class="mt-8 w-full rounded-full border border-[#F5C6D0] px-6 py-3 text-sm font-semibold text-[#9B2C4A] cursor-not-allowed">
+                        Plan Aktif
+                    </button>
+                </div>
+            </div>
+
+            {{-- CARD FOMO+ --}}
+            <div class="reveal" style="--delay: 120ms">
+                <div class="relative flex h-full flex-col rounded-3xl bg-[#75000F] p-8 text-white shadow-[0_20px_50px_rgba(117,0,15,0.30)]">
+                    <span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#FFE4E6] px-4 py-1 text-[10px] font-bold text-[#75000F] shadow">
+                        ⭐ PALING POPULER
+                    </span>
+
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-extrabold">FOMO+</h3>
+                    </div>
+
+                    <div class="mt-5">
+                        <span class="text-4xl font-extrabold">Rp 29.000</span>
+                        <span class="text-sm text-[#FBD5DD]">/bulan</span>
+                    </div>
+
+                    <ul class="mt-6 flex-1 space-y-3 text-sm text-[#FBD5DD]">
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#FFE4E6]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Semua fitur Free
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#FFE4E6]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Early access 24–48 jam
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#FFE4E6]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Diskon tiket 10%
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#FFE4E6]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Bebas service fee
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#FFE4E6]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Badge FOMO+ Member
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#FFE4E6]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Priority waitlist
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#FFE4E6]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Support prioritas
+                        </li>
+                    </ul>
+
+                    <button type="button"
+                            class="mt-8 w-full rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#75000F] transition hover:bg-[#FFE4E6]">
+                        Upgrade ke FOMO+
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
     {{-- FOOTER --}}
     <footer class="bg-[#75000F] text-white">
         <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-6 px-6 py-10 md:flex-row md:items-end md:justify-between md:px-[6%]">
@@ -360,6 +495,40 @@
 
         input.addEventListener('keydown', event => {
             if (event.key === 'Escape') dropdown.classList.add('hidden');
+        });
+    });
+    </script>
+
+    {{-- SCRIPT TOGGLE SUBSCRIPTION --}}
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const btnBulanan = document.getElementById('toggle-bulanan');
+        const btnTahunan = document.getElementById('toggle-tahunan');
+        const harga = document.getElementById('harga-fomo');
+        const periode = document.getElementById('periode-fomo');
+        const hemat = document.getElementById('hemat-fomo');
+
+        if (!btnBulanan || !btnTahunan) return;
+
+        const setActive = (active, inactive) => {
+            active.classList.add('bg-[#75000F]', 'text-white');
+            active.classList.remove('text-[#9B2C4A]');
+            inactive.classList.remove('bg-[#75000F]', 'text-white');
+            inactive.classList.add('text-[#9B2C4A]');
+        };
+
+        btnBulanan.addEventListener('click', () => {
+            setActive(btnBulanan, btnTahunan);
+            harga.textContent = 'Rp 29.000';
+            periode.textContent = '/bulan';
+            hemat.classList.add('hidden');
+        });
+
+        btnTahunan.addEventListener('click', () => {
+            setActive(btnTahunan, btnBulanan);
+            harga.textContent = 'Rp 249.000';
+            periode.textContent = '/tahun';
+            hemat.classList.remove('hidden');
         });
     });
     </script>

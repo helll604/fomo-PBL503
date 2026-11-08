@@ -68,11 +68,11 @@
         ];
     })->toArray();
 
-    // 5. Alat Host (Biarkan Sama)
+    // 5. Alat Host 
     $tools = [
         ['ikon' => 'baru',    'title' => 'Buat Kegiatan Baru',           'desc' => 'Lengkapi rincian agenda...', 'cta' => 'Mulai Buat Kegiatan', 'href' => route('penyelenggara.kegiatan-baru')],
-        ['ikon' => 'qr',      'title' => 'Presensi Tiket',               'desc' => 'Validasi tiket digital peserta...', 'cta' => 'Buka Absen Web',      'href' => '#'],
-        ['ikon' => 'peserta', 'title' => 'Kelola Peserta & Export Data', 'desc' => 'Unduh data CSV peserta...', 'cta' => 'Buka Daftar Peserta', 'href' => '#'],
+        ['ikon' => 'qr',      'title' => 'Presensi Tiket',               'desc' => 'Validasi tiket digital peserta...', 'cta' => 'Buka Absen Web',      'href' => route('penyelenggara.peserta')],
+        ['ikon' => 'peserta', 'title' => 'Kelola Peserta & Export Data', 'desc' => 'Unduh data CSV peserta...', 'cta' => 'Buka Daftar Peserta', 'href' => route('penyelenggara.peserta')],
     ];
 
     $persen = fn ($a, $b) => $b > 0 ? round($a / $b * 100) : 0;
@@ -134,7 +134,35 @@
         @media (prefers-reduced-motion: reduce) {
             .anim-fade-up, .anim-fade-in, .anim-pop-in, .anim-slide-down,
             .card-lift, .btn-press, .progress-fill {
-                animation: none !important; transition: none !important;
+                animation: none !important; transition: none !important;}}
+
+        .membership-reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1);
+        }
+        .membership-reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .membership-card {
+            opacity: 0;
+            transform: translateY(24px) scale(.97);
+            transition: opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);
+            transition-delay: var(--delay, 0ms);
+        }
+        .membership-reveal.is-visible .membership-card {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .membership-reveal,
+            .membership-card {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
             }
         }
     </style>
@@ -145,48 +173,46 @@
 
     <main class="mx-auto w-full max-w-[1280px] flex-1 space-y-6 px-4 py-6 sm:space-y-8 sm:px-8 sm:py-8 lg:px-12">
 
-                @if (session('error'))
-            <div class="mb-6 flex items-center gap-3 rounded-2xl border border-[#F5C6D0] bg-[#FFF0F1] p-4 shadow-sm">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.008v.008H12v-.008z"/>
-                    </svg>
-                </span>
+        {{-- ALERT AKSES DIBATASI --}}
+        @if (session('error'))
+            <div class="mb-6 flex items-start gap-3 rounded-2xl bg-[#720011] p-4 text-white shadow-md sm:items-center">
+                <svg class="h-5 w-5 shrink-0 opacity-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
                 <div>
-                    <p class="text-sm font-bold text-[#75000F]">Akses Dibatasi</p>
-                    <p class="mt-1 text-xs leading-relaxed text-[#9B2C4A]">{{ session('error') }}</p>
+                    <p class="text-xs font-bold tracking-wide">Akses Dibatasi</p>
+                    <p class="mt-1 text-[11px] font-medium leading-relaxed text-white/80">{{ session('error') }}</p>
                 </div>
             </div>
         @endif
 
-                {{-- ===== 1. HERO SAPAAN ===== --}}
-        <section class="flex items-center justify-between rounded-[20px] bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-            <div>
-                {{-- Ambil nama komunitas, kalau nggak ada pakai nama user --}}
-                <h1 class="text-[32px] font-extrabold leading-tight tracking-tight">
+        {{-- ===== 1. HERO SAPAAN ===== --}}
+        <section class="flex flex-col gap-6 rounded-[20px] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)] sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div class="w-full">
+                <h1 class="text-[26px] font-extrabold leading-tight tracking-tight text-[#720011] sm:text-[32px]">
                     Halo, {{ auth()->user()->organizerProfile->organization_name ?? $namaHost }}!
                 </h1>
-                <p class="mt-1.5 max-w-md text-xs leading-relaxed text-[#720011]/70">
-                    Kelola seluruh kegiatan komunitasmu dengan lebih mudah melalui FOMO.
-                    Pantau perkembangan pendaftaran peserta, lihat aktivitas kegiatan,
-                    kelola informasi acara, dan persiapkan pengalaman terbaik bagi setiap peserta.
+                {{-- max-w-md dihapus diganti w-full agar teksnya penuh ke kanan --}}
+                <p class="mt-2 w-full text-xs leading-relaxed text-[#720011]/70 sm:text-[13px]">
+                    Kelola seluruh kegiatan komunitasmu dengan lebih mudah melalui FOMO. Pantau perkembangan pendaftaran peserta, lihat aktivitas kegiatan, kelola informasi acara, dan persiapkan pengalaman terbaik bagi setiap peserta.
                 </p>
             </div>
 
             {{-- Tampilkan tombol HANYA kalau akun sudah diverifikasi --}}
             @if ((auth()->user()->organizerProfile->verification_status ?? 'pending') === 'terverifikasi')
                 <a href="{{ route('penyelenggara.kegiatan-baru') }}"
-                   class="inline-flex items-center gap-2 rounded-full bg-[#720011] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5a000d]">
+                   class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#720011] px-6 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-[#5a000d]">
                     <span class="text-base leading-none">+</span> Buat Kegiatan Baru
                 </a>
             @else
                 {{-- Kalau belum diverifikasi, tampilkan badge pending --}}
-                <span class="inline-flex items-center gap-2 rounded-full bg-[#FDE8E8] px-5 py-2.5 text-xs font-semibold text-[#B4002B]">
-                    Menunggu Verifikasi Admin
+                <span class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[#720011]/10 bg-[#FFF0F1] px-6 py-3 text-xs font-semibold text-[#720011]">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Menunggu Verifikasi
                 </span>
             @endif
         </section>
-
+        
         {{-- STATISTIK --}}
         <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {{-- Card 1: Aktif + Kalender (Tambah relative z-10 & hapus card-lift agar tidak overridden) --}}
@@ -376,7 +402,153 @@
             </div>
         </section>
 
-        {{-- PINTASAN ALAT HOST --}}
+        {{-- MEMBERSHIP PENYELENGGARA --}}
+        <section id="section-membership" class="membership-reveal relative z-0">
+            <div class="mb-4 flex items-end justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FFE3E3] px-2.5 py-1 text-[9px] font-bold tracking-widest">
+                        MEMBERSHIP
+                    </span>
+                    <h2 class="mt-2 text-xl font-extrabold tracking-tight sm:text-2xl">Upgrade Plan Penyelenggara</h2>
+                    <p class="mt-1 text-[11px] text-[#720011]/65">Buka fitur premium untuk kelola kegiatan lebih powerful.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
+
+                {{-- CARD FREE --}}
+                <div class="membership-card card-lift flex flex-col rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.06)] sm:p-6" style="--delay: 0ms">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-extrabold text-[#720011]">Free</h3>
+                        <span class="rounded-full bg-[#FFF0F1] px-2.5 py-1 text-[9px] font-bold text-[#720011]/70">
+                            Plan Aktif
+                        </span>
+                    </div>
+
+                    <div class="mt-4">
+                        <span class="text-3xl font-extrabold text-[#720011]">Rp 0</span>
+                        <span class="text-[11px] text-[#720011]/60">/selamanya</span>
+                    </div>
+
+                    <ul class="mt-5 flex-1 space-y-2.5 text-[11px] text-[#720011]">
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#720011]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            2 event aktif / bulan
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#720011]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Platform fee 5%
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#720011]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Branding FOMO Event
+                        </li>
+                        <li class="flex items-start gap-2 text-[#720011]/40">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            Unlimited event
+                        </li>
+                        <li class="flex items-start gap-2 text-[#720011]/40">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            Custom branding
+                        </li>
+                        <li class="flex items-start gap-2 text-[#720011]/40">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            Analytics & Reporting
+                        </li>
+                        <li class="flex items-start gap-2 text-[#720011]/40">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            Custom form pendaftaran
+                        </li>
+                        <li class="flex items-start gap-2 text-[#720011]/40">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            Email blast ke follower
+                        </li>
+                        <li class="flex items-start gap-2 text-[#720011]/40">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            Featured listing (2x/bulan)
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#720011]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Payout H+7
+                        </li>
+                        <li class="flex items-start gap-2 text-[#720011]/40">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            Support prioritas
+                        </li>
+                    </ul>
+
+                    <button disabled
+                            class="btn-press mt-5 w-full cursor-not-allowed rounded-full border border-[#FFE3E3] px-5 py-2.5 text-[11px] font-semibold text-[#720011]/50">
+                        Plan Aktif
+                    </button>
+                </div>
+
+                {{-- CARD PRO --}}
+                <div class="membership-card relative flex flex-col rounded-2xl bg-[#720011] p-5 text-white shadow-lg shadow-[#720011]/20 sm:p-6" style="--delay: 120ms">
+                    <span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#FFE3E3] px-3 py-1 text-[9px] font-bold text-[#720011] shadow">
+                        ⭐ PALING POPULER
+                    </span>
+
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-extrabold">Pro</h3>
+                    </div>
+
+                    <div class="mt-4">
+                        <span class="text-3xl font-extrabold">Rp 199.000</span>
+                        <span class="text-[11px] text-[#FBD5DD]">/bulan</span>
+                    </div>
+
+                    <ul class="mt-5 flex-1 space-y-2.5 text-[11px] text-[#FBD5DD]">
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFE3E3]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Semua fitur Free
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFE3E3]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Unlimited event
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFE3E3]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Platform fee 2% (hemat 3%)
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFE3E3]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Custom branding
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFE3E3]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Analytics & Reporting
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFE3E3]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Custom form pendaftaran
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFE3E3]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Email blast ke follower (5x/bln)
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFE3E3]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Featured listing (2x/bulan)
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFE3E3]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Payout H+3
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFE3E3]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Support prioritas
+                        </li>
+                    </ul>
+
+                    <button type="button"
+                            class="btn-press mt-5 w-full rounded-full bg-white px-5 py-2.5 text-[11px] font-semibold text-[#720011] transition hover:bg-[#FFE3E3]">
+                        Upgrade ke Pro
+                    </button>
+                </div>
+            </div>
+        </section>
+               {{-- PINTASAN ALAT HOST --}}
         <section class="anim-fade-up stagger-5 relative z-0">
             <div class="mb-4">
                 <h2 class="text-xl font-extrabold tracking-tight sm:text-2xl">Pintasan Alat Host</h2>
@@ -385,20 +557,28 @@
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
                 @foreach ($tools as $tool)
-                    <article class="card-lift flex min-h-[180px] flex-col rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
+                    {{-- Bungkus dengan tag <a> --}}
+                    <a href="{{ $tool['href'] }}" class="flex flex-col rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.06)] transition hover:shadow-md hover:-translate-y-0.5">
                         <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFE3E3] text-[#720011]">
                             {!! $ikon($tool['ikon'], 'h-[19px] w-[19px]') !!}
                         </div>
+                        
                         <h3 class="mt-4 text-[14px] font-bold leading-snug text-[#720011]">{{ $tool['title'] }}</h3>
+                        
                         <p class="mt-2 flex-1 text-[11px] leading-relaxed text-[#720011]/70">{{ $tool['desc'] }}</p>
-                    </article>
+                        
+                        {{-- Teks CTA (Call to Action) --}}
+                        <div class="mt-4 inline-flex items-center text-[11px] font-bold text-[#720011]">
+                            {{ $tool['cta'] }} &rarr;
+                        </div>
+                    </a>
                 @endforeach
             </div>
         </section>
-
     </main>
 
     {{-- POP-UP DETAIL CHECK-IN --}}
+    @if ($todayEvent)
     <div id="modalCheckin" class="fixed inset-0 z-[100] hidden items-center justify-center overflow-y-auto bg-black/50 px-4 py-6">
         <div class="anim-pop-in relative w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl sm:p-7">
             <button type="button" id="tutupCheckin" aria-label="Tutup pop-up"
@@ -448,6 +628,7 @@
             </div>
         </div>
     </div>
+    @endif
 
     {{-- FOOTER --}}
     <footer class="mt-8 bg-[#720011] text-white">
@@ -519,30 +700,32 @@
             renderKalender();
         });
 
-        // POP-UP CHECK-IN
+        // POP-UP CHECK-IN (Diperbaiki dengan pengecekan if)
         const tombolCheckin        = document.getElementById('tombolCheckin');
         const modalCheckin         = document.getElementById('modalCheckin');
         const tutupCheckin         = document.getElementById('tutupCheckin');
         const tombolSelesaiCheckin = document.getElementById('tombolSelesaiCheckin');
 
-        function bukaModalCheckin() {
-            modalCheckin.classList.remove('hidden');
-            modalCheckin.classList.add('flex');
-            document.body.style.overflow = 'hidden';
-        }
-        function tutupModalCheckin() {
-            modalCheckin.classList.add('hidden');
-            modalCheckin.classList.remove('flex');
-            document.body.style.overflow = '';
-        }
+        if (tombolCheckin && modalCheckin) {
+            function bukaModalCheckin() {
+                modalCheckin.classList.remove('hidden');
+                modalCheckin.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            }
+            function tutupModalCheckin() {
+                modalCheckin.classList.add('hidden');
+                modalCheckin.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
 
-        tombolCheckin.addEventListener('click', bukaModalCheckin);
-        tutupCheckin.addEventListener('click', tutupModalCheckin);
-        tombolSelesaiCheckin.addEventListener('click', tutupModalCheckin);
+            tombolCheckin.addEventListener('click', bukaModalCheckin);
+            tutupCheckin.addEventListener('click', tutupModalCheckin);
+            tombolSelesaiCheckin.addEventListener('click', tutupModalCheckin);
 
-        modalCheckin.addEventListener('click', (e) => {
-            if (e.target === modalCheckin) tutupModalCheckin();
-        });
+            modalCheckin.addEventListener('click', (e) => {
+                if (e.target === modalCheckin) tutupModalCheckin();
+            });
+        }
 
         // Satu listener global untuk Escape & klik di luar kalender
         document.addEventListener('click', (e) => {
@@ -550,12 +733,34 @@
                 tutupKalender();
             }
         });
+        
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 tutupKalender();
-                tutupModalCheckin();
+                if (modalCheckin && !modalCheckin.classList.contains('hidden')) {
+                    tutupModalCheckin();
+                }
             }
         });
+
+        // ANIMASI MEMBERSHIP ON-SCROLL
+            const sectionMembership = document.getElementById('section-membership');
+
+            if (sectionMembership) {
+                const observerMembership = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            observerMembership.unobserve(entry.target); // animasi sekali saja
+                        }
+                    });
+                }, {
+                    threshold: 0.15, // muncul saat 15% section terlihat
+                    rootMargin: '0px 0px -50px 0px' // trigger sedikit sebelum benar-benar masuk
+                });
+
+                observerMembership.observe(sectionMembership);
+            }
     </script>
 </body>
 </html>

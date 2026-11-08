@@ -1,87 +1,5 @@
-@php
-    $notifikasi = $notifikasi ?? [
-        [
-            'id' => 1,
-            'kategori' => 'keuangan',
-            'ikon' => 'cek',
-            'warna_ikon' => 'bg-[#DDF5E3] text-[#1E9E4F]',
-            'label' => 'Dana Cair',
-            'warna_label' => 'bg-[#DDF5E3] text-[#1E7A4C]',
-            'waktu' => '10 menit yang lalu',
-            'menit' => 10,
-            'baru' => true,
-            'judul' => 'Pencairan Dana Event Meetup Komunitas Kreatif Berhasil Ditransfer! 💰',
-            'isi' => 'Dana bersih sebesar <strong>Rp 2.850.000</strong> telah berhasil ditransfer ke rekening BCA PT Kreasi Bersama (No. Rek: <code class="rounded bg-[#FFE3E3] px-1.5 py-0.5 text-[10px]">**** 8821</code>). Silakan periksa mutasi rekening Anda.',
-            'aksi' => null,
-        ],
-        [
-            'id' => 2,
-            'kategori' => 'keuangan',
-            'ikon' => 'jam',
-            'warna_ikon' => 'bg-[#FFF3D6] text-[#B7791F]',
-            'label' => 'Dalam Proses Review',
-            'warna_label' => 'bg-[#FFF3D6] text-[#9A6A14]',
-            'waktu' => '2 jam yang lalu',
-            'menit' => 120,
-            'baru' => true,
-            'judul' => 'Pengajuan Pencairan Dana Workshop Branding UMKM Sedang Diproses ⏳',
-            'isi' => 'Pencairan dana tiket sebesar <strong>Rp 2.660.000</strong> sedang diverifikasi oleh sistem keuangan FOMO. Estimasi dana masuk ke rekening tujuan dalam waktu maksimal 1×24 jam kerja (H+1).',
-            'aksi' => null,
-        ],
-        [
-            'id' => 3,
-            'kategori' => 'event',
-            'ikon' => 'bendera',
-            'warna_ikon' => 'bg-[#FFE3E3] text-[#720011]',
-            'label' => 'Event Selesai',
-            'warna_label' => 'bg-[#FFE3E3] text-[#720011]',
-            'waktu' => 'Kemarin, 16:30 WIB',
-            'menit' => 1590,
-            'baru' => false,
-            'judul' => 'Kegiatan Telah Ditandai Selesai: Meetup Komunitas Kreatif 🎉',
-            'isi' => 'Status kegiatan telah berhasil diperbarui menjadi \'Selesai\'. Rekapitulasi kehadiran <strong>35/38 peserta (92%)</strong> telah tersimpan permanen. Survei kepuasan peserta dan e-sertifikat otomatis dikirimkan ke email peserta terdaftar.',
-            'aksi' => [
-                'teks' => 'Tinjau Rekap Presensi',
-                'jenis' => 'link',
-                'slug' => 'meetup-komunitas-kreatif-sesi-kolaborasi-portofolio-review',
-            ],
-        ],
-        [
-            'id' => 4,
-            'kategori' => 'event',
-            'ikon' => 'sampah-daftar',
-            'warna_ikon' => 'bg-[#FFF1F0] text-[#E11D2E]',
-            'label' => 'Event Dihapus',
-            'warna_label' => 'bg-[#FFE3E3] text-[#720011]',
-            'waktu' => '3 hari yang lalu',
-            'menit' => 4320,
-            'baru' => false,
-            'judul' => 'Event \'Sesi Diskusi Desain Grafis Pra-Meetup\' Berhasil Dihapus',
-            'isi' => 'Event dijadwalkan telah dihapus secara permanen dari sistem dasbor sesuai konfirmasi Anda. Tautan pendaftaran publik telah dinonaktifkan dan tidak dapat diakses kembali oleh pengguna.',
-            'aksi' => null,
-        ],
-        [
-            'id' => 5,
-            'kategori' => 'peserta',
-            'ikon' => 'tabel',
-            'warna_ikon' => 'bg-[#FFE3E3] text-[#720011]',
-            'label' => 'Ekspor Selesai',
-            'warna_label' => 'bg-[#FFE3E3] text-[#720011]',
-            'waktu' => '4 hari yang lalu',
-            'menit' => 5760,
-            'baru' => false,
-            'judul' => 'Ekspor Data Peserta \'Meetup Komunitas Kreatif: Sesi Kolaborasi\' Siap Diunduh 📊',
-            'isi' => 'File rekapitulasi data seluruh peserta (<strong>38 peserta</strong>) meliputi Nama Lengkap, Nomor Registrasi, Kontak WhatsApp, Status Kehadiran, dan Waktu Check-in telah dibuat dalam format <code class="rounded bg-[#FFE3E3] px-1.5 py-0.5 text-[10px]">.xlsx</code> (Excel) dan <code class="rounded bg-[#FFE3E3] px-1.5 py-0.5 text-[10px]">.csv</code>.',
-            'aksi' => [
-                'teks' => 'Unduh File (.xlsx)',
-                'jenis' => 'unduh',
-            ],
-        ],
-    ];
-
-    $hitung = fn ($kat) => collect($notifikasi)->where('kategori', $kat)->count();
-    $jumlahBaru = collect($notifikasi)->where('baru', true)->count();
-
+@php    
+    // Ikon SVG 
     $ic = [
         'cek' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
         'jam' => 'M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z', 
@@ -98,7 +16,6 @@
 
     $ikon = function ($nama, $kelas = 'h-4 w-4', $tebal = '1.8') use ($ic) {
         if (!isset($ic[$nama])) return '';
-
         return '<svg class="' . $kelas . '" fill="none" stroke="currentColor" stroke-width="' . $tebal . '" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="' . $ic[$nama] . '"/></svg>';
     };
 @endphp
@@ -216,19 +133,11 @@
                         <p class="mt-1 text-xs leading-relaxed text-[#720011]/75">{!! $n['isi'] !!}</p>
 
                         @if ($n['aksi'])
-                            @if ($n['aksi']['jenis'] === 'link')
-                                <a href="{{ route('penyelenggara.kegiatan.peserta', $n['aksi']['slug']) }}"
-                                    class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#720011] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#5a000d]">
-                                    {!! $ikon('rekap', 'h-3.5 w-3.5') !!}
-                                    {{ $n['aksi']['teks'] }}
-                                </a>
-                            @else
-                                <button type="button" data-unduh
-                                    class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#720011] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#5a000d]">
-                                    {!! $ikon('unduh', 'h-3.5 w-3.5') !!}
-                                    {{ $n['aksi']['teks'] }}
-                                </button>
-                            @endif
+                            <a href="{{ $n['aksi']['url'] }}"
+                                class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#720011] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#5a000d]">
+                                {!! $ikon('rekap', 'h-3.5 w-3.5') !!}
+                                {{ $n['aksi']['teks'] }}
+                            </a>
                         @endif
                     </div>
                 </article>
@@ -334,14 +243,30 @@
 
         urutkan.addEventListener('change', terapkan);
 
-        document.getElementById('tandaiSemua').addEventListener('click', () => {
-            kartu.forEach(k => {
-                k.dataset.baru = '0';
-                k.querySelector('[data-tanda-baru]').classList.add('hidden');
-            });
+               document.getElementById('tandaiSemua').addEventListener('click', () => {
+            
+            // Tembak API untuk update database
+            fetch(`{{ route('penyelenggara.notifikasi.baca-semua') }}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Jika database sukses diupdate, baru sembunyikan di layar
+                    kartu.forEach(k => {
+                        k.dataset.baru = '0';
+                        k.querySelector('[data-tanda-baru]')?.classList.add('hidden');
+                    });
 
-            hitungBaru();
-            tampilToast('Semua notifikasi ditandai sudah dibaca');
+                    hitungBaru();
+                    tampilToast('Semua notifikasi ditandai sudah dibaca');
+                }
+            })
+            .catch(err => console.error(err));
         });
 
         document.querySelectorAll('[data-unduh]').forEach(btn => {

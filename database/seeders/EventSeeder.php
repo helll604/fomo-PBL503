@@ -76,7 +76,7 @@ class EventSeeder extends Seeder
                 ],
                 'speakers' => [
                     ['nama' => 'Rina Wijaya', 'jabatan' => 'Digital Marketing Expert', 'bio' => 'Praktisi pemasaran digital selama 8 tahun.', 'foto' => null], // Contoh kalau mau pakai inisial
-                    ['nama' => 'Andi Pratama', 'jabatan' => 'UMKM Consultant', 'bio' => 'Mendampingi 100+ UMKM go-digital.', 'foto' => null],
+                    ['nama' => 'Rahel Tarigan', 'jabatan' => 'UMKM Consultant', 'bio' => 'Mendampingi 100+ UMKM go-digital.', 'foto' => null],
                 ],
                 'requirements' => [
                     ['nama' => 'Laptop', 'ket' => 'Wajib membawa laptop untuk praktik.'],

@@ -200,16 +200,17 @@
 
                 {{-- PENYELENGGARA --}}
                 <section class="flex items-center justify-between gap-3 border-b border-[#FFE1E4]/60 pb-4">
-                    <div class="flex min-w-0 items-center gap-3">
-                                                {{-- Cek apakah user punya foto profil --}}
+                                        <div class="flex min-w-0 items-center gap-3">
+                        {{-- Cek apakah user punya foto profil --}}
                         @if ($event->organizer->avatar)
+                            {{-- Hapus 'avatars/' agar tidak dobel folder --}}
                             <img
-                                src="{{ asset('storage/avatars/' . $event->organizer->avatar) }}"
-                                alt="{{ $event->organizer->name }}"
+                                src="{{ asset('storage/' . $event->organizer->avatar) }}"
+                                alt=""
                                 class="h-11 w-11 shrink-0 rounded-full object-cover shadow-sm"
                             >
                         @else
-                            {{-- Kalau nggak ada foto, tampilin inisial --}}
+                            {{-- Kalau nggak ada foto, tampilin inisial dari nama komunitas --}}
                             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFE4E6] text-xs font-bold text-[#75000F]">
                                 {{ strtoupper(substr($event->organizer->organizerProfile->organization_name ?? $event->organizer->name ?? 'OR', 0, 2)) }}
                             </span>
@@ -219,7 +220,6 @@
                             <p class="text-[11px] text-[#9B2C4A]">Penyelenggara Acara</p>
 
                             <p class="flex flex-wrap items-center gap-1 text-sm font-bold text-[#4A0510]">
-                                {{-- Ambil nama organisasi dari database --}}
                                 {{ $event->organizer->organizerProfile->organization_name ?? $event->organizer->name ?? 'Organizer FOMO' }}
                                 <span class="text-[#75000F]">{!! $icon('check') !!}</span>
                             </p>
@@ -349,7 +349,7 @@
                     </div>
                 </section>
 
-                                {{-- PEMBICARA --}}
+                {{-- PEMBICARA --}}
                 <section class="space-y-4">
                     <h2 class="flex items-center gap-2 text-lg font-bold text-[#75000F]">
                         {!! $icon('users', 'h-5 w-5') !!}
@@ -357,33 +357,37 @@
                     </h2>
 
                     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                        @forelse ($event->speakers ?? [] as $s)
+                                                @forelse ($event->speakers ?? [] as $s)
                             <div class="rounded-xl border border-[#FFE1E4]/60 bg-[#FFF0F1] p-4 text-center">
                                 
-                                {{-- BAGIAN YANG DIUBAH --}}
                                 @if (!empty($s['foto']))
                                     <img
                                         src="{{ asset('storage/' . $s['foto']) }}"
-                                        alt="{{ $s['nama'] }}"
+                                        alt=""
                                         class="mx-auto h-16 w-16 rounded-full object-cover shadow-sm"
                                         onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"
                                     >
                                 @else
-                                    {{-- Kalau nggak ada foto, tampilkan inisial --}}
+                                    {{-- Ambil inisial dari 2 kata pertama (Misal: Rina Wijaya -> RW) --}}
+                                    @php
+                                        $namaPembicara = explode(' ', trim($s['nama'] ?? 'P'));
+                                        if (count($namaPembicara) >= 2) {
+                                            $inisialPembicara = strtoupper(substr($namaPembicara[0], 0, 1) . substr($namaPembicara[1], 0, 1));
+                                        } else {
+                                            $inisialPembicara = strtoupper(substr($s['nama'] ?? 'P', 0, 2));
+                                        }
+                                    @endphp
                                     <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FFE4E6] text-lg font-bold text-[#75000F] shadow-sm">
-                                        {{ strtoupper(substr($s['nama'] ?? 'P', 0, 2)) }}
+                                        {{ $inisialPembicara }}
                                     </div>
                                 @endif
-                                {{-- BATAS PERUBAHAN --}}
 
                                 <p class="mt-3 text-sm font-bold text-[#4A0510]">
                                     {{ $s['nama'] }}
                                 </p>
-
                                 <p class="mt-0.5 text-[11px] font-semibold text-[#9B2C4A]">
                                     {{ $s['jabatan'] ?? '' }}
                                 </p>
-
                                 <p class="mt-3 text-[11px] leading-relaxed text-[#9B2C4A]">
                                     {{ $s['bio'] ?? '' }}
                                 </p>

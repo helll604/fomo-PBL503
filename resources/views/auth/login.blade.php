@@ -37,6 +37,25 @@
             Masuk Akun
         </button>
     </form>
+    
+    <!-- TOMBOL MODE UJI COBA (PROTOTYPE)   -->
+    <div class="mt-6">
+        {{-- Garis pemisah "atau" --}}
+        <div class="relative flex items-center justify-center">
+            <div class="absolute inset-x-0 h-px bg-[#FBD5DD]"></div>
+            <span class="relative bg-white px-3 text-xs font-medium text-[#9B2C4A]">atau</span>
+        </div>
+
+        {{-- Tombol Demo --}}
+        <a href="{{ route('demo.index') }}?key=fomo2025"
+        class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#75000F]/30 bg-[#FFF5F5] px-4 py-3 text-sm font-semibold text-[#75000F] transition hover:border-[#75000F] hover:bg-[#FFE4E6]">
+            Masuk Mode Uji Coba (Prototype)
+        </a>
+
+        <p class="mt-2 text-center text-[10px] leading-relaxed text-[#9B2C4A]">
+            Jelajahi semua fitur tanpa login & tanpa mengubah data asli.
+        </p>
+    </div>
 
     {{-- Pemisah --}}
     <div class="my-5 flex items-center gap-3">

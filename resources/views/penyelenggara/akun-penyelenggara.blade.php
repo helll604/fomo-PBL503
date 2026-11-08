@@ -1,32 +1,35 @@
 @php
     $user = auth()->user();
-    $nama = $user->name ?? 'Dimas Anggara';
-
-    // true = tombol Keluar memunculkan pop-up "Tidak dapat keluar!" (nanti diisi dari data kegiatan aktif di database)
-    $adaKegiatanAktif = false;
-
+    $organizer = $user->organizerProfile; 
+    
     $profil = [
-        'komunitas' => 'Kroma Creative Hub & Collective',
-        'whatsapp'  => $user->phone ?? '+62 812-3456-7890',
-        'alamat'    => $user->address ?? 'Jakarta Selatan, DKI Jakarta',
-        'email'     => $user->email ?? 'kontak@kromacollective.id',
-        'bank'      => 'BCA (Bank Central Asia) - Virtual Account / Rekening',
-        'va'        => '887778812345678',
-        'bio'       => 'Kroma Creative Hub adalah ruang temu kreatif dan diskusi portofolio desainer muda Jakarta. Menyelenggarakan workshop rutin mingguan, live critique session, dan penjurian seni terbuka.',
-        'instagram' => 'instagram.com/kromacreative',
-        'website'   => 'https://kromacollective.id',
-        'logo'      => !empty($user->logo ?? null) ? asset('storage/' . $user->logo) : null,
+        'komunitas' => $organizer->organization_name ?? $user->name,
+        'pj'        => $organizer->pic_name ?? $user->name,
+        'whatsapp'  => $organizer->whatsapp ?? '',
+        'alamat'    => $organizer->address ?? '',
+        'email'     => $user->email,
+        'bank'      => $organizer->bank_type ?? 'BCA - Virtual Account / Rekening',
+        'va'        => $organizer->bank_account ?? '',
+        'logo'      => !empty($user->avatar) ? asset('storage/' . $user->avatar) : null,
+        'bio'       => $organizer->bio ?? '',
+        'instagram' => $organizer->instagram ?? '',
+        'website'   => $organizer->website ?? '',
     ];
 
     $daftarBank = [
-        'BCA (Bank Central Asia) - Virtual Account / Rekening',
+        'BCA - Virtual Account / Rekening',
         'BNI - Virtual Account / Rekening',
         'BRI - Virtual Account / Rekening',
         'Mandiri - Virtual Account / Rekening',
     ];
 
+    // Logika Inisial disamakan dengan Navbar (pakai nama komunitas)
     $kata = array_values(array_filter(explode(' ', $profil['komunitas'])));
-    $inisial = mb_strtoupper(mb_substr($kata[0] ?? 'F', 0, 1) . mb_substr($kata[1] ?? '', 0, 1));
+    if (count($kata) >= 2) {
+        $inisial = mb_strtoupper(mb_substr($kata[0], 0, 1) . mb_substr($kata[1], 0, 1));
+    } else {
+        $inisial = mb_strtoupper(mb_substr($profil['komunitas'], 0, 2));
+    }
 
     $urlAkun = Route::has('penyelenggara.akun') ? route('penyelenggara.akun') : '#';
     $urlSimpan = Route::has('penyelenggara.akun.update') ? route('penyelenggara.akun.update') : '#';
@@ -48,7 +51,6 @@
     ];
     $ikon = fn ($n, $c = 'h-4 w-4') => '<svg class="' . $c . '" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="' . $ic[$n] . '"/></svg>';
 
-    // Kelas bersama (padding kiri/kanan ditambah per input supaya tidak bentrok)
     $dasar = 'w-full rounded-xl border border-[#FBD5DD] py-2.5 text-xs font-semibold text-[#4A0510] outline-none transition placeholder:font-normal placeholder:text-[#E58BA0] focus:border-[#75000F]';
     $merah = $dasar . ' bg-[#FFF0F1] focus:bg-white';
     $putih = $dasar . ' bg-white';
@@ -89,7 +91,6 @@
                     <a href="{{ $urlAkun }}" class="flex items-center gap-2.5 rounded-xl bg-[#FFE4E6] px-3 py-2.5 text-xs font-bold text-[#75000F]">
                         {!! $ikon('user') !!} Profil
                     </a>
-                    {{-- Pop-up konfirmasi keluar ada di navbar-penyelenggara (dipicu atribut data-keluar) --}}
                     <button type="button" data-keluar
                             class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-[#75000F] transition hover:bg-[#FFF0F1]">
                         {!! $ikon('keluar') !!} Keluar
@@ -115,15 +116,22 @@
                         <p class="mt-1 text-[11px] text-[#9B2C4A]">Data ini terhubung langsung dengan halaman publik event dan sistem pencairan dana tiket FOMO.</p>
                     </div>
 
-                    {{-- LOGO --}}
+                                {{-- LOGO --}}
                     <div>
                         <p class="text-[11px] font-bold text-[#70020F]">Logo Komunitas / Brand Organisasi</p>
                         <div class="mt-3 flex items-center gap-4">
                             <div class="relative h-20 w-20 shrink-0">
                                 <div class="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-[#FBD5DD] bg-[#FFF0F1] text-xl font-extrabold text-[#75000F]">
-                                    <img id="logoPreview" src="{{ $profil['logo'] }}" alt="Logo komunitas"
-                                         class="h-full w-full object-cover {{ $profil['logo'] ? '' : 'hidden' }}">
-                                    <span id="logoInisial" class="{{ $profil['logo'] ? 'hidden' : '' }}">{{ $inisial }}</span>
+                                    
+                                    {{-- Pengecekan: Jika ada foto, tampilkan img. Jika tidak, tampilkan inisial --}}
+                                    @if($profil['logo'])
+                                        <img id="logoPreview" src="{{ $profil['logo'] }}" alt="Logo komunitas" class="h-full w-full object-cover">
+                                        <span id="logoInisial" class="hidden">{{ $inisial }}</span>
+                                    @else
+                                        <img id="logoPreview" src="" alt="Logo komunitas" class="hidden h-full w-full object-cover">
+                                        <span id="logoInisial">{{ $inisial }}</span>
+                                    @endif
+                                    
                                 </div>
                                 <button type="button" aria-label="Ubah logo"
                                         class="js-ubah-logo absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#75000F] text-white">
@@ -142,16 +150,12 @@
                         <input type="file" name="logo" id="inputLogo" accept="image/png,image/jpeg,image/svg+xml" class="hidden">
                         <input type="hidden" name="hapus_logo" id="hapusLogoFlag" value="0">
                     </div>
-
+                    
                     {{-- NAMA PENYELENGGARA --}}
                     <div>
                         <label for="komunitas" class="{{ $label }}">Nama Penyelenggara (Komunitas / Perusahaan / Lembaga) <span class="text-[#B3261E]">*</span></label>
                         <div class="relative mt-1.5">
-                            <span class="{{ $ikonInput }}">
-                                <svg class="block h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                    <path d="M12 12.75c1.63 0 3.07.39 4.24.9 1.08.48 1.76 1.56 1.76 2.73V18H6v-1.61c0-1.18.68-2.26 1.76-2.73 1.17-.52 2.61-.91 4.24-.91zM4 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm1.13 1.1c-.37-.06-.74-.1-1.13-.1-.99 0-1.93.21-2.78.58C.48 14.9 0 15.62 0 16.43V18h4.5v-1.61c0-.83.23-1.61.63-2.29zM20 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm4 3.43c0-.81-.48-1.53-1.22-1.85-.85-.37-1.79-.58-2.78-.58-.39 0-.76.04-1.13.1.4.68.63 1.46.63 2.29V18H24v-1.57zM12 6c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3z"/>
-                                </svg>
-                            </span>
+                            <span class="{{ $ikonInput }}">{!! $ikon('user', 'h-5 w-5') !!}</span>
                             <input id="komunitas" name="nama_penyelenggara" type="text" value="{{ old('nama_penyelenggara', $profil['komunitas']) }}"
                                    class="{{ $merah }} pl-10 pr-3.5">
                         </div>
@@ -167,7 +171,7 @@
                             </div>
                             <div class="relative mt-1.5">
                                 <span class="{{ $ikonInput }}">{!! $ikon('user') !!}</span>
-                                <input id="pj" name="penanggung_jawab" type="text" value="{{ old('penanggung_jawab', $nama) }}"
+                                <input id="pj" name="penanggung_jawab" type="text" value="{{ old('penanggung_jawab', $profil['pj']) }}"
                                        class="{{ $merah }} pl-10 pr-16">
                                 <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md bg-[#FFE4E6] px-2 py-0.5 text-[9px] font-bold text-[#75000F]">KTP Sah</span>
                             </div>
@@ -246,7 +250,7 @@
                                 <span class="text-[#75000F]">{!! $ikon('user', 'h-4 w-4') !!}</span>
                                 <p class="text-[10px] leading-tight text-[#9B2C4A]">
                                     Nama Pemilik Rekening Tercatat
-                                    <b class="block text-[11px] text-[#4A0510]">{{ mb_strtoupper($nama) }}</b>
+                                    <b class="block text-[11px] text-[#4A0510]">{{ mb_strtoupper($profil['pj']) }}</b>
                                 </p>
                             </div>
                             <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[9px] font-bold text-[#75000F]">
