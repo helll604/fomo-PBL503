@@ -35,7 +35,7 @@ class EventSeeder extends Seeder
             [
                 'title' => 'Meetup komunitas kreatif',
                 'description' => 'Kumpul santai kolaborasi desainer, seniman, dan penggiat visual untuk berbagi proyek masa depan.',
-                'image' => 'meetup-komunitas-kreatif.png',
+                'image' => 'events/meetup-komunitas-kreatif.png',
                 'start_at' => $today->copy()->addDays(3)->setTime(15, 0),
                 'end_at' => $today->copy()->addDays(3)->setTime(18, 0),
                 'location_type' => 'offline',
@@ -61,7 +61,7 @@ class EventSeeder extends Seeder
             [
                 'title' => 'Workshop UMKM digital',
                 'description' => 'Pelajari strategi go-digital, optimalisasi pasar lokal, dan penataan display visual brand lokal.',
-                'image' => 'workshop-umkm-digital.png',
+                'image' => 'events/workshop-umkm-digital.png',
                 'start_at' => $today->copy()->addDays(5)->setTime(9, 30),
                 'end_at' => $today->copy()->addDays(5)->setTime(12, 30),
                 'location_type' => 'offline',
@@ -86,7 +86,7 @@ class EventSeeder extends Seeder
             [
                 'title' => 'Malam musik komunitas',
                 'description' => 'Pertunjukan musik akustik hangat dan intim bersama talenta independen kota dari berbagai genre.',
-                'image' => 'malam-musik-komunitas.png',
+                'image' => 'events/malam-musik-komunitas.png',
                 'start_at' => $today->copy()->addDays(7)->setTime(19, 30),
                 'end_at' => $today->copy()->addDays(7)->setTime(22, 0),
                 'location_type' => 'offline',
@@ -110,7 +110,7 @@ class EventSeeder extends Seeder
             [
                 'title' => 'Sesi Berbagi Desain dan Kopi',
                 'description' => 'Sesi santai mengulas portofolio, bedah tipografi, dan mencicipi seduhan kopi lokal pilihan.',
-                'image' => 'sesi-desain-kopi.png',
+                'image' => 'events/sesi-desain-kopi.png',
                 'start_at' => $today->copy()->addDays(10)->setTime(10, 0),
                 'end_at' => $today->copy()->addDays(10)->setTime(12, 0),
                 'location_type' => 'offline',
@@ -133,7 +133,7 @@ class EventSeeder extends Seeder
             [
                 'title' => 'Festival Kuliner dan Budaya Lokal',
                 'description' => 'Jelajahi sajian kuliner resep warisan nusantara disertai kekayaan seni budaya langsung.',
-                'image' => 'festival-kuliner.png',
+                'image' => 'events/festival-kuliner.png',
                 'start_at' => $today->copy()->addDays(14)->setTime(11, 0),
                 'end_at' => $today->copy()->addDays(14)->setTime(20, 0),
                 'location_type' => 'offline',
@@ -156,7 +156,7 @@ class EventSeeder extends Seeder
             [
                 'title' => 'Akustik Indie Senja',
                 'description' => 'Menikmati momen matahari terbenam dengan alunan petikan gitar dan melodi lembut independen.',
-                'image' => 'akustik-indie-senja.png',
+                'image' => 'events/akustik-indie-senja.png',
                 'start_at' => $today->copy()->addDays(17)->setTime(17, 0),
                 'end_at' => $today->copy()->addDays(17)->setTime(19, 30),
                 'location_type' => 'offline',

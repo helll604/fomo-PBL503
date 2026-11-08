@@ -134,7 +134,7 @@
             </p>
         </div>
 
-        {{-- DAFTAR EVENT (Data dari Database) --}}
+        {{-- DAFTAR EVENT --}}
         <div id="daftarEvent" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($events as $e)
                 @php
@@ -148,10 +148,13 @@
                 @endphp
                 <article class="overflow-hidden rounded-2xl bg-white shadow-lg shadow-[#75000F]/10 transition duration-300 hover:-translate-y-1 hover:shadow-xl">
                     <div class="relative overflow-hidden">
-                        <img src="{{ Storage::url($e->gambar_url) }}" alt="{{ $e->title }}"
-                             class="aspect-[16/9] w-full bg-[#FBD5DD] object-cover transition duration-300 hover:scale-105"
-                             onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
-                        
+                        <img
+                            src="{{ Storage::url(str_contains($e->image ?? '', '/') ? $e->image : 'events/' . $e->image) }}"
+                            alt="{{ $e->title }}"
+                            class="aspect-[16/9] w-full bg-[#FBD5DD] object-cover transition duration-300 hover:scale-105"
+                            onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"
+                            >        
+                            
                         {{-- Badge Kategori --}}
                         <span class="absolute left-3 top-3 rounded-full bg-[#FFF5F5]/95 px-3 py-1.5 text-xs font-semibold text-[#75000F]">
                             {{ $kategoriTampil }}
@@ -226,7 +229,12 @@
                         @endphp
                         <article class="group overflow-hidden rounded-2xl bg-white shadow-lg shadow-[#75000F]/5 transition hover:shadow-xl hover:shadow-[#75000F]/10">
                             <div class="relative">
-                                <img src="{{ Storage::url($r->gambar_url) }}" alt="{{ $r->title }}" class="aspect-[16/10] w-full bg-[#FBD5DD] object-cover" onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                                <img
+                                    src="{{ Storage::url(str_contains($r->image ?? '', '/') ? $r->image : 'events/' . $r->image) }}"
+                                    alt="{{ $r->title }}"
+                                    class="aspect-[16/9] w-full bg-[#FBD5DD] object-cover transition duration-300 hover:scale-105"
+                                    onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"
+                                >
                                 <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold text-[#75000F] shadow-sm">{{ $kategoriTampilR }}</span>
                                 <span class="absolute bottom-3 right-3 rounded-full bg-[#75000F] px-3 py-1.5 text-[10px] font-bold text-white shadow-sm">{{ $r->ticket_type === 'gratis' ? 'Gratis' : 'Rp ' . number_format($r->price, 0, ',', '.') }}</span>
                             </div>
