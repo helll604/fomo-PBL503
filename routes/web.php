@@ -270,7 +270,6 @@ Route::middleware('auth')
             Route::get('/akun', [PrototypeController::class, 'penyelenggaraAkun'])->name('akun');
             Route::get('/notifikasi', [PrototypeController::class, 'penyelenggaraNotifikasi'])->name('notifikasi');
             Route::get('/penyelenggara/kegiatan/{slug}/edit', [PrototypeController::class, 'penyelenggaraEditKegiatan'])->name('edit-kegiatan');
-Route::get('/penyelenggara/kegiatan/{slug}/kelola-peserta', [PrototypeController::class, 'penyelenggaraKelolaPeserta'])->name('kelola-peserta');
         });
 
         // ===== ADMIN =====
