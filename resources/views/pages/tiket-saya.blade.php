@@ -95,6 +95,17 @@
                     <div data-panel="{{ $kunci }}" class="{{ $kunci === 'akan' ? '' : 'hidden' }} flex flex-col gap-6">
 
                         @forelse ($daftar as $tiket)
+                        @php
+                            $gambarAcara = $tiket->event->image;
+
+                            if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
+                                $gambarAcara = Storage::url(
+                                    str_contains($gambarAcara, '/')
+                                        ? $gambarAcara
+                                        : 'events/' . $gambarAcara
+                                );
+                            }
+                        @endphp
                             <article class="relative flex flex-col gap-5 rounded-3xl bg-white p-4 shadow-[0_10px_30px_rgba(117,0,15,0.06)] md:flex-row md:items-center md:gap-6">
 
                                 {{-- Lekukan tiket kiri & kanan --}}
@@ -103,13 +114,13 @@
 
                                 {{-- Gambar --}}
                                 <div class="relative h-[130px] w-full shrink-0 overflow-hidden rounded-2xl bg-[#FBD5DD] md:h-[113px] md:w-[140px]">
-                                        <img src="{{ Storage::url($tiket->event->gambar_url) }}"
-                                         alt="{{ $tiket->event->title }}"
-                                         class="h-full w-full object-cover"
-                                         onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                                        <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"
+                                            alt="{{ $tiket->event->title }}"
+                                            class="h-full w-full object-cover"
+                                            onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
 
                                     <span class="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 text-[10px] font-semibold text-white backdrop-blur">
-                                        {{ $tiket->event->categories->first()->name ?? 'Lainnya' }}
+                                        {{ $tiket->event->categories->first()?->name ?? 'Lainnya' }}
                                     </span>
                                 </div>
 
@@ -178,9 +189,9 @@
                                     </div>
 
                                     <a href="{{ route('tiket.detail', $tiket->registration_code) }}"
-   class="inline-flex items-center justify-center rounded-full bg-[#75000F] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
-    Lihat Detail
-</a>
+                                    class="inline-flex items-center justify-center rounded-full bg-[#75000F] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
+                                        Lihat Detail
+                                    </a>
                                 </div>
                             </article>
                         @empty

@@ -1,6 +1,20 @@
 @php
     $judul = $event->title;
-    $badgeKategori = $event->categories->first()->name ?? 'Lainnya';
+
+    // KATEGORI
+    $badgeKategori = $event->categories->first()?->name ?? 'Lainnya';
+
+    // GAMBAR ACARA
+    $gambarAcara = $event->image;
+
+    if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
+        $gambarAcara = Storage::url(
+            str_contains($gambarAcara, '/')
+                ? $gambarAcara
+                : 'events/' . $gambarAcara
+        );
+    }
+
     $gratis = $event->ticket_type === 'gratis';
     $hargaTeks = $gratis
         ? 'Gratis (Rp 0)'
@@ -144,7 +158,7 @@
         {{-- HERO --}}
         <section class="relative overflow-hidden rounded-3xl">
             <img
-                src="{{ $event->gambar_url }}"
+                src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"
                 alt="{{ $judul }}"
                 class="h-72 w-full bg-[#FBD5DD] object-cover md:h-[380px]"
                 onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"

@@ -1,7 +1,16 @@
 @php
     // Data diambil dari Controller
     $lokasi = $event->location_detail ?? 'Lokasi belum ditentukan';
+    // Gambar event
+        $gambarAcara = $event->image;
 
+        if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
+            $gambarAcara = Storage::url(
+                str_contains($gambarAcara, '/')
+                    ? $gambarAcara
+                    : 'events/' . $gambarAcara
+            );
+        }
     $tanggal = \Carbon\Carbon::parse($event->start_at)->translatedFormat('l, d M Y');
     $jam = \Carbon\Carbon::parse($event->start_at)->format('H:i') . ' WIB';
 
@@ -94,10 +103,10 @@
             {{-- Ringkasan event --}}
             <section class="mt-5 rounded-2xl bg-white p-3 shadow-sm">
                 <div class="flex gap-3">
-                    <img src="{{ Storage::url($event->gambar_url) }}"
-                         alt="{{ $event->title }}"
-                         class="h-16 w-16 shrink-0 rounded-lg bg-[#FBD5DD] object-cover"
-                         onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                    <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"
+                        alt="{{ $event->title }}"
+                        class="h-16 w-16 shrink-0 rounded-lg bg-[#FBD5DD] object-cover"
+                        onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
 
                     <div class="min-w-0">
                         <span class="inline-block rounded-full bg-[#FFE4E6] px-2.5 py-0.5 text-[10px] font-semibold text-[#75000F]">

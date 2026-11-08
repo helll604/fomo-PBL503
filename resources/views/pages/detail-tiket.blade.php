@@ -6,8 +6,18 @@
     $kodeTampil = str_replace('FOMO-', 'FOMO - ', $tiket->registration_code);
 
     // Ambil Kategori Pertama
-    $kategori = $event->categories->first()->name ?? 'Lainnya';
-    
+    $kategori = $event->categories->first()?->name ?? 'Lainnya';
+
+    // Ambil gambar event dari kolom image
+    $gambarAcara = $event->image;
+
+    if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
+        $gambarAcara = Storage::url(
+            str_contains($gambarAcara, '/')
+                ? $gambarAcara
+                : 'events/' . $gambarAcara
+        );
+    }
     // URL Google Maps
     $link_maps = "https://www.google.com/maps/search/?api=1&query=" . urlencode($event->location_detail);
 @endphp
@@ -62,11 +72,12 @@
 
                         {{-- Gambar event --}}
                         <div class="relative overflow-hidden rounded-2xl bg-[#FBD5DD]">
-                            <img src="{{ Storage::url($event->gambar_url) }}"
-                                 alt="{{ $event->title }}"
-                                 class="h-[200px] w-full object-cover sm:h-[256px]"
-                                 onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
-
+                           <img
+                                src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"
+                                alt="{{ $event->title }}"
+                                class="h-[200px] w-full object-cover sm:h-[256px]"
+                                onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"
+                            >
                             <div class="absolute inset-0 bg-gradient-to-t from-[#4A0510]/70 via-transparent to-transparent"></div>
 
                             <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#FFF8F7] px-3 py-1.5 text-[11px] font-semibold text-[#75000F]">
