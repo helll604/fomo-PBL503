@@ -43,6 +43,12 @@
 
         {{-- Bagian Kanan --}}
         <div class="flex items-center justify-end gap-2 sm:gap-3">
+            {{-- Tombol Menu (HP) --}}
+            <button type="button" id="tombolMenu" class="flex h-9 w-9 items-center justify-center rounded-lg text-[#75000F] transition hover:bg-[#FFE4E6] md:hidden" aria-label="Menu">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
             {{-- Notifikasi --}}
             <a href="{{ route('demo.peserta.notifikasi') }}" title="Notifikasi"
                class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#75000F] transition hover:bg-[#FFE4E6]">
@@ -84,11 +90,39 @@
                 </div>
             </div>
         </div>
+        {{-- Menu HP --}}
+        <div id="panelMenu" class="absolute left-0 right-0 top-full hidden border-t border-[#FBD5DD] bg-[#FFF5F5] px-4 py-3 shadow-md md:hidden">
+            <a href="{{ route('demo.peserta.beranda') }}"
+            class="block rounded-xl px-3 py-2 text-sm font-semibold {{ $menuAktif === 'beranda' ? 'bg-[#FFE4E6] text-[#75000F]' : 'text-[#9B2C4A]' }}">
+                Beranda
+            </a>
+            <a href="{{ route('demo.peserta.jelajah') }}"
+            class="block rounded-xl px-3 py-2 text-sm font-semibold {{ $jelajahAktif ? 'bg-[#FFE4E6] text-[#75000F]' : 'text-[#9B2C4A]' }}">
+                Jelajah
+            </a>
+            <a href="{{ route('demo.peserta.tiket-saya') }}"
+            class="block rounded-xl px-3 py-2 text-sm font-semibold {{ $menuAktif === 'tiket' ? 'bg-[#FFE4E6] text-[#75000F]' : 'text-[#9B2C4A]' }}">
+                Tiket Saya
+            </a>
+        </div>
     </nav>
 </header>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const btnMenu = document.getElementById('tombolMenu');
+    const panelMenu = document.getElementById('panelMenu');
+    if (btnMenu && panelMenu) {
+    btnMenu.addEventListener('click', function (event) {
+        event.stopPropagation();
+        panelMenu.classList.toggle('hidden');
+    });
+    document.addEventListener('click', function (event) {
+        if (!panelMenu.contains(event.target) && !btnMenu.contains(event.target)) {
+            panelMenu.classList.add('hidden');
+        }
+    });
+}
     const btnProfil = document.getElementById('tombolProfil');
     const panelProfil = document.getElementById('panelProfil');
     if (!btnProfil || !panelProfil) return;
