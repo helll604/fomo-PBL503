@@ -1,0 +1,1046 @@
+@php
+    $login = Auth::check();
+
+    /* ===== BANNER ===== */
+    $banners = collect(['benner1.png', 'benner2.png', 'benner3.png'])
+        ->map(fn ($b) => file_exists(public_path('images/benners/' . $b)) ? $b : 'benner1.png')
+        ->all();
+    $slides = [end($banners), ...$banners, reset($banners)];
+
+    /* ===== KATEGORI ===== */
+    $categories = [
+        ['name' => 'Olahraga',  'slug' => 'olahraga',  'desc' => 'Temukan berbagai aktivitas olahraga dan kebugaran yang seru.',
+         'icon' => 'M6 4v16M3 8v8M18 4v16M21 8v8M6 12h12'],
+        ['name' => 'Kreatif',   'slug' => 'kreatif',   'desc' => 'Eksplorasi kreativitas melalui workshop seni dan keterampilan.',
+         'icon' => 'M12 3a9 9 0 100 18h1.5a1.5 1.5 0 001-2.6 1.5 1.5 0 011-2.6H18a3 3 0 003-3 10 10 0 00-9-9.8ZM7.5 12h.01M9 7.5h.01M14 7h.01M17 11h.01'],
+        ['name' => 'Musik',     'slug' => 'musik',     'desc' => 'Nikmati konser, festival, dan berbagai kegiatan musik favoritmu.',
+         'icon' => 'M9 18V5l12-2v13M9 18a3 3 0 11-3-3h3M21 16a3 3 0 11-3-3h3M9 9l12-2'],
+        ['name' => 'Teknologi', 'slug' => 'teknologi', 'desc' => 'Tingkatkan wawasan melalui seminar dan workshop teknologi.',
+         'icon' => 'M4 4h16v13H4zM4 17l-2 4h20l-2-4M9 8l-2 3 2 3M15 8l2 3-2 3'],
+        ['name' => 'Komunitas', 'slug' => 'komunitas', 'desc' => 'Bertemu teman baru dan berbagi pengalaman bersama komunitas.',
+         'icon' => 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M13 7a4 4 0 11-8 0 4 4 0 018 0zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75'],
+    ];
+
+    /* ===== BAGAIMANA FOMO BEKERJA ===== */
+    $langkahFomo = [
+        ['nomor' => '01', 'judul' => 'Masuk ke FOMO',       'gambar' => 'login-mobile.png',
+         'deskripsi' => 'Buat akun atau masuk untuk memulai pengalamanmu bersama FOMO.'],
+        ['nomor' => '02', 'judul' => 'Jelajahi Event',      'gambar' => 'jelajah-mobile.png',
+         'deskripsi' => 'Temukan berbagai kegiatan menarik sesuai dengan minatmu.'],
+        ['nomor' => '03', 'judul' => 'Pilih Event Favorit', 'gambar' => 'detail-mobile.png',
+         'deskripsi' => 'Lihat detail kegiatan dan daftar pada event yang kamu inginkan.'],
+        ['nomor' => '04', 'judul' => 'Dapatkan E-Tiket',    'gambar' => 'tiket-mobile.png',
+         'deskripsi' => 'Simpan tiket digitalmu dan tunjukkan kode registrasi saat check-in.'],
+    ];
+
+    $panah = [
+        ['howPrev', 'Langkah sebelumnya', 'M19 12H5m7-7-7 7 7 7'],
+        ['howNext', 'Langkah berikutnya', 'M5 12h14m-7-7 7 7-7 7'],
+    ];
+
+    /* ===== KEGIATAN PILIHAN ===== */
+    $featuredEvents = collect($events ?? [])->take(3);
+
+    $icons = [
+        'calendar' => 'M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',
+        'pin'      => 'M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z',
+        'arrow'    => 'M5 12h14m-7-7 7 7-7 7',
+    ];
+
+    $featuredIcon = fn ($name) =>
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
+        . '<path stroke-linecap="round" stroke-linejoin="round" d="' . ($icons[$name] ?? '') . '"/></svg>';
+
+    /* ===== PREMIUM & FOOTER ===== */
+    $benefits = [
+        'Akses kegiatan eksklusif',
+        'Prioritas informasi event terbaru',
+        'Penawaran khusus member',
+        'Kesempatan memperluas koneksi',
+    ];
+
+    $socials = [
+        'Instagram' => 'M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4zM16 12a4 4 0 11-8 0 4 4 0 018 0zM17.5 6.5h.01',
+        'TikTok'    => 'M14 3v13a4 4 0 11-4-4M14 3c0 4 3 6 7 6',
+        'Email'     => 'M3 5h18v14H3zM3 6l9 7 9-7',
+    ];
+@endphp
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>FOMO - Platform Kegiatan Komunitas</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <style>
+        /* ================= BANNER ================= */
+        .banner-slide { width: 84vw; aspect-ratio: 10 / 3; flex-shrink: 0; overflow: hidden; border-radius: 18px; }
+        .banner-slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .banner-dot { width: 9px; height: 9px; border-radius: 20px; background: #D6A5AE; transition: all .3s ease; }
+        .banner-dot.active { width: 26px; background: #75000F; }
+
+        /* ================= KATEGORI ================= */
+        .category-card {
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 300px; padding: 36px 20px 28px;
+            background: #FFFFFF; border-radius: 12px; text-align: center;
+            box-shadow: 0 12px 35px rgba(117, 0, 15, .12);
+            transition: transform .3s, box-shadow .3s;
+        }
+        .category-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(117, 0, 15, .20); }
+        .category-icon {
+            display: flex; align-items: center; justify-content: center;
+            width: 76px; height: 76px; flex-shrink: 0; margin-bottom: 24px;
+            border-radius: 50%; background: linear-gradient(135deg, #75000F, #D45378); color: white;
+        }
+        .category-icon svg { width: 32px; height: 32px; }
+        .category-card h3 { margin-bottom: 18px; color: #75000F; font-size: 20px; font-weight: 700; }
+        .category-card p { flex: 1; color: #9B2C4A; font-size: 14px; line-height: 1.8; }
+        .category-line { width: 40px; height: 3px; margin-top: 28px; border-radius: 10px; background: #F5C6D0; }
+
+        /* ================= BAGAIMANA FOMO BEKERJA ================= */
+        .fomo-how-section { width: 100%; padding: 65px 0 85px; background: #FFF5F5; overflow: hidden; }
+        .fomo-how-container {
+            display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.65fr);
+            align-items: center; gap: 55px;
+            width: 100%; max-width: 1800px; margin: 0 auto; padding: 0 7.5%;
+        }
+        .fomo-how-intro, .fomo-how-gallery { min-width: 0; }
+        .fomo-how-gallery { position: relative; }
+        .fomo-how-eyebrow { margin-bottom: 15px; font-size: 11px; font-weight: 700; letter-spacing: .18em; color: #9B2C4A; }
+        .fomo-how-heading {
+            font-size: clamp(30px, 3.2vw, 49px); font-weight: 800;
+            line-height: 1.2; letter-spacing: -.035em; color: #75000F;
+        }
+        .fomo-how-description { max-width: 390px; margin-top: 20px; font-size: 14px; line-height: 1.9; color: #9B2C4A; }
+        .fomo-how-current { min-height: 145px; margin-top: 30px; padding-top: 25px; border-top: 1px solid #EBC7D0; }
+        .how-step-number { display: block; margin-bottom: 9px; font-size: 12px; font-weight: 800; letter-spacing: .12em; color: #9B2C4A; }
+        .fomo-how-current h3 { font-size: 21px; font-weight: 800; color: #75000F; }
+        .fomo-how-current p { max-width: 340px; margin-top: 8px; font-size: 13px; line-height: 1.8; color: #9B2C4A; }
+        .fomo-how-controls { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+        .how-arrow {
+            display: flex; align-items: center; justify-content: center;
+            width: 43px; height: 43px; border: 1px solid #75000F; border-radius: 50%;
+            background: transparent; color: #75000F; cursor: pointer;
+            transition: background .2s, color .2s;
+        }
+        .how-arrow svg { width: 19px; height: 19px; }
+        .how-arrow:hover, #howNext:not(:disabled) { background: #75000F; color: #FFFFFF; }
+        .how-arrow:disabled { opacity: .3; cursor: not-allowed; }
+        .how-counter { margin-left: 8px; font-size: 12px; font-weight: 600; color: #9B2C4A; }
+        #howCounter { font-weight: 800; color: #75000F; }
+        .fomo-how-track {
+            position: relative; display: flex; align-items: stretch; gap: 20px;
+            width: 100%; padding: 14px 0; overflow-x: auto;
+            scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
+        }
+        .fomo-how-track::-webkit-scrollbar { display: none; }
+        .fomo-how-track::after { content: ''; flex: 0 0 calc((100% - 40px) / 3 * 2 + 20px); }
+        .fomo-how-slide { flex: 0 0 calc((100% - 40px) / 3); min-width: 0; scroll-snap-align: start; }
+        .fomo-phone-wrapper { display: flex; align-items: center; justify-content: center; padding: 10px 0; }
+        .fomo-phone-image {
+            display: block; width: 100%; max-width: 240px; height: auto;
+            aspect-ratio: 386 / 770; object-fit: contain; user-select: none;
+            transition: transform .3s ease;
+        }
+        .fomo-how-slide.is-active .fomo-phone-image { transform: translateY(-8px); }
+        .fomo-slide-caption { padding: 12px 5px 5px; text-align: center; }
+        .fomo-slide-number { display: inline-block; margin-bottom: 7px; font-size: 12px; font-weight: 800; color: #9B2C4A; }
+        .fomo-slide-caption h3 { font-size: 13px; font-weight: 700; color: #75000F; }
+        .fomo-slide-caption p { display: none; margin-top: 6px; font-size: 11px; line-height: 1.7; color: #9B2C4A; }
+        
+        /* ================= KEGIATAN PILIHAN ================= */
+        .featured-section { width: 100%; padding: 55px 0 85px; background: #FFF5F5; }
+        .featured-container { width: 100%; max-width: 1800px; margin: 0 auto; padding: 0 7.5%; }
+        .featured-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 35px; }
+        .featured-eyebrow { margin-bottom: 10px; color: #9B2C4A; font-size: 11px; font-weight: 700; letter-spacing: .16em; }
+        .featured-heading {
+            color: #75000F; font-size: clamp(26px, 2.5vw, 36px);
+            font-weight: 800; line-height: 1.3; letter-spacing: -.025em;
+        }
+        .featured-description { margin-top: 10px; color: #9B2C4A; font-size: 13px; line-height: 1.8; }
+        .featured-view-all {
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px; flex-shrink: 0;
+            padding: 12px 21px; border: 1px solid #75000F; border-radius: 999px;
+            color: #75000F; font-size: 12px; font-weight: 700;
+            transition: background .25s, color .25s;
+        }
+        .featured-view-all svg { width: 16px; height: 16px; }
+        .featured-view-all:hover { background: #75000F; color: #FFFFFF; }
+        .featured-view-mobile { display: none; }
+
+        .featured-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 25px; }
+        .featured-card {
+            display: flex; flex-direction: column; min-width: 0; height: 100%; overflow: hidden;
+            border: 1px solid #F1DFE3; border-radius: 18px; background: #FFFFFF;
+            box-shadow: 0 8px 25px rgba(117, 0, 15, .07);
+            transition: transform .3s, box-shadow .3s;
+        }
+        .featured-card:hover { transform: translateY(-6px); box-shadow: 0 14px 35px rgba(117, 0, 15, .13); }
+        .featured-poster { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #FBD5DD; }
+        .featured-poster img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+        .featured-card:hover .featured-poster img { transform: scale(1.045); }
+        .featured-category {
+            position: absolute; top: 12px; left: 12px; max-width: calc(100% - 24px);
+            overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+            padding: 7px 12px; border-radius: 999px;
+            background: rgba(255, 245, 245, .96); color: #75000F;
+            font-size: 11px; font-weight: 700; box-shadow: 0 3px 10px rgba(74, 5, 16, .08);
+        }
+        .featured-content { display: flex; flex-direction: column; flex: 1; padding: 22px; }
+        .featured-info { flex: 1; min-width: 0; }
+        .featured-event-title {
+            display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+            min-height: 48px; margin-bottom: 15px; color: #4A0510;
+            font-size: 17px; font-weight: 800; line-height: 1.45;
+        }
+        .featured-event-title a:hover { color: #75000F; }
+        .featured-meta {
+            display: flex; align-items: center; gap: 8px; min-width: 0; margin-top: 8px;
+            color: #9B2C4A; font-size: 12px; line-height: 1.6;
+        }
+        .featured-meta svg { width: 15px; height: 15px; flex-shrink: 0; }
+        .featured-meta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .featured-bottom {
+            display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+            margin-top: 20px; padding-top: 17px; border-top: 1px solid #F1DFE3;
+        }
+        .featured-price p { margin-bottom: 4px; color: #9B2C4A; font-size: 11px; }
+        .featured-price strong { color: #75000F; font-size: 18px; font-weight: 800; }
+        .featured-detail-button {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0;
+            padding: 11px 18px; border-radius: 999px; background: #75000F;
+            color: #FFFFFF; font-size: 12px; font-weight: 700; transition: background .2s;
+        }
+        .featured-detail-button svg { width: 14px; height: 14px; }
+        .featured-detail-button:hover { background: #52000A; }
+        .featured-empty {
+            grid-column: 1 / -1; padding: 45px 20px; border: 1px dashed #EBC7D0;
+            border-radius: 18px; background: #FFFFFF; text-align: center;
+        }
+        .featured-empty svg { width: 40px; height: 40px; margin: 0 auto 15px; color: #9B2C4A; }
+        .featured-empty h3 { color: #75000F; font-size: 16px; font-weight: 700; }
+        .featured-empty p { margin-top: 8px; color: #9B2C4A; font-size: 12px; }
+
+        /* ================= PREMIUM MEMBERSHIP ================= */
+        .premium-section { width: 100%; padding: 65px 0 85px; background: #FFF5F5; }
+        .premium-container { width: 100%; max-width: 1800px; margin: 0 auto; padding: 0 7.5%; }
+        .premium-header { margin-bottom: 35px; text-align: center; }
+        .premium-header p { margin-bottom: 10px; color: #9B2C4A; font-size: 11px; font-weight: 700; letter-spacing: .17em; }
+        .premium-header h2 {
+            color: #75000F; font-size: clamp(26px, 2.8vw, 38px);
+            font-weight: 800; line-height: 1.3; letter-spacing: -.025em;
+        }
+        .premium-header span { display: block; margin-top: 10px; color: #9B2C4A; font-size: 13px; line-height: 1.8; }
+
+        .premium-banner {
+            position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            align-items: center; gap: 30px; min-height: 450px; padding: 55px 6%;
+            overflow: hidden; isolation: isolate; border-radius: 26px;
+            background: linear-gradient(120deg, #52000A 0%, #75000F 48%, #9B2C4A 100%);
+            box-shadow: 0 15px 40px rgba(117, 0, 15, .15);
+        }
+        .premium-decoration {
+            position: absolute; z-index: -1; top: -180px; right: -100px; width: 550px; height: 550px;
+            border: 1px solid rgba(255, 255, 255, .1); border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 174, 196, .13), transparent 70%);
+            pointer-events: none;
+        }
+        .premium-content { position: relative; z-index: 2; min-width: 0; }
+        .premium-label {
+            display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; margin-bottom: 23px;
+            border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px;
+            background: rgba(255, 255, 255, .09); color: #FFDEE2;
+            font-size: 10px; font-weight: 700; letter-spacing: .12em;
+        }
+        .premium-label svg { width: 17px; height: 17px; }
+        .premium-content h3 {
+            color: #FFFFFF; font-size: clamp(32px, 3.4vw, 52px);
+            line-height: 1.18; font-weight: 800; letter-spacing: -.035em;
+        }
+        .premium-description { max-width: 430px; margin-top: 18px; color: #FFDEE2; font-size: 14px; line-height: 1.85; }
+        .premium-benefits { display: grid; gap: 12px; margin-top: 25px; }
+        .premium-benefit { display: flex; align-items: center; gap: 10px; color: #FFF5F5; font-size: 13px; font-weight: 500; }
+        .premium-benefit svg { width: 18px; height: 18px; flex-shrink: 0; color: #F6BACB; }
+        .premium-button {
+            display: inline-flex; align-items: center; justify-content: center; gap: 15px;
+            margin-top: 30px; padding: 14px 27px; border-radius: 999px;
+            background: #FFFFFF; color: #75000F; font-size: 13px; font-weight: 800;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .08); transition: background .25s, transform .25s;
+        }
+        .premium-button svg { width: 17px; height: 17px; }
+        .premium-button:hover { transform: translateY(-3px); background: #FFDEE2; }
+
+        .premium-visual {
+            position: relative; display: flex; justify-content: center; align-items: center;
+            min-width: 0; min-height: 370px; perspective: 1000px;
+        }
+        .premium-ring { position: absolute; border: 1px solid rgba(255, 255, 255, .12); border-radius: 50%; pointer-events: none; }
+        .ring-one { width: 330px; height: 330px; }
+        .ring-two { width: 410px; height: 410px; }
+
+        .membership-card {
+            position: absolute; width: min(78%, 365px); aspect-ratio: 1.586 / 1;
+            overflow: hidden; border-radius: 18px; padding: 25px;
+            box-shadow: 0 20px 40px rgba(40, 0, 6, .25); transition: transform .4s ease;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .membership-back {
+            border: 1px solid rgba(255, 255, 255, .35);
+            background: linear-gradient(135deg, #D45378, #9B2C4A);
+            color: #FFDEE2; transform: translate(-20px, -30px) rotate(-13deg);
+        }
+        .membership-back .membership-logo { filter: brightness(0) invert(1); }
+        .membership-back span { font-size: 11px; letter-spacing: .3em; font-weight: 600; }
+        .membership-front {
+            border: 1px solid rgba(255, 255, 255, .65);
+            background: linear-gradient(135deg, #FFF5F5 0%, #F6C5D2 45%, #DC859F 100%);
+            color: #75000F; transform: translate(12px, 22px) rotate(9deg);
+        }
+        .membership-front::before {
+            content: ''; position: absolute; top: -110px; right: -120px; width: 330px; height: 330px;
+            border: 2px solid rgba(255, 255, 255, .35); border-radius: 50%;
+            box-shadow: 0 0 0 20px rgba(255, 255, 255, .10), 0 0 0 40px rgba(255, 255, 255, .07);
+            pointer-events: none;
+        }
+        .membership-top { position: relative; display: flex; align-items: center; justify-content: space-between; }
+        .membership-logo { display: block; width: 100px; height: auto; object-fit: contain; }
+        .membership-top svg { width: 30px; height: 30px; }
+        .membership-title { position: relative; color: #75000F; font-size: 22px; font-weight: 800; letter-spacing: .22em; }
+        .membership-chip {
+            position: relative; width: 40px; height: 30px; overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, .8); border-radius: 7px;
+            background: linear-gradient(135deg, #EBC0CA, #AA5C72);
+        }
+        .membership-chip::before, .membership-chip::after {
+            content: ''; position: absolute; left: 0; width: 100%; height: 1px; background: rgba(255, 255, 255, .6);
+        }
+        .membership-chip::before { top: 10px; }
+        .membership-chip::after { top: 20px; }
+        .membership-chip span { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, .6); }
+        .membership-chip span:first-child { left: 12px; }
+        .membership-chip span:last-child { right: 12px; }
+        .membership-bottom {
+            position: relative; display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; font-size: 9px; font-weight: 700; letter-spacing: .13em;
+        }
+        .premium-visual:hover .membership-front { transform: translate(12px, 10px) rotate(5deg); }
+        .premium-visual:hover .membership-back { transform: translate(-25px, -40px) rotate(-16deg); }
+
+        .premium-sparkle { position: absolute; color: #FFDEE2; pointer-events: none; }
+        .sparkle-one { top: 20px; right: 20px; font-size: 34px; }
+        .sparkle-two { bottom: 30px; left: 0; font-size: 30px; }
+        .sparkle-three { right: 12px; bottom: 45px; font-size: 15px; }
+
+        /* ================= FOOTER ================= */
+        #footerFomo { background: #FFF5F5; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .footer-title { margin-bottom: 12px; color: #75000F; font-size: 14px; font-weight: 700; }
+        .footer-links { display: flex; flex-direction: column; gap: 8px; }
+        .footer-links a, .footer-links span { color: #9B2C4A; font-size: 12px; line-height: 1.7; transition: color .2s; }
+        .footer-links a:hover { color: #75000F; text-decoration: underline; }
+
+        #cara-kerja, #premiumMembership, #kegiatanPilihan { scroll-margin-top: 110px; }
+
+        /* ================= TABLET ================= */
+        @media (max-width: 1023px) {
+            /* cara kerja */
+            .fomo-how-section { padding: 45px 0 55px; }
+            .fomo-how-container { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 0 5%; }
+            .fomo-how-intro { text-align: center; }
+            .fomo-how-heading { font-size: 34px; }
+            .how-desktop-break { display: none; }
+            .fomo-how-description { max-width: 520px; margin: 15px auto 0; }
+            .fomo-how-current, .fomo-how-controls { display: none; }
+            .fomo-phone-image { max-width: 220px; }
+            .fomo-slide-caption p { display: block; }
+
+            /* kegiatan pilihan */
+            .featured-section { padding: 45px 0 60px; }
+            .featured-container { padding: 0 5%; }
+            .featured-grid { gap: 14px; }
+            .featured-content { padding: 15px; }
+            .featured-event-title { font-size: 14px; min-height: 42px; }
+            .featured-price strong { font-size: 14px; }
+            .featured-detail-button { padding: 9px 12px; font-size: 11px; }
+            .featured-detail-button svg { display: none; }
+
+            /* premium */
+            .premium-section { padding: 45px 0 60px; }
+            .premium-container { padding: 0 5%; }
+            .premium-banner { min-height: 380px; gap: 18px; padding: 35px; }
+            .premium-content h3 { font-size: 32px; }
+            .premium-description { font-size: 12px; }
+            .premium-benefit { font-size: 11px; }
+            .premium-visual { min-height: 300px; }
+            .membership-card { padding: 18px; border-radius: 14px; }
+            .membership-logo { width: 80px; }
+            .membership-title { font-size: 17px; }
+            .membership-bottom { font-size: 7px; }
+            .ring-one { width: 230px; height: 230px; }
+            .ring-two { width: 290px; height: 290px; }
+        }
+
+        /* ================= MOBILE ================= */
+        @media (max-width: 767px) {
+            /* banner */
+            .banner-slide { width: 92vw; border-radius: 12px; }
+            #fomoCarousel .banner-dot { width: 6px; height: 6px; }
+            #fomoCarousel .banner-dot.active { width: 18px; }
+
+            /* kategori */
+            #kategoriKegiatan { padding: 30px 16px 40px; }
+            #kategoriKegiatan h2 { margin-bottom: 20px; font-size: 18px; text-align: left; }
+            .category-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+            .category-card {
+                min-width: 0; min-height: 90px; padding: 12px 2px; border-radius: 10px;
+                box-shadow: 0 4px 15px rgba(117, 0, 15, .08);
+            }
+            .category-card:hover { transform: none; }
+            .category-icon { width: 40px; height: 40px; margin-bottom: 9px; }
+            .category-icon svg { width: 20px; height: 20px; }
+            .category-card h3 { margin-bottom: 0; font-size: 9px; line-height: 1.4; overflow-wrap: anywhere; }
+            .category-card p, .category-line { display: none; }
+
+            /* cara kerja */
+            .fomo-how-section { padding: 25px 0 40px; }
+            .fomo-how-container { gap: 14px; padding: 0 16px; }
+            .fomo-how-eyebrow { margin-bottom: 8px; font-size: 9px; letter-spacing: .15em; }
+            .fomo-how-heading { font-size: 25px; line-height: 1.3; }
+            .fomo-how-description { max-width: 330px; margin-top: 10px; font-size: 12px; line-height: 1.8; }
+            .fomo-how-track { gap: 14px; padding: 16px 0 5px; }
+            .fomo-how-slide { flex: 0 0 72%; }
+            .fomo-how-track::after { flex-basis: calc(28% - 14px); }
+            .fomo-phone-wrapper { padding: 8px 0 5px; }
+            .fomo-phone-image { max-width: 230px; }
+            .fomo-slide-caption { padding-top: 10px; }
+            .fomo-slide-number { margin-bottom: 5px; font-size: 11px; }
+            .fomo-slide-caption p { max-width: 230px; margin: 6px auto 0; }
+            .fomo-how-dots { margin-top: 15px; }
+
+            /* kegiatan pilihan */
+            .featured-section { padding: 30px 0 45px; }
+            .featured-container { padding: 0 16px; }
+            .featured-header { display: block; margin-bottom: 20px; }
+            .featured-eyebrow { margin-bottom: 7px; font-size: 9px; }
+            .featured-heading { font-size: 21px; line-height: 1.4; }
+            .featured-description { margin-top: 7px; font-size: 11px; }
+            .featured-view-desktop { display: none; }
+            .featured-view-mobile { display: flex; width: 100%; margin-top: 22px; padding: 11px 16px; font-size: 11px; }
+            .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+            .featured-card { border-radius: 12px; box-shadow: 0 4px 14px rgba(117, 0, 15, .07); }
+            .featured-card:hover, .featured-card:hover .featured-poster img { transform: none; }
+            .featured-category { top: 6px; left: 6px; max-width: calc(100% - 12px); padding: 4px 7px; font-size: 8px; }
+            .featured-content { padding: 10px; }
+            .featured-event-title { min-height: 36px; margin-bottom: 10px; font-size: 12px; line-height: 1.5; }
+            .featured-meta { gap: 5px; margin-top: 5px; font-size: 10px; }
+            .featured-meta svg { width: 12px; height: 12px; }
+            .featured-bottom { flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 10px; }
+            .featured-price p { font-size: 9px; }
+            .featured-price strong { font-size: 12px; }
+            .featured-detail-button { padding: 8px 10px; border-radius: 7px; font-size: 10px; }
+
+            /* premium */
+            .premium-section { padding: 30px 0 45px; }
+            .premium-container { padding: 0 16px; }
+            .premium-header { margin-bottom: 20px; }
+            .premium-header p { margin-bottom: 7px; font-size: 9px; }
+            .premium-header h2 { font-size: 22px; line-height: 1.4; }
+            .premium-header span { margin-top: 7px; font-size: 11px; }
+            .premium-banner { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 18px; min-height: 0; }
+            .premium-visual { order: -1; width: 100%; min-height: 205px; }
+            .premium-content { width: 100%; }
+            .premium-label { padding: 6px 12px; margin-bottom: 15px; font-size: 9px; }
+            .premium-label svg { width: 14px; height: 14px; }
+            .premium-content h3 { font-size: 29px; line-height: 1.25; }
+            .premium-description { margin-top: 13px; font-size: 12px; line-height: 1.8; }
+            .premium-benefits { gap: 10px; margin-top: 20px; }
+            .premium-benefit { gap: 8px; font-size: 11px; }
+            .premium-benefit svg { width: 16px; height: 16px; }
+            .premium-button { width: 100%; margin-top: 24px; padding: 13px 20px; font-size: 12px; }
+            .membership-card { width: min(75%, 230px); padding: 15px; border-radius: 12px; }
+            .membership-logo { width: 72px; }
+            .membership-top svg { width: 23px; height: 23px; }
+            .membership-title { font-size: 15px; }
+            .membership-chip { width: 30px; height: 22px; border-radius: 4px; }
+            .membership-chip::before { top: 7px; }
+            .membership-chip::after { top: 14px; }
+            .membership-chip span:first-child { left: 9px; }
+            .membership-chip span:last-child { right: 9px; }
+            .membership-bottom { font-size: 6px; letter-spacing: .1em; }
+            .membership-back, .premium-visual:hover .membership-back { transform: translate(-12px, -15px) rotate(-13deg); }
+            .membership-front, .premium-visual:hover .membership-front { transform: translate(7px, 15px) rotate(9deg); }
+            .ring-one { width: 175px; height: 175px; }
+            .ring-two { width: 220px; height: 220px; }
+            .sparkle-one { top: 10px; right: 5px; font-size: 25px; }
+            .sparkle-two { bottom: 15px; font-size: 22px; }
+            .sparkle-three { bottom: 10px; font-size: 12px; }
+
+            /* footer */
+            .footer-title { margin-bottom: 15px; font-size: 13px; }
+            .footer-links { gap: 11px; }
+            .footer-links a, .footer-links span { font-size: 11px; }
+            #cara-kerja, #premiumMembership, #kegiatanPilihan { scroll-margin-top: 80px; }
+        }
+
+        /* ================= MOBILE KECIL ================= */
+        @media (max-width: 360px) {
+            .featured-container { padding: 0 12px; }
+            .featured-grid { gap: 9px; }
+            .featured-content { padding: 8px; }
+            .featured-price strong { font-size: 11px; }
+            .featured-detail-button { padding: 7px 9px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .category-card, .banner-dot, .fomo-phone-image, .how-dot, .featured-card,
+            .featured-poster img, .featured-view-all, .membership-card, .premium-button { transition: none; }
+            .fomo-how-track { scroll-behavior: auto; }
+        }
+    </style>
+</head>
+
+<body class="bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
+
+    @include($login ? 'partials.navbar-peserta' : 'partials.navbar-guest')
+
+    {{-- ================= BANNER CAROUSEL ================= --}}
+    <section id="fomoCarousel"
+             aria-label="Banner promosi FOMO"
+             class="overflow-hidden {{ $login ? 'pt-24 md:pt-28' : 'pt-20 lg:pt-28' }}">
+
+        <div id="bannerTrack" class="flex gap-[3vw] transition-transform duration-700 ease-in-out">
+            @foreach ($slides as $banner)
+                <div class="banner-slide" @if ($loop->first || $loop->last) aria-hidden="true" @endif>
+                    <img src="{{ asset('images/benners/' . $banner) }}"
+                         alt="Banner promosi FOMO" width="1200" height="360">
+                </div>
+            @endforeach
+        </div>
+
+        <div class="mt-4 flex items-center justify-center gap-4 md:mt-6">
+            @foreach ($banners as $index => $banner)
+                <button type="button"
+                        aria-label="Tampilkan banner {{ $index + 1 }}"
+                        class="banner-dot {{ $loop->first ? 'active' : '' }}"></button>
+            @endforeach
+        </div>
+
+    </section>
+
+    {{-- ================= KATEGORI KEGIATAN ================= --}}
+    <section id="kategoriKegiatan" class="mx-auto max-w-[1800px] px-6 pb-20 pt-12 md:px-[7.5%] md:pt-16">
+
+        <h2 class="mb-10 text-center text-2xl font-bold text-[#75000F] md:text-3xl">Kategori Kegiatan</h2>
+
+        <div class="category-grid grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-7">
+            @foreach ($categories as $category)
+                <a href="{{ route('jelajah', ['kategori' => $category['slug']]) }}" class="category-card">
+                    <div class="category-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="{{ $category['icon'] }}"/>
+                        </svg>
+                    </div>
+                    <h3>{{ $category['name'] }}</h3>
+                    <p>{{ $category['desc'] }}</p>
+                    <div class="category-line"></div>
+                </a>
+            @endforeach
+        </div>
+
+    </section>
+
+    {{-- ================= BAGAIMANA FOMO BEKERJA ================= --}}
+    <section id="cara-kerja" class="fomo-how-section" aria-labelledby="howHeading">
+        <div class="fomo-how-container">
+
+            <div class="fomo-how-intro">
+                <h2 id="howHeading" class="fomo-how-heading">
+                    Bagaimana<br class="how-desktop-break">
+                    FOMO Bekerja?
+                </h2>
+
+                <p class="fomo-how-description">
+                    Temukan pengalaman baru, perluas relasi,
+                    dan terhubung dengan komunitas favoritmu
+                    hanya dalam beberapa langkah mudah.
+                </p>
+
+                <div class="fomo-how-current" aria-live="polite">
+                    <span id="howStepNumber" class="how-step-number">{{ $langkahFomo[0]['nomor'] }}</span>
+                    <h3 id="howStepTitle">{{ $langkahFomo[0]['judul'] }}</h3>
+                    <p id="howStepDescription">{{ $langkahFomo[0]['deskripsi'] }}</p>
+                </div>
+
+                <div class="fomo-how-controls">
+                    @foreach ($panah as [$id, $label, $path])
+                        <button type="button" id="{{ $id }}" class="how-arrow" aria-label="{{ $label }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="{{ $path }}"/>
+                            </svg>
+                        </button>
+                    @endforeach
+
+                    <span class="how-counter">
+                        <span id="howCounter">01</span>
+                        / {{ str_pad(count($langkahFomo), 2, '0', STR_PAD_LEFT) }}
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="fomo-how-gallery">
+
+                <div id="howTrack" class="fomo-how-track" tabindex="0" aria-label="Tahapan menggunakan FOMO">
+                    @foreach ($langkahFomo as $langkah)
+                        <article class="fomo-how-slide {{ $loop->first ? 'is-active' : '' }}">
+
+                            <div class="fomo-phone-wrapper">
+                                <img src="{{ asset('images/mobile/' . $langkah['gambar']) }}"
+                                     alt="Tampilan mobile {{ $langkah['judul'] }}"
+                                     class="fomo-phone-image"
+                                     width="386" height="770" loading="lazy" draggable="false">
+                            </div>
+
+                            <div class="fomo-slide-caption">
+                                <span class="fomo-slide-number">{{ $langkah['nomor'] }}</span>
+                                <h3>{{ $langkah['judul'] }}</h3>
+                                <p>{{ $langkah['deskripsi'] }}</p>
+                            </div>
+
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ================= KEGIATAN PILIHAN MINGGU INI ================= --}}
+    <section id="kegiatanPilihan" class="featured-section">
+        <div class="featured-container">
+            <div class="featured-header">
+                <div>
+                    <h2 class="featured-heading">Kegiatan Pilihan Minggu Ini</h2>
+                    <p class="featured-description">
+                        Temukan kegiatan menarik dan ciptakan pengalaman baru bersama FOMO.
+                    </p>
+                </div>
+
+                <a href="{{ route('jelajah') }}" class="featured-view-all featured-view-desktop">
+                    Lihat Semua Event {!! $featuredIcon('arrow') !!}
+                </a>
+            </div>
+
+            <div class="featured-grid">
+
+                @forelse ($featuredEvents as $event)
+
+                    @php
+                        $kategoriEvent = $event->categories->first()->name ?? 'Umum';
+                        $hargaEvent = $event->ticket_type === 'gratis'
+                            ? 'Gratis'
+                            : 'Rp ' . number_format($event->price, 0, ',', '.');
+                        $detailUrl = route('event.detail', ['slug' => $event->share_slug]);
+                    @endphp
+
+                    <article class="featured-card">
+
+                        <a href="{{ $detailUrl }}" class="featured-poster">
+                            <img src="{{ asset('images/events/' . $event->image) }}"
+                                 alt="{{ $event->title }}"
+                                 loading="lazy"
+                                 onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                            <span class="featured-category">{{ $kategoriEvent }}</span>
+                        </a>
+
+                        <div class="featured-content">
+
+                            <div class="featured-info">
+
+                                <h3 class="featured-event-title">
+                                    <a href="{{ $detailUrl }}">{{ $event->title }}</a>
+                                </h3>
+
+                                <p class="featured-meta">
+                                    {!! $featuredIcon('calendar') !!}
+                                    <span>
+                                        {{ $event->start_at
+                                            ? \Carbon\Carbon::parse($event->start_at)->translatedFormat('d M Y')
+                                            : 'Tanggal belum tersedia' }}
+                                    </span>
+                                </p>
+
+                                <p class="featured-meta">
+                                    {!! $featuredIcon('pin') !!}
+                                    <span>{{ $event->location_detail ?? 'Lokasi belum tersedia' }}</span>
+                                </p>
+
+                            </div>
+
+                            <div class="featured-bottom">
+                                <div class="featured-price">
+                                    <p>Biaya Tiket</p>
+                                    <strong>{{ $hargaEvent }}</strong>
+                                </div>
+
+                                <a href="{{ $detailUrl }}" class="featured-detail-button">
+                                    Detail {!! $featuredIcon('arrow') !!}
+                                </a>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                @empty
+
+                    <div class="featured-empty">
+                        {!! $featuredIcon('calendar') !!}
+                        <h3>Belum Ada Kegiatan Pilihan</h3>
+                        <p>Nantikan berbagai kegiatan menarik lainnya hanya di FOMO.</p>
+                    </div>
+
+                @endforelse
+
+            </div>
+
+            <a href="{{ route('jelajah') }}" class="featured-view-all featured-view-mobile">
+                Lihat Semua Event {!! $featuredIcon('arrow') !!}
+            </a>
+
+        </div>
+    </section>
+
+    {{-- ================= PREMIUM MEMBERSHIP ================= --}}
+    <section id="premiumMembership" class="premium-section">
+        <div class="premium-container">
+            <div class="premium-header">
+                <h2>FOMO Premium Membership</h2>
+                <span>Lebih banyak kesempatan, lebih banyak pengalaman.</span>
+            </div>
+
+            <div class="premium-banner">
+
+                <div class="premium-decoration"></div>
+
+                {{-- KOLOM KIRI --}}
+                <div class="premium-content">
+
+                    <div class="premium-label">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 6l5 5 5-8 5 8 5-5-3 14H5L2 6z"/>
+                        </svg>
+                        FOMO PREMIUM
+                    </div>
+
+                    <h3>Unlock More.<br>Experience More.</h3>
+
+                    <p class="premium-description">
+                        Jadikan setiap pengalaman lebih istimewa
+                        dengan berbagai keuntungan eksklusif
+                        bersama FOMO Premium.
+                    </p>
+
+                    <div class="premium-benefits">
+                        @foreach ($benefits as $benefit)
+                            <div class="premium-benefit">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                     stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path d="M8 12l3 3 5-6"/>
+                                </svg>
+                                <span>{{ $benefit }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <a href="{{ route('login') }}" class="premium-button">
+                        Gabung Sekarang
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14m-7-7 7 7-7 7"/>
+                        </svg>
+                    </a>
+
+                </div>
+
+                {{-- KOLOM KANAN --}}
+                <div class="premium-visual">
+
+                    <div class="premium-ring ring-one"></div>
+                    <div class="premium-ring ring-two"></div>
+
+                    <div class="membership-card membership-back">
+                        <img src="{{ asset('images/logo-fomo.png') }}" alt="" class="membership-logo">
+                        <span>MEMBERSHIP</span>
+                    </div>
+
+                    <div class="membership-card membership-front">
+
+                        <div class="membership-top">
+                            <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="membership-logo">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M2 6l5 5 5-8 5 8 5-5-3 14H5z"/>
+                            </svg>
+                        </div>
+
+                        <div class="membership-title">PREMIUM</div>
+
+                        <div class="membership-chip"><span></span><span></span></div>
+
+                        <div class="membership-bottom">
+                            <span>EXCLUSIVE MEMBER</span>
+                            <span>FOMO CLUB</span>
+                        </div>
+
+                    </div>
+
+                    <span class="premium-sparkle sparkle-one">✦</span>
+                    <span class="premium-sparkle sparkle-two">✧</span>
+                    <span class="premium-sparkle sparkle-three">✦</span>
+
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    {{-- ================= FOOTER ================= --}}
+    <footer id="footerFomo" class="border-t border-[#EBC7D0] bg-[#FFF5F5]">
+
+        <div class="mx-auto max-w-[1800px] px-5 py-7 md:px-[7.5%] lg:py-10">
+            <div class="grid grid-cols-2 gap-x-5 gap-y-6 lg:grid-cols-[2fr_1fr_1fr] lg:gap-12">
+
+                <div class="col-span-2 lg:col-span-1">
+
+                    <a href="{{ route('home') }}">
+                        <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-8 w-auto">
+                    </a>
+
+                    <p class="mt-3 text-xs font-bold text-[#75000F]">Explore. Connect. Experience.</p>
+
+                    <p class="mt-2 max-w-[320px] text-xs leading-relaxed text-[#9B2C4A]">
+                        Temukan pengalaman baru dan terhubung
+                        dengan komunitas favoritmu bersama FOMO.
+                    </p>
+
+                    <div class="mt-4 flex items-center gap-4 text-[#75000F]">
+                        @foreach ($socials as $name => $path)
+                            <span title="{{ $name }}" aria-label="{{ $name }}">
+                                <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor"
+                                     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="{{ $path }}"/>
+                                </svg>
+                            </span>
+                        @endforeach
+                    </div>
+
+                </div>
+
+                <div>
+                    <h3 class="footer-title">Navigasi</h3>
+                    <ul class="footer-links">
+                        <li><a href="{{ route('home') }}">Beranda</a></li>
+                        <li><a href="{{ route('jelajah') }}">Jelajah Event</a></li>
+                        <li><a href="{{ $login ? route('tiket.saya') : route('login') }}">Tiket Saya</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="footer-title">Informasi</h3>
+                    <ul class="footer-links">
+                        <li><a href="#cara-kerja">Cara Kerja FOMO</a></li>
+                        <li><a href="#premiumMembership">Premium Membership</a></li>
+                        <li><span>Kebijakan Privasi</span></li>
+                        <li><span>Syarat &amp; Ketentuan</span></li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="bg-[#75000F]">
+            <div class="mx-auto flex max-w-[1800px] flex-col items-center justify-between gap-1.5 px-5 py-3 text-center md:flex-row md:px-[7.5%]">
+                <p class="text-[10px] text-[#FFF5F5]">&copy; {{ date('Y') }} FOMO. All rights reserved.</p>
+                <p class="text-[10px] text-[#FFF5F5]">Made with ♡ by FOMO Team</p>
+            </div>
+        </div>
+
+    </footer>
+
+    {{-- ================= JAVASCRIPT ================= --}}
+    <script>
+        (() => {
+
+            const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+            const $ = id => document.getElementById(id);
+            (() => {
+                const carousel = $('fomoCarousel');
+                const track = $('bannerTrack');
+                const dots = carousel.querySelectorAll('.banner-dot');
+                const total = dots.length;
+
+                let current = 1;
+                let moving = false;
+                let timer, transitionTimer;
+
+                function render(animate = true) {
+
+                    track.style.transitionDuration = animate && !reduced.matches ? '700ms' : '0ms';
+
+                    const width = track.children[0].getBoundingClientRect().width;
+                    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+                    const offset = (carousel.clientWidth - width) / 2 - current * (width + gap);
+
+                    track.style.transform = `translateX(${offset}px)`;
+
+                    dots.forEach((dot, i) => {
+                        const active = i === (current - 1 + total) % total;
+                        dot.classList.toggle('active', active);
+                        dot.setAttribute('aria-pressed', String(active));
+                    });
+                }
+
+                function finish() {
+                    clearTimeout(transitionTimer);
+                    if (current > total) current = 1;
+                    render(false);
+                    moving = false;
+                }
+
+                function move(index) {
+                    if (moving || current === index) return;
+
+                    moving = true;
+                    current = index;
+                    render();
+
+                    if (reduced.matches) finish();
+                    else transitionTimer = setTimeout(finish, 750);
+                }
+
+                function autoplay() {
+                    clearInterval(timer);
+
+                    if (!reduced.matches
+                        && !document.hidden
+                        && !carousel.matches(':hover')
+                        && !carousel.contains(document.activeElement)) {
+                        timer = setInterval(() => move(current + 1), 5000);
+                    }
+                }
+
+                dots.forEach((dot, i) => dot.addEventListener('click', () => {
+                    move(i + 1);
+                    autoplay();
+                }));
+
+                ['mouseenter', 'mouseleave', 'focusin'].forEach(evt => carousel.addEventListener(evt, autoplay));
+                carousel.addEventListener('focusout', () => setTimeout(autoplay, 0));
+                document.addEventListener('visibilitychange', autoplay);
+                window.addEventListener('resize', finish);
+                reduced.addEventListener('change', autoplay);
+
+                render(false);
+                autoplay();
+
+            })();
+
+            /* ================= CAROUSEL MOCKUP ================= */
+            (() => {
+
+                const track = $('howTrack');
+                if (!track) return;
+
+                const slides = [...track.querySelectorAll('.fomo-how-slide')];
+                const dots = [...document.querySelectorAll('[data-how-slide]')];
+                const prev = $('howPrev');
+                const next = $('howNext');
+
+                let currentIndex = 0;
+                let scrollTimer;
+
+                const clamp = i => Math.max(0, Math.min(i, slides.length - 1));
+                const position = i => slides[i].offsetLeft - slides[0].offsetLeft;
+
+                function updateSlide(index) {
+
+                    currentIndex = clamp(index);
+
+                    const slide = slides[currentIndex];
+                    const text = selector => slide.querySelector(selector).textContent.trim();
+
+                    slides.forEach((s, i) => s.classList.toggle('is-active', i === currentIndex));
+
+                    dots.forEach((dot, i) => {
+                        const active = i === currentIndex;
+                        dot.classList.toggle('is-active', active);
+                        dot.setAttribute('aria-current', String(active));
+                    });
+
+                    $('howStepNumber').textContent = text('.fomo-slide-number');
+                    $('howStepTitle').textContent = text('h3');
+                    $('howStepDescription').textContent = text('p');
+                    $('howCounter').textContent = text('.fomo-slide-number');
+
+                    prev.disabled = currentIndex === 0;
+                    next.disabled = currentIndex === slides.length - 1;
+                }
+
+                function goToSlide(index) {
+
+                    const target = clamp(index);
+
+                    track.scrollTo({
+                        left: position(target),
+                        behavior: reduced.matches ? 'instant' : 'smooth',
+                    });
+
+                    updateSlide(target);
+                }
+
+                [[prev, -1], [next, 1]].forEach(([button, step]) =>
+                    button.addEventListener('click', () => goToSlide(currentIndex + step))
+                );
+
+                dots.forEach(dot =>
+                    dot.addEventListener('click', () => goToSlide(Number(dot.dataset.howSlide)))
+                );
+
+                track.addEventListener('keydown', e => {
+                    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+                    if (!step) return;
+
+                    e.preventDefault();
+                    goToSlide(currentIndex + step);
+                });
+
+                track.addEventListener('scroll', () => {
+                    clearTimeout(scrollTimer);
+
+                    scrollTimer = setTimeout(() => {
+                        const distance = i => Math.abs(position(i) - track.scrollLeft);
+
+                        updateSlide(slides.reduce((best, _, i) => distance(i) < distance(best) ? i : best, 0));
+                    }, 100);
+                }, { passive: true });
+
+                window.addEventListener('resize', () =>
+                    track.scrollTo({ left: position(currentIndex), behavior: 'instant' })
+                );
+
+                updateSlide(0);
+
+            })();
+
+        })();
+    </script>
+
+</body>
+</html>

@@ -2,293 +2,388 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Jelajah Event - FOMO</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
-   
-{{---Header:Navbar + Search + Filter}} 
-<header class="bg-[#FFF0F1]">
+<body class="bg-[#FFF8F7] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
-    {{-- NAVBAR BERDASARKAN STATUS LOGIN --}}
-    @if (session('user.role') === 'peserta')
-        @include('partials.navbar-peserta')
-    @else
-        @include('partials.navbar-guest')
-    @endif
+@include(session('user.role') === 'peserta' ? 'partials.navbar-peserta' : 'partials.navbar-guest')
 
-    <main class="mx-auto w-full max-w-[1800px] px-6 pb-16 pt-6 md:px-[6%]">
+@php
+    // Kelas input untuk panel filter mobile
+    $inp = 'w-full min-w-0 rounded-lg border border-[#F2C6CE] bg-[#FFF8F7] px-3 py-2.5 text-xs text-[#75000F] outline-none focus:ring-0';
+    $lbl = 'text-[11px] font-semibold text-[#75000F]';
 
-        {{-- SEARCH BAR --}}
-        <form action="{{ route('jelajah') }}" method="GET"
-              class="flex flex-col gap-3 rounded-3xl bg-white p-3 shadow-[0_10px_30px_rgba(117,0,15,0.10)] md:flex-row md:items-center md:rounded-full md:p-2.5">
+    $tiket    = request('tiket');
+    $kategori = request('kategori');
 
-            <label for="keyword" class="flex flex-1 items-center gap-3 px-4 py-1">
-                <svg class="h-5 w-5 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m16 16 4 4"/></svg>
-                <span class="block w-full">
-                    <span class="block text-[9px] font-bold tracking-widest text-[#9B2C4A]">CARI EVENT</span>
-                    <input id="keyword" type="text" name="keyword" value="{{ request('keyword') }}" placeholder="Cari nama event" class="w-full bg-transparent text-sm font-medium text-[#4A0510] outline-none placeholder:text-[#D9A0AD]">
-                </span>
-            </label>
+    // Chip filter: [label, url, aktif?]
+    $chips = collect([['Semua', route('jelajah', request()->except(['kategori', 'tiket'])), !$tiket && !$kategori]])
+        ->merge(collect(['gratis' => 'Gratis', 'berbayar' => 'Berbayar'])->map(fn ($l, $v) => [
+            $l, route('jelajah', array_merge(request()->except('tiket'), $tiket === $v ? [] : ['tiket' => $v])), $tiket === $v,
+        ])->values())
+        ->merge($categories->map(fn ($c) => [
+            $c->name, route('jelajah', array_merge(request()->except('kategori'), $kategori === $c->slug ? [] : ['kategori' => $c->slug])), $kategori === $c->slug,
+        ])->values());
 
-            <div class="hidden h-8 w-px bg-[#F5C6D0] md:block"></div>
+    // Filter aktif: key = nama parameter, value = label
+    $filterAktif = collect([
+        'keyword'  => request('keyword') ? 'Kata Kunci: "' . request('keyword') . '"' : null,
+        'lokasi'   => request('lokasi') ? 'Lokasi: ' . request('lokasi') : null,
+        'tanggal'  => request('tanggal') ? 'Tanggal: ' . \Carbon\Carbon::parse(request('tanggal'))->format('d M Y') : null,
+        'tiket'    => $tiket ? 'Tiket: ' . ucfirst($tiket) : null,
+        'kategori' => $kategori ? 'Kategori: ' . ($categories->firstWhere('slug', $kategori)->name ?? $kategori) : null,
+    ])->filter();
+@endphp
 
-            <label for="lokasi" class="flex flex-1 items-center gap-3 px-4 py-1">
-                <svg class="h-5 w-5 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                <span class="block w-full">
-                    <span class="block text-[9px] font-bold tracking-widest text-[#9B2C4A]">LOKASI</span>
-                    <input id="lokasi" type="text" name="lokasi" value="{{ request('lokasi') }}" placeholder="Kota atau lokasi" class="w-full bg-transparent text-sm font-medium text-[#4A0510] outline-none placeholder:text-[#D9A0AD]">
-                </span>
-            </label>
+<main class="mx-auto w-full max-w-[1800px] px-3.5 pb-8 pt-20 max-[360px]:px-2.5 md:px-[6%] md:pb-16 md:pt-28">
 
-            <div class="hidden h-8 w-px bg-[#F5C6D0] md:block"></div>
+    {{-- ================= SEARCH & FILTER (MOBILE) ================= --}}
+    <form action="{{ route('jelajah') }}" method="GET" class="md:hidden">
+        <input type="hidden" name="kategori" value="{{ $kategori }}">
 
-            <label for="tanggal" class="flex flex-1 items-center gap-3 px-4 py-1 cursor-pointer">
-                <svg class="h-5 w-5 shrink-0 text-[#75000F] cursor-pointer" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" onclick="document.getElementById('tanggal').showPicker();">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>
+        <div class="flex h-[42px] items-center gap-2.5 rounded-full border border-[#F2C6CE] bg-white px-3.5">
+            <button type="submit" aria-label="Cari event" class="flex shrink-0 items-center justify-center p-0 text-[#75000F]">
+                <svg class="size-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m16 16 4 4"/>
                 </svg>
-                <span class="block w-full">
-                    <span class="block text-[9px] font-bold tracking-widest text-[#9B2C4A]">TANGGAL</span>
-                    <input id="tanggal" type="date" name="tanggal" value="{{ request('tanggal') }}" 
-                           class="w-full bg-transparent text-sm font-medium text-[#4A0510] outline-none placeholder:text-[#D9A0AD] [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:w-full">
-                </span>
-            </label>
-
-            <button type="submit" class="flex items-center justify-center gap-2 rounded-full bg-[#75000F] px-8 py-3 text-sm font-semibold text-white transition hover:bg-[#5E000C]">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path stroke-linecap="round" d="m15.5 15.5 5 5"/></svg>
-                Cari
             </button>
-        </form>
 
-        {{-- FILTER KATEGORI --}}
-        <div class="mt-5 flex flex-wrap gap-2">
-            <a href="{{ route('jelajah', request()->except(['kategori', 'tiket'])) }}"
-               class="rounded-full border px-4 py-2 text-xs font-semibold transition {{ !request('tiket') && !request('kategori') ? 'border-[#75000F] bg-[#75000F] text-white' : 'border-white bg-white text-[#75000F] hover:border-[#75000F]' }}">
-                Semua
+            <input type="text" name="keyword" value="{{ request('keyword') }}"
+                   placeholder="Cari kegiatan favoritmu..." aria-label="Cari kegiatan"
+                   autocomplete="off" enterkeyhint="search"
+                   class="w-0 min-w-0 flex-1 border-0 bg-transparent p-0 text-xs text-[#75000F] shadow-none outline-none ring-0 placeholder:text-[#AD7685] focus:ring-0">
+
+            <button type="button" id="filterToggle" aria-label="Buka filter" aria-controls="mobileFilterPanel" aria-expanded="false"
+                    class="flex shrink-0 items-center justify-center p-0 text-[#75000F]">
+                <svg class="size-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M4 6h16M4 12h16M4 18h16M9 3v6M15 9v6M9 15v6"/>
+                </svg>
+            </button>
+        </div>
+
+        <div id="mobileFilterPanel" class="mt-2.5 hidden flex-col gap-2.5 rounded-2xl border border-[#F2C6CE] bg-white p-4 shadow-[0_5px_20px_rgba(117,0,15,.07)]">
+            <div class="mb-[5px] flex items-center justify-between text-sm font-bold text-[#75000F]">
+                <h3>Filter Kegiatan</h3>
+                <button type="button" id="closeFilter" aria-label="Tutup filter">
+                    <svg class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <label for="mobileLokasi" class="{{ $lbl }}">Lokasi</label>
+            <input id="mobileLokasi" type="text" name="lokasi" value="{{ request('lokasi') }}" placeholder="Kota atau lokasi" class="{{ $inp }}">
+
+            <label for="mobileTanggal" class="{{ $lbl }}">Tanggal</label>
+            <input id="mobileTanggal" type="date" name="tanggal" value="{{ request('tanggal') }}" class="{{ $inp }}">
+
+            <label for="mobileTiket" class="{{ $lbl }}">Jenis Tiket</label>
+            <select id="mobileTiket" name="tiket" class="{{ $inp }}">
+                <option value="">Semua Tiket</option>
+                <option value="gratis" @selected($tiket === 'gratis')>Gratis</option>
+                <option value="berbayar" @selected($tiket === 'berbayar')>Berbayar</option>
+            </select>
+
+            <div class="mt-2 flex gap-2.5 text-xs font-semibold">
+                <a href="{{ route('jelajah') }}" class="rounded-full border border-[#75000F] px-5 py-2.5 text-[#75000F]">Reset</a>
+                <button type="submit" class="flex-1 rounded-full bg-[#75000F] p-2.5 text-white">Terapkan Filter</button>
+            </div>
+        </div>
+    </form>
+
+    {{-- ================= FILTER KATEGORI ================= --}}
+    <div class="mt-3.5 flex gap-[7px] overflow-x-auto pb-[5px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mt-5 md:flex-wrap md:gap-2 md:overflow-visible md:pb-0">
+        @foreach ($chips as [$label, $url, $active])
+            <a href="{{ $url }}" class="shrink-0 whitespace-nowrap rounded-full border px-[13px] py-[7px] text-[11px] font-semibold transition md:px-4 md:py-2 md:text-xs {{ $active ? 'border-[#75000F] bg-[#75000F] text-white' : 'border-white bg-white text-[#75000F] hover:border-[#75000F]' }}">
+                {{ $label }}
             </a>
-            <a href="{{ route('jelajah', array_merge(request()->except('tiket'), request('tiket') === 'gratis' ? [] : ['tiket' => 'gratis'])) }}"
-               class="rounded-full border px-4 py-2 text-xs font-semibold transition {{ request('tiket') === 'gratis' ? 'border-[#75000F] bg-[#75000F] text-white' : 'border-white bg-white text-[#75000F] hover:border-[#75000F]' }}">
-                Gratis
-            </a>
-            <a href="{{ route('jelajah', array_merge(request()->except('tiket'), request('tiket') === 'berbayar' ? [] : ['tiket' => 'berbayar'])) }}"
-               class="rounded-full border px-4 py-2 text-xs font-semibold transition {{ request('tiket') === 'berbayar' ? 'border-[#75000F] bg-[#75000F] text-white' : 'border-white bg-white text-[#75000F] hover:border-[#75000F]' }}">
-                Berbayar
-            </a>
-            @foreach ($categories as $cat)
-                <a href="{{ route('jelajah', array_merge(request()->except('kategori'), request('kategori') === $cat->slug ? [] : ['kategori' => $cat->slug])) }}"
-                   class="rounded-full border px-4 py-2 text-xs font-semibold transition {{ request('kategori') === $cat->slug ? 'border-[#75000F] bg-[#75000F] text-white' : 'border-white bg-white text-[#75000F] hover:border-[#75000F]' }}">
-                    {{ $cat->name }}
+        @endforeach
+    </div>
+
+    {{-- ================= FILTER AKTIF ================= --}}
+    @if ($filterAktif->isNotEmpty())
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-semibold text-[#9B2C4A]">Filter Aktif:</span>
+
+            @foreach ($filterAktif as $key => $label)
+                <a href="{{ route('jelajah', request()->except($key)) }}"
+                   class="inline-flex items-center gap-1.5 rounded-full bg-[#FBD5DD] px-3 py-1 text-[11px] font-semibold text-[#75000F] transition hover:bg-[#F6BBCF]">
+                    {{ $label }}
+                    <svg class="size-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
                 </a>
             @endforeach
+
+            <a href="{{ route('jelajah') }}" class="text-[11px] font-semibold text-[#75000F] underline">Hapus Semua</a>
+        </div>
+    @endif
+
+    {{-- ================= JUDUL ================= --}}
+    <div class="mt-6 flex flex-col gap-2 md:mt-10 md:flex-row md:items-end md:justify-between md:gap-3">
+        <div>
+            <h1 class="mt-1 text-2xl font-extrabold leading-[1.3] text-[#75000F] md:text-4xl md:leading-10">Jelajahi Semua Event</h1>
+            <p class="mt-2 text-[11px] text-[#9B2C4A] md:text-sm">Temukan kegiatan menarik sesuai minatmu.</p>
         </div>
 
-        {{-- FILTER AKTIF --}}
-        @php
-            $filterAktif = [];
-            if (request('keyword')) $filterAktif[] = ['label' => 'Kata Kunci: "' . request('keyword') . '"', 'url' => route('jelajah', request()->except('keyword'))];
-            if (request('lokasi')) $filterAktif[] = ['label' => 'Lokasi: ' . request('lokasi'), 'url' => route('jelajah', request()->except('lokasi'))];
-            if (request('tanggal')) $filterAktif[] = ['label' => 'Tanggal: ' . \Carbon\Carbon::parse(request('tanggal'))->format('d M Y'), 'url' => route('jelajah', request()->except('tanggal'))];
-            if (request('tiket')) $filterAktif[] = ['label' => 'Tiket: ' . ucfirst(request('tiket')), 'url' => route('jelajah', request()->except('tiket'))];
-            if (request('kategori')) {
-                $cat = $categories->firstWhere('slug', request('kategori'));
-                $filterAktif[] = ['label' => 'Kategori: ' . ($cat ? $cat->name : request('kategori')), 'url' => route('jelajah', request()->except('kategori'))];
-            }
-        @endphp
-        @if (count($filterAktif) > 0)
-            <div class="mt-3 flex flex-wrap items-center gap-2">
-                <span class="text-[11px] font-semibold text-[#9B2C4A]">Filter Aktif:</span>
-                @foreach ($filterAktif as $filter)
-                    <a href="{{ $filter['url'] }}" class="inline-flex items-center gap-1.5 rounded-full bg-[#FBD5DD] px-3 py-1 text-[11px] font-semibold text-[#75000F] transition hover:bg-[#F6BBCF]">
-                        {{ $filter['label'] }}
-                        <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </a>
-                @endforeach
-                <a href="{{ route('jelajah') }}" class="text-[11px] font-semibold text-[#75000F] underline hover:text-[#5E000C]">Hapus Semua</a>
-            </div>
-        @endif
+        <p class="flex items-center gap-2 text-[11px] text-[#9B2C4A] md:text-xs">
+            <span class="size-2 rounded-full bg-[#75000F]"></span>
+            Menampilkan <span class="font-bold">{{ $events->count() }}</span> event
+        </p>
+    </div>
 
-        {{-- JUDUL --}}
-        <div class="mt-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <div>
-                <p class="text-[10px] font-bold tracking-[0.2em] text-[#9B2C4A]">EKSPLORASI AGENDA</p>
-                <h1 class="mt-1 text-3xl font-extrabold text-[#75000F] md:text-4xl">Jelajahi Semua Event</h1>
-                <p class="mt-2 text-sm text-[#9B2C4A]">Temukan kegiatan menarik sesuai minatmu.</p>
-            </div>
-            <p class="flex items-center gap-2 text-xs text-[#9B2C4A]">
-                <span class="h-2 w-2 rounded-full bg-[#75000F]"></span>
-                Menampilkan <span class="font-bold">{{ $events->count() }}</span> event
-            </p>
-        </div>
+    {{-- ================= DAFTAR EVENT ================= --}}
+    <div id="daftarEvent" class="mt-4 grid grid-cols-2 gap-3 max-[360px]:gap-[9px] md:mt-6 md:gap-6 lg:grid-cols-3">
+        @forelse ($events as $e)
+            @php
+                $badgeE = $kategori
+                    ? ($e->categories->firstWhere('slug', $kategori)->name ?? 'Umum')
+                    : ($e->categories->first()->name ?? 'Umum');
+            @endphp
 
-        {{-- DAFTAR EVENT (Data dari Database) --}}
-        <div id="daftarEvent" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            @forelse ($events as $e)
-                @php
-                    // Logika Kesesuaian Badge Filter
-                    $filterAktif = request('kategori');
-                    if ($filterAktif) {
-                        $kategoriTampil = $e->categories->firstWhere('slug', $filterAktif)->name ?? 'Umum';
-                    } else {
-                        $kategoriTampil = $e->categories->first()->name ?? 'Umum';
-                    }
-                @endphp
-                <article class="overflow-hidden rounded-2xl bg-white shadow-lg shadow-[#75000F]/10 transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-                    <div class="relative overflow-hidden">
-                        <img src="{{ asset('images/events/' . $e->image) }}" alt="{{ $e->title }}"
-                             class="aspect-[16/9] w-full bg-[#FBD5DD] object-cover transition duration-300 hover:scale-105"
-                             onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
-                        
-                        {{-- Badge Kategori --}}
-                        <span class="absolute left-3 top-3 rounded-full bg-[#FFF5F5]/95 px-3 py-1.5 text-xs font-semibold text-[#75000F]">
-                            {{ $kategoriTampil }}
-                        </span>
-                    </div>
-                    <div class="p-5">
-                        <p class="flex items-start gap-2 text-[11px] font-medium text-[#9B2C4A]">
-                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>
-                            {{ $e->start_at->translatedFormat('l, d M Y • H:i') }} WIB
+            <article class="flex h-full min-w-0 flex-col overflow-hidden rounded-xl bg-white shadow-[0_3px_12px_rgba(117,0,15,.09)] transition duration-300 md:block md:h-auto md:rounded-2xl md:shadow-lg md:shadow-[#75000F]/10 md:hover:-translate-y-1 md:hover:shadow-xl">
+
+                {{-- POSTER --}}
+                <div class="relative overflow-hidden">
+                    <img src="{{ asset('images/events/' . $e->image) }}"
+                         alt="{{ $e->title }}"
+                         class="aspect-[16/9] w-full bg-[#FBD5DD] object-cover transition duration-300 hover:scale-105"
+                         onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+
+                    <span class="absolute left-[7px] top-[7px] max-w-[calc(100%-14px)] truncate rounded-full bg-[#FFF5F5]/95 px-[7px] py-1 text-[8px] font-semibold text-[#75000F] md:left-3 md:top-3 md:max-w-none md:px-3 md:py-1.5 md:text-xs">
+                        {{ $badgeE }}
+                    </span>
+                </div>
+
+                <div class="flex flex-1 flex-col p-2.5 max-[360px]:p-2 md:block md:p-5">
+
+                    {{-- INFO: urutan mobile (judul dulu) dan desktop (tanggal dulu) diatur pakai order --}}
+                    <div class="flex min-w-0 flex-1 flex-col pb-3 md:flex-none md:pb-0">
+
+                        <h2 class="order-1 mb-2 line-clamp-2 min-h-9 text-[13px] font-bold leading-[1.4] text-[#4A0510] md:order-2 md:mb-0 md:mt-3 md:line-clamp-none md:min-h-0 md:text-base md:leading-6">
+                            {{ $e->title }}
+                        </h2>
+
+                        <p class="order-2 flex min-w-0 items-center gap-[5px] text-[11px] leading-normal text-[#9B2C4A] md:order-1 md:items-start md:gap-2 md:font-medium">
+                            <svg class="size-3 shrink-0 md:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <rect x="3" y="5" width="18" height="16" rx="2"/>
+                                <path stroke-linecap="round" d="M8 3v4M16 3v4M3 11h18"/>
+                            </svg>
+                            <svg class="mt-0.5 hidden size-3.5 shrink-0 md:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path stroke-linecap="round" d="M12 7v5l3 2"/>
+                            </svg>
+                            <span class="truncate md:hidden">{{ $e->start_at->translatedFormat('d M Y') }}</span>
+                            <span class="hidden md:inline">{{ $e->start_at->translatedFormat('l, d M Y • H:i') }} WIB</span>
                         </p>
-                        <h2 class="mt-3 text-base font-bold text-[#4A0510]">{{ $e->title }}</h2>
-                        <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-[#9B2C4A]">{{ $e->description }}</p>
-                        <div class="mt-5 flex items-end justify-between gap-3 border-t border-[#FCE3E8] pt-4">
-                            <div>
-                                <p class="text-[10px] text-[#9B2C4A]">Biaya Tiket</p>
-                                <p class="mt-1 text-sm font-bold text-[#4A0510]">
-                                    {{ $e->ticket_type === 'gratis' ? 'Gratis' : 'Rp ' . number_format($e->price, 0, ',', '.') }}
-                                </p>
-                            </div>
-                            <a href="{{ route('event.detail', $e->share_slug) }}" class="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#75000F] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
-                                Detail
-                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>
-                            </a>
-                        </div>
+
+                        {{-- Lokasi (mobile saja) --}}
+                        <p class="order-3 mt-[5px] flex min-w-0 items-center gap-[5px] text-[11px] leading-normal text-[#9B2C4A] md:hidden">
+                            <svg class="size-3 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1116 0z"/>
+                                <circle cx="12" cy="10" r="2.5"/>
+                            </svg>
+                            <span class="truncate" title="{{ $e->location_detail }}">{{ $e->location_detail ?: 'Lokasi belum tersedia' }}</span>
+                        </p>
+
+                        {{-- Deskripsi (desktop saja) --}}
+                        <p class="order-3 mt-2 line-clamp-2 text-xs leading-relaxed text-[#9B2C4A] max-md:hidden">{{ $e->description }}</p>
                     </div>
-                </article>
-            @empty
-                <div class="col-span-full rounded-2xl bg-white py-20 px-6 text-center shadow-[0_10px_40px_rgba(117,0,15,0.06)]">
-                    <div class="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[#FBD5DD]/50 relative">
-                        <div class="flex h-16 w-16 items-center justify-center rounded-full bg-[#FBD5DD]">
-                            <svg class="h-8 w-8 text-[#E58BA0]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path stroke-linecap="round" d="M8 3v4M16 3v4M3 11h18"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 16l6-6M9 10l6 6"/></svg>
+
+                    {{-- HARGA & DETAIL --}}
+                    <div class="mt-auto flex flex-wrap items-end justify-between gap-1.5 border-t border-[#FCE3E8] pt-2.5 md:mt-5 md:flex-nowrap md:gap-3 md:pt-4">
+                        <div>
+                            <p class="text-[10px] text-[#9B2C4A]">Biaya Tiket</p>
+                            <p class="mt-1 whitespace-nowrap text-xs font-extrabold text-[#75000F] max-[360px]:text-[11px] md:text-sm md:font-bold md:text-[#4A0510]">
+                                {{ $e->ticket_type === 'gratis' ? 'Gratis' : 'Rp ' . number_format($e->price, 0, ',', '.') }}
+                            </p>
                         </div>
-                        <div class="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full bg-[#FBD5DD] shadow-sm">
-                            <svg class="h-3.5 w-3.5 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m16 16 4 4"/></svg>
-                        </div>
-                    </div>
-                    <h3 class="text-xl font-bold text-[#75000F]">Belum ada kegiatan yang cocok</h3>
-                    <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#9B2C4A]">Coba ubah kata kunci atau sesuaikan filter pencarianmu untuk menemukan acara komunitas lainnya.</p>
-                    <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
-                        <a href="{{ route('jelajah') }}" class="inline-flex items-center gap-2 rounded-full bg-[#FBD5DD] px-6 py-3 text-sm font-semibold text-[#75000F] transition hover:bg-[#F6BBCF]">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                            Reset Filter & Pencarian
+
+                        <a href="{{ route('event.detail', $e->share_slug) }}"
+                           class="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#75000F] px-[11px] py-2 text-[11px] font-semibold text-white transition hover:bg-[#5E000C] max-[360px]:px-[9px] max-[360px]:py-[7px] max-[360px]:text-[10px] md:rounded-full md:px-4 md:py-2.5 md:text-xs">
+                            Detail
+                            <svg class="hidden size-3.5 md:block" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/>
+                            </svg>
                         </a>
                     </div>
                 </div>
-            @endforelse
-        </div>
-
-        {{-- REKOMENDASI EVENT --}}
-        @if ($rekomendasi->count() > 0)
-            <div class="mt-16">
-                <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-                    <div>
-                        <p class="text-[10px] font-bold tracking-widest text-[#9B2C4A]">ALTERNATIF PILIHAN</p>
-                        <h2 class="mt-1 text-2xl font-extrabold text-[#75000F] md:text-3xl">Kegiatan Terpopuler Pekan Ini</h2>
+            </article>
+        @empty
+            <div class="col-span-full rounded-2xl bg-white px-4 py-8 text-center shadow-[0_10px_40px_rgba(117,0,15,0.06)] md:px-6 md:py-20">
+                <div class="relative mx-auto mb-5 flex size-20 items-center justify-center rounded-full bg-[#FBD5DD]/50">
+                    <div class="flex size-16 items-center justify-center rounded-full bg-[#FBD5DD]">
+                        <svg class="size-8 text-[#E58BA0]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <rect x="3" y="5" width="18" height="16" rx="2"/>
+                            <path stroke-linecap="round" d="M8 3v4M16 3v4M3 11h18M9 16l6-6M9 10l6 6"/>
+                        </svg>
+                    </div>
+                    <div class="absolute bottom-0 right-0 flex size-7 items-center justify-center rounded-full bg-[#FBD5DD] shadow-sm">
+                        <svg class="size-3.5 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m16 16 4 4"/>
+                        </svg>
                     </div>
                 </div>
-                <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach ($rekomendasi as $r)
-                        @php
-                            $badgeKategori = $r->categories->first()->name ?? 'Lainnya';
-                            
-                            // Logika Kesesuaian Badge untuk Rekomendasi
-                            $filterAktifR = request('kategori');
-                            if ($filterAktifR) {
-                                $kategoriTampilR = $r->categories->firstWhere('slug', $filterAktifR)->name ?? $badgeKategori;
-                            } else {
-                                $kategoriTampilR = $badgeKategori;
-                            }
-                            
-                            $hadir = rand(20, 100);
-                        @endphp
-                        <article class="group overflow-hidden rounded-2xl bg-white shadow-lg shadow-[#75000F]/5 transition hover:shadow-xl hover:shadow-[#75000F]/10">
-                            <div class="relative">
-                                <img src="{{ asset('images/events/' . $r->image) }}" alt="{{ $r->title }}" class="aspect-[16/10] w-full bg-[#FBD5DD] object-cover" onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
-                                <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold text-[#75000F] shadow-sm">{{ $kategoriTampilR }}</span>
-                                <span class="absolute bottom-3 right-3 rounded-full bg-[#75000F] px-3 py-1.5 text-[10px] font-bold text-white shadow-sm">{{ $r->ticket_type === 'gratis' ? 'Gratis' : 'Rp ' . number_format($r->price, 0, ',', '.') }}</span>
-                            </div>
-                            <div class="p-4">
-                                <p class="flex items-center gap-1.5 text-[11px] font-medium text-[#9B2C4A]">
-                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path stroke-linecap="round" d="M8 3v4M16 3v4M3 11h18"/></svg>
-                                    {{ $r->start_at->translatedFormat('l, d M • H:i') }} WIB
-                                </p>
-                                <h3 class="mt-2 line-clamp-2 text-base font-bold text-[#4A0510]">{{ $r->title }}</h3>
-                                <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-[#9B2C4A]">{{ $r->description }}</p>
-                                <div class="mt-4 flex items-center gap-2">
-                                    <div class="flex -space-x-2">
-                                        <span class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#9B2C4A] text-[9px] font-bold text-white">A</span>
-                                        <span class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#75000F] text-[9px] font-bold text-white">R</span>
-                                        <span class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#F6BBCF] text-[9px] font-bold text-[#75000F]">B</span>
-                                    </div>
-                                    <span class="text-[11px] font-medium text-[#9B2C4A]">+{{ $hadir }} hadir</span>
-                                </div>
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
-            </div>
-        @endif
 
-        {{-- AJAKAN KOMUNITAS --}}
-        <section class="mt-12 flex flex-col gap-4 rounded-2xl bg-white/80 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-            <div class="flex items-center gap-4">
-                <div class="flex -space-x-3">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#F6BBCF] text-[11px] font-bold text-[#75000F]">RS</span>
-                    <span class="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#4A0510] text-[11px] font-bold text-white">AM</span>
-                    <span class="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#75000F] text-[11px] font-bold text-white">ON</span>
-                </div>
-                <div>
-                    <p class="text-sm font-bold text-[#4A0510]">Temukan Komunitasmu</p>
-                    <p class="mt-1 text-xs text-[#9B2C4A]">Temukan kegiatan baru dan perluas relasimu.</p>
+                <h3 class="text-xl font-bold text-[#75000F]">Belum ada kegiatan yang cocok</h3>
+                <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#9B2C4A]">
+                    Coba ubah kata kunci atau sesuaikan filter pencarianmu untuk menemukan acara komunitas lainnya.
+                </p>
+
+                <div class="mt-8 flex items-center justify-center">
+                    <a href="{{ route('jelajah') }}" class="inline-flex items-center gap-2 rounded-full bg-[#FBD5DD] px-6 py-3 text-sm font-semibold text-[#75000F] transition hover:bg-[#F6BBCF]">
+                        <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5m-5 0a8 8 0 111 9"/>
+                        </svg>
+                        Reset Filter & Pencarian
+                    </a>
                 </div>
             </div>
-            <div class="flex flex-wrap items-center gap-3">
-                <span class="text-xs text-[#9B2C4A]">Punya inisiatif event sendiri?</span>
-                <a href="{{ route('login') }}" class="rounded-full bg-[#75000F] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5E000C]">Buat Event</a>
+        @endforelse
+    </div>
+
+    {{-- ================= REKOMENDASI EVENT ================= --}}
+    @if ($rekomendasi->isNotEmpty())
+        <section class="mt-8 md:mt-16">
+            <p class="text-[10px] font-bold tracking-widest text-[#9B2C4A]">ALTERNATIF PILIHAN</p>
+            <h2 class="mt-1 text-xl font-extrabold text-[#75000F] md:text-3xl">Kegiatan Terpopuler Pekan Ini</h2>
+
+            <div class="mt-4 grid grid-cols-2 gap-3 max-[360px]:gap-[9px] md:mt-6 md:gap-6 lg:grid-cols-3">
+                @foreach ($rekomendasi as $r)
+                    @php
+                        $badge = $r->categories->first()->name ?? 'Lainnya';
+                        $badge = $kategori ? ($r->categories->firstWhere('slug', $kategori)->name ?? $badge) : $badge;
+                    @endphp
+
+                    <article class="min-w-0 overflow-hidden rounded-xl bg-white shadow-[0_3px_12px_rgba(117,0,15,.08)] transition md:rounded-2xl md:shadow-lg md:shadow-[#75000F]/5 md:hover:shadow-xl md:hover:shadow-[#75000F]/10">
+                        <div class="relative">
+                            <img src="{{ asset('images/events/' . $r->image) }}" alt="{{ $r->title }}"
+                                 class="aspect-[16/10] w-full bg-[#FBD5DD] object-cover"
+                                 onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+
+                            <span class="absolute left-1.5 top-1.5 max-w-[calc(100%-12px)] truncate rounded-full bg-white/95 px-1.5 py-1 text-[8px] font-bold text-[#75000F] shadow-sm md:left-3 md:top-3 md:max-w-none md:px-3 md:text-[10px]">
+                                {{ $badge }}
+                            </span>
+
+                            <span class="absolute bottom-1.5 right-1.5 rounded-full bg-[#75000F] px-[7px] py-1 text-[9px] font-bold text-white shadow-sm md:bottom-3 md:right-3 md:px-3 md:py-1.5 md:text-[10px]">
+                                {{ $r->ticket_type === 'gratis' ? 'Gratis' : 'Rp ' . number_format($r->price, 0, ',', '.') }}
+                            </span>
+                        </div>
+
+                        <div class="p-2.5 md:p-4">
+                            <p class="flex items-center gap-1.5 text-[9px] font-medium text-[#9B2C4A] md:text-[11px]">
+                                <svg class="size-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <rect x="3" y="5" width="18" height="16" rx="2"/>
+                                    <path stroke-linecap="round" d="M8 3v4M16 3v4M3 11h18"/>
+                                </svg>
+                                {{ $r->start_at->translatedFormat('l, d M • H:i') }} WIB
+                            </p>
+
+                            <h3 class="mt-2 line-clamp-2 text-xs font-bold text-[#4A0510] md:text-base">{{ $r->title }}</h3>
+
+                            {{-- Desktop saja --}}
+                            <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-[#9B2C4A] max-md:hidden">{{ $r->description }}</p>
+
+                            <div class="mt-4 flex items-center gap-2 max-md:hidden">
+                                <div class="flex -space-x-2">
+                                    <span class="flex size-6 items-center justify-center rounded-full border-2 border-white bg-[#9B2C4A] text-[9px] font-bold text-white">A</span>
+                                    <span class="flex size-6 items-center justify-center rounded-full border-2 border-white bg-[#75000F] text-[9px] font-bold text-white">R</span>
+                                    <span class="flex size-6 items-center justify-center rounded-full border-2 border-white bg-[#F6BBCF] text-[9px] font-bold text-[#75000F]">B</span>
+                                </div>
+                                <span class="text-[11px] font-medium text-[#9B2C4A]">+{{ rand(20, 100) }} hadir</span>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
             </div>
         </section>
-    </main>
+    @endif
 
-    {{-- FOOTER --}}
-    <footer class="bg-[#75000F] text-white">
-        <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-8 px-6 py-10 md:flex-row md:justify-between md:px-[6%]">
+    {{-- ================= AJAKAN KOMUNITAS ================= --}}
+    <section class="mt-7 flex flex-col gap-4 rounded-2xl bg-white/80 p-4 sm:flex-row sm:items-center sm:justify-between md:mt-12 md:p-7">
+        <div class="flex items-center gap-4">
+            <div class="flex shrink-0 -space-x-3">
+                <span class="flex size-10 items-center justify-center rounded-full border-2 border-white bg-[#F6BBCF] text-[11px] font-bold text-[#75000F]">RS</span>
+                <span class="flex size-10 items-center justify-center rounded-full border-2 border-white bg-[#4A0510] text-[11px] font-bold text-white">AM</span>
+                <span class="flex size-10 items-center justify-center rounded-full border-2 border-white bg-[#75000F] text-[11px] font-bold text-white">ON</span>
+            </div>
             <div>
-                <a href="{{ route('home') }}"><img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-7 w-auto brightness-0 invert"></a>
-                <p class="mt-3 text-xs text-[#FBD5DD]">Platform Informasi Event dan Komunitas.</p>
-            </div>
-            <div class="flex gap-12 text-xs sm:gap-16">
-                <div>
-                    <p class="font-bold tracking-widest">NAVIGASI</p>
-                    <ul class="mt-3 space-y-2 text-[#FBD5DD]">
-                        <li><a href="{{ route('home') }}" class="transition hover:text-white">Beranda</a></li>
-                        <li><a href="{{ route('jelajah') }}" class="transition hover:text-white">Jelajah</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <p class="font-bold tracking-widest">INFORMASI</p>
-                    <ul class="mt-3 space-y-2 text-[#FBD5DD]">
-                        <li><a href="#" class="transition hover:text-white">Syarat &amp; Ketentuan</a></li>
-                        <li><a href="#" class="transition hover:text-white">Kebijakan Privasi</a></li>
-                    </ul>
-                </div>
+                <p class="text-sm font-bold text-[#4A0510]">Temukan Komunitasmu</p>
+                <p class="mt-1 text-xs text-[#9B2C4A]">Temukan kegiatan baru dan perluas relasimu.</p>
             </div>
         </div>
-        <div class="border-t border-white/15">
-            <p class="mx-auto w-full max-w-[1800px] px-6 py-5 text-xs text-[#FBD5DD] md:px-[6%]">© {{ date('Y') }} FOMO. Hak cipta dilindungi.</p>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <span class="text-xs text-[#9B2C4A]">Punya inisiatif event sendiri?</span>
+            <a href="{{ route('login') }}" class="rounded-full bg-[#75000F] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5E000C]">Buat Event</a>
         </div>
-    </footer>
+    </section>
+
+</main>
+
+{{-- ================= FOOTER ================= --}}
+<footer class="bg-[#75000F] text-white">
+
+    <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-8 px-6 py-10 md:flex-row md:justify-between md:px-[6%]">
+
+        <div>
+            <a href="{{ route('home') }}">
+                <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-7 w-auto brightness-0 invert">
+            </a>
+            <p class="mt-3 text-xs text-[#FBD5DD]">Platform Informasi Event dan Komunitas.</p>
+        </div>
+
+        <div class="flex gap-12 text-xs sm:gap-16">
+            <div>
+                <p class="font-bold tracking-widest">NAVIGASI</p>
+                <ul class="mt-3 space-y-2 text-[#FBD5DD]">
+                    <li><a href="{{ route('home') }}" class="transition hover:text-white">Beranda</a></li>
+                    <li><a href="{{ route('jelajah') }}" class="transition hover:text-white">Jelajah</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <p class="font-bold tracking-widest">INFORMASI</p>
+                <ul class="mt-3 space-y-2 text-[#FBD5DD]">
+                    <li><a href="#" class="transition hover:text-white">Syarat &amp; Ketentuan</a></li>
+                    <li><a href="#" class="transition hover:text-white">Kebijakan Privasi</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="border-t border-white/15">
+        <p class="mx-auto w-full max-w-[1800px] px-6 py-5 text-xs text-[#FBD5DD] md:px-[6%]">
+            © {{ date('Y') }} FOMO. Hak cipta dilindungi.
+        </p>
+    </div>
+
+</footer>
+
+<script>
+    (() => {
+        const toggle = document.getElementById('filterToggle');
+        const panel = document.getElementById('mobileFilterPanel');
+
+        const setOpen = open => {
+            panel.classList.toggle('hidden', !open);
+            panel.classList.toggle('flex', open);
+            toggle.setAttribute('aria-expanded', open);
+            toggle.setAttribute('aria-label', open ? 'Tutup filter' : 'Buka filter');
+        };
+
+        toggle.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
+        document.getElementById('closeFilter').addEventListener('click', () => { setOpen(false); toggle.focus(); });
+        document.addEventListener('keydown', e => e.key === 'Escape' && setOpen(false));
+    })();
+</script>
+
 </body>
 </html>

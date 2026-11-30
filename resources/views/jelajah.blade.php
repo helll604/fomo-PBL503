@@ -10,11 +10,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-[#FFF0F2] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
-
     @include('partials.navbar', ['active' => 'jelajah'])
-
     <main class="mx-auto w-full max-w-[1800px] px-6 pb-16 pt-4 md:px-[6%]">
-
         {{-- SEARCH BAR --}}
         <section class="relative z-10 flex justify-center">
             <form action="{{ route('jelajah') }}" method="GET"
@@ -29,9 +26,7 @@
                            placeholder="Cari event"
                            class="w-full min-w-0 bg-transparent text-sm text-[#4A0510] outline-none placeholder:text-[#E58BA0]">
                 </label>
-
                 <div class="hidden h-6 w-px bg-[#F5C6D0] sm:block"></div>
-
                 <label for="lokasi" class="flex min-w-0 flex-1 items-center gap-3 px-4 py-2">
                     <svg class="h-4 w-4 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -41,9 +36,7 @@
                            placeholder="Kota atau lokasi"
                            class="w-full min-w-0 bg-transparent text-sm text-[#4A0510] outline-none placeholder:text-[#E58BA0]">
                 </label>
-
                 <div class="hidden h-6 w-px bg-[#F5C6D0] sm:block"></div>
-
                 <label for="tanggal" class="flex min-w-0 flex-1 items-center gap-3 px-4 py-2">
                     <svg class="h-4 w-4 shrink-0 cursor-pointer text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>
@@ -55,7 +48,6 @@
                            onblur="if (!this.value) this.type='text'"
                            class="w-full min-w-0 bg-transparent text-sm text-[#4A0510] outline-none placeholder:text-[#E58BA0] [&::-webkit-calendar-picker-indicator]:hidden">
                 </label>
-
                 <button type="submit"
                         class="flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#75000F] px-7 py-3 text-sm font-semibold text-white transition hover:bg-[#5E000C]">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -142,7 +134,6 @@
         $filterAktif[] = ['label' => 'Kategori: ' . $label, 'url' => route('jelajah', request()->except('kategori'))];
     }
 @endphp
-
 @if (count($filterAktif) > 0)
     <div class="mt-3 flex flex-wrap items-center gap-2">
         <span class="text-[11px] font-semibold text-[#9B2C4A]">Filter Aktif:</span>

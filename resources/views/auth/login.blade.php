@@ -1,17 +1,13 @@
 
 @extends('layouts.auth')
-
 @section('title', 'Masuk')
-
 @section('content')
     <h1 class="text-2xl font-bold text-[#8B0A1F]">Masuk ke FOMO</h1>
     <p class="mt-1 text-sm text-[#B5546A]">
         Masuk untuk temukan dan ikuti event seru di sekitarmu.
     </p>
-
     <form action="{{ route('login.process') }}" method="POST" class="mt-6 space-y-4">
         @csrf
-
         <x-auth-input
             label="Alamat Email"
             name="email"
@@ -32,7 +28,6 @@
             Masuk Akun
         </button>
     </form>
-
     <div class="my-5 flex items-center gap-3">
         <div class="h-px flex-1 bg-[#F5C6D0]"></div>
         <span class="text-[10px] font-medium tracking-widest text-[#E58BA0]">
@@ -40,7 +35,6 @@
         </span>
         <div class="h-px flex-1 bg-[#F5C6D0]"></div>
     </div>
-
     <a href="{{ route('register.role') }}"
        class="block rounded-xl border border-[#FBD5DD] bg-white py-3 text-center text-sm text-[#3B0A12] transition hover:bg-[#FFF5F7]">
         Belum punya akun?

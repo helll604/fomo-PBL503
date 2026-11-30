@@ -1,153 +1,67 @@
 @php
-    $judul = $event->title;
-    $badgeKategori = $event->categories->first()->name ?? 'Lainnya';
     $gratis = $event->ticket_type === 'gratis';
-    $hargaTeks = $gratis
-        ? 'Gratis (Rp 0)'
-        : 'Rp ' . number_format($event->price, 0, ',', '.');
+    $hargaTeks = $gratis ? 'Gratis' : 'Rp ' . number_format($event->price, 0, ',', '.');
+    $isPeserta = session('user.role') === 'peserta';
+    $sudahDaftar = $isPeserta && ($sudahDaftar ?? false);
+    $daftarUrl = $isPeserta ? route('event.daftar', ['slug' => $slug]) : route('login');
+    $mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($event->location_detail ?? '');
+    $shareUrl = url()->current();
+    $waUrl = 'https://wa.me/?text=' . urlencode('Yuk hadiri ' . $event->title . ' di FOMO! ' . $shareUrl);
+    $bantuan = $isPeserta ? 'E-tiket tersedia setelah pendaftaran berhasil.' : 'Masuk ke akun FOMO untuk mengikuti kegiatan ini.';
 
-    $daftarUrl = session('user.role') === 'peserta'
-        ? route('event.daftar', ['slug' => $slug])
-        : route('login');
+    // ---------- Kelas yang dipakai berulang ----------
+    $card  = 'rounded-[15px] border border-[#F4E3E6] bg-white shadow-[0_5px_25px_rgba(117,0,15,.045)] md:rounded-[20px]';
+    $sec   = "$card p-5 sm:p-7";
+    $jdl   = 'mb-3.5 text-base font-extrabold text-[#75000F] md:mb-[18px] md:text-[19px]';
+    $ico   = 'flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[#FFF0F2] text-[#75000F] md:size-[42px] md:rounded-xl [&_svg]:size-[18px] md:[&_svg]:size-5';
+    $btn   = 'flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#75000F] px-5 py-3 text-[13px] font-bold text-white transition-colors hover:bg-[#52000A] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400';
+    $kecil = 'flex items-center justify-center gap-2 rounded-xl bg-[#FFF0F2] px-2 py-3 text-xs font-semibold text-[#75000F]';
 
-    /*
-    |--------------------------------------------------------------------------
-    | AKSES MELALUI NOTIFIKASI
-    |--------------------------------------------------------------------------
-    | Jika peserta membuka halaman ini dari tombol "Detail Acara" di halaman
-    | notifikasi (?sumber=notifikasi), tampilkan kartu status pendaftaran
-    | dan jangan sorot menu "Jelajah" di navbar.
-    */
-    
-
-    $dariNotifikasi = request()->query('sumber') === 'notifikasi';
-
-    // Kode tiket dari URL (?tiket=FOMO-XXXXXX). Hanya format yang valid yang diterima.
-    $kodeDariUrl = strtoupper((string) request()->query('tiket', ''));
-    $kodeTiket = preg_match('/^FOMO-[A-Z0-9]{6}$/', $kodeDariUrl)
-        ? $kodeDariUrl
-        : 'FOMO-7K3QX9';
-
-    /*
-    | Data tiket masih dummy. Untuk produksi, ambil dari database
-    | berdasarkan $kodeTiket dan pastikan tiket itu milik peserta yang login.
-    */
-    $infoTiket = [
-        'kode_tiket' => $kodeTiket,
-        'status' => 'AKTIF',
-        'kategori' => $gratis ? 'Tiket Reguler — 100% Gratis' : 'Tiket Reguler — ' . $hargaTeks,
-    ];
-
-    /*
-    |--------------------------------------------------------------------------
-    | STATUS PENDAFTARAN
-    |--------------------------------------------------------------------------
-    | Controller sebaiknya mengirimkan $sudahDaftar berdasarkan database.
-    | Jika datang dari notifikasi, peserta dianggap sudah terdaftar.
-    */
-
-    $sudahDaftar = ($sudahDaftar ?? false) || $dariNotifikasi;
-
-    /*
-    |--------------------------------------------------------------------------
-    | RUNDOWN DAN PEMBICARA DUMMY
-    |--------------------------------------------------------------------------
-    */
-
+    // ---------- Data statis (idealnya dipindah ke controller / database) ----------
     $agenda = [
-        [
-            'jam' => '15:00 – 15:30',
-            'judul' => 'Welcoming, Registrasi & Coffee Break',
-            'desc' => 'Sambut peserta, ambil name tag, dan nikmati kopi sebelum acara dimulai.',
-        ],
-        [
-            'jam' => '15:30 – 16:30',
-            'judul' => 'Portfolio Review & Sharing Session',
-            'desc' => 'Mentor mereview portofolio peserta, dilanjut sesi berbagi pengalaman.',
-        ],
-        [
-            'jam' => '16:30 – 18:00',
-            'judul' => 'Open Networking & Kolaborasi',
-            'desc' => 'Ngobrol bebas, cari partner proyek, dan foto bersama.',
-        ],
+        ['15:00 – 15:30', 'Welcoming, Registrasi & Coffee Break', 'Sambut peserta, ambil name tag, dan nikmati kopi sebelum acara dimulai.'],
+        ['15:30 – 16:30', 'Portfolio Review & Sharing Session', 'Mentor mereview portofolio peserta, dilanjut sesi berbagi pengalaman.'],
+        ['16:30 – 18:00', 'Open Networking & Kolaborasi', 'Ngobrol bebas, cari partner proyek, dan foto bersama.'],
     ];
-
     $pembicara = [
-        [
-            'nama' => 'Ardiansyah Pratama',
-            'foto' => 'events/ardiansyah-pratama.png',
-            'peran' => 'Lead Brand Designer',
-            'desc' => '10+ tahun merancang identitas visual.',
-        ],
-        [
-            'nama' => 'Nadia Larasati',
-            'foto' => 'events/nadia-larasati.png',
-            'peran' => 'Senior Typography',
-            'desc' => 'Spesialis tipografi eksploratif.',
-        ],
-        [
-            'nama' => 'Bima Wicaksana',
-            'foto' => 'events/bima-wicaksana.png',
-            'peran' => 'Creative Director',
-            'desc' => 'Fasilitator portfolio review.',
-        ],
+        ['Ardiansyah Pratama', 'ardiansyah-pratama', 'Lead Brand Designer', '10+ tahun merancang identitas visual.'],
+        ['Nadia Larasati', 'nadia-larasati', 'Senior Typography', 'Spesialis tipografi eksploratif.'],
+        ['Bima Wicaksana', 'bima-wicaksana', 'Creative Director', 'Fasilitator portfolio review.'],
+    ];
+    $persiapan = [
+        ['laptop', 'Laptop / Portofolio Fisik', 'Bawa karya terbaikmu, digital atau cetak, untuk direview bersama.'],
+        ['mail', 'Konfirmasi E-Tiket', 'Tunjukkan e-tiket saat registrasi atau check-in acara.'],
+    ];
+    $informasi = [
+        ['calendar', 'Tanggal & Waktu', $event->start_at->translatedFormat('l, d F Y'), $event->start_at->format('H:i') . ' WIB'],
+        ['pin', 'Lokasi Acara', $event->location_detail, 'Lokasi pertemuan'],
+        ['ticket', 'Jenis Tiket', $gratis ? 'Tiket Gratis' : 'Tiket Berbayar', 'Terbuka untuk umum'],
     ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | URL
-    |--------------------------------------------------------------------------
-    */
-
-    $mapsUrl = 'https://www.google.com/maps/search/?api=1&query='
-        . urlencode($event->location_detail ?? '');
-
-    $waUrl = 'https://wa.me/?text=' . urlencode(
-        'Yuk hadiri ' . $judul . ' di FOMO! ' . url()->current()
-    );
-
-    /*
-    |--------------------------------------------------------------------------
-    | IKON SVG
-    |--------------------------------------------------------------------------
-    */
-
-    $ic = [
-        'cal' => 'M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',
-        'pin' => 'M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z',
-        'money' => 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
-        'list' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01',
-        'user' => 'M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0',
-        'users' => 'M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-4.13a4 4 0 11-8 0 4 4 0 018 0zm6 0a3 3 0 11-6 0 3 3 0 016 0z',
+    // ---------- Ikon & komponen kecil ----------
+    $paths = [
+        'calendar' => 'M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',
+        'pin' => 'M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1116 0zM14.5 10a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z',
+        'ticket' => 'M4 5h16v4a3 3 0 000 6v4H4v-4a3 3 0 000-6V5zM13 5v3m0 3v2m0 3v3',
+        'users' => 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M13 7a4 4 0 11-8 0 4 4 0 018 0M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',
         'check' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
-        'laptop' => 'M9.75 17L9 20h6l-.75-3M3 13h18M5 5h14a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z',
-        'mail' => 'M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
-        'arrow' => 'M5 12h14m0 0l-6-6m6 6l-6 6',
         'back' => 'M10 19l-7-7m0 0l7-7m-7 7h18',
-        'share' => 'M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z',
-        'link' => 'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1',
-        'clock' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
-        'ticket' => 'M4 5h16v4a3 3 0 000 6v4H4v-4a3 3 0 000-6V5z',
-        'align-left' => 'M4 6h16M4 10h16M4 14h16M4 18h16',
-        'box' => 'M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4a2 2 0 001-1.73zM3.3 7l8.7 5 8.7-5M12 22V12',
-        'chat' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
+        'arrow' => 'M5 12h14m0 0l-6-6m6 6l-6 6',
+        'laptop' => 'M5 4h14a1 1 0 011 1v12H4V5a1 1 0 011-1zM4 17l-2 4h20l-2-4',
+        'mail' => 'M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
+        'share' => 'M9 12l6-5M9 12l6 5M9 12a3 3 0 11-6 0 3 3 0 016 0M21 5a3 3 0 11-6 0 3 3 0 016 0M21 19a3 3 0 11-6 0 3 3 0 016 0',
+        'link' => 'M10 13a4 4 0 005 0l4-4a4 4 0 00-6-6l-2 2M14 11a4 4 0 00-5 0l-4 4a4 4 0 006 6l2-2',
+        'chat' => 'M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8zM8 12h.01M12 12h.01M16 12h.01',
     ];
+    $icon = fn ($n, $c = 'h-5 w-5') => '<svg class="' . $c . '" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="' . ($paths[$n] ?? '') . '"/></svg>';
 
-    $icon = function ($n, $c = 'h-4 w-4') use ($ic) {
-        if (!isset($ic[$n])) {
-            return '';
-        }
+    $bar = fn ($kelas) => '<div class="h-2 overflow-hidden rounded-full ' . $kelas . '"><div class="h-full rounded-full bg-[#75000F]" style="width: ' . max(0, min(100, $persentase)) . '%"></div></div>';
 
-        $path = $ic[$n];
-
-        if ($n === 'ticket') {
-            return '<svg class="' . $c . '" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="' . $path . '"/>
-                <path stroke-linecap="round" stroke-dasharray="0.5 4" stroke-width="3" d="M12 8v8"/>
-            </svg>';
-        }
-
-        return '<svg class="' . $c . '" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="' . $path . '"/></svg>';
+    // Tombol daftar (dipakai di card mobile & desktop)
+    $tombol = fn ($ikon = false) => match (true) {
+        $sudahDaftar => '<a href="' . route('tiket.saya') . '" class="' . $btn . '">' . ($ikon ? $icon('ticket', 'h-4 w-4') : '') . 'Lihat Tiket Saya</a>',
+        (int) $sisa_slot <= 0 => '<button type="button" disabled class="' . $btn . '">Kuota Penuh</button>',
+        default => '<a href="' . e($daftarUrl) . '" class="' . $btn . '">Daftar Sekarang ' . $icon('arrow', 'h-4 w-4') . '</a>',
     };
 @endphp
 
@@ -155,9 +69,8 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>{{ $judul }} - FOMO</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>{{ $event->title }} - FOMO</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -166,450 +79,239 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
+<body class="bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
-    {{-- NAVBAR --}}
-    {{--
-        $menuAktif memberi tahu navbar menu mana yang disorot.
-        Dari notifikasi  -> 'notifikasi' (menu Jelajah TIDAK aktif)
-        Dari jelajah     -> 'jelajah'
-        Pastikan partials/navbar-peserta.blade.php memakai variabel ini
-        (lihat catatan di bawah jawaban).
-    --}}
-    @if (session('user.role') === 'peserta')
-        @include('partials.navbar-peserta', [
-            'menuAktif' => $dariNotifikasi ? 'notifikasi' : 'jelajah',
-        ])
+    @if ($isPeserta)
+        @include('partials.navbar-peserta', ['menuAktif' => request()->query('sumber') === 'notifikasi' ? 'notifikasi' : 'jelajah'])
     @else
         @include('partials.navbar-guest')
     @endif
 
-    <main class="mx-auto w-full max-w-[1800px] px-4 pb-16 pt-4 sm:px-6 md:px-[6%]">
+    <main class="mx-auto w-full max-w-[1500px] px-[15px] pb-8 pt-[82px] md:px-5 md:pb-16 lg:px-[6%] lg:pt-28">
 
-        {{-- HERO --}}
-        <section class="relative overflow-hidden rounded-3xl">
-            <img
-                src="{{ asset('images/events/' . $event->image) }}"
-                alt="{{ $judul }}"
-                class="h-72 w-full bg-[#FBD5DD] object-cover md:h-[380px]"
-                onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"
-            >
+        {{-- KEMBALI & SHARE --}}
+        <div class="mb-5 flex items-center justify-between">
+            <a href="{{ route('jelajah') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-[#75000F] hover:underline">
+                {!! $icon('back', 'h-4 w-4') !!} Kembali ke Jelajah
+            </a>
+        </div>
 
-            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#75000F]/90 via-[#75000F]/40 to-transparent"></div>
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
 
-            <div class="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6 md:p-8">
-                <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
-                    <span class="rounded-full bg-[#FFD9E0] px-3 py-1 text-xs text-[#75000F] shadow-sm">
-                        {{ $badgeKategori }}
-                    </span>
+            {{-- ================= KOLOM KIRI ================= --}}
+            <div class="min-w-0 space-y-5">
 
-                    @if ($gratis)
-                        <span class="rounded-full bg-white px-3 py-1 text-xs text-[#75000F] shadow-sm">
-                            Gratis
-                        </span>
-                    @endif
+                {{-- POSTER & INFO UTAMA --}}
+                <section class="{{ $card }} overflow-hidden">
+                    <div class="relative overflow-hidden bg-[#FBD5DD]">
+                        <img src="{{ asset('images/events/' . $event->image) }}" alt="{{ $event->title }}"
+                             class="aspect-[16/9] w-full object-cover"
+                             onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
 
-                    <span class="rounded-full bg-white/20 px-3 py-1 backdrop-blur">
-                        Tersisa {{ $sisa_slot }} slot
-                    </span>
-                </div>
-
-                <h1 class="mt-3 max-w-4xl text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl md:text-[36px] md:leading-[44px]">
-                    {{ $judul }}
-                </h1>
-
-                <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#FBD5DD]">
-                    <span class="inline-flex items-center gap-1.5">
-                        {!! $icon('cal') !!}
-                        {{ $event->start_at->translatedFormat('l, d F Y') }}
-                    </span>
-
-                    <span class="inline-flex items-center gap-1.5">
-                        {!! $icon('clock') !!}
-                        {{ $event->start_at->format('H:i') }} WIB
-                    </span>
-
-                    <span class="inline-flex items-center gap-1.5">
-                        {!! $icon('pin') !!}
-                        {{ $event->location_detail }}
-                    </span>
-                </div>
-            </div>
-        </section>
-
-        {{-- KONTEN DAN SIDEBAR --}}
-        <div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-
-            {{-- KOLOM UTAMA --}}
-            <div class="min-w-0 space-y-8 rounded-3xl bg-white p-4 shadow-sm sm:p-6 md:p-8">
-
-                {{-- PENYELENGGARA --}}
-                <section class="flex items-center justify-between gap-3 border-b border-[#FFE1E4]/60 pb-4">
-                    <div class="flex min-w-0 items-center gap-3">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFE4E6] text-xs font-bold text-[#75000F]">
-                            OR
-                        </span>
-
-                        <div class="min-w-0">
-                            <p class="text-[11px] text-[#9B2C4A]">Penyelenggara Acara</p>
-
-                            <p class="flex flex-wrap items-center gap-1 text-sm font-bold text-[#4A0510]">
-                                Organizer FOMO
-                                <span class="text-[#75000F]">{!! $icon('check') !!}</span>
-                            </p>
-                        </div>
-                    </div>
-
-                    <span class="shrink-0 rounded-full bg-[#FFE9EB] px-3 py-1 text-xs font-medium text-[#75000F]">
-                        Terverifikasi
-                    </span>
-                </section>
-
-                {{-- INFORMASI ACARA --}}
-                <section class="grid grid-cols-1 gap-3 rounded-xl bg-[#FFF0F1] p-3 sm:grid-cols-3">
-                    <div class="flex items-center gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFE1E4] text-[#75000F]">
-                            {!! $icon('cal') !!}
-                        </span>
-
-                        <div class="min-w-0">
-                            <p class="text-[11px] text-[#9B2C4A]">Hari &amp; Tanggal</p>
-                            <p class="text-xs font-bold text-[#4A0510]">
-                                {{ $event->start_at->translatedFormat('d F Y') }}
-                            </p>
-                            <p class="text-[11px] text-[#9B2C4A]">
-                                {{ $event->start_at->format('H:i') }} WIB
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFE1E4] text-[#75000F]">
-                            {!! $icon('pin') !!}
-                        </span>
-
-                        <div class="min-w-0">
-                            <p class="text-[11px] text-[#9B2C4A]">Lokasi Pertemuan</p>
-                            <p class="truncate text-xs font-bold text-[#4A0510]">
-                                {{ $event->location_detail }}
-                            </p>
-                            <p class="truncate text-[11px] text-[#9B2C4A]">Detail alamat acara</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFE1E4] text-[#75000F]">
-                            {!! $icon('ticket') !!}
-                        </span>
-
-                        <div class="min-w-0">
-                            <p class="text-[11px] text-[#9B2C4A]">Akses Masuk</p>
-                            <p class="text-xs font-bold text-[#4A0510]">
-                                {{ $gratis ? '100% Gratis' : 'Tiket Berbayar' }}
-                            </p>
-                            <p class="text-[11px] text-[#9B2C4A]">Terbuka untuk umum</p>
-                        </div>
-                    </div>
-                </section>
-
-                {{-- KUOTA --}}
-                <section class="space-y-2 rounded-xl bg-[#FBDFE1] p-4">
-                    <div class="flex flex-col gap-2 text-xs font-bold text-[#4A0510] sm:flex-row sm:items-center sm:justify-between">
-                        <p class="flex items-center gap-1.5">
-                            {!! $icon('users', 'h-4 w-4 text-[#75000F]') !!}
-                            <span>
-                                Sisa slot:
-                                <span class="text-[#75000F]">{{ $sisa_slot }} dari {{ $kuota }} peserta</span>
+                        <div class="absolute left-3 top-3 flex flex-wrap gap-2 sm:left-5 sm:top-5">
+                            <span class="rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-bold text-[#75000F] shadow-sm sm:text-xs">
+                                {{ $event->categories->first()->name ?? 'Lainnya' }}
                             </span>
-                        </p>
-
-                        <p class="text-[11px] font-medium text-[#75000F]">
-                            ● Cepat daftar sebelum kuota habis!
-                        </p>
+                            @if ($gratis)
+                                <span class="rounded-full bg-[#75000F] px-3 py-1.5 text-[10px] font-bold text-white sm:text-xs">Gratis</span>
+                            @endif
+                        </div>
                     </div>
 
-                    <div class="h-2.5 w-full overflow-hidden rounded-full bg-white">
-                        <div
-                            class="h-full rounded-full bg-[#75000F]"
-                            style="width: {{ max(0, min(100, $persentase)) }}%"
-                        ></div>
-                    </div>
+                    <div class="p-4 sm:p-7">
+                        <p class="text-[10px] font-bold tracking-[.15em] text-[#9B2C4A]">FOMO EVENT</p>
 
-                    <div class="flex items-center justify-between gap-2 text-[11px] text-[#9B2C4A]">
-                        <span>{{ $terdaftar }} Telah Terdaftar</span>
-                        <span class="font-bold text-[#75000F]">{{ $persentase }}% Terisi</span>
+                        <h1 class="mt-2 break-words text-[23px] font-extrabold leading-tight tracking-tight text-[#75000F] md:text-3xl xl:text-4xl">
+                            {{ $event->title }}
+                        </h1>
+
+                        <div class="mt-5 flex items-center gap-3 border-b border-[#F3E2E6] pb-5">
+                            <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#75000F] to-[#D45378] text-xs font-bold text-white">OR</span>
+                            <div class="min-w-0">
+                                <p class="text-[10px] text-[#9B2C4A]">Diselenggarakan oleh</p>
+                                <p class="text-sm font-bold">Organizer FOMO</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                            @foreach ($informasi as [$ic, $label, $nilai, $sub])
+                                <div class="flex min-w-0 items-start gap-3">
+                                    <span class="{{ $ico }}">{!! $icon($ic) !!}</span>
+                                    <div class="min-w-0">
+                                        <p class="text-[11px] text-[#9B2C4A]">{{ $label }}</p>
+                                        <p class="mt-1 break-words text-xs font-bold leading-relaxed">{{ $nilai }}</p>
+                                        <p class="mt-0.5 text-[10px] text-[#9B2C4A]">{{ $sub }}</p>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
                 </section>
 
-                {{-- TENTANG ACARA --}}
-                <section class="space-y-3">
-                    <h2 class="flex items-center gap-2 text-lg font-bold text-[#75000F]">
-                        {!! $icon('align-left', 'h-5 w-5') !!}
-                        Tentang Acara Ini
-                    </h2>
-
-                    <div class="space-y-3 text-sm leading-relaxed text-[#75000F]/90">
-                        <p>{{ $event->description }}</p>
+                {{-- PENDAFTARAN (MOBILE) --}}
+                <section class="{{ $card }} p-4 lg:hidden">
+                    <div class="mb-4 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-[11px] text-[#9B2C4A]">Harga Tiket</p>
+                            <p class="mt-1 text-2xl font-extrabold text-[#75000F]">{{ $hargaTeks }}</p>
+                        </div>
+                        <span class="rounded-full bg-[#FFF0F2] px-3 py-2 text-[10px] font-semibold text-[#75000F]">
+                            {{ $sisa_slot > 0 ? 'Tersisa ' . $sisa_slot . ' slot' : 'Kuota Penuh' }}
+                        </span>
                     </div>
+
+                    <div class="mb-4">
+                        <div class="mb-2 flex justify-between text-[10px] text-[#9B2C4A]">
+                            <span>{{ $terdaftar }} peserta terdaftar</span>
+                            <span>{{ $persentase }}% terisi</span>
+                        </div>
+                        {!! $bar('bg-[#FCE4E8]') !!}
+                    </div>
+
+                    {!! $tombol(true) !!}
+
+                    <p class="mt-3 text-center text-[10px] leading-relaxed text-[#9B2C4A]">
+                        {{ $sudahDaftar ? 'Kamu sudah terdaftar di acara ini.' : $bantuan }}
+                    </p>
+                </section>
+
+                {{-- TENTANG --}}
+                <section class="{{ $sec }}">
+                    <h2 class="{{ $jdl }}">Tentang Acara</h2>
+                    <p class="whitespace-pre-line break-words text-[13px] leading-[1.9] text-[#67434C] md:text-sm">{{ $event->description }}</p>
                 </section>
 
                 {{-- RUNDOWN --}}
-                <section class="space-y-4">
-                    <h2 class="flex items-center gap-2 text-lg font-bold text-[#75000F]">
-                        {!! $icon('list', 'h-5 w-5') !!}
-                        Rundown Agenda Acara
-                    </h2>
-
-                    <div class="space-y-3">
-                        @foreach ($agenda as $a)
-                            <div class="flex flex-col gap-2 rounded-xl bg-[#FFF0F1] p-4 sm:flex-row sm:gap-4">
-                                <p class="shrink-0 text-xs font-bold text-[#75000F] sm:w-32">
-                                    {{ $a['jam'] }}
-                                </p>
-
-                                <div>
-                                    <p class="text-sm font-bold text-[#4A0510]">
-                                        {{ $a['judul'] }}
-                                    </p>
-
-                                    <p class="mt-0.5 text-xs leading-relaxed text-[#9B2C4A]">
-                                        {{ $a['desc'] }}
-                                    </p>
-                                </div>
+                <section class="{{ $sec }}">
+                    <h2 class="{{ $jdl }}">Rundown Acara</h2>
+                    <div class="mt-6">
+                        @foreach ($agenda as [$jam, $topik, $ket])
+                            <div class="relative ml-[7px] border-l border-[#EBC7D0] pb-[25px] pl-[23px] before:absolute before:-left-1.5 before:top-[3px] before:size-[11px] before:rounded-full before:bg-[#75000F] before:shadow-[0_0_0_4px_#FFF0F2] last:border-l-transparent last:pb-0">
+                                <p class="text-[11px] font-bold tracking-wide text-[#9B2C4A]">{{ $jam }}</p>
+                                <h3 class="mt-1 text-sm font-bold text-[#4A0510]">{{ $topik }}</h3>
+                                <p class="mt-1.5 text-xs leading-relaxed text-[#9B2C4A]">{{ $ket }}</p>
                             </div>
                         @endforeach
                     </div>
                 </section>
 
                 {{-- PEMBICARA --}}
-                <section class="space-y-4">
-                    <h2 class="flex items-center gap-2 text-lg font-bold text-[#75000F]">
-                        {!! $icon('users', 'h-5 w-5') !!}
-                        Pembicara &amp; Mentor
-                    </h2>
-
-                    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                        @foreach ($pembicara as $s)
-                            <div class="rounded-xl border border-[#FFE1E4]/60 bg-[#FFF0F1] p-4 text-center">
-                                <img
-                                    src="{{ asset('images/' . $s['foto']) }}"
-                                    alt="{{ $s['nama'] }}"
-                                    class="mx-auto h-16 w-16 rounded-full object-cover shadow-sm"
-                                    onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"
-                                >
-
-                                <p class="mt-3 text-sm font-bold text-[#4A0510]">
-                                    {{ $s['nama'] }}
-                                </p>
-
-                                <p class="mt-0.5 text-[11px] font-semibold text-[#9B2C4A]">
-                                    {{ $s['peran'] }}
-                                </p>
-
-                                <p class="mt-3 text-[11px] leading-relaxed text-[#9B2C4A]">
-                                    {{ $s['desc'] }}
-                                </p>
+                <section class="{{ $sec }}">
+                    <h2 class="{{ $jdl }}">Pembicara & Mentor</h2>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        @foreach ($pembicara as [$nama, $foto, $peran, $ket])
+                            <div class="flex items-center gap-4 rounded-2xl border border-[#F3DFE4] bg-[#FFF8F9] p-4 sm:flex-col sm:text-center">
+                                <img src="{{ asset("images/events/$foto.png") }}" alt="{{ $nama }}"
+                                     class="size-16 shrink-0 rounded-full object-cover sm:size-20"
+                                     onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                                <div class="min-w-0">
+                                    <h3 class="text-xs font-bold text-[#4A0510] sm:text-sm">{{ $nama }}</h3>
+                                    <p class="mt-1 text-[11px] font-semibold text-[#9B2C4A]">{{ $peran }}</p>
+                                    <p class="mt-2 text-[11px] leading-relaxed text-[#9B2C4A]">{{ $ket }}</p>
+                                </div>
                             </div>
                         @endforeach
                     </div>
                 </section>
 
                 {{-- PERSIAPAN --}}
-                <section class="space-y-4 border-b border-[#FFE1E4]/60 pb-6">
-                    <h2 class="flex items-center gap-2 text-lg font-bold text-[#75000F]">
-                        {!! $icon('box', 'h-5 w-5') !!}
-                        Hal yang Perlu Disiapkan
-                    </h2>
-
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div class="flex items-start gap-3 rounded-xl border border-[#FFE1E4]/60 bg-[#FFF0F1] p-4">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#75000F] shadow-sm">
-                                {!! $icon('laptop', 'h-5 w-5') !!}
-                            </span>
-
-                            <div>
-                                <p class="text-xs font-bold text-[#4A0510]">Laptop / Portofolio Fisik</p>
-                                <p class="mt-1 text-[11px] leading-relaxed text-[#9B2C4A]">
-                                    Bawa karya terbaikmu, digital atau cetak, untuk direview bersama.
-                                </p>
+                <section class="{{ $sec }}">
+                    <h2 class="{{ $jdl }}">Hal yang Perlu Disiapkan</h2>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        @foreach ($persiapan as [$ic, $topik, $ket])
+                            <div class="flex items-start gap-3 rounded-xl bg-[#FFF5F5] p-4">
+                                <span class="{{ $ico }}">{!! $icon($ic) !!}</span>
+                                <div>
+                                    <h3 class="text-xs font-bold">{{ $topik }}</h3>
+                                    <p class="mt-1.5 text-[11px] leading-relaxed text-[#9B2C4A]">{{ $ket }}</p>
+                                </div>
                             </div>
-                        </div>
-
-                        <div class="flex items-start gap-3 rounded-xl border border-[#FFE1E4]/60 bg-[#FFF0F1] p-4">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#75000F] shadow-sm">
-                                {!! $icon('mail', 'h-5 w-5') !!}
-                            </span>
-
-                            <div>
-                                <p class="text-xs font-bold text-[#4A0510]">Konfirmasi E-Tiket</p>
-                                <p class="mt-1 text-[11px] leading-relaxed text-[#9B2C4A]">
-                                    Tunjukkan e-tiket saat registrasi atau check-in acara.
-                                </p>
-                            </div>
-                        </div>
+                        @endforeach
                     </div>
                 </section>
 
-                {{-- STATUS PENDAFTARAN / BIAYA DAN PENDAFTARAN --}}
-                @if ($dariNotifikasi)
-                    {{-- KARTU STATUS (muncul jika masuk dari notifikasi) --}}
-                    <section class="rounded-2xl border border-[#BFE8CB] bg-[#F1FBF4] px-4 py-4 sm:px-5">
-                        <div class="flex items-start justify-between gap-3">
-                            <h2 class="flex min-w-0 flex-wrap items-center gap-2 text-sm font-extrabold text-[#237744] sm:text-base">
-                                {!! $icon('check', 'h-5 w-5 shrink-0') !!}
-                                <span>Kamu Sudah Terdaftar di Acara Ini</span>
-                                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                                </svg>
-                            </h2>
-
-                            <span class="shrink-0 rounded-full border border-[#BFE8CB] bg-[#DDF5E5] px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#237744]">
-                                STATUS: {{ $infoTiket['status'] }}
-                            </span>
-                        </div>
-
-                        <p class="mt-2 text-xs leading-relaxed text-[#2F6B45]">
-                            E-tiket &amp; QR check-in sudah siap digunakan di hari-H saat registrasi ulang.
-                        </p>
-
-                        <div class="mt-3 grid grid-cols-1 gap-3 border-t border-[#CBEBD5] pt-3 sm:grid-cols-2">
-                            <div>
-                                <p class="text-[11px] text-[#6B7A70]">Kode E-Tiket FOMO</p>
-                                <p class="mt-0.5 text-lg font-extrabold tracking-wide text-[#75000F]">
-                                    #{{ $infoTiket['kode_tiket'] }}
-                                </p>
-                            </div>
-
-                            <div>
-                                <p class="text-[11px] text-[#6B7A70]">Kategori Tiket</p>
-                                <p class="mt-0.5 text-xs font-bold text-[#4A0510]">
-                                    {{ $infoTiket['kategori'] }}
-                                </p>
-                            </div>
-                        </div>
-                    </section>
-                @else
-                    <section class="space-y-4">
-                        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                            <div>
-                                <p class="text-xs text-[#9B2C4A]">Biaya Pendaftaran</p>
-                                <p class="text-2xl font-black text-[#4A0510]">{{ $hargaTeks }}</p>
-                            </div>
-
-                            <p class="text-xs font-medium text-[#9B2C4A]">
-                                Pastikan kuota masih tersedia.
-                            </p>
-                        </div>
-
-                        @if ($sudahDaftar)
-                            <button
-                                type="button"
-                                disabled
-                                class="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-gray-300 py-3.5 text-sm font-bold text-gray-500"
-                            >
-                                Sudah Terdaftar
-                                {!! $icon('check') !!}
-                            </button>
-                        @elseif ((int) $sisa_slot <= 0)
-                            <button
-                                type="button"
-                                disabled
-                                class="flex w-full cursor-not-allowed items-center justify-center rounded-xl bg-gray-300 py-3.5 text-sm font-bold text-gray-500"
-                            >
-                                Kuota Penuh
-                            </button>
-                        @else
-                            <a
-                                href="{{ $daftarUrl }}"
-                                class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#75000F] py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#5a000b]"
-                            >
-                                Daftar Sekarang <span class="text-lg">→</span>
-                            </a>
-                        @endif
-
-                        <div class="text-center text-[11px] leading-relaxed text-[#9B2C4A]">
-                            <p>E-tiket dapat diakses setelah pendaftaran berhasil.</p>
-                            <p class="font-semibold text-[#75000F]">
-                                Simpan kode registrasi untuk keperluan check-in.
-                            </p>
-                        </div>
-                    </section>
-                @endif
-
                 {{-- PESERTA --}}
-                <section class="space-y-3">
-                    <h2 class="flex items-center gap-2 text-lg font-bold text-[#75000F]">
-                        {!! $icon('users', 'h-5 w-5') !!}
-                        Peserta yang Akan Hadir
-                    </h2>
-
-                    <div class="flex items-center gap-3 rounded-xl bg-[#FFF0F1] p-4 text-xs font-semibold text-[#4A0510]">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFE1E4] text-[#75000F]">
-                            {!! $icon('users') !!}
-                        </span>
-
-                        <span>{{ $terdaftar }} peserta sudah mendaftar</span>
+                <section class="{{ $sec }}">
+                    <h2 class="{{ $jdl }}">Peserta yang Akan Hadir</h2>
+                    <div class="flex items-center gap-3">
+                        <span class="{{ $ico }}">{!! $icon('users') !!}</span>
+                        <div>
+                            <p class="text-sm font-bold text-[#75000F]">{{ $terdaftar }} peserta terdaftar</p>
+                            <p class="mt-1 text-xs text-[#9B2C4A]">Temukan pengalaman dan relasi baru.</p>
+                        </div>
                     </div>
                 </section>
             </div>
 
-            {{-- SIDEBAR --}}
-            <aside class="space-y-5 lg:sticky lg:top-6">
+            {{-- ================= SIDEBAR ================= --}}
+            <aside class="min-w-0 space-y-5 lg:sticky lg:top-28">
 
-                {{-- PETA LOKASI --}}
-                <section class="rounded-2xl bg-white p-5 shadow-sm">
-                    <p class="text-[10px] font-bold tracking-widest text-[#9B2C4A]">
-                        PETA LOKASI
-                    </p>
-
-                    <div class="mt-3 flex h-36 items-center justify-center rounded-xl bg-[#F6BBCF]/60 p-3">
-                        <span class="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-[#75000F] shadow">
-                            {!! $icon('pin', 'h-3.5 w-3.5 shrink-0') !!}
-                            <span class="truncate">{{ $event->location_detail }}</span>
-                        </span>
+                {{-- PENDAFTARAN (DESKTOP) --}}
+                <section class="{{ $card }} p-6 max-lg:hidden">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-[#9B2C4A]">Harga Tiket</span>
+                        <span class="rounded-full bg-[#FFF0F2] px-3 py-1.5 text-[10px] font-bold text-[#75000F]">{{ $gratis ? 'Gratis' : 'Reguler' }}</span>
                     </div>
 
-                    <p class="mt-3 text-sm font-bold">{{ $event->location_detail }}</p>
+                    <p class="mt-3 text-3xl font-extrabold tracking-tight text-[#75000F]">{{ $hargaTeks }}</p>
+                    <p class="mt-2 text-xs text-[#9B2C4A]">
+                        {{ $gratis ? 'Ikuti kegiatan tanpa biaya pendaftaran.' : 'Harga tiket kegiatan per peserta.' }}
+                    </p>
 
-                    <a
-                        href="{{ $mapsUrl }}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="mt-4 flex items-center justify-center gap-2 rounded-full border border-[#FBD5DD] py-2 text-xs font-semibold text-[#75000F] transition hover:bg-[#FFE4E6]"
-                    >
-                        {!! $icon('pin', 'h-3.5 w-3.5') !!}
-                        Buka di Google Maps
+                    <div class="my-5 border-t border-[#F2DEE3]"></div>
+
+                    <div class="rounded-xl bg-[#FFF5F5] p-4">
+                        <div class="flex items-center gap-2 text-xs font-bold text-[#75000F]">
+                            {!! $icon('users', 'h-4 w-4') !!} Ketersediaan Tiket
+                        </div>
+                        <p class="mt-3 text-xl font-extrabold text-[#75000F]">
+                            {{ $sisa_slot }} <span class="text-xs font-medium text-[#9B2C4A]">/ {{ $kuota }} slot</span>
+                        </p>
+                        {!! $bar('mt-3 bg-[#F3DCE1]') !!}
+                        <div class="mt-2 flex justify-between gap-2 text-[10px] text-[#9B2C4A]">
+                            <span>{{ $terdaftar }} terdaftar</span>
+                            <span>{{ $persentase }}% terisi</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-5">
+                        @if ($sudahDaftar)
+                            <div class="mb-3 flex items-center gap-2 rounded-xl bg-[#F1FBF4] p-3 text-xs font-semibold text-[#237744]">
+                                {!! $icon('check', 'h-4 w-4') !!} Kamu sudah terdaftar
+                            </div>
+                        @endif
+                        {!! $tombol() !!}
+                    </div>
+
+                    <p class="mt-3 text-center text-[11px] leading-relaxed text-[#9B2C4A]">{{ $bantuan }}</p>
+                </section>
+
+                {{-- LOKASI --}}
+                <section class="{{ $card }} p-5">
+                    <h2 class="{{ $jdl }}">Lokasi Acara</h2>
+
+                    <div class="flex min-h-32 flex-col items-center justify-center gap-3 rounded-xl bg-[#FFF0F2] p-4 text-center">
+                        <span class="flex size-12 items-center justify-center rounded-full bg-white text-[#75000F] shadow-sm">{!! $icon('pin', 'h-6 w-6') !!}</span>
+                        <p class="break-words text-xs font-semibold text-[#75000F]">{{ $event->location_detail }}</p>
+                    </div>
+
+                    <a href="{{ $mapsUrl }}" target="_blank" rel="noopener noreferrer"
+                       class="mt-4 flex items-center justify-center gap-2 rounded-xl border border-[#E9C6CE] py-3 text-xs font-semibold text-[#75000F] transition hover:bg-[#FFF0F2]">
+                        {!! $icon('pin', 'h-4 w-4') !!} Buka di Google Maps
                     </a>
                 </section>
 
-                {{-- BAGIKAN ACARA --}}
-                <section class="space-y-3 rounded-2xl bg-white p-5 shadow-sm">
-                    <p class="text-[10px] font-bold tracking-widest text-[#9B2C4A]">
-                        BAGIKAN ACARA
-                    </p>
+                {{-- BAGIKAN --}}
+                <section class="{{ $card }} p-5">
+                    <h2 class="{{ $jdl }}">Bagikan Acara</h2>
+                    <p class="text-xs leading-relaxed text-[#9B2C4A]">Ajak temanmu dan nikmati pengalaman seru bersama!</p>
 
-                    <p class="text-xs leading-relaxed text-[#9B2C4A]">
-                        Ajak teman seprofesi atau teman satu kampus untuk hadir bersama!
-                    </p>
-
-                    <div class="grid grid-cols-2 gap-2">
-                        <a
-                            href="{{ $waUrl }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="flex items-center justify-center gap-1.5 rounded-xl bg-[#FFF0F1] py-2.5 text-xs font-semibold text-[#75000F] transition hover:bg-[#FFE4E6]"
-                        >
-                            {!! $icon('chat') !!}
-                            WhatsApp
+                    <div class="mt-4 grid grid-cols-2 gap-2">
+                        <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="{{ $kecil }}">
+                            {!! $icon('chat', 'h-4 w-4') !!} WhatsApp
                         </a>
-
-                        <button
-                            type="button"
-                            id="salin"
-                            class="flex items-center justify-center gap-1.5 rounded-xl bg-[#FFF0F1] py-2.5 text-xs font-semibold text-[#75000F] transition hover:bg-[#FFE4E6]"
-                        >
-                            {!! $icon('link') !!}
-                            <span id="salinTeks">Salin Tautan</span>
+                        <button type="button" id="salin" class="{{ $kecil }}">
+                            {!! $icon('link', 'h-4 w-4') !!} <span id="salinTeks">Salin Tautan</span>
                         </button>
                     </div>
                 </section>
@@ -621,15 +323,8 @@
     <footer class="bg-[#75000F] text-white">
         <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-8 px-6 pt-10 md:flex-row md:justify-between md:px-[6%]">
             <div>
-                <img
-                    src="{{ asset('images/logo-fomo.png') }}"
-                    alt="FOMO"
-                    class="h-6 w-auto brightness-0 invert"
-                >
-
-                <p class="mt-2 text-xs text-[#FBD5DD]">
-                    Platform Event Komunitas
-                </p>
+                <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-7 w-auto brightness-0 invert">
+                <p class="mt-3 text-xs text-[#FBD5DD]">Platform Event Komunitas</p>
             </div>
 
             <div class="flex flex-wrap gap-10 text-xs sm:gap-16">
@@ -641,7 +336,6 @@
                         <li><a href="#" class="hover:text-white">Tentang Kami</a></li>
                     </ul>
                 </div>
-
                 <div>
                     <p class="font-bold tracking-widest">LEGAL</p>
                     <ul class="mt-3 space-y-2 text-[#FBD5DD]">
@@ -652,32 +346,32 @@
             </div>
         </div>
 
-        <p class="mx-auto w-full max-w-[1800px] px-6 py-8 text-xs text-[#FBD5DD] md:px-[6%]">
-            © {{ date('Y') }} FOMO. Hak cipta dilindungi.
-        </p>
+        <p class="mx-auto w-full max-w-[1800px] px-6 py-8 text-xs text-[#FBD5DD] md:px-[6%]">© {{ date('Y') }} FOMO. Hak cipta dilindungi.</p>
     </footer>
 
-    {{-- SCRIPT SALIN TAUTAN DAN KODE TIKET --}}
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const tombolSalin = document.getElementById('salin');
-            const teksSalin = document.getElementById('salinTeks');
+        (() => {
+            const url = @json($shareUrl), title = @json($event->title);
 
-            if (tombolSalin && teksSalin) {
-                tombolSalin.addEventListener('click', async () => {
-                    try {
-                        await navigator.clipboard.writeText(window.location.href);
-                        teksSalin.textContent = 'Tersalin!';
-                    } catch (error) {
-                        teksSalin.textContent = 'Gagal menyalin';
-                    }
+            const copy = async el => {
+                const old = el.textContent;
+                try { await navigator.clipboard.writeText(url); el.textContent = 'Tersalin!'; }
+                catch { el.textContent = 'Gagal menyalin'; }
+                setTimeout(() => el.textContent = old, 1500);
+            };
 
-                    window.setTimeout(() => {
-                        teksSalin.textContent = 'Salin Tautan';
-                    }, 1500);
-                });
-            }
-        });
+            document.getElementById('salin').onclick = () => copy(document.getElementById('salinTeks'));
+
+            document.getElementById('shareEvent').onclick = async () => {
+                try {
+                    if (!navigator.share) throw 0;
+                    await navigator.share({ title, url });
+                } catch (e) {
+                    if (e?.name !== 'AbortError') copy(document.getElementById('shareText'));
+                }
+            };
+        })();
     </script>
+
 </body>
 </html>

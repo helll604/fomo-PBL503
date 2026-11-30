@@ -20,7 +20,7 @@ class EventController extends Controller
             ->limit(3)
             ->get();
 
-        return view('pages.landing', compact('events')); 
+        return view(Auth::check() ? 'pages.landing-peserta' : 'pages.landing-guest', compact('events'));
     }
 
     public function index(Request $request)
