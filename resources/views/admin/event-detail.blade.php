@@ -1,17 +1,13 @@
 @extends('admin.layout')
-
 @section('title', 'FOMO Admin - ' . $event['title'])
 @section('content_class', 'content--events')
-
 @section('content')
     <a href="{{ route('admin.events') }}" class="dt-back">
       <svg class="ico"><use href="#i-chevleft"/></svg> Kembali ke Manajemen Kegiatan
     </a>
-
     @if (session('status'))
       <p class="flash dt-flash">{{ session('status') }}</p>
     @endif
-
     {{-- Hero --}}
     <section class="dt-hero" @if ($event['image']) style="--img: url('{{ $event['image'] }}')" @endif>
       <div class="dt-hero-top">

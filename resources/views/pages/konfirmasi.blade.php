@@ -1,50 +1,76 @@
 @php
-    // Data diambil dari Controller
-    $lokasi = $event->location_detail ?? 'Lokasi belum ditentukan';
-    // Gambar event
-        $gambarAcara = $event->image;
+    $gambarAcara = $event->image;
 
-        if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
-            $gambarAcara = Storage::url(
-                str_contains($gambarAcara, '/')
-                    ? $gambarAcara
-                    : 'events/' . $gambarAcara
-            );
-        }
-    $tanggal = \Carbon\Carbon::parse($event->start_at)->translatedFormat('l, d M Y');
-    $jam = \Carbon\Carbon::parse($event->start_at)->format('H:i') . ' WIB';
+    if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
+        $gambarAcara = Storage::url(
+            str_contains($gambarAcara, '/')
+                ? $gambarAcara
+                : 'events/' . $gambarAcara
+        );
+    }
+    $mulai   = \Carbon\Carbon::parse($event->start_at);
+    $tanggal = $mulai->translatedFormat('l, d M Y');
+    $jam     = $mulai->format('H:i') . ' WIB';
+    $lokasi  = $event->location_detail ?? 'Lokasi belum ditentukan';
 
-    $gratis = $event->ticket_type === 'gratis';
-    $hargaTeks = $gratis
-        ? 'Gratis (Rp 0)'
-        : 'Rp ' . number_format($event->price, 0, ',', '.');
-
+    $gratis       = $event->ticket_type === 'gratis';
+    $harga        = $gratis ? 0 : $event->price;
     $biayaLayanan = $gratis ? 0 : 2000;
-    $total = $event->price + $biayaLayanan;
-    $rp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
+    $total        = $harga + $biayaLayanan;
 
-    // Data peserta dari Auth
-    $nama = auth()->user()->name ?? 'Peserta FOMO';
-    $email = auth()->user()->email ?? '-';
+    $rp        = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
+    $hargaTeks = $gratis ? 'Gratis' : $rp($harga);
+
+    $nama     = auth()->user()->name ?? 'Peserta FOMO';
+    $email    = auth()->user()->email ?? '-';
+    $kategori = $event->categories->first()->name ?? 'Event';
+
     $inisial = collect(explode(' ', trim($nama)))
-        ->filter()
-        ->take(2)
+        ->filter()->take(2)
         ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))
         ->implode('');
 
-    $kodeTiket = '#FOMO-' . (crc32($event->share_slug) % 9000 + 1000);
+    $icons = [
+        'back'     => 'M10 19l-7-7m0 0l7-7m-7 7h18',
+        'arrow'    => 'M5 12h14m0 0l-6-6m6 6l-6 6',
+        'calendar' => 'M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',
+        'pin'      => 'M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z',
+        'ticket'   => 'M4 5h16v4a3 3 0 000 6v4H4v-4a3 3 0 000-6V5zM13 5v3m0 3v2m0 3v3',
+        'clock'    => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+        'lock'     => 'M5 10h14a1 1 0 011 1v9a1 1 0 01-1 1H5a1 1 0 01-1-1v-9a1 1 0 011-1zM8 10V7a4 4 0 018 0v3',
+        'check'    => 'M5 13l4 4L19 7',
+        'close'    => 'M6 18L18 6M6 6l12 12',
+        'mail'     => 'M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
+        'warning'  => 'M12 9v4m0 3h.01M10.3 4.5L2.8 18a1.7 1.7 0 001.5 2.5h15.4a1.7 1.7 0 001.5-2.5L13.7 4.5a2 2 0 00-3.4 0z',
+    ];
+
+    $icon = fn ($name, $class = 'h-5 w-5') =>
+        '<svg class="' . $class . '" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">'
+        . '<path stroke-linecap="round" stroke-linejoin="round" d="' . ($icons[$name] ?? '') . '"/></svg>';
+
+    $infoEvent = [['calendar', $tanggal], ['clock', $jam], ['pin', $lokasi]];
+
+    $rincianBiaya = [['Tiket Reguler (1x)', $harga], ['Biaya Layanan', $biayaLayanan]];
+
+    $linkFooter = [
+        ['Beranda', route('home')],
+        ['Syarat & Ketentuan', '#'],
+        ['Kebijakan Privasi', '#'],
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
     <title>Konfirmasi Pendaftaran - FOMO</title>
 
-    {{-- SCRIPT MIDTRANS DITARUH DI HEAD --}}
-    <script type="text/javascript"
-            src="https://app.sandbox.midtrans.com/snap/snap.js"
-            data-client-key="{{ env('MIDTRANS_CLIENT_KEY') }}"></script>
+    {{-- MIDTRANS --}}
+    @unless ($gratis)
+        <script src="https://app.sandbox.midtrans.com/snap/snap.js"
+                data-client-key="{{ env('MIDTRANS_CLIENT_KEY') }}"></script>
+    @endunless
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,358 +79,485 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
+        /* ================= DESKTOP ================= */
+        .checkout-card {
+            min-width: 0; padding: 26px; background: #FFFFFF;
+            border: 1px solid #F1DFE3; border-radius: 20px;
+            box-shadow: 0 5px 25px rgba(117, 0, 15, .045);
+        }
+        .checkout-title { margin-bottom: 20px; font-size: 17px; font-weight: 800; color: #75000F; }
+        .checkout-icon {
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            width: 38px; height: 38px; color: #75000F; background: #FFF0F2; border-radius: 11px;
+        }
+        .checkout-button {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            width: 100%; min-height: 48px; padding: 13px 18px;
+            background: #75000F; color: #FFFFFF; border-radius: 12px;
+            font-size: 13px; font-weight: 700; transition: background .2s, transform .2s;
+        }
+        .checkout-button:hover { background: #52000A; }
+        .checkout-button:active { transform: scale(.98); }
+        .checkout-button:disabled { opacity: .55; cursor: not-allowed; }
+
+        .event-summary { display: flex; align-items: flex-start; gap: 20px; }
+        .event-poster {
+            width: 180px; aspect-ratio: 4 / 3; flex-shrink: 0;
+            border-radius: 13px; object-fit: cover; background: #FBD5DD;
+        }
+        .checkout-info { display: flex; align-items: center; gap: 9px; color: #9B2C4A; font-size: 12px; line-height: 1.7; }
+        .checkout-info svg { width: 16px; height: 16px; flex-shrink: 0; color: #75000F; }
+
+        .price-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: #67434C; }
+        .price-row span:last-child { flex-shrink: 0; font-weight: 600; color: #4A0510; }
+
         @keyframes modalMasuk {
-            from { opacity: 0; transform: translateY(12px) scale(0.96); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
+            from { opacity: 0; transform: translateY(12px) scale(.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-content { animation: modalMasuk .2s ease-out; }
+
+        /* ================= TABLET ================= */
+        @media (max-width: 1023px) {
+            .checkout-main { max-width: 720px; padding-top: 90px; }
+        }
+
+        /* ================= MOBILE ================= */
+        @media (max-width: 767px) {
+            .checkout-main { padding: 80px 15px 32px; }
+            .checkout-heading { font-size: 23px; line-height: 1.35; }
+            .checkout-subtitle { font-size: 12px; line-height: 1.8; }
+            .checkout-card { padding: 16px; border-radius: 15px; }
+            .checkout-title { font-size: 15px; margin-bottom: 15px; }
+            .event-summary { gap: 12px; }
+            .event-poster { width: 92px; aspect-ratio: 1 / 1; border-radius: 10px; }
+            .event-title { font-size: 14px; line-height: 1.5; }
+            .checkout-info { font-size: 11px; gap: 7px; }
+            .checkout-info svg { width: 14px; height: 14px; }
+            .checkout-icon { width: 34px; height: 34px; }
+            .price-row { font-size: 12px; }
+            .checkout-button { min-height: 46px; font-size: 12px; border-radius: 10px; }
+            .checkout-total { font-size: 23px; }
+            .checkout-grid, .checkout-left { gap: 14px; }
+            .modal-content { padding: 25px 20px; border-radius: 20px; }
+        }
+
+        /* ================= HP LAYAR KECIL ================= */
+        @media (max-width: 360px) {
+            .checkout-main { padding-left: 10px; padding-right: 10px; }
+            .checkout-card { padding: 13px; }
+            .event-poster { width: 75px; }
+            .checkout-heading { font-size: 21px; }
+            .event-title { font-size: 13px; }
         }
     </style>
 </head>
-<body class="flex min-h-screen flex-col bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
-    {{-- NAVBAR --}}
-    <header class="bg-[#FFF0F1]">
-        @include('partials.navbar-peserta')
-    </header>
+<body class="flex min-h-screen flex-col bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
-    {{-- KONTEN --}}
-    <main class="flex-1 px-4 py-10">
-        <div class="mx-auto w-full max-w-[460px] rounded-3xl bg-[#FFF8F8] p-6 shadow-[0_15px_40px_rgba(117,0,15,0.12)]">
+    @include('partials.navbar-peserta')
 
-            {{-- Baris atas --}}
-            <div class="flex items-center justify-between">
-                <button type="button" id="btnKembali"
-                        class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#75000F] transition hover:underline">
-                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                    </svg>
-                    Kembali
-                </button>
+    {{-- ================= KONTEN UTAMA ================= --}}
+    <main class="checkout-main mx-auto w-full max-w-[1200px] flex-1 px-5 pb-20 pt-28 lg:px-8">
 
-                <span class="rounded-full bg-[#FFE4E6] px-3 py-1 text-[10px] font-semibold text-[#75000F]">
-                    Tiket {{ $kodeTiket }}
-                </span>
-            </div>
+        <button type="button" id="btnKembali"
+                class="inline-flex items-center gap-2 text-xs font-semibold text-[#75000F] transition hover:underline">
+            {!! $icon('back', 'h-4 w-4') !!}
+            Kembali ke Detail Event
+        </button>
 
-            <h1 class="mt-4 text-xl font-extrabold text-[#75000F]">Konfirmasi Pendaftaran</h1>
-            <p class="mt-1 text-xs leading-relaxed text-[#9B2C4A]">
-                Selesaikan pendaftaran untuk mengamankan tiketmu sebelum kehabisan.
+        <div class="mb-6 mt-5 sm:mb-8">
+            <h1 class="checkout-heading mt-2 text-3xl font-extrabold tracking-tight text-[#75000F] lg:text-4xl">
+                Konfirmasi Pendaftaran
+            </h1>
+
+            <p class="checkout-subtitle mt-2 text-sm text-[#9B2C4A]">
+                Periksa kembali detail pesananmu sebelum melanjutkan pendaftaran.
             </p>
+        </div>
 
-            {{-- Penanda jenis tiket --}}
-            <div class="mt-4 flex rounded-full bg-[#FCE3E8] p-1 text-xs font-semibold text-[#75000F]">
-                <div class="flex-1 rounded-full py-2 text-center {{ ! $gratis ? 'bg-[#75000F] text-white shadow-sm' : 'text-[#9B2C4A]' }}">
-                    Berbayar
-                </div>
-                <div class="flex-1 rounded-full py-2 text-center {{ $gratis ? 'bg-[#75000F] text-white shadow-sm' : 'text-[#9B2C4A]' }}">
-                    Gratis
-                </div>
+        <div class="checkout-grid grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_370px]">
+
+            {{-- ================= KOLOM KIRI ================= --}}
+            <div class="checkout-left flex min-w-0 flex-col gap-5">
+
+                {{-- DETAIL EVENT --}}
+                <section class="checkout-card">
+
+                    <div class="mb-5 flex items-center justify-between gap-3">
+                        <h2 class="text-base font-extrabold text-[#75000F]">Detail Event</h2>
+
+                        <span class="shrink-0 rounded-full bg-[#FFF0F2] px-3 py-1.5 text-[10px] font-semibold text-[#75000F]">
+                            {{ $gratis ? 'Event Gratis' : 'Event Berbayar' }}
+                        </span>
+                    </div>
+
+                    <div class="event-summary">
+
+                        <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"
+                            alt="{{ $event->title }}"
+                            class="event-poster"
+                            onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+
+                        <div class="min-w-0 flex-1">
+
+                            <p class="text-[10px] font-semibold uppercase tracking-wide text-[#9B2C4A]">{{ $kategori }}</p>
+
+                            <h2 class="event-title mt-2 break-words text-xl font-extrabold leading-snug text-[#4A0510]">
+                                {{ $event->title }}
+                            </h2>
+
+                            <div class="mt-3 space-y-2">
+                                @foreach ($infoEvent as [$ic, $teks])
+                                    <p class="checkout-info">
+                                        {!! $icon($ic) !!}
+                                        <span class="min-w-0 break-words">{{ $teks }}</span>
+                                    </p>
+                                @endforeach
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {{-- JENIS TIKET --}}
+                    <div class="mt-5 flex items-center justify-between gap-3 border-t border-[#F2E0E4] pt-5">
+
+                        <div class="flex items-center gap-3">
+                            <span class="checkout-icon">{!! $icon('ticket') !!}</span>
+
+                            <div>
+                                <p class="text-xs font-bold text-[#4A0510]">Tiket Reguler</p>
+                                <p class="mt-1 text-[11px] text-[#9B2C4A]">1 Tiket · 1 Peserta</p>
+                            </div>
+                        </div>
+
+                        <p class="shrink-0 text-sm font-extrabold text-[#75000F]">{{ $hargaTeks }}</p>
+
+                    </div>
+
+                </section>
+
+                {{-- DATA PESERTA --}}
+                <section class="checkout-card">
+
+                    <h2 class="checkout-title">Data Peserta</h2>
+
+                    <div class="flex items-center gap-4 rounded-xl bg-[#FFF5F5] p-4">
+
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#75000F] to-[#BF5270] text-sm font-bold text-white">
+                            {{ $inisial }}
+                        </span>
+
+                        <div class="min-w-0 flex-1">
+                            <p class="break-words text-sm font-bold text-[#4A0510]">{{ $nama }}</p>
+                            <p class="mt-1 break-all text-xs text-[#9B2C4A]">{{ $email }}</p>
+                        </div>
+
+                    </div>
+
+                    <div class="mt-4 flex items-start gap-2 text-[11px] leading-relaxed text-[#9B2C4A]">
+                        {!! $icon('mail', 'mt-0.5 h-4 w-4 shrink-0') !!}
+
+                        <p>
+                            Pastikan informasi akunmu sudah benar.
+                            E-tiket dan kode registrasi akan dikirimkan ke email setelah pendaftaran berhasil.
+                        </p>
+                    </div>
+
+                </section>
+
+                {{-- INFORMASI PENDAFTARAN / PEMBAYARAN --}}
+                <section class="checkout-card">
+
+                    @if ($gratis)
+
+                        <div class="flex items-start gap-3">
+                            <span class="checkout-icon">{!! $icon('check') !!}</span>
+
+                            <div>
+                                <h2 class="text-sm font-bold text-[#75000F]">Pendaftaran Gratis</h2>
+
+                                <p class="mt-1.5 text-xs leading-relaxed text-[#9B2C4A]">
+                                    Kamu tidak perlu melakukan pembayaran untuk mengikuti event ini.
+                                    Cukup konfirmasi pendaftaran dan tiketmu akan diproses.
+                                </p>
+                            </div>
+                        </div>
+
+                    @else
+
+                        <h2 class="checkout-title">Metode Pembayaran</h2>
+
+                        <div class="flex items-start gap-3 rounded-xl bg-[#FFF5F5] p-4">
+                            <span class="checkout-icon">{!! $icon('lock') !!}</span>
+
+                            <div>
+                                <p class="text-sm font-bold text-[#75000F]">Pembayaran melalui Midtrans</p>
+
+                                <p class="mt-1.5 text-xs leading-relaxed text-[#9B2C4A]">
+                                    Pilih metode pembayaran yang tersedia setelah menekan tombol Bayar Sekarang.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            @foreach (['QRIS', 'E-Wallet', 'Transfer Bank'] as $metode)
+                                <span class="rounded-lg border border-[#F0DCE1] bg-white px-3 py-2 text-[11px] font-semibold text-[#75000F]">
+                                    {{ $metode }}
+                                </span>
+                            @endforeach
+                        </div>
+
+                        <p class="mt-3 text-[11px] leading-relaxed text-[#9B2C4A]">
+                            Ketersediaan metode mengikuti pengaturan pembayaran Midtrans.
+                        </p>
+
+                    @endif
+
+                </section>
+
             </div>
 
-            {{-- Ringkasan event --}}
-            <section class="mt-5 rounded-2xl bg-white p-3 shadow-sm">
-                <div class="flex gap-3">
-                    <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"
-                        alt="{{ $event->title }}"
-                        class="h-16 w-16 shrink-0 rounded-lg bg-[#FBD5DD] object-cover"
-                        onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+            {{-- ================= KOLOM KANAN ================= --}}
+            <aside class="min-w-0 lg:sticky lg:top-28">
 
-                    <div class="min-w-0">
-                        <span class="inline-block rounded-full bg-[#FFE4E6] px-2.5 py-0.5 text-[10px] font-semibold text-[#75000F]">
-                            Event
-                        </span>
-                        <h2 class="mt-1 text-sm font-bold leading-snug text-[#4A0510]">
-                            {{ $event->title }}
-                        </h2>
+                <section class="checkout-card">
+
+                    <h2 class="checkout-title">Ringkasan Pesanan</h2>
+
+                    <div class="space-y-4">
+                        @foreach ($rincianBiaya as [$label, $nilai])
+                            <div class="price-row">
+                                <span>{{ $label }}</span>
+                                <span>{{ $rp($nilai) }}</span>
+                            </div>
+                        @endforeach
                     </div>
-                </div>
 
-                <div class="mt-3 space-y-2 rounded-xl bg-[#FFF0F1] p-3 text-[11px] text-[#9B2C4A]">
-                    <p class="flex items-center gap-2">
-                        <svg class="h-3.5 w-3.5 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>
-                        </svg>
-                        {{ $tanggal }} · {{ $jam }}
-                    </p>
+                    <div class="my-6 border-t border-dashed border-[#DDBFC7]"></div>
 
-                    <p class="flex items-center gap-2">
-                        <svg class="h-3.5 w-3.5 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
-                        {{ $lokasi }}
-                    </p>
+                    <div class="rounded-xl bg-[#FFF5F5] p-4">
 
-                    <div class="flex items-center justify-between gap-2">
-                        <p class="flex items-center gap-2">
-                            <svg class="h-3.5 w-3.5 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v4a3 3 0 000 6v4H4v-4a3 3 0 000-6V5z"/>
-                            </svg>
-                            1 Tiket Reguler
+                        <p class="text-xs font-medium text-[#9B2C4A]">Total Pembayaran</p>
+
+                        <p class="checkout-total mt-2 text-3xl font-extrabold tracking-tight text-[#75000F]">
+                            {{ $rp($total) }}
                         </p>
-                        <p class="font-bold text-[#75000F]">{{ $hargaTeks }}</p>
-                    </div>
-                </div>
-            </section>
 
-            @if ($gratis)
-
-                {{-- EVENT GRATIS --}}
-                <section class="mt-4 rounded-2xl bg-white p-4 shadow-sm">
-                    <p class="text-xs font-bold text-[#4A0510]">Tiket Gratis</p>
-                    <p class="mt-0.5 text-[11px] text-[#9B2C4A]">
-                        Pendaftaran gratis tanpa dipungut biaya apapun.
-                    </p>
-
-                    <div class="mt-3 flex items-center justify-between border-t border-[#FCE3E8] pt-3">
-                        <p class="text-xs text-[#4A0510]">Biaya Tiket</p>
-                        <p class="text-sm font-extrabold text-[#75000F]">
-                            Rp 0
-                            <span class="text-[10px] font-medium text-[#9B2C4A]">(Bebas Biaya)</span>
-                        </p>
-                    </div>
-                </section>
-
-                {{-- Data peserta --}}
-                <section class="mt-4 flex items-center gap-3 rounded-xl bg-[#FFE4E6] p-3">
-                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#75000F] text-[10px] font-bold text-white">
-                        {{ $inisial }}
-                    </span>
-                    <div class="min-w-0">
-                        <p class="truncate text-xs font-bold text-[#4A0510]">{{ $nama }}</p>
-                        <p class="truncate text-[11px] text-[#9B2C4A]">{{ $email }}</p>
-                    </div>
-                </section>
-
-                {{-- Tombol konfirmasi GRATIS --}}
-                <form action="{{ route('event.daftar.proses', ['slug' => $event->share_slug]) }}" method="POST" class="mt-5">
-                    @csrf
-                    <button type="submit"
-                            class="flex w-full items-center justify-center gap-2 rounded-full bg-[#75000F] py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#75000F]/25 transition hover:bg-[#5E000C]">
-                        Konfirmasi Pendaftaran
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/>
-                        </svg>
-                    </button>
-                </form>
-
-                <p class="mt-4 text-center text-[11px] leading-relaxed text-[#9B2C4A]">
-                    E-tiket dan kode registrasi akan langsung dikirimkan ke emailmu setelah konfirmasi.
-                </p>
-
-            @else
-
-                {{-- EVENT BERBAYAR (MIDTRANS) --}}
-                <div class="mt-5 flex items-center justify-between">
-                    <p class="text-xs font-bold text-[#4A0510]">Pilih metode pembayaran</p>
-                    <span class="rounded-full bg-[#FFE4E6] px-2.5 py-0.5 text-[10px] font-semibold text-[#75000F]">
-                        Instan &amp; Aman
-                    </span>
-                </div>
-
-                <div class="mt-3 grid grid-cols-2 gap-3">
-                    {{-- QRIS --}}
-                    <label class="relative cursor-pointer">
-                        <input type="radio" name="metode" value="qris" class="peer sr-only" checked>
-                        <span class="absolute right-2 top-2 hidden h-4 w-4 items-center justify-center rounded-full bg-[#75000F] text-white peer-checked:flex">
-                            <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                            </svg>
-                        </span>
-                        <div class="flex flex-col items-center rounded-xl border-2 border-transparent bg-white px-3 py-3 text-center shadow-sm transition peer-checked:border-[#75000F] peer-checked:bg-[#FFF0F1]">
-                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3m1 0h3m-7 4h3m1-4v4"/>
-                                </svg>
+                        @if ($gratis)
+                            <span class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#75000F]">
+                                {!! $icon('check', 'h-3.5 w-3.5') !!}
+                                Bebas Biaya
                             </span>
-                            <p class="mt-1.5 text-[11px] font-bold text-[#4A0510]">QRIS</p>
-                            <p class="text-[10px] text-[#9B2C4A]">Semua E-Wallet</p>
-                        </div>
-                    </label>
+                        @else
+                            <p class="mt-2 text-[11px] text-[#9B2C4A]">Termasuk biaya layanan.</p>
+                        @endif
 
-                    {{-- Transfer --}}
-                    <label class="relative cursor-pointer">
-                        <input type="radio" name="metode" value="transfer" class="peer sr-only">
-                        <span class="absolute right-2 top-2 hidden h-4 w-4 items-center justify-center rounded-full bg-[#75000F] text-white peer-checked:flex">
-                            <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                            </svg>
-                        </span>
-                        <div class="flex flex-col items-center rounded-xl border-2 border-transparent bg-white px-3 py-3 text-center shadow-sm transition peer-checked:border-[#75000F] peer-checked:bg-[#FFF0F1]">
-                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-6 9 6M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18"/>
-                                </svg>
-                            </span>
-                            <p class="mt-1.5 text-[11px] font-bold text-[#4A0510]">Transfer</p>
-                            <p class="text-[10px] text-[#9B2C4A]">BCA / Mandiri</p>
-                        </div>
-                    </label>
-                </div>
+                    </div>
 
-                {{-- Rincian biaya --}}
-                <section class="mt-4 rounded-2xl bg-white p-4 shadow-sm">
-                    <div class="flex items-center justify-between text-[11px] text-[#4A0510]">
-                        <p>Tiket Reguler (1x)</p>
-                        <p>{{ $rp($event->price) }}</p>
+                    <div class="mt-5">
+
+                        @if ($gratis)
+
+                            <form id="formGratis"
+                                  action="{{ route('event.daftar.proses', ['slug' => $event->share_slug]) }}"
+                                  method="POST">
+                                @csrf
+
+                                <button type="submit" id="btnKonfirmasi" class="checkout-button">
+                                    Konfirmasi Pendaftaran
+                                    {!! $icon('arrow', 'h-4 w-4') !!}
+                                </button>
+                            </form>
+
+                        @else
+
+                            <button type="button" id="pay-button" class="checkout-button">
+                                Bayar Sekarang
+                                {!! $icon('arrow', 'h-4 w-4') !!}
+                            </button>
+
+                        @endif
+
                     </div>
-                    <div class="mt-2 flex items-center justify-between text-[11px] text-[#4A0510]">
-                        <p class="flex items-center gap-1">
-                            Biaya Layanan
-                            <svg class="h-3 w-3 text-[#9B2C4A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <circle cx="12" cy="12" r="9"/>
-                                <path stroke-linecap="round" d="M12 8h.01M11 12h1v4h1"/>
-                            </svg>
-                        </p>
-                        <p>{{ $rp($biayaLayanan) }}</p>
+
+                    <div class="mt-4 flex items-center justify-center gap-2 text-[11px] text-[#9B2C4A]">
+                        {!! $icon('lock', 'h-3.5 w-3.5 shrink-0') !!}
+
+                        <span>{{ $gratis ? 'Konfirmasi pendaftaran FOMO' : 'Pembayaran melalui Midtrans' }}</span>
                     </div>
-                    <div class="mt-3 flex items-center justify-between border-t border-[#FCE3E8] pt-3">
-                        <p class="text-xs font-bold text-[#4A0510]">Total Pembayaran</p>
-                        <p class="text-sm font-extrabold text-[#75000F]">{{ $rp($total) }}</p>
-                    </div>
+
+                    <p class="mt-4 text-center text-[11px] leading-relaxed text-[#9B2C4A]">
+                        {{ $gratis
+                            ? 'E-tiket tersedia setelah pendaftaran berhasil.'
+                            : 'E-tiket tersedia setelah pembayaran berhasil dikonfirmasi.' }}
+                    </p>
+
                 </section>
 
-                {{-- Data peserta --}}
-                <section class="mt-4 flex items-center gap-3 rounded-xl bg-[#FFE4E6] p-3">
-                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#75000F] text-[10px] font-bold text-white">
-                        {{ $inisial }}
-                    </span>
-                    <div class="min-w-0">
-                        <p class="truncate text-xs font-bold text-[#4A0510]">{{ $nama }}</p>
-                        <p class="truncate text-[11px] text-[#9B2C4A]">{{ $email }}</p>
-                    </div>
-                </section>
+            </aside>
 
-                {{-- Tombol bayar MIDTRANS --}}
-                <button type="button" id="pay-button"
-                        class="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#75000F] py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#75000F]/25 transition hover:bg-[#5E000C]">
-                    Bayar Sekarang
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/>
-                    </svg>
-                </button>
-
-                <p class="mt-4 text-center text-[11px] leading-relaxed text-[#9B2C4A]">
-                    Kode registrasi akan dikirim ke emailmu setelah pembayaran berhasil.
-                </p>
-
-            @endif
         </div>
     </main>
 
-    {{-- FOOTER --}}
+    {{-- ================= FOOTER ================= --}}
     <footer class="bg-[#75000F] text-white">
-        <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-8 px-6 pt-10 md:flex-row md:justify-between md:px-[6%]">
+
+        <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-6 px-6 py-8 md:flex-row md:items-center md:justify-between md:px-[6%]">
+
             <div>
-                <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-6 w-auto brightness-0 invert">
-                <p class="mt-2 text-xs text-[#FBD5DD]">Platform Kegiatan Komunitas</p>
+                <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-7 w-auto brightness-0 invert">
+                <p class="mt-3 text-xs text-[#FBD5DD]">Platform Kegiatan Komunitas</p>
             </div>
-            <div class="text-xs text-[#FBD5DD] md:text-right">
-                <ul class="flex flex-wrap items-center gap-x-6 gap-y-1 md:justify-end">
-                    <li><a href="#" class="hover:text-white">Perusahaan</a></li>
-                    <li><a href="#" class="hover:text-white">Syarat &amp; Ketentuan</a></li>
-                    <li><a href="#" class="hover:text-white">Kebijakan Privasi</a></li>
-                </ul>
+
+            <div class="flex flex-wrap gap-x-6 gap-y-3 text-xs text-[#FBD5DD]">
+                @foreach ($linkFooter as [$label, $url])
+                    <a href="{{ $url }}" class="hover:text-white">{{ $label }}</a>
+                @endforeach
             </div>
+
         </div>
-        <p class="mx-auto w-full max-w-[1800px] px-6 py-8 text-xs text-[#FBD5DD] md:px-[6%]">
-            @if ($gratis)
-                E-tiket dan kode registrasi akan langsung dikirimkan ke emailmu setelah konfirmasi.
-            @else
-                © 2026 FOMO Inc. Hak cipta dilindungi.
-            @endif
-        </p>
+
+        <div class="border-t border-white/10">
+            <p class="mx-auto max-w-[1800px] px-6 py-5 text-[11px] text-[#FBD5DD] md:px-[6%]">
+                © {{ date('Y') }} FOMO. Hak cipta dilindungi.
+            </p>
+        </div>
+
     </footer>
 
-    {{-- MODAL BATALKAN PENDAFTARAN --}}
+    {{-- ================= MODAL PEMBATALAN ================= --}}
     <div id="modalBatal"
-         class="fixed inset-0 z-50 hidden items-center justify-center bg-[#4A0510]/25 px-4 backdrop-blur-md"
-         role="dialog" aria-modal="true" aria-labelledby="judulBatal">
+         hidden
+         class="fixed inset-0 z-[200] flex items-center justify-center bg-[#4A0510]/30 p-4 backdrop-blur-sm [&[hidden]]:hidden"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="judulBatal">
 
-        <div class="relative w-full max-w-[540px] animate-[modalMasuk_0.2s_ease-out] rounded-3xl bg-white px-6 pb-8 pt-10 text-center shadow-[0_25px_60px_rgba(117,0,15,0.25)] sm:px-12">
+        <div class="modal-content relative w-full max-w-[420px] rounded-3xl bg-white p-8 text-center shadow-2xl">
 
-            <button type="button" data-tutup-modal aria-label="Tutup"
-                    class="absolute right-5 top-5 flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F] transition hover:bg-[#FBD5DD]">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
+            <button type="button"
+                    data-tutup-modal
+                    aria-label="Tutup"
+                    class="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[#FFF0F2] text-[#75000F] transition hover:bg-[#FFE4E6]">
+                {!! $icon('close', 'h-4 w-4') !!}
             </button>
 
-            <span class="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
-                <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.008v.008H12v-.008z"/>
-                </svg>
-            </span>
+            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FFF0F2] text-[#75000F]">
+                {!! $icon('warning', 'h-8 w-8') !!}
+            </div>
 
-            <h2 id="judulBatal" class="mt-5 text-2xl font-semibold text-[#75000F]">
-                Batalkan pendaftaran ini?
-            </h2>
+            <h2 id="judulBatal" class="mt-5 text-xl font-extrabold text-[#75000F]">Batalkan Pendaftaran?</h2>
 
-            <p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[#9B2C4A]">
-                Pendaftaranmu akan dibatalkan dan kursimu akan dilepaskan untuk peserta lain.
+            <p class="mt-3 text-xs leading-relaxed text-[#9B2C4A]">
+                Kamu akan kembali ke halaman detail event.
+                Pendaftaran yang belum diselesaikan tidak akan dilanjutkan dari halaman ini.
             </p>
 
-            <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <button type="button" data-tutup-modal
-                        class="flex h-[42px] w-full items-center justify-center rounded-full border border-[#F5C6D0] bg-white px-5 py-2 text-center text-xs font-semibold leading-tight text-[#75000F] transition duration-200 ease-in-out hover:bg-[#FFF0F1] active:bg-[#FFE4E6] sm:w-[210px]">
-                    <span>Tidak, Lanjutkan<br>Pendaftaran</span>
+            <div class="mt-6 flex flex-col gap-3">
+
+                <button type="button" data-tutup-modal class="checkout-button">
+                    Lanjutkan Pendaftaran
                 </button>
+
                 <a href="{{ route('event.detail', ['slug' => $event->share_slug]) }}"
-                   class="flex h-[42px] w-full items-center justify-center rounded-full bg-[#75000F] px-5 py-2 text-center text-xs font-semibold leading-tight text-white transition duration-200 ease-in-out hover:bg-[#5E000C] active:bg-[#4A0510] sm:w-[210px]">
-                    <span>Ya, batalkan<br>pendaftaran</span>
+                   class="flex min-h-[44px] items-center justify-center rounded-xl border border-[#EBC7D0] px-4 text-xs font-semibold text-[#75000F] transition hover:bg-[#FFF5F5]">
+                    Ya, Kembali ke Event
                 </a>
+
             </div>
+
         </div>
+
     </div>
 
-    {{-- SCRIPT MODAL --}}
+    {{-- ================= JAVASCRIPT ================= --}}
     <script>
-        const modalBatal = document.getElementById('modalBatal');
+        (() => {
 
-        function bukaModal() {
-            modalBatal.classList.remove('hidden');
-            modalBatal.classList.add('flex');
-            document.body.classList.add('overflow-hidden');
-        }
+            const $ = id => document.getElementById(id);
 
-        function tutupModal() {
-            modalBatal.classList.add('hidden');
-            modalBatal.classList.remove('flex');
-            document.body.classList.remove('overflow-hidden');
-        }
+            /* ================= MODAL PEMBATALAN ================= */
+            const modal = $('modalBatal');
+            const kembali = $('btnKembali');
 
-        document.getElementById('btnKembali').addEventListener('click', bukaModal);
+            function bukaModal() {
+                modal.hidden = false;
+                document.body.classList.add('overflow-hidden');
+                modal.querySelector('[data-tutup-modal]').focus();
+            }
 
-        document.querySelectorAll('[data-tutup-modal]').forEach(el =>
-            el.addEventListener('click', tutupModal)
-        );
+            function tutupModal() {
+                modal.hidden = true;
+                document.body.classList.remove('overflow-hidden');
+                kembali.focus();
+            }
 
-        modalBatal.addEventListener('click', (e) => {
-            if (e.target === modalBatal) tutupModal();
-        });
+            kembali.addEventListener('click', bukaModal);
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') tutupModal();
-        });
-    </script>
+            document.querySelectorAll('[data-tutup-modal]')
+                .forEach(button => button.addEventListener('click', tutupModal));
 
-    {{-- SCRIPT MIDTRANS (DIPANGGIL SAAT KLIK BAYAR) --}}
-    <script type="text/javascript">
-        // Pastikan tombol pay-button ada sebelum memasang event listener
-        const payButton = document.getElementById('pay-button');
-        if (payButton) {
-            payButton.onclick = function () {
-                snap.pay('{{ $snapToken ?? '' }}', {
-                    onSuccess: function(result){
-                        window.location.href = "{{ route('tiket.saya') }}";
-                    },
-                    onPending: function(result){
-                        alert("Menunggu pembayaran kamu!"); 
-                    },
-                    onError: function(result){
-                        alert("Pembayaran gagal!"); 
+            modal.addEventListener('click', e => {
+                if (e.target === modal) tutupModal();
+            });
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && !modal.hidden) tutupModal();
+            });
+
+            /* ================= KONFIRMASI EVENT GRATIS ================= */
+            const btnKonfirmasi = $('btnKonfirmasi');
+
+            $('formGratis')?.addEventListener('submit', () => {
+                btnKonfirmasi.disabled = true;
+                btnKonfirmasi.textContent = 'Memproses pendaftaran...';
+            });
+
+            /* ================= PEMBAYARAN MIDTRANS ================= */
+            const payButton = $('pay-button');
+            const snapToken = @json($snapToken ?? '');
+
+            if (payButton) {
+
+                const originalText = payButton.innerHTML;
+
+                const resetButton = () => {
+                    payButton.disabled = false;
+                    payButton.innerHTML = originalText;
+                };
+
+                const gagal = pesan => {
+                    alert(pesan);
+                    resetButton();
+                };
+
+                payButton.addEventListener('click', () => {
+
+                    if (!snapToken || typeof window.snap?.pay !== 'function') {
+                        alert('Pembayaran belum tersedia. Silakan muat ulang halaman.');
+                        return;
+                    }
+
+                    payButton.disabled = true;
+                    payButton.textContent = 'Membuka pembayaran...';
+
+                    try {
+                        window.snap.pay(snapToken, {
+                            onSuccess: () => { window.location.href = @json(route('tiket.saya')); },
+                            onPending: () => gagal('Pembayaran sedang menunggu konfirmasi.'),
+                            onError: () => gagal('Pembayaran gagal. Silakan coba kembali.'),
+                            onClose: resetButton,
+                        });
+                    } catch (error) {
+                        gagal('Pembayaran tidak dapat dibuka.');
                     }
                 });
-            };
-        }
+            }
+
+        })();
     </script>
+
 </body>
 </html>

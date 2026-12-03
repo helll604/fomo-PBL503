@@ -16,7 +16,6 @@
              text-[#4A0510] antialiased">
   
      {{-- BUBBLE DEKORASI BACKGROUND --}}
-    {{-- Bubble kiri atas --}}
     <div class="pointer-events-none absolute -left-20 top-10
                 h-96 w-96 rounded-full
                 bg-[#EFA0B1]/70 blur-2xl">
@@ -59,6 +58,21 @@
                     Daftar untuk temukan dan ikuti kegiatan seru di sekitarmu.
                 </p>
             </div>
+
+            {{-- TAMPILKAN ERROR VALIDASI --}}
+            @if ($errors->any())
+                <div class="relative mb-4 rounded border
+                            border-red-400 bg-red-100
+                            px-4 py-3 text-sm text-red-700">
+
+                    <ul class="list-disc pl-5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+
+                </div>
+            @endif
 
             {{-- FORM PENDAFTARAN PENYELENGGARA --}}
             <form action="{{ route('register.organizer.submit') }}"

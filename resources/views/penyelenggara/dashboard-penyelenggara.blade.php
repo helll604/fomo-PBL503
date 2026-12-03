@@ -168,7 +168,7 @@
     </style>
 </head>
 
-<body class="flex min-h-screen flex-col bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#70020F] antialiased">
+<body class="flex min-h-screen flex-col bg-[#FFF8F7] font-['Plus_Jakarta_Sans'] text-[#70020F] antialiased">
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'beranda'])
 
     <main class="mx-auto w-full max-w-[1280px] flex-1 space-y-6 px-4 py-6 sm:space-y-8 sm:px-8 sm:py-8 lg:px-12">
@@ -246,7 +246,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="flex items-center gap-1.5 rounded-b-2xl bg-[#FFF8F7] px-5 py-2.5 text-[10px] text-[#720011]/80">
+                <div class="flex items-center gap-1.5 rounded-b-2xl bg-[#720011] px-5 py-2.5 text-[10px] text-[#720011]/80">
                     <span class="h-1.5 w-1.5 rounded-full bg-[#720011]"></span>
                     {{ $stats['hari_ini'] }} kegiatan berlangsung hari ini
                 </div>

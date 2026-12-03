@@ -1,8 +1,6 @@
 @extends('admin.layout')
-
 @section('title', 'FOMO Admin - Manajemen Kegiatan')
 @section('content_class', 'content--events')
-
 @section('content')
     <div class="page-head">
       <div>

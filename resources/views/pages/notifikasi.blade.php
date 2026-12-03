@@ -1,211 +1,396 @@
 @php
-    // Variabel $notifications dan $filter dikirim dari NotificationController
+    /* ================= DATA ================= */
     $filter = request()->query('filter', 'semua');
- $user = Auth::user();
+    $user = Auth::user();
     $namaUser = $user->name ?? 'Peserta';
-    $emailUser = $user->email ?? '-';
-    
-    // Format isi pesan (gunakan \n untuk enter, dan urlencode agar aman di URL)
-    $subjek = "Pengaduan FOMO - " . $namaUser;
-    $bodyPesan = "Halo Tim Admin FOMO,\n\nSaya ingin mengajukan kendala dengan detail sebagai berikut:\n\n" .
-                 "Nama Pengguna : " . $namaUser . "\n" .
-                 "Email         : " . $emailUser . "\n" .
-                 "Kategori      : [Tulis kategori: Pembayaran / Tiket / Akun / Event]\n" .
-                 "Detail Aduan  : [Tulis detail kendala Anda di sini...]\n\n" .
-                 "Terima kasih.";
-    
-    // Encode agar bisa dipakai di URL Gmail
-    $subjekUrl = urlencode($subjek);
-    $bodyUrl = urlencode($bodyPesan);
-    // Filter notifikasi
-    $notifikasiTampil = $notifications;
-    if ($filter !== 'semua') {
-        $notifikasiTampil = $notifications->filter(function ($item) use ($filter) {
-            return $item->type === $filter;
-        });
-    }
 
     $belumDibaca = $notifications->where('status', 'unread')->count();
+    $notifikasiTampil = $filter === 'semua' ? $notifications : $notifications->where('type', $filter);
 
-    $tab = [
-    ['kunci' => 'semua', 'label' => 'Semua', 'jumlah' => $notifications->count()],
-    ['kunci' => 'konfirmasi', 'label' => 'Tiket & Registrasi', 'jumlah' => $notifications->where('type', 'konfirmasi')->count()],
-    ['kunci' => 'pengingat', 'label' => 'Pengingat Acara', 'jumlah' => $notifications->where('type', 'pengingat')->count()],
-];
-
-    // Ikon SVG
-    $ic = [
-        'tiket' => 'M4 5h16v4a3 3 0 000 6v4H4v-4a3 3 0 000-6V5z',
-        'alarm' => 'M12 8v5l3 2M5 3L2 6M22 6l-3-3M12 21a8 8 0 100-16 8 8 0 000 16z',
-        'headset' => 'M4 13v-1a8 8 0 0116 0v1M4 13a2 2 0 012-2h1v6H6a2 2 0 01-2-2v-2zm16 0a2 2 0 00-2-2h-1v6h1a2 2 0 002-2v-2zM18 19c0 1.5-2.5 2-6 2',
-        'chat' => 'M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1h-9l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 011-1z',
-        'cek2' => 'M1.5 12.5l4.5 4.5L15 8M9 15l2 2L21 7',
+    // Satu sumber data untuk tab, kategori, judul, pesan, dan ikon
+    $jenis = [
+        'konfirmasi' => [
+            'label' => 'Tiket & Registrasi',
+            'ikon'  => 'tiket',
+            'judul' => 'E-Tiket Kamu Sudah Terbit!',
+            'pesan' => 'Pendaftaran untuk kegiatan telah dikonfirmasi. Silakan cek tiketmu.',
+        ],
+        'pengingat' => [
+            'label' => 'Pengingat Acara',
+            'ikon'  => 'alarm',
+            'judul' => 'Pengingat Acara',
+            'pesan' => 'Jangan lupa, acara yang kamu ikuti akan segera dimulai.',
+        ],
     ];
 
-    $ikon = function ($nama, $kelas = 'h-4 w-4', $tebal = '1.8') use ($ic) {
-        if (!isset($ic[$nama])) return '';
-        return '<svg class="' . $kelas . '" fill="none" stroke="currentColor" stroke-width="' . $tebal . '" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="' . $ic[$nama] . '"/></svg>';
-    };
+    $tab = ['semua' => 'Semua'] + collect($jenis)->pluck('label')->all();
+    $hitung = $notifications->countBy('type')->put('semua', $notifications->count());
+
+    /* ================= PUSAT BANTUAN ================= */
+    $subjekUrl = urlencode("Pengaduan FOMO - $namaUser");
+    $bodyUrl = urlencode(
+        "Halo Tim Admin FOMO,\n\n"
+        . "Saya ingin mengajukan kendala dengan detail sebagai berikut:\n\n"
+        . "Nama Pengguna : $namaUser\n"
+        . "Email : " . ($user->email ?? '-') . "\n"
+        . "Kategori : [Pembayaran / Tiket / Akun / Event]\n"
+        . "Detail Aduan : [Tulis detail kendala Anda di sini...]\n\n"
+        . "Terima kasih."
+    );
+
+    /* ================= IKON ================= */
+    $ic = [
+        'tiket'   => 'M4 5h16v4a3 3 0 000 6v4H4v-4a3 3 0 000-6V5z',
+        'alarm'   => 'M12 8v5l3 2M5 3L2 6M22 6l-3-3M12 21a8 8 0 100-16 8 8 0 000 16z',
+        'headset' => 'M4 13v-1a8 8 0 0116 0v1M4 13a2 2 0 012-2h1v6H6a2 2 0 01-2-2v-2zm16 0a2 2 0 00-2-2h-1v6h1a2 2 0 002-2v-2zM18 19c0 1.5-2.5 2-6 2',
+        'cek2'    => 'M1.5 12.5l4.5 4.5L15 8M9 15l2 2L21 7',
+        'mail'    => 'M3 5h18v14H3zM3 6l9 7 9-7',
+        'arrow'   => 'M5 12h14m-7-7 7 7-7 7',
+        'bell'    => 'M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',
+    ];
+
+    $ikon = fn ($nama, $kelas = 'h-4 w-4', $tebal = '1.8') =>
+        '<svg class="'.$kelas.'" fill="none" stroke="currentColor" stroke-width="'.$tebal.'" viewBox="0 0 24 24" aria-hidden="true">'
+        . '<path stroke-linecap="round" stroke-linejoin="round" d="'.$ic[$nama].'"/></svg>';
+
+    /* ================= LINK FOOTER ================= */
+    $footer = [
+        'Navigasi' => [
+            ['Beranda', route('home')],
+            ['Jelajah Event', route('jelajah')],
+            ['Tiket Saya', route('tiket.saya')],
+            ['Pengaturan Akun', route('akun')],
+        ],
+        'Informasi' => [
+            ['Premium Membership', route('home') . '#premiumMembership'],
+            ['Kebijakan Privasi', null],
+            ['Syarat & Ketentuan', null],
+        ],
+    ];
 @endphp
 
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Notifikasi - FOMO</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <style>
+        body { background: #FFF5F5; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        /* ===== FILTER ===== */
+        .notification-tabs {
+            display: flex; align-items: center; gap: 8px;
+            max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 2px 0;
+        }
+        .notification-tabs::-webkit-scrollbar { display: none; }
+
+        .notification-tab {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            flex-shrink: 0; padding: 10px 17px;
+            border: 1px solid #F1DFE3; border-radius: 999px;
+            background: #FFFFFF; color: #75000F;
+            font-size: 12px; font-weight: 700; white-space: nowrap;
+            transition: background .2s, color .2s;
+        }
+        .notification-tab:hover { background: #FFE4E6; }
+        .notification-tab.active { background: #75000F; border-color: #75000F; color: #FFFFFF; }
+
+        .notification-count {
+            display: flex; align-items: center; justify-content: center;
+            min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+            background: #FFF0F2; color: #75000F; font-size: 10px; font-weight: 800;
+        }
+        .notification-tab.active .notification-count { background: rgba(255, 255, 255, .18); color: #FFFFFF; }
+
+        /* ===== CARD ===== */
+        .notification-card, .support-card {
+            border: 1px solid #F1DFE3; background: #FFFFFF;
+            box-shadow: 0 5px 20px rgba(117, 0, 15, .045);
+        }
+        .notification-card {
+            position: relative; display: flex; align-items: flex-start; gap: 16px;
+            min-width: 0; padding: 21px; overflow: hidden; border-radius: 17px;
+            transition: box-shadow .2s;
+        }
+        .notification-card:hover { box-shadow: 0 8px 25px rgba(117, 0, 15, .09); }
+        .notification-card.unread::before {
+            content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 4px; background: #75000F;
+        }
+
+        .notification-icon, .support-icon {
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            width: 48px; height: 48px; border-radius: 13px; background: #FFF0F2; color: #75000F;
+        }
+        .notification-icon svg { width: 23px; height: 23px; }
+
+        .notification-content { flex: 1; min-width: 0; }
+        .notification-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .notification-category, .notification-time { color: #9B2C4A; font-size: 10px; }
+        .notification-category { font-weight: 700; }
+
+        .notification-title {
+            margin-top: 8px; color: #75000F; font-size: 16px; font-weight: 800;
+            line-height: 1.5; overflow-wrap: anywhere;
+        }
+        .notification-message { margin-top: 5px; color: #9B2C4A; font-size: 12px; line-height: 1.8; }
+        .notification-dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: #75000F; }
+
+        /* ===== TOMBOL ===== */
+        .notification-action, .support-button {
+            align-items: center; justify-content: center;
+            background: #75000F; color: #FFFFFF; font-weight: 700; transition: background .2s;
+        }
+        .notification-action:hover, .support-button:hover { background: #52000A; }
+
+        .notification-action {
+            display: inline-flex; gap: 8px; margin-top: 14px;
+            padding: 9px 16px; border-radius: 9px; font-size: 11px;
+        }
+
+        /* ===== PUSAT BANTUAN ===== */
+        .support-card { padding: 23px; border-radius: 18px; }
+        .support-button {
+            display: flex; gap: 9px; width: 100%; margin-top: 20px;
+            padding: 12px 16px; border-radius: 10px; font-size: 12px;
+        }
+
+        /* ===== MOBILE ===== */
+        @media (max-width: 767px) {
+            .notification-tabs { gap: 6px; }
+            .notification-tab { gap: 5px; padding: 8px 11px; font-size: 10px; }
+            .notification-count { min-width: 17px; height: 17px; font-size: 9px; }
+
+            .notification-card { gap: 11px; padding: 15px 13px; border-radius: 13px; }
+            .notification-card.unread::before { width: 3px; }
+
+            .notification-icon, .support-icon { border-radius: 10px; }
+            .notification-icon { width: 37px; height: 37px; }
+            .support-icon { width: 38px; height: 38px; }
+            .notification-icon svg { width: 18px; height: 18px; }
+
+            .notification-meta { gap: 6px; }
+            .notification-category, .notification-time { font-size: 9px; }
+            .notification-title { margin-top: 6px; font-size: 13px; }
+            .notification-message { font-size: 11px; line-height: 1.7; }
+            .notification-dot { width: 6px; height: 6px; }
+
+            .notification-action { gap: 6px; margin-top: 10px; padding: 8px 12px; font-size: 10px; border-radius: 7px; }
+
+            .support-card { padding: 17px; border-radius: 14px; }
+            .support-button { margin-top: 15px; padding: 11px 14px; font-size: 11px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .notification-tab, .notification-card, .notification-action, .support-button { transition: none; }
+        }
+    </style>
 </head>
 
-<body class="flex min-h-screen flex-col bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
+<body class="flex min-h-screen flex-col text-[#4A0510] antialiased">
 
-    <header class="bg-[#FFF0F1]">
-        @include('partials.navbar-peserta')
-    </header>
+    @include('partials.navbar-peserta', ['active' => 'notifikasi'])
 
-    <main class="flex-1 px-4 py-5 sm:px-6">
-        <div class="mx-auto flex w-full max-w-[1040px] flex-col gap-3">
+    <main class="flex-1 px-4 pb-12 pt-[85px] md:px-[6%] lg:pb-20 lg:pt-32">
+        <div class="mx-auto w-full max-w-[1150px]">
 
-            {{-- JUDUL DAN AKSI --}}
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex flex-wrap items-center gap-3">
-                    <h1 class="text-[28px] font-extrabold leading-tight tracking-tight text-[#75000F] sm:text-[32px]">
-                        Notifikasi
-                    </h1>
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[10px] font-semibold text-[#75000F] shadow-sm">
-                        <span class="h-1.5 w-1.5 rounded-full bg-[#75000F]"></span>
-                        {{ $belumDibaca > 0 ? $belumDibaca . ' Belum Dibaca' : 'Semua sudah dibaca' }}
-                    </span>
+            {{-- ================= HEADING ================= --}}
+            <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                <div class="min-w-0">
+                    <h1 class="text-2xl font-extrabold tracking-tight text-[#75000F] md:text-4xl">Notifikasi</h1>
+                    <p class="mt-2 text-xs leading-relaxed text-[#9B2C4A] md:text-sm">
+                        Tetap terhubung dengan informasi terbaru dan kegiatanmu bersama FOMO.
+                    </p>
                 </div>
 
-                <form action="{{ route('notifikasi.tandai-semua') }}" method="POST">
+                <form action="{{ route('notifikasi.tandai-semua') }}" method="POST" class="shrink-0">
                     @csrf
                     <input type="hidden" name="filter" value="{{ $filter }}">
-                    <button type="submit" {{ $belumDibaca === 0 ? 'disabled' : '' }}
-                            class="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[11px] font-semibold text-[#75000F] shadow-sm transition hover:bg-[#FFF0F1] disabled:cursor-not-allowed disabled:opacity-50">
-                        {!! $ikon('cek2', 'h-3.5 w-3.5', '2') !!}
+
+                    <button type="submit"
+                            @disabled($belumDibaca === 0)
+                            class="inline-flex items-center justify-center gap-2 rounded-full border border-[#EBC7D0] bg-white px-4 py-2.5 text-[11px] font-bold text-[#75000F] transition hover:border-[#75000F] hover:bg-[#FFF0F2] disabled:cursor-not-allowed disabled:opacity-50 md:px-5 md:py-3 md:text-xs">
+                        {!! $ikon('cek2', 'h-4 w-4', '2') !!}
                         Tandai semua telah dibaca
                     </button>
                 </form>
             </div>
 
-            {{-- TAB FILTER --}}
-            <div class="inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-full bg-white p-1 shadow-sm">
-                @foreach ($tab as $t)
-                    <a href="{{ route('notifikasi', $t['kunci'] === 'semua' ? [] : ['filter' => $t['kunci']]) }}"
-                       class="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold transition
-                       {{ $filter === $t['kunci'] ? 'bg-[#75000F] text-white' : 'text-[#9B2C4A] hover:bg-[#FFF0F1]' }}">
-                        {{ $t['label'] }}
-                        <span class="flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold
-                            {{ $filter === $t['kunci'] ? 'bg-white/20 text-white' : 'bg-[#FFE4E6] text-[#75000F]' }}">
-                            {{ $t['jumlah'] }}
-                        </span>
-                    </a>
-                @endforeach
+            {{-- ================= STATUS ================= --}}
+            <div class="mt-5 flex items-center gap-2.5">
+                @if ($belumDibaca > 0)
+                    <span class="h-2 w-2 rounded-full bg-[#75000F]"></span>
+                    <p class="text-xs font-semibold text-[#75000F]">{{ $belumDibaca }} notifikasi belum dibaca</p>
+                @else
+                    <span class="text-[#9B2C4A]">{!! $ikon('cek2') !!}</span>
+                    <p class="text-xs font-medium text-[#9B2C4A]">Semua notifikasi sudah dibaca</p>
+                @endif
             </div>
 
-            {{-- DAFTAR NOTIFIKASI --}}
-            <div class="mt-3 grid grid-cols-1 gap-6 lg:grid-cols-12">
-                <div class="flex flex-col gap-4 lg:col-span-8">
-                    
+            {{-- ================= FILTER ================= --}}
+            <nav class="notification-tabs mt-5 md:mt-7" aria-label="Filter notifikasi">
+                @foreach ($tab as $kunci => $label)
+                    @php $aktif = $filter === $kunci; @endphp
+
+                    <a href="{{ route('notifikasi', $kunci === 'semua' ? [] : ['filter' => $kunci]) }}"
+                       class="notification-tab {{ $aktif ? 'active' : '' }}"
+                       {!! $aktif ? 'aria-current="page"' : '' !!}>
+                        {{ $label }}
+                        <span class="notification-count">{{ $hitung[$kunci] ?? 0 }}</span>
+                    </a>
+                @endforeach
+            </nav>
+
+            {{-- ================= LAYOUT ================= --}}
+            <div class="mt-5 grid grid-cols-1 items-start gap-6 md:mt-7 lg:grid-cols-12">
+
+                {{-- ===== DAFTAR NOTIFIKASI ===== --}}
+                <div class="flex min-w-0 flex-col gap-3 md:gap-4 lg:col-span-8">
+
                     @forelse ($notifikasiTampil as $n)
                         @php
-                            // Tentukan judul & pesan berdasarkan type (karena tidak ada kolom title di DB)
-                            $judul = $n->type === 'konfirmasi' ? 'E-Tiket Kamu Sudah Terbit!' : 'Pengingat Acara';
-                            $pesan = $n->type === 'konfirmasi' 
-                                ? 'Pendaftaran untuk kegiatan telah dikonfirmasi. Silakan cek tiketmu.' 
-                                : 'Jangan lupa, acara yang kamu ikuti akan segera dimulai.';
-                            $kategori = $n->type === 'konfirmasi' ? 'Tiket & Registrasi' : 'Pengingat Acara';
-                            $ikonNama = $n->type === 'konfirmasi' ? 'tiket' : 'alarm';
-                            $waktu = $n->sent_at ? \Carbon\Carbon::parse($n->sent_at)->diffForHumans() : 'Baru saja';
-                            $dibaca = $n->status === 'sent';
+                            $konfirmasi = $n->type === 'konfirmasi';
+                            $j = $konfirmasi ? $jenis['konfirmasi'] : $jenis['pengingat'];
+                            $dibaca = $n->status !== 'unread';
+                            $waktu = $n->sent_at
+                                ? \Carbon\Carbon::parse($n->sent_at)->locale('id')->diffForHumans()
+                                : 'Baru saja';
                         @endphp
 
-                        <article class="relative flex gap-3 rounded-xl border-l-4 bg-white p-4 shadow-sm {{ $dibaca ? 'border-transparent' : 'border-[#75000F]' }}">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
-                                {!! $ikon($ikonNama, 'h-[18px] w-[18px]') !!}
-                            </span>
+                        <article class="notification-card {{ $dibaca ? '' : 'unread' }}">
+                            <div class="notification-icon">{!! $ikon($j['ikon']) !!}</div>
 
-                            <div class="min-w-0 flex-1 pr-4">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="rounded-full bg-[#FFE4E6] px-2.5 py-0.5 text-[10px] font-semibold text-[#75000F]">
-                                        {{ $kategori }}
-                                    </span>
-                                    <span class="text-[11px] text-[#9B2C4A]">{{ $waktu }}</span>
+                            <div class="notification-content">
+                                <div class="notification-meta">
+                                    <span class="notification-category">{{ $j['label'] }}</span>
+                                    <span class="text-[10px] text-[#D9A3B1]">·</span>
+                                    <span class="notification-time">{{ $waktu }}</span>
+
+                                    @unless ($dibaca)
+                                        <span class="notification-dot ml-auto" title="Belum dibaca" aria-label="Belum dibaca"></span>
+                                    @endunless
                                 </div>
-                                <h2 class="mt-1.5 text-base font-bold leading-snug text-[#4A0510]">{{ $judul }}</h2>
-                                <p class="mt-1 text-xs leading-relaxed text-[#7A3B46]">{{ $pesan }}</p>
-                                
-                                @if ($n->type === 'tiket')
-                                    <div class="mt-3">
-                                        <a href="{{ route('tiket.saya') }}" class="inline-flex items-center gap-1.5 rounded-full bg-[#75000F] px-4 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#5E000C]">
-                                            Lihat E-Tiket
-                                        </a>
-                                    </div>
+
+                                <h2 class="notification-title">{{ $j['judul'] }}</h2>
+                                <p class="notification-message">{{ $j['pesan'] }}</p>
+
+                                @if ($konfirmasi)
+                                    <a href="{{ route('tiket.saya') }}" class="notification-action">
+                                        Lihat E-Tiket
+                                        {!! $ikon('arrow', 'h-3.5 w-3.5') !!}
+                                    </a>
                                 @endif
                             </div>
-
-                            @unless ($dibaca)
-                                <span class="absolute right-4 top-4 h-2 w-2 rounded-full bg-[#75000F]"></span>
-                            @endunless
                         </article>
+
                     @empty
-                        <div class="rounded-2xl bg-white px-6 py-12 text-center shadow-sm">
-                            <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
-                                {!! $ikon('alarm', 'h-6 w-6') !!}
-                            </span>
-                            <h2 class="mt-4 text-sm font-bold text-[#75000F]">Belum Ada Notifikasi</h2>
-                            <p class="mt-1 text-xs leading-relaxed text-[#9B2C4A]">Belum ada notifikasi di kategori ini. Coba periksa kembali nanti.</p>
+                        {{-- ===== EMPTY STATE ===== --}}
+                        <div class="flex flex-col items-center rounded-2xl border border-dashed border-[#EBC7D0] bg-white px-5 py-12 text-center md:py-16">
+                            <div class="flex h-16 w-16 items-center justify-center rounded-full bg-[#FFF0F2] text-[#75000F]">
+                                {!! $ikon('bell', 'h-8 w-8') !!}
+                            </div>
+
+                            <h2 class="mt-5 text-base font-extrabold text-[#75000F] md:text-lg">Belum Ada Notifikasi</h2>
+
+                            <p class="mt-2 max-w-sm text-xs leading-relaxed text-[#9B2C4A] md:text-sm">
+                                {{ $filter === 'semua'
+                                    ? 'Informasi mengenai kegiatan dan tiketmu akan muncul di sini.'
+                                    : 'Belum ada notifikasi pada kategori ini.' }}
+                            </p>
+
+                            @if ($filter !== 'semua')
+                                <a href="{{ route('notifikasi') }}"
+                                   class="mt-5 inline-flex items-center gap-2 rounded-full border border-[#EBC7D0] px-5 py-2.5 text-xs font-bold text-[#75000F] transition hover:bg-[#FFF0F2]">
+                                    Lihat Semua Notifikasi
+                                    {!! $ikon('arrow') !!}
+                                </a>
+                            @endif
                         </div>
                     @endforelse
-
                 </div>
 
-                {{-- KOLOM BANTUAN --}}
-                <aside class="lg:col-span-4">
-                    <div class="rounded-2xl bg-white/60 p-4 lg:sticky lg:top-6">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
-                            {!! $ikon('headset', 'h-[18px] w-[18px]') !!}
-                        </span>
-                        <p class="mt-3 text-[13px] font-bold text-[#75000F]">Pusat Bantuan FOMO</p>
-                        <p class="mt-1 text-[11px] leading-relaxed text-[#7A3B46]">Mengalami kendala saat check-in atau tiket belum terbit di email? Tim dukungan kami siap membantu.</p>
-                      <a
-    href="https://mail.google.com/mail/?view=cm&fs=1&to=admin@gmail.com&su={{ $subjekUrl }}&body={{ $bodyUrl }}"
-    target="_blank"
-    rel="noopener noreferrer"
-    class="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2 text-[11px] font-semibold text-[#75000F] shadow-sm transition hover:bg-[#FFF0F1]"
->
-    {!! $ikon('mail', 'h-3.5 w-3.5') !!}
-    Hubungi Dukungan
-</a>
+                {{-- ===== PUSAT BANTUAN ===== --}}
+                <aside class="min-w-0 lg:sticky lg:top-28 lg:col-span-4">
+                    <div class="support-card">
+                        <div class="support-icon">{!! $ikon('headset', 'h-6 w-6') !!}</div>
+
+                        <h2 class="mt-4 text-sm font-extrabold text-[#75000F] md:text-base">Pusat Bantuan FOMO</h2>
+
+                        <p class="mt-2 text-xs leading-[1.9] text-[#9B2C4A]">
+                            Mengalami kendala terkait tiket, pembayaran, akun, atau check-in kegiatan?
+                            Tim dukungan kami siap membantu.
+                        </p>
+
+                        <div class="mt-4 border-t border-[#F1DFE3] pt-4">
+                            <p class="text-[11px] leading-relaxed text-[#9B2C4A]">
+                                Sampaikan kendalamu melalui email agar tim FOMO dapat membantu.
+                            </p>
+
+                            <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=admin@gmail.com&amp;su={{ $subjekUrl }}&amp;body={{ $bodyUrl }}"
+                               target="_blank" rel="noopener noreferrer" class="support-button">
+                                {!! $ikon('mail') !!}
+                                Hubungi Dukungan
+                                {!! $ikon('arrow') !!}
+                            </a>
+                        </div>
                     </div>
                 </aside>
+
             </div>
         </div>
     </main>
 
-    <footer class="bg-[#75000F] text-white">
-        <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-8 px-6 pt-10 md:flex-row md:justify-between md:px-[6%]">
-            <div>
-                <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-6 w-auto brightness-0 invert">
-                <p class="mt-3 max-w-sm text-xs leading-relaxed text-[#FBD5DD]">Platform kegiatan komunitas untuk menemukan pengalaman, pertemanan, dan kolaborasi kreatif terbaik.</p>
-            </div>
-            <div class="text-xs">
-                <p class="font-bold tracking-widest">NAVIGASI</p>
-                <ul class="mt-3 space-y-2 text-[#FBD5DD]">
-                    <li><a href="{{ route('home') }}" class="hover:text-white">Beranda</a></li>
-                    <li><a href="{{ route('jelajah') }}" class="hover:text-white">Jelajah Acara</a></li>
-                    <li><a href="#" class="hover:text-white">Syarat &amp; Ketentuan</a></li>
-                    <li><a href="#" class="hover:text-white">Kebijakan Privasi</a></li>
-                </ul>
+    {{-- ================= FOOTER ================= --}}
+    <footer class="border-t border-[#EBC7D0] bg-[#FFF5F5]">
+        <div class="mx-auto max-w-[1800px] px-5 py-7 md:px-[7.5%] lg:py-9">
+            <div class="grid grid-cols-2 gap-x-5 gap-y-6 lg:grid-cols-[2fr_1fr_1fr] lg:gap-12">
+
+                <div class="col-span-2 lg:col-span-1">
+                    <a href="{{ route('home') }}">
+                        <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-8 w-auto">
+                    </a>
+                    <p class="mt-3 text-xs font-bold text-[#75000F]">Explore. Connect. Experience.</p>
+                    <p class="mt-2 max-w-[320px] text-xs leading-relaxed text-[#9B2C4A]">
+                        Temukan pengalaman baru dan terhubung dengan komunitas favoritmu bersama FOMO.
+                    </p>
+                </div>
+
+                @foreach ($footer as $judulKolom => $menu)
+                    <div>
+                        <h3 class="mb-3 text-xs font-bold text-[#75000F] md:text-sm">{{ $judulKolom }}</h3>
+
+                        <ul class="space-y-2 text-[11px] text-[#9B2C4A] md:text-xs">
+                            @foreach ($menu as [$teks, $url])
+                                <li>
+                                    @if ($url)
+                                        <a href="{{ $url }}" class="hover:text-[#75000F] hover:underline">{{ $teks }}</a>
+                                    @else
+                                        <span>{{ $teks }}</span>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endforeach
+
             </div>
         </div>
-        <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-1 px-6 py-8 text-xs text-[#FBD5DD] sm:flex-row sm:justify-between md:px-[6%]">
-            <p>© {{ date('Y') }} FOMO Inc. Hak cipta dilindungi.</p>
-            <p>Jakarta, Indonesia</p>
+
+        <div class="bg-[#75000F]">
+            <div class="mx-auto flex max-w-[1800px] flex-col items-center justify-between gap-1.5 px-5 py-3 text-center md:flex-row md:px-[7.5%]">
+                <p class="text-[10px] text-[#FFF5F5]">&copy; {{ date('Y') }} FOMO. All rights reserved.</p>
+                <p class="text-[10px] text-[#FFF5F5]">Made with ♡ by FOMO Team</p>
+            </div>
         </div>
     </footer>
+
 </body>
 </html>

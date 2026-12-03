@@ -1,279 +1,622 @@
 @php
-    $nama = Auth::user()->name;
-    $email = Auth::user()->email;
-    $telepon = Auth::user()->phone;
-    $domisili = Auth::user()->address;
-    $fotoProfil = Auth::user()->avatar;
+    $user = Auth::user();
+    $nama = $user->name;
+    $email = $user->email;
+    $fotoProfil = $fotoProfil ?? $user->avatar;
 
-    $kata = explode(' ', trim($nama));
-        if (count($kata) >= 2) {
-            $inisial = mb_strtoupper(mb_substr($kata[0], 0, 1) . mb_substr(end($kata), 0, 1));
-        } else {
-            $inisial = mb_strtoupper(mb_substr($nama, 0, 2));
-        }
+    $fotoUrl = $fotoProfil ? Storage::url($fotoProfil) : null;
+    $kata = preg_split('/\s+/', trim($nama));
+    $inisial = mb_strtoupper(
+        count($kata) >= 2
+            ? mb_substr($kata[0], 0, 1) . mb_substr(end($kata), 0, 1)
+            : mb_substr($nama, 0, 2)
+    );
 
+    /* ================= IKON ================= */
     $ic = [
-        'user' => 'M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0',
-        'keluar' => 'M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75',
-        'galeri' => 'M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z',
-        'tempat-sampah' => 'M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0',
+        'user'    => 'M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0',
+        'keluar'  => 'M10 17l5-5-5-5m5 5H3m12-9h4a2 2 0 012 2v14a2 2 0 01-2 2h-4',
+        'galeri'  => 'M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M16 8h.01',
+        'sampah'  => 'M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7',
+        'kamera'  => 'M4 6h4l2-3h4l2 3h4a2 2 0 012 2v11a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2zM16 13a4 4 0 11-8 0 4 4 0 018 0z',
+        'lock'    => 'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4M12 15v2',
+        'eye'     => 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM15 12a3 3 0 11-6 0 3 3 0 016 0z',
+        'eye-off' => 'M3 3l18 18M10.5 10.5a2 2 0 002.8 2.8M9 5.5A11 11 0 0112 5c6 0 10 7 10 7a16 16 0 01-3 3.8M6 6.5C3.5 8.5 2 12 2 12s4 7 10 7a10 10 0 004-.8',
+        'check'   => 'M5 13l4 4L19 7',
+        'close'   => 'M6 6l12 12M18 6L6 18',
+        'chevron' => 'M9 18l6-6-6-6',
+        'info'    => 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01',
     ];
 
-    $ikon = function ($nama, $kelas = 'h-4 w-4', $tebal = '1.8') use ($ic) {
-        if (! isset($ic[$nama])) return '';
-        return '<svg class="' . $kelas . '" fill="none" stroke="currentColor" stroke-width="' . $tebal . '" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="' . $ic[$nama] . '"/></svg>';
-    };
+    $ikon = fn ($n, $kelas = 'h-4 w-4') =>
+        '<svg class="'.$kelas.'" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">'
+        . '<path stroke-linecap="round" stroke-linejoin="round" d="'.$ic[$n].'"/></svg>';
 
-    $kelasInput = 'w-full rounded-lg border border-[#F8DDE1] bg-white px-3.5 py-2.5 text-sm text-[#4A0510] outline-none transition-all duration-300 placeholder:text-[#E3A3B0] hover:border-[#E58BA0] focus:border-[#75000F] focus:ring-4 focus:ring-[#75000F]/10 focus:-translate-y-0.5';
-    $kelasLabel = 'mb-1.5 block text-xs font-semibold text-[#4A0510]';
+    /* ================= CLASS & KOMPONEN KECIL ================= */
+    $kelasInput = 'w-full min-w-0 rounded-xl border border-[#EBC7D0] bg-[#FFF5F5] px-4 py-3 text-sm text-[#4A0510] outline-none transition-colors placeholder:text-[#B77A8B] focus:border-[#75000F] focus:ring-2 focus:ring-[#75000F]/10';
+    $kelasLabel = 'mb-2 block text-xs font-bold text-[#75000F]';
+
+    // Judul section (ikon + judul + subjudul)
+    $kepala = fn ($i, $judul, $sub) =>
+        '<div class="mb-5 flex items-center gap-3">'
+        . '<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF0F2] text-[#75000F]">'.$ikon($i, 'h-5 w-5').'</span>'
+        . '<div><h3 class="text-sm font-extrabold text-[#75000F]">'.e($judul).'</h3>'
+        . '<p class="mt-1 text-[10px] text-[#9B2C4A] md:text-xs">'.e($sub).'</p></div></div>';
+
+    $fieldSandi = [
+        ['id' => 'password', 'label' => 'Kata Sandi Baru', 'opsional' => true,
+         'placeholder' => 'Minimal 8 karakter', 'min' => 8],
+        ['id' => 'password_confirmation', 'label' => 'Konfirmasi Kata Sandi', 'opsional' => false,
+         'placeholder' => 'Ulangi kata sandi baru', 'min' => null],
+    ];
+
+    $aksiFoto = [
+        ['id' => 'btnPilihGaleri', 'ikon' => 'galeri', 'judul' => 'Unggah Foto Baru',
+         'sub' => 'Pilih gambar dari perangkatmu.',
+         'btn' => 'border-[#F1DFE3] hover:bg-[#FFF5F5]',
+         'box' => 'bg-[#FFF0F2] text-[#75000F]', 'teks' => 'text-[#75000F]'],
+        ['id' => 'btnHapusFoto', 'ikon' => 'sampah', 'judul' => 'Hapus Foto',
+         'sub' => 'Gunakan inisial sebagai foto profil.',
+         'btn' => 'mt-3 border-[#F5CDD4] hover:bg-red-50',
+         'box' => 'bg-red-50 text-[#B42335]', 'teks' => 'text-[#B42335]'],
+    ];
 @endphp
+
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Pengaturan Akun - FOMO</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
     <style>
-        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-        .animate-slide-up { animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        body { background: #FFF5F5; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        /* ===== CARD ===== */
+        .account-card {
+            background: #FFFFFF; border: 1px solid #F1DFE3; border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(117, 0, 15, .05);
+        }
+
+        /* ===== FOTO PROFIL ===== */
+        .profile-avatar { position: relative; width: 110px; height: 110px; flex-shrink: 0; cursor: pointer; }
+        .avatar-circle {
+            width: 100%; height: 100%; overflow: hidden;
+            border: 4px solid #FFF0F2; border-radius: 50%; background: #75000F;
+        }
+        .avatar-camera {
+            position: absolute; right: 0; bottom: 0;
+            display: flex; align-items: center; justify-content: center;
+            width: 35px; height: 35px; border: 3px solid #FFFFFF; border-radius: 50%;
+            background: #75000F; color: #FFFFFF; transition: background .2s;
+        }
+        .profile-avatar:hover .avatar-camera { background: #9B2C4A; }
+
+        /* ===== MODAL ===== */
+        .account-modal[hidden] { display: none !important; }
+        .account-modal {
+            position: fixed; inset: 0; z-index: 200;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+            background: rgba(74, 5, 16, .35); backdrop-filter: blur(4px);
+        }
+        .account-modal-content {
+            width: 100%; max-width: 400px; max-height: 90dvh; overflow-y: auto;
+            padding: 24px; border-radius: 22px; background: #FFFFFF;
+            box-shadow: 0 15px 45px rgba(74, 5, 16, .15);
+            animation: accountModalIn .25s ease-out;
+        }
+        @keyframes accountModalIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes accountSheetIn {
+            from { transform: translateY(100%); }
+            to   { transform: translateY(0); }
+        }
+
+        /* ===== MOBILE ===== */
+        @media (max-width: 767px) {
+            .account-card { border-radius: 15px; box-shadow: 0 5px 18px rgba(117, 0, 15, .045); }
+            .profile-avatar { width: 92px; height: 92px; }
+            .avatar-camera { width: 30px; height: 30px; }
+            .avatar-camera svg { width: 14px; height: 14px; }
+
+            .account-modal { align-items: flex-end; padding: 0; }
+            .account-modal-content {
+                max-width: 520px; padding: 20px;
+                padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+                border-radius: 24px 24px 0 0;
+                animation: accountSheetIn .25s ease-out;
+            }
+
+            #formProfil input:not([type="hidden"]) { font-size: 16px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .account-modal-content { animation: none; }
+        }
     </style>
 </head>
-<body class="flex min-h-screen flex-col bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
-    <header class="bg-[#FFF0F1]">
-        @include('partials.navbar-peserta')
-    </header>
+<body class="flex min-h-screen flex-col text-[#4A0510] antialiased">
 
-    <main class="flex-1 px-4 py-10">
-        <div class="mx-auto flex w-full max-w-[992px] flex-col gap-6">
-            <div>
-                <h1 class="text-[32px] font-extrabold leading-tight tracking-tight text-[#75000F]">Pengaturan Akun</h1>
-                <p class="mt-1.5 text-[13px] text-[#9B2C4A]">Kelola informasi profil pribadi, kontak, identitas, dan preferensi akunmu dalam satu tempat.</p>
+    @include('partials.navbar-peserta', ['active' => 'akun'])
+
+    <main class="flex-1 px-4 pb-12 pt-[85px] md:px-[6%] lg:pb-20 lg:pt-32">
+        <div class="mx-auto w-full max-w-[1150px]">
+
+            {{-- ================= HEADING ================= --}}
+            <div class="mb-6 md:mb-9">
+                <h1 class="text-2xl font-extrabold tracking-tight text-[#75000F] md:text-4xl">Pengaturan Akun</h1>
+                <p class="mt-2 max-w-2xl text-xs leading-relaxed text-[#9B2C4A] md:text-sm">
+                    Kelola informasi pribadi, kontak, dan keamanan akunmu bersama FOMO.
+                </p>
             </div>
 
+            {{-- ================= NOTIFIKASI ================= --}}
             @if (session('sukses'))
-                <div class="rounded-xl bg-[#D9F7E6] px-4 py-3 text-xs font-semibold text-[#1E7A4C] shadow-sm">{{ session('sukses') }}</div>
+                <div role="status"
+                     class="mb-5 flex items-center gap-3 rounded-xl border border-[#C8EAD8] bg-[#E5F6ED] px-4 py-3 text-xs font-semibold text-[#26734D] md:text-sm">
+                    {!! $ikon('check', 'h-5 w-5 shrink-0') !!}
+                    {{ session('sukses') }}
+                </div>
             @endif
+
             @if ($errors->any())
-                <div class="rounded-xl bg-[#FDE8E8] px-4 py-3 text-xs font-semibold text-[#B4002B] shadow-sm">
-                    <ul class="list-disc pl-4">
-                        @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+                <div role="alert"
+                     class="mb-5 rounded-xl border border-[#F5CDD4] bg-[#FFF0F2] p-4 text-xs text-[#B42335] md:text-sm">
+                    <div class="mb-2 flex items-center gap-2 font-bold">
+                        {!! $ikon('info') !!}
+                        Periksa kembali informasi berikut.
+                    </div>
+                    <ul class="list-disc space-y-1 pl-6">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
                     </ul>
                 </div>
             @endif
 
-            <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                <aside class="lg:col-span-3">
-                    <div class="rounded-2xl bg-white p-4 shadow-sm">
-                        <p class="px-1 text-[9px] font-bold uppercase tracking-widest text-[#9B2C4A]">Menu navigasi</p>
-                        <nav class="mt-3 space-y-2">
-                            <a href="{{ route('akun') }}" class="flex items-center justify-between rounded-lg bg-[#FFE9EB] px-3 py-2.5 text-[13px] font-bold text-[#75000F]">
-                                <span class="flex items-center gap-2.5">{!! $ikon('user', 'h-4 w-4', '2') !!} Profil</span>
-                                <span class="h-1.5 w-1.5 rounded-full bg-[#75000F]"></span>
+            {{-- ================= LAYOUT ================= --}}
+            <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-7">
+
+                {{-- ===== SIDEBAR DESKTOP ===== --}}
+                <aside class="hidden lg:sticky lg:top-28 lg:col-span-3 lg:block">
+                    <div class="account-card p-4">
+                        <p class="px-2 text-[10px] font-bold uppercase tracking-[.14em] text-[#9B2C4A]">Pengaturan</p>
+
+                        <nav class="mt-4 space-y-2">
+                            <a href="{{ route('akun') }}" aria-current="page"
+                               class="flex items-center justify-between gap-2 rounded-xl bg-[#FFF0F2] px-3 py-3 text-xs font-bold text-[#75000F]">
+                                <span class="flex items-center gap-3">
+                                    {!! $ikon('user', 'h-5 w-5') !!}
+                                    Profil Saya
+                                </span>
+                                {!! $ikon('chevron') !!}
                             </a>
-                            <div class="border-t border-[#F7E4E7]"></div>
-                            <button type="button" id="btnKeluar" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-semibold text-[#75000F] transition hover:bg-[#FFF0F1]">
-                                {!! $ikon('keluar', 'h-4 w-4') !!} Keluar
+
+                            <div class="border-t border-[#F1DFE3]"></div>
+
+                            <button type="button" data-open-logout
+                                    class="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-semibold text-[#B42335] transition hover:bg-red-50">
+                                {!! $ikon('keluar', 'h-5 w-5') !!}
+                                Keluar dari Akun
                             </button>
                         </nav>
                     </div>
                 </aside>
 
-                <section class="lg:col-span-9">
-                    <form id="formProfil" action="{{ route('akun.update') }}" method="POST" enctype="multipart/form-data" class="rounded-2xl bg-[#FFF8F7] p-5 shadow-sm sm:p-6">
+                {{-- ===== FORM PROFIL ===== --}}
+                <section class="min-w-0 lg:col-span-9">
+
+                    <form id="formProfil" action="{{ route('akun.update') }}" method="POST"
+                          enctype="multipart/form-data" class="account-card p-5 md:p-8">
                         @csrf
-                        {{-- Flag penanda hapus foto --}}
+
                         <input type="hidden" id="hapusFoto" name="hapus_foto" value="0">
+                        <input type="file" id="inputFoto" name="avatar" accept="image/jpeg,image/png,image/gif" class="hidden">
 
-                        <h2 class="text-lg font-extrabold text-[#75000F]">Informasi Profil</h2>
+                        <h2 class="text-base font-extrabold text-[#75000F] md:text-xl">Informasi Profil</h2>
+                        <p class="mt-1.5 text-xs leading-relaxed text-[#9B2C4A]">
+                            Perbarui foto profil dan informasi pribadi akunmu.
+                        </p>
 
-                        <div class="mt-8 flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-8 border-b border-gray-200 pb-8">
-                            <div class="relative shrink-0 group cursor-pointer" id="avatarContainer">
-                                <div class="h-[110px] w-[110px] overflow-hidden rounded-full border border-gray-200 bg-[#FFE9EB] sm:h-[130px] sm:w-[130px] transition duration-300 group-hover:opacity-80">
-                                    @if($fotoProfil)
-                                        <img id="avatarFoto" src="{{ Storage::url($fotoProfil) }}" alt="Foto Profil" class="h-full w-full object-cover">
-                                        <div id="avatarInisial" class="hidden h-full w-full items-center justify-center bg-[#75000F] text-3xl font-bold text-white">
-                                            {{ $inisial }}
-                                        </div>
-                                    @else
-                                        <img id="avatarFoto" src="" alt="Foto Profil" class="hidden h-full w-full object-cover">
-                                        <div id="avatarInisial" class="flex h-full w-full items-center justify-center bg-[#75000F] text-3xl font-bold text-white">
-                                            {{ $inisial }}
-                                        </div>
-                                    @endif
+                        {{-- FOTO PROFIL --}}
+                        <div class="mt-6 flex flex-col items-center gap-5 border-b border-[#F1DFE3] pb-7 sm:flex-row sm:gap-7 md:mt-8">
+
+                            <button type="button" id="avatarContainer" class="profile-avatar" aria-label="Ubah foto profil">
+                                <div class="avatar-circle">
+                                    <img id="avatarFoto"
+                                         {!! $fotoUrl ? 'src="'.e($fotoUrl).'"' : '' !!}
+                                         alt="Foto profil"
+                                         class="{{ $fotoUrl ? '' : 'hidden' }} h-full w-full object-cover">
+
+                                    <div id="avatarInisial"
+                                         class="{{ $fotoUrl ? 'hidden' : 'flex' }} h-full w-full items-center justify-center bg-[#75000F] text-3xl font-extrabold text-white">
+                                        {{ $inisial ?: 'P' }}
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div class="flex flex-col items-center sm:items-start text-center sm:text-left">
-                                <h3 class="text-2xl font-bold text-[#4A0510]">{{ Str::before($email, '@') }}</h3>
-                                <p class="text-sm text-[#9B2C4A] mt-1">{{ $email }}</p>
-                                <button type="button" id="btnEditFoto" class="mt-2 text-sm font-semibold text-[#0095F6] hover:text-[#0077C5] transition">
-                                    Edit Profil
+                                <span class="avatar-camera">{!! $ikon('kamera') !!}</span>
+                            </button>
+
+                            <div class="min-w-0 text-center sm:text-left">
+                                <h3 class="break-words text-lg font-extrabold text-[#75000F] md:text-2xl">{{ $nama }}</h3>
+                                <p class="mt-1.5 break-all text-xs text-[#9B2C4A] md:text-sm">{{ $email }}</p>
+
+                                <button type="button" id="btnEditFoto"
+                                        class="mt-3 inline-flex items-center justify-center gap-2 rounded-full border border-[#EBC7D0] px-4 py-2 text-[11px] font-bold text-[#75000F] transition hover:border-[#75000F] hover:bg-[#FFF0F2]">
+                                    {!! $ikon('kamera') !!}
+                                    Edit Foto Profil
                                 </button>
                             </div>
                         </div>
 
-                        <div class="mt-5 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
-                            <div>
-                                <label for="name" class="{{ $kelasLabel }}">Nama Lengkap</label>
-                                <input type="text" id="name" name="name" value="{{ old('name', $nama) }}" class="{{ $kelasInput }}">
-                            </div>
-                            <div>
-                                <label for="email" class="{{ $kelasLabel }}">Alamat Email</label>
-                                <input type="email" id="email" value="{{ $email }}" readonly class="w-full cursor-not-allowed rounded-lg border border-transparent bg-[#FFE4E6]/60 px-3.5 py-2.5 text-sm text-[#9B2C4A] outline-none">
-                            </div>
-                                                        <div>
-                                <label for="password" class="{{ $kelasLabel }}">Kata Sandi Baru (Opsional)</label>
-                                <input type="password" id="password" name="password" placeholder="Minimal 8 karakter" class="{{ $kelasInput }}">
-                                <p class="mt-1.5 text-[11px] leading-tight text-[#B5546A]">Wajib ada huruf besar, huruf kecil, angka, dan simbol.</p>
-                                @error('password')
-                                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
-                                @enderror
-                            </div>
-                            <div>
-                                <label for="password_confirmation" class="{{ $kelasLabel }}">Konfirmasi Kata Sandi</label>
-                                <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Ulangi kata sandi baru" class="{{ $kelasInput }}">
-                            </div>
-                            <div class="sm:col-span-2">
-                                <label for="address" class="{{ $kelasLabel }}">Domisili</label>
-                                <input type="text" id="address" name="address" value="{{ old('address', $domisili) }}" placeholder="Masukkan kota atau kabupaten domisili" class="{{ $kelasInput }}">
+                        {{-- INFORMASI PRIBADI --}}
+                        <div class="mt-6">
+                            {!! $kepala('user', 'Informasi Pribadi', 'Identitas dan kontak akunmu.') !!}
+
+                            <div class="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
+
+                                <div class="min-w-0">
+                                    <label for="name" class="{{ $kelasLabel }}">Nama Lengkap</label>
+                                    <input type="text" id="name" name="name" value="{{ old('name', $nama) }}"
+                                           autocomplete="name" class="{{ $kelasInput }}" required>
+                                </div>
+
+                                <div class="min-w-0">
+                                    <label for="email" class="{{ $kelasLabel }}">Alamat Email</label>
+                                    <input type="email" id="email" value="{{ $email }}" readonly
+                                           class="w-full min-w-0 cursor-not-allowed rounded-xl border border-[#F1DFE3] bg-[#F7ECEE] px-4 py-3 text-sm text-[#9B2C4A] outline-none">
+                                    <p class="mt-1.5 text-[10px] leading-relaxed text-[#9B2C4A]">Alamat email tidak dapat diubah.</p>
+                                </div>
+
+                                <div class="min-w-0">
+                                    <label for="phone" class="{{ $kelasLabel }}">Nomor Handphone</label>
+                                    <div class="flex items-stretch gap-2">
+                                        <span class="flex shrink-0 items-center justify-center rounded-xl border border-[#EBC7D0] bg-[#FFF0F2] px-3 text-xs font-bold text-[#75000F]">+62</span>
+                                        <input type="tel" id="phone" name="phone" value="{{ old('phone', $user->phone) }}"
+                                               placeholder="81234567890" autocomplete="tel-national"
+                                               class="{{ $kelasInput }}">
+                                    </div>
+                                    <p class="mt-1.5 text-[10px] text-[#9B2C4A]">Gunakan nomor WhatsApp yang aktif.</p>
+                                </div>
+
+                                <div class="min-w-0">
+                                    <label for="address" class="{{ $kelasLabel }}">Domisili</label>
+                                    <input type="text" id="address" name="address" value="{{ old('address', $domisili ?? $user->address) }}"
+                                           placeholder="Kota atau kabupaten" class="{{ $kelasInput }}">
+                                </div>
+
                             </div>
                         </div>
 
-                        <div class="mt-8 flex items-center justify-end gap-4">
-                            <button type="reset" id="btnBatal" class="text-xs font-semibold text-[#75000F] transition hover:underline">Batal</button>
-                            <button type="submit" class="rounded-full bg-[#75000F] px-6 py-2.5 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(117,0,15,0.25)] transition hover:bg-[#5E000C]">Simpan Perubahan</button>
+                        {{-- KEAMANAN AKUN --}}
+                        <div class="mt-7 border-t border-[#F1DFE3] pt-6">
+                            {!! $kepala('lock', 'Keamanan Akun', 'Perbarui kata sandi jika diperlukan.') !!}
+
+                            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                                @foreach ($fieldSandi as $s)
+                                    <div class="min-w-0">
+                                        <label for="{{ $s['id'] }}" class="{{ $kelasLabel }}">
+                                            {{ $s['label'] }}
+                                            @if ($s['opsional'])
+                                                <span class="font-normal text-[#9B2C4A]">(Opsional)</span>
+                                            @endif
+                                        </label>
+
+                                        <div class="relative">
+                                            <input type="password" id="{{ $s['id'] }}" name="{{ $s['id'] }}"
+                                                   placeholder="{{ $s['placeholder'] }}"
+                                                   @if ($s['min']) minlength="{{ $s['min'] }}" @endif
+                                                   autocomplete="new-password"
+                                                   class="{{ $kelasInput }} !pr-12">
+
+                                            <button type="button" data-toggle-password="{{ $s['id'] }}"
+                                                    aria-label="Tampilkan kata sandi" aria-pressed="false"
+                                                    class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#9B2C4A] transition hover:text-[#75000F]">
+                                                <span data-eye-show>{!! $ikon('eye', 'h-5 w-5') !!}</span>
+                                                <span data-eye-hide class="hidden">{!! $ikon('eye-off', 'h-5 w-5') !!}</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <div class="mt-4 flex items-start gap-2 rounded-xl bg-[#FFF5F5] p-3 text-[11px] leading-relaxed text-[#9B2C4A]">
+                                {!! $ikon('info', 'h-4 w-4 shrink-0') !!}
+                                Kata sandi baru minimal 8 karakter dan wajib mengandung huruf besar, huruf kecil, angka, dan simbol. Kosongkan kolom kata sandi apabila tidak ingin mengubahnya.
+                            </div>
+                        </div>
+
+                        {{-- TOMBOL FORM --}}
+                        <div class="mt-7 flex items-center justify-end gap-3 border-t border-[#F1DFE3] pt-6">
+                            <button type="reset" id="btnBatal"
+                                    class="inline-flex items-center justify-center rounded-xl border border-[#EBC7D0] px-5 py-3 text-xs font-bold text-[#75000F] transition hover:bg-[#FFF0F2] md:px-7">
+                                Batal
+                            </button>
+
+                            <button type="submit"
+                                    class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#75000F] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#52000A] sm:flex-none md:px-7">
+                                {!! $ikon('check') !!}
+                                Simpan Perubahan
+                            </button>
                         </div>
                     </form>
+
+                    {{-- LOGOUT MOBILE --}}
+                    <div class="account-card mt-5 overflow-hidden lg:hidden">
+                        <button type="button" data-open-logout
+                                class="flex w-full items-center gap-3 p-4 text-left text-xs font-bold text-[#B42335] transition hover:bg-red-50">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50">
+                                {!! $ikon('keluar', 'h-5 w-5') !!}
+                            </span>
+                            <span class="flex-1">Keluar dari Akun</span>
+                            {!! $ikon('chevron') !!}
+                        </button>
+                    </div>
+
                 </section>
             </div>
         </div>
     </main>
 
-    {{-- BOTTOM SHEET --}}
-    <div id="bottomSheet" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center">
-        <div class="w-full max-w-[400px] rounded-t-3xl bg-white sm:rounded-2xl animate-slide-up overflow-hidden">
-            <div class="flex justify-center pt-3 pb-2"><div class="h-1 w-10 rounded-full bg-gray-300"></div></div>
-            <div class="flex flex-col px-4 pb-6">
-                <button type="button" id="btnPilihGaleri" class="flex items-center gap-4 rounded-lg py-4 px-2 hover:bg-gray-50 transition text-left">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-700">{!! $ikon('galeri', 'h-5 w-5') !!}</span>
-                    <span class="text-[15px] font-medium text-gray-800">Unggah Foto Baru</span>
-                </button>
+    {{-- ================= MODAL EDIT FOTO ================= --}}
+    <div id="bottomSheet" class="account-modal" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle" hidden>
+        <div class="account-modal-content">
 
-                <div class="my-1 border-t border-gray-100"></div>
-                <button type="button" id="btnHapusFoto" class="flex items-center gap-4 rounded-lg py-4 px-2 hover:bg-red-50 transition text-left">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 text-red-500">{!! $ikon('tempat-sampah', 'h-5 w-5') !!}</span>
-                    <span class="text-[15px] font-medium text-red-500">Hapus Foto</span>
+            <div class="mx-auto mb-5 h-1 w-10 rounded-full bg-[#EBC7D0] md:hidden"></div>
+
+            <div class="mb-4 flex items-center justify-between">
+                <h2 id="photoModalTitle" class="text-base font-extrabold text-[#75000F]">Edit Foto Profil</h2>
+
+                <button type="button" data-close-modal aria-label="Tutup"
+                        class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFF0F2] text-[#75000F]">
+                    {!! $ikon('close') !!}
                 </button>
             </div>
+
+            <p class="mb-5 text-xs leading-relaxed text-[#9B2C4A]">Pilih foto baru atau hapus foto profil akunmu.</p>
+
+            @foreach ($aksiFoto as $a)
+                <button type="button" id="{{ $a['id'] }}"
+                        class="{{ $a['btn'] }} flex w-full items-center gap-3 rounded-xl border p-3 text-left transition">
+                    <span class="{{ $a['box'] }} flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+                        {!! $ikon($a['ikon'], 'h-5 w-5') !!}
+                    </span>
+
+                    <span class="min-w-0 flex-1">
+                        <span class="{{ $a['teks'] }} block text-sm font-bold">{{ $a['judul'] }}</span>
+                        <span class="mt-1 block text-[10px] text-[#9B2C4A]">{{ $a['sub'] }}</span>
+                    </span>
+
+                    @if ($loop->first)
+                        {!! $ikon('chevron', 'h-4 w-4 shrink-0 text-[#75000F]') !!}
+                    @endif
+                </button>
+            @endforeach
+
+            <p class="mt-4 text-center text-[10px] leading-relaxed text-[#9B2C4A]">
+                Perubahan foto akan diterapkan setelah kamu menekan Simpan Perubahan.
+            </p>
         </div>
     </div>
 
-    {{-- Input file tersembunyi, ada DI DALAM form --}}
-    <template id="templateInputFile">
-        <input type="file" name="avatar" accept="image/jpeg,image/png,image/jpg,image/gif" style="display:none;">
-    </template>
+    {{-- ================= MODAL LOGOUT ================= --}}
+    <div id="logoutModal" class="account-modal" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle" hidden>
+        <div class="account-modal-content">
 
+            <div class="mx-auto mb-5 h-1 w-10 rounded-full bg-[#EBC7D0] md:hidden"></div>
+
+            <div class="text-center">
+                <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FFF0F2] text-[#75000F]">
+                    {!! $ikon('keluar', 'h-7 w-7') !!}
+                </span>
+
+                <h2 id="logoutModalTitle" class="mt-4 text-lg font-extrabold text-[#75000F]">Keluar dari Akun?</h2>
+
+                <p class="mt-2 text-xs leading-relaxed text-[#9B2C4A]">
+                    Kamu perlu masuk kembali untuk mengakses tiket dan informasi akun FOMO.
+                </p>
+            </div>
+
+            <form action="{{ route('logout') }}" method="POST" class="mt-6 grid grid-cols-2 gap-3">
+                @csrf
+
+                <button type="button" data-close-modal
+                        class="rounded-xl border border-[#EBC7D0] px-4 py-3 text-xs font-bold text-[#75000F] transition hover:bg-[#FFF0F2]">
+                    Batal
+                </button>
+
+                <button type="submit"
+                        class="rounded-xl bg-[#75000F] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#52000A]">
+                    Ya, Keluar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {{-- ================= JAVASCRIPT ================= --}}
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const btnEditFoto      = document.getElementById('btnEditFoto');
-            const avatarContainer  = document.getElementById('avatarContainer');
-            const bottomSheet      = document.getElementById('bottomSheet');
-            const btnPilihGaleri   = document.getElementById('btnPilihGaleri');
-            const btnHapusFoto     = document.getElementById('btnHapusFoto');
-            const btnBatal         = document.getElementById('btnBatal');
+        (() => {
+            const $ = id => document.getElementById(id);
+            const $$ = sel => document.querySelectorAll(sel);
 
-            const avatarFoto       = document.getElementById('avatarFoto');
-            const avatarInisial    = document.getElementById('avatarInisial');
-            const formProfil       = document.getElementById('formProfil');
-            const hapusFotoInput   = document.getElementById('hapusFoto');
-            const templateInput    = document.getElementById('templateInputFile');
+            const form = $('formProfil');
+            const avatarFoto = $('avatarFoto');
+            const avatarInisial = $('avatarInisial');
+            const inputFoto = $('inputFoto');
+            const hapusFoto = $('hapusFoto');
+            const bottomSheet = $('bottomSheet');
+            const logoutModal = $('logoutModal');
+            const password = $('password');
+            const confirmation = $('password_confirmation');
+            const passwordButtons = $$('[data-toggle-password]');
 
-            let inputFotoDinamis = null;
+            const fotoAwal = @json($fotoUrl);
 
-            const bukaSheet  = () => { bottomSheet.classList.remove('hidden'); bottomSheet.classList.add('flex'); };
-            const tutupSheet = () => { bottomSheet.classList.add('hidden'); bottomSheet.classList.remove('flex'); };
+            let previewUrl = null;
+            let activeModal = null;
+            let previousFocus = null;
+            let bodyWasLocked = false;
 
-            btnEditFoto.addEventListener('click', bukaSheet);
-            avatarContainer.addEventListener('click', bukaSheet);
-            bottomSheet.addEventListener('click', (e) => { if (e.target === bottomSheet) tutupSheet(); });
+            /* ================= MODAL ================= */
+            function bukaModal(modal) {
+                previousFocus = document.activeElement;
+                activeModal = modal;
+                bodyWasLocked = document.body.classList.contains('overflow-hidden');
+                document.body.classList.add('overflow-hidden');
+                modal.hidden = false;
+                modal.querySelector('button')?.focus();
+            }
 
-            // --- 1. PILIH DARI GALERI ---
-            btnPilihGaleri.addEventListener('click', function () {
-                tutupSheet();
+            function tutupModal(restoreFocus = true) {
+                if (!activeModal) return;
 
-                if (inputFotoDinamis) {
-                    inputFotoDinamis.remove();
-                    inputFotoDinamis = null;
+                activeModal.hidden = true;
+                activeModal = null;
+
+                if (!bodyWasLocked) document.body.classList.remove('overflow-hidden');
+                if (restoreFocus) previousFocus?.focus();
+            }
+
+            $$('[data-close-modal]').forEach(b => b.addEventListener('click', () => tutupModal()));
+
+            [bottomSheet, logoutModal].forEach(modal =>
+                modal.addEventListener('click', e => { if (e.target === modal) tutupModal(); })
+            );
+
+            ['btnEditFoto', 'avatarContainer'].forEach(id =>
+                $(id).addEventListener('click', () => bukaModal(bottomSheet))
+            );
+
+            $$('[data-open-logout]').forEach(b => b.addEventListener('click', () => bukaModal(logoutModal)));
+
+            /* ================= FOTO ================= */
+            function hapusPreview() {
+                if (previewUrl) {
+                    URL.revokeObjectURL(previewUrl);
+                    previewUrl = null;
+                }
+            }
+
+            // src terisi -> tampilkan foto, kosong -> tampilkan inisial
+            function tampilFoto(src) {
+                src ? avatarFoto.src = src : avatarFoto.removeAttribute('src');
+                avatarFoto.classList.toggle('hidden', !src);
+                avatarInisial.classList.toggle('hidden', !!src);
+                avatarInisial.classList.toggle('flex', !src);
+            }
+
+            // Kembali ke foto awal (atau inisial bila foto dihapus / belum ada)
+            const pulihFoto = () =>
+                tampilFoto(hapusFoto.value === '1' ? null : fotoAwal);
+
+            $('btnPilihGaleri').addEventListener('click', () => {
+                tutupModal();
+                inputFoto.click();
+            });
+
+            inputFoto.addEventListener('change', () => {
+                const file = inputFoto.files[0];
+                if (!file) return;
+
+                hapusPreview();
+
+                if (!['image/jpeg', 'image/png', 'image/gif'].includes(file.type)) {
+                    inputFoto.value = '';
+                    pulihFoto();
+                    alert('Gunakan gambar dengan format JPG, PNG, atau GIF.');
+                    return;
                 }
 
-                inputFotoDinamis = templateInput.content.firstElementChild.cloneNode(true);
-                formProfil.appendChild(inputFotoDinamis);
+                hapusFoto.value = '0';
+                previewUrl = URL.createObjectURL(file);
+                tampilFoto(previewUrl);
+            });
 
-                inputFotoDinamis.addEventListener('change', function () {
-                    const file = this.files[0];
-                    if (!file) return;
+            $('btnHapusFoto').addEventListener('click', () => {
+                inputFoto.value = '';
+                hapusFoto.value = '1';
+                hapusPreview();
+                tampilFoto(null);
+                tutupModal();
+            });
 
-                    hapusFotoInput.value = '0';
+            /* ================= PASSWORD ================= */
+            function setPasswordVisibility(button, visible) {
+                $(button.dataset.togglePassword).type = visible ? 'text' : 'password';
 
-                    avatarFoto.src = URL.createObjectURL(file);
-                    avatarFoto.classList.remove('hidden');
-                    
-                    avatarInisial.classList.add('hidden');
-                    avatarInisial.classList.remove('flex'); // Pastikan flex dihapus saat foto muncul
+                button.querySelector('[data-eye-show]').classList.toggle('hidden', visible);
+                button.querySelector('[data-eye-hide]').classList.toggle('hidden', !visible);
 
-                    tutupSheet();
+                button.setAttribute('aria-pressed', String(visible));
+                button.setAttribute('aria-label', visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+            }
+
+            passwordButtons.forEach(button =>
+                button.addEventListener('click', () =>
+                    setPasswordVisibility(button, button.getAttribute('aria-pressed') !== 'true')
+                )
+            );
+
+            function validatePassword() {
+                confirmation.setCustomValidity(
+                    password.value !== confirmation.value ? 'Konfirmasi kata sandi tidak sesuai.' : ''
+                );
+            }
+
+            [password, confirmation].forEach(el => el.addEventListener('input', validatePassword));
+
+            form.addEventListener('submit', e => {
+                validatePassword();
+
+                if (!form.checkValidity()) {
+                    e.preventDefault();
+                    form.reportValidity();
+                }
+            });
+
+            /* ================= RESET ================= */
+            form.addEventListener('reset', () => {
+                requestAnimationFrame(() => {
+                    hapusFoto.value = '0';
+                    inputFoto.value = '';
+                    hapusPreview();
+                    pulihFoto();
+                    passwordButtons.forEach(b => setPasswordVisibility(b, false));
+                    confirmation.setCustomValidity('');
                 });
-
-                inputFotoDinamis.click();
             });
 
-            // --- 2. HAPUS FOTO ---
-            btnHapusFoto.addEventListener('click', function (e) {
-                e.stopPropagation();
+            /* ================= KEYBOARD ================= */
+            document.addEventListener('keydown', e => {
+                if (!activeModal) return;
 
-                hapusFotoInput.value = '1';
+                if (e.key === 'Escape') return tutupModal();
+                if (e.key !== 'Tab') return;
 
-                if (inputFotoDinamis) {
-                    inputFotoDinamis.remove();
-                    inputFotoDinamis = null;
+                const items = [...activeModal.querySelectorAll('button:not([disabled]), a[href]')];
+                const first = items[0];
+                const last = items[items.length - 1];
+
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
                 }
-
-                avatarFoto.src = '';
-                avatarFoto.classList.add('hidden');
-                
-                avatarInisial.classList.remove('hidden');
-                avatarInisial.classList.add('flex'); // KUNCI UTAMANYA: Paksa jadi flex agar teks ke tengah
-
-                tutupSheet();
             });
-
-            // --- 3. BATAL / RESET ---
-            btnBatal.addEventListener('click', function () {
-                hapusFotoInput.value = '0';
-
-                if (inputFotoDinamis) {
-                    inputFotoDinamis.remove();
-                    inputFotoDinamis = null;
-                }
-
-                @if($fotoProfil)
-                    avatarFoto.src = "{{ Storage::url($fotoProfil) }}";
-                    avatarFoto.classList.remove('hidden');
-                    avatarInisial.classList.add('hidden');
-                    avatarInisial.classList.remove('flex');
-                @else
-                    avatarFoto.src = '';
-                    avatarFoto.classList.add('hidden');
-                    avatarInisial.classList.remove('hidden');
-                    avatarInisial.classList.add('flex'); // Pastikan flex ditambahkan saat reset ke inisial
-                @endif
-            });
-        });
+        })();
     </script>
+
 </body>
 </html>
