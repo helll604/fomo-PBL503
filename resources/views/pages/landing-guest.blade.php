@@ -500,6 +500,82 @@
             .featured-poster img, .featured-view-all, .membership-card, .premium-button { transition: none; }
             .fomo-how-track { scroll-behavior: auto; }
         }
+        /* ================= EARLY ACCESS FOMO ================= */
+        .fomo-claim-section { max-width: 1800px; margin: 0 auto; padding: 0 7.5% 25px; }
+        .fomo-claim-banner { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); position: relative; isolation: isolate; overflow: hidden; border: 1px solid #EBC7D0; border-radius: 28px; background: linear-gradient(115deg,#FFF5F5 0%,#FFDEE2 58%,#F3BCCA 100%); box-shadow: 0 12px 32px rgba(117,0,15,.09); }
+        .fomo-claim-content { position: relative; z-index: 1; padding: clamp(26px,3vw,42px); padding-right: 10px; min-width: 0; }
+        .fomo-claim-logo { display: block; height: 26px; width: auto; }
+        .fomo-claim-tag { display: inline-block; margin-top: 14px; border: 1px solid #75000F; border-radius: 999px; padding: 6px 12px; background: #75000F; color: #FFFFFF; font-size: 10px; font-weight: 700; letter-spacing: .1em; }
+        .fomo-claim-title { margin-top: 14px; font-size: clamp(24px,2.5vw,36px); line-height: 1.25; font-weight: 800; letter-spacing: -.035em; color: #75000F; }
+        .fomo-claim-title span { display: block; margin-top: 6px; color: #9B2C4A; }
+        .fomo-claim-desc { max-width: 590px; margin-top: 12px; color: #9B2C4A; font-size: 13px; line-height: 1.8; }
+        .fomo-claim-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
+        .fomo-claim-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 6px 19px 6px 6px; border: 0; border-radius: 999px; background: #75000F; color: #FFFFFF; font-size: 13px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 18px #75000F26; transition: transform .2s,background .2s; }
+        .fomo-claim-button:hover { transform: translateY(-2px); background: #52000A; }
+        .fomo-claim-arrow { display: grid; place-items: center; width: 39px; height: 39px; flex-shrink: 0; border-radius: 50%; color: #75000F; background: #FFF5F5; }
+        .fomo-claim-arrow svg { width: 19px; height: 19px; }
+        .fomo-claim-social { display: flex; align-items: center; gap: 10px; min-height: 52px; max-width: 100%; padding: 8px 13px; border: 1px solid #D9A0AD; border-radius: 999px; background: #ffffffa6; backdrop-filter: blur(12px); }
+        .fomo-claim-avatars { display: flex; align-items: center; flex-shrink: 0; }
+        .fomo-claim-avatar { display: grid; place-items: center; width: 32px; height: 32px; margin-left: -8px; border: 2px solid white; border-radius: 50%; background: #9B2C4A; color: white; font-size: 11px; font-weight: 800; }
+        .fomo-claim-avatar:first-child { margin-left: 0; background: #BF5270; }
+        .fomo-claim-avatar:nth-child(2) { background: #C98397; color: #4A0510; }
+        .fomo-claim-avatar:last-child { background: #FFF5F5; color: #75000F; }
+        .fomo-claim-avatar svg { width: 15px; height: 15px; }
+        .fomo-claim-count { font-size: 12px; font-weight: 700; color: #75000F; line-height: 1.35; }
+        .fomo-claim-count strong { font-size: 17px; font-weight: 800; }
+        .fomo-claim-status { display: flex; align-items: center; gap: 5px; color: #9B2C4A; font-size: 10px; line-height: 1.4; margin-top: 2px; }
+        .fomo-claim-dot { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: #39845A; }
+        .fomo-claim-demo { color: #9B2C4A; font-size: 9px; }
+        .fomo-claim-visual { display: grid; place-items: center; position: relative; min-width: 0; min-height: 290px; overflow: hidden; }
+        .fomo-claim-visual::before { content: ''; position: absolute; inset: -20% -15% -20% 4%; border-left: 2px solid #ffffff80; border-radius: 48% 0 0 48%; background: linear-gradient(145deg,#FFDEE2,#F3BCCA); }
+        .fomo-claim-circle { position: absolute; width: min(76%,290px); aspect-ratio: 1; border: 1px solid #ffffffb3; border-radius: 50%; background: #fff5f570; }
+        .fomo-claim-art { position: relative; width: min(88%,350px); height: auto; filter: drop-shadow(0 10px 12px #75000F14); }
+        /* ================= CLAIM MODAL ================= */
+        #fomoClaimModal { position: fixed; inset: 0; margin: auto; width: calc(100% - 32px); max-width: 500px; max-height: 90dvh; overflow-y: auto; padding: 0; border: 1px solid #F1DFE3; border-radius: 28px; background: white; color: #4A0510; box-shadow: 0 25px 70px #4A051038; }
+        #fomoClaimModal:not([open]) { display: none; }
+        #fomoClaimModal[open] { animation: fomoClaimIn .25s ease-out; }
+        #fomoClaimModal::backdrop { background: rgba(45,15,23,.58); backdrop-filter: blur(7px); }
+        @keyframes fomoClaimIn { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+        .fomo-claim-modal-content { padding: 32px; position: relative; }
+        .fomo-claim-close { display: grid; place-items: center; position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #FFF0F2; color: #75000F; cursor: pointer; }
+        .fomo-claim-close:hover { background: #FFDEE2; }
+        .fomo-claim-modal-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 15px; background: #FFDEE2; color: #75000F; margin-bottom: 16px; }
+        .fomo-claim-modal-title { font-size: 24px; font-weight: 800; line-height: 1.35; color: #75000F; }
+        .fomo-claim-modal-desc { margin-top: 10px; color: #9B2C4A; font-size: 13px; line-height: 1.8; }
+        .fomo-claim-form { margin-top: 24px; }
+        .fomo-claim-label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+        .fomo-claim-input-wrap { position: relative; }
+        .fomo-claim-input-wrap svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #B77A8B; pointer-events: none; }
+        .fomo-claim-input { width: 100%; min-height: 52px; padding: 12px 15px 12px 44px; border: 1px solid #EBC7D0; border-radius: 13px; background: white; color: #4A0510; font-size: 14px; outline: none; }
+        .fomo-claim-input::placeholder { color: #B77A8B; }
+        .fomo-claim-input:focus { border-color: #75000F; box-shadow: 0 0 0 4px #75000F12; }
+        .fomo-claim-consent { display: flex; align-items: flex-start; gap: 12px; margin-top: 20px; padding: 14px; border: 1px solid #EBC7D0; border-radius: 14px; background: #FFF5F5; color: #9B2C4A; font-size: 12px; line-height: 1.8; cursor: pointer; }
+        .fomo-claim-consent input { width: 17px; height: 17px; flex-shrink: 0; margin-top: 3px; accent-color: #75000F; }
+        .fomo-claim-submit { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin-top: 22px; border: 0; border-radius: 999px; padding: 12px 18px; color: white; background: linear-gradient(100deg,#75000F,#9B2C4A,#BF5270); font-size: 13px; font-weight: 800; cursor: pointer; }
+        .fomo-claim-submit:hover { background: linear-gradient(100deg,#52000A,#75000F,#9B2C4A); }
+        .fomo-claim-feedback { margin-top: 15px; padding: 12px; border: 1px solid #EBC7D0; border-radius: 10px; background: #FFF5F5; color: #75000F; font-size: 12px; line-height: 1.7; }
+        .fomo-claim-feedback[hidden] { display: none; }
+        .fomo-claim-button:focus-visible, .fomo-claim-close:focus-visible, .fomo-claim-submit:focus-visible { outline: 3px solid #D98A9E; outline-offset: 3px; }
+        @media (max-width: 1023px) { .fomo-claim-section { padding: 0 5% 20px; } .fomo-claim-visual { min-height: 270px; } }
+        @media (max-width: 767px) {
+            .fomo-claim-section { padding: 0 16px 15px; }
+            .fomo-claim-banner { grid-template-columns: minmax(0,1fr); border-radius: 22px; }
+            .fomo-claim-content { padding: 25px 20px 15px; }
+            .fomo-claim-logo { height: 24px; }
+            .fomo-claim-title { font-size: 24px; }
+            .fomo-claim-desc { font-size: 12px; }
+            .fomo-claim-actions { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 20px; }
+            .fomo-claim-social { justify-content: center; }
+            .fomo-claim-visual { min-height: 205px; }
+            .fomo-claim-visual::before { inset: 15% -12% -20%; border-left: 0; border-top: 7px solid #ffffff50; border-radius: 50% 50% 0 0; }
+            .fomo-claim-circle { width: 165px; }
+            .fomo-claim-art { width: min(76%, 240px); }
+            .fomo-claim-modal-content { padding: 25px 21px; }
+            .fomo-claim-modal-title { font-size: 21px; }
+            .fomo-claim-input { font-size: 16px; }
+        }
+        @media (max-width: 360px) { .fomo-claim-content { padding-inline: 15px; } .fomo-claim-avatar { width: 27px; height: 27px; } .fomo-claim-title { font-size: 21px; } .fomo-claim-status { font-size: 9px; } }
+        @media (prefers-reduced-motion: reduce) { #fomoClaimModal[open] { animation: none; } .fomo-claim-button { transition: none; } }
     </style>
 </head>
 
@@ -645,12 +721,20 @@
                             ? 'Gratis'
                             : 'Rp ' . number_format($event->price, 0, ',', '.');
                         $detailUrl = route('event.detail', ['slug' => $event->share_slug]);
+                        $gambarAcara = $event->image;
+                        if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
+                            $pathGambar = str_contains($gambarAcara, '/') ? $gambarAcara : 'events/' . $gambarAcara;
+                            $gambarAcara = !str_contains($event->image, '/') && file_exists(public_path('images/events/' . $event->image))
+                                && !file_exists(public_path('storage/' . $pathGambar))
+                                ? asset('images/events/' . $event->image)
+                                : Storage::url($pathGambar);
+                        }
                     @endphp
 
                     <article class="featured-card">
 
                         <a href="{{ $detailUrl }}" class="featured-poster">
-                            <img src="{{ asset('images/events/' . $event->image) }}"
+                            <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"
                                  alt="{{ $event->title }}"
                                  loading="lazy"
                                  onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
@@ -714,6 +798,61 @@
 
         </div>
     </section>
+
+    {{-- ================= EARLY ACCESS FOMO ================= --}}
+    @unless ($login)
+        @php
+            $isClaimDemo = !isset($claimCount) && app()->environment('local');
+            $jumlahClaim = $claimCount ?? ($isClaimDemo ? 29 : 0);
+        @endphp
+        <section id="claimFomo" class="fomo-claim-section" aria-labelledby="fomoClaimHeading">
+            <div class="fomo-claim-banner">
+                <div class="fomo-claim-content">
+                    <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="fomo-claim-logo">
+                    <h2 id="fomoClaimHeading" class="fomo-claim-title">Jadi yang pertama,<span>gabung bersama FOMO!</span></h2>
+                    <p class="fomo-claim-desc">Dapatkan akses awal dan jadilah bagian dari perjalanan FOMO. Temukan kegiatan seru, komunitas, dan pengalaman baru.</p>
+                    <div class="fomo-claim-actions">
+                        <button type="button" id="fomoOpenClaim" class="fomo-claim-button" aria-haspopup="dialog" aria-controls="fomoClaimModal">
+                            <span class="fomo-claim-arrow">{!! $featuredIcon('arrow') !!}</span> Gabung Sekarang
+                        </button>
+                        <div class="fomo-claim-social">
+                            <div class="fomo-claim-avatars" aria-hidden="true">
+                                @if ($isClaimDemo)
+                                    <span class="fomo-claim-avatar">A</span><span class="fomo-claim-avatar">R</span><span class="fomo-claim-avatar">S</span>
+                                @endif
+                                <span class="fomo-claim-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M17 13a5 5 0 0 1 4 5v3"/></svg></span>
+                            </div>
+                            <div>
+                                <p class="fomo-claim-count"><strong>{{ number_format($jumlahClaim, 0, ',', '.') }}</strong> Orang Bergabung</p>
+                                <p class="fomo-claim-status"><span class="fomo-claim-dot"></span> Sudah mengikuti pre-launch</p>
+                                @if ($isClaimDemo)<p class="fomo-claim-demo">Data demo</p>@endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="fomo-claim-visual" aria-hidden="true">
+                    <div class="fomo-claim-circle"></div>
+                    <svg class="fomo-claim-art" viewBox="0 0 340 270" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="claimTicketGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop stop-color="#75000F"/><stop offset="1" stop-color="#9B2C4A"/>
+                            </linearGradient>
+                        </defs>
+                        <ellipse cx="170" cy="236" rx="102" ry="10" fill="#75000F" opacity=".09"/>
+                        {{-- Stiker tiket: potongan sisi asli, tanpa ilustrasi hadiah --}}
+                        <g transform="rotate(-10 170 135)">
+                            <path d="M72 58H268Q280 58 280 70V119A16 16 0 0 0 280 151V200Q280 212 268 212H72Q60 212 60 200V151A16 16 0 0 0 60 119V70Q60 58 72 58Z" fill="url(#claimTicketGradient)" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+                            <text x="170" y="88" text-anchor="middle" fill="#FFDEE2" font-size="13" font-weight="800" letter-spacing="2">FOMO</text>
+                            <text x="170" y="111" text-anchor="middle" fill="#FFDEE2" font-size="11" font-weight="700" letter-spacing="1.5">PRE-LAUNCH</text>
+                            <text x="170" y="160" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="800">EARLY ACCESS</text>
+                            <path d="M81 177H259" stroke="#FFDEE2" stroke-width="1.5" stroke-dasharray="5 5"/>
+                            <text x="170" y="196" text-anchor="middle" fill="#FFDEE2" font-size="10" font-weight="700" letter-spacing="1.4">YOUR FIRST EXPERIENCE</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </section>
+    @endunless
 
     {{-- ================= PREMIUM MEMBERSHIP ================= --}}
     <section id="premiumMembership" class="premium-section">
@@ -1041,6 +1180,67 @@
 
         })();
     </script>
+
+    {{-- ================= EARLY ACCESS FOMO MODAL ================= --}}
+    @unless ($login)
+        <dialog id="fomoClaimModal" aria-labelledby="fomoClaimModalTitle" aria-describedby="fomoClaimModalDesc">
+            <div class="fomo-claim-modal-content">
+                <button type="button" id="fomoCloseClaim" class="fomo-claim-close" aria-label="Tutup popup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                <div class="fomo-claim-modal-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 6v3m0 3v1m0 3v2"/></svg></div>
+                <h2 id="fomoClaimModalTitle" class="fomo-claim-modal-title">Gabung Lebih Awal dengan FOMO</h2>
+                <p id="fomoClaimModalDesc" class="fomo-claim-modal-desc">Daftarkan email aktifmu untuk mendapatkan informasi peluncuran dan kesempatan mengakses FOMO lebih awal.</p>
+                <form id="fomoClaimForm" class="fomo-claim-form" method="dialog">
+                    <label for="fomoClaimEmail" class="fomo-claim-label">Alamat Email</label>
+                    <div class="fomo-claim-input-wrap">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 6l9 7 9-7"/></svg>
+                        <input type="email" id="fomoClaimEmail" name="email" class="fomo-claim-input" placeholder="nama@email.com" autocomplete="email" maxlength="254" required>
+                    </div>
+                    <label class="fomo-claim-consent"><input type="checkbox" name="marketing_consent" value="1"><span>Saya bersedia menerima informasi peluncuran, kabar terbaru, dan penawaran dari FOMO.</span></label>
+                    <p id="fomoClaimFeedback" class="fomo-claim-feedback" role="status" aria-live="polite" hidden></p>
+                    <button type="submit" class="fomo-claim-submit">Gabung Sekarang <span class="[&>svg]:h-4 [&>svg]:w-4">{!! $featuredIcon('arrow') !!}</span></button>
+                </form>
+            </div>
+        </dialog>
+        <script>
+            (() => {
+                const modal = document.getElementById('fomoClaimModal');
+                const open = document.getElementById('fomoOpenClaim');
+                const close = document.getElementById('fomoCloseClaim');
+                const form = document.getElementById('fomoClaimForm');
+                const email = document.getElementById('fomoClaimEmail');
+                const feedback = document.getElementById('fomoClaimFeedback');
+                if (!modal || !open || !close || !form || !email || !feedback) return;
+                let previousOverflow = '';
+                open.addEventListener('click', () => {
+                    if (modal.open) return;
+                    previousOverflow = document.body.style.overflow;
+                    feedback.hidden = true;
+                    modal.showModal();
+                    document.body.style.overflow = 'hidden';
+                    email.focus({ preventScroll: true });
+                });
+                close.addEventListener('click', () => modal.close());
+                modal.addEventListener('close', () => {
+                    document.body.style.overflow = previousOverflow;
+                    open.focus({ preventScroll: true });
+                });
+                modal.addEventListener('click', event => {
+                    if (event.target !== modal) return;
+                    const r = modal.getBoundingClientRect();
+                    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) modal.close();
+                });
+                form.addEventListener('submit', event => {
+                    event.preventDefault();
+                    email.value = email.value.trim();
+                    if (!form.reportValidity()) return;
+                    // FRONTEND ONLY: hubungkan endpoint early access setelah tersedia.
+                    feedback.textContent = 'Email berhasil divalidasi. Pendaftaran early access belum terhubung ke sistem.';
+                    feedback.hidden = false;
+                });
+                email.addEventListener('input', () => { feedback.hidden = true; });
+            })();
+        </script>
+    @endunless
 
 </body>
 </html>
