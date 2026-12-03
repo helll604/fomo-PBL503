@@ -3,18 +3,20 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Hash;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\OrganizerRegisterController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminEventController;
 use App\Http\Controllers\AdminParticipantController;
-use App\Http\Controllers\AdminHostController; 
+use App\Http\Controllers\AdminHostController;
 use App\Http\Controllers\AdminNotificationController;
 use App\Http\Controllers\AdminProfileController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PrototypeController;
 
 Route::get('/register', function () {
     return view('auth.role');
@@ -40,15 +42,12 @@ Route::get('/jelajah/{slug}', [EventController::class, 'show'])->name('event.det
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.process');
 
-// Route::view('/register', 'auth.role')->name('register');
-// Route::view('/register', 'auth.role')->name('register.role');
-
 Route::get('/register/form', function (Request $request) {
     $role = $request->query('role', 'peserta');
     if ($role === 'penyelenggara') {
         return redirect()->route('register.organizer');
     }
-    return view('auth.register'); 
+    return view('auth.register');
 })->name('register.form');
 
 Route::view('/register/success', 'auth.register-success')->name('register.success');
@@ -56,13 +55,33 @@ Route::post('/register/peserta', [AuthController::class, 'register'])->name('reg
 
 Route::get('/register/penyelenggara', [OrganizerRegisterController::class, 'showForm'])->name('register.organizer');
 Route::post('/register/penyelenggara', [OrganizerRegisterController::class, 'register'])->name('register.organizer.submit');
-
-Route::get('/register/google', [AuthController::class, 'redirectToGoogle'])->name('register.google');
-Route::get('/register/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('register.google.callback');
-
 Route::get('/register/otp', [AuthController::class, 'showOtp'])->name('register.otp');
 Route::post('/register/otp/verify', [AuthController::class, 'verifyOtp'])->name('register.otp.verify');
 Route::post('/register/otp/resend', [AuthController::class, 'resendOtp'])->name('register.otp.resend');
+Route::get('/register/google', [AuthController::class, 'redirectToGoogle'])->name('register.google');
+Route::get('/register/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('register.google.callback');
+Route::get('/login/google', [AuthController::class, 'redirectToGoogleLogin'])->name('login.google');
+Route::get('/login/google/callback', [AuthController::class, 'handleGoogleLoginCallback'])->name('login.google.callback');
+
+// Lupa Password (OTP)
+Route::get('/forgot-password', function () {
+    return view('auth.forgot-password');
+})->middleware('guest')->name('password.request');
+Route::post('/forgot-password', [AuthController::class, 'sendResetOtp'])->middleware('guest')->name('password.email');
+Route::get('/reset-password-otp', function () {
+    if (!session()->has('reset_email')) {
+        return redirect()->route('password.request');
+    }
+    return view('auth.reset-password-otp');
+})->middleware('guest')->name('password.reset.otp');
+Route::post('/reset-password-otp', [AuthController::class, 'verifyResetOtp'])->middleware('guest')->name('password.verify');
+Route::get('/reset-password-baru', function () {
+    if (!session()->has('reset_otp_verified')) {
+        return redirect()->route('password.request');
+    }
+    return view('auth.reset-password-baru');
+})->middleware('guest')->name('password.reset.new');
+Route::post('/reset-password-baru', [AuthController::class, 'updatePassword'])->middleware('guest')->name('password.update');
 
 // Pendaftaran Event & Tiket
 Route::get('/event/{slug}/daftar', [EventController::class, 'konfirmasiDaftar'])->name('event.daftar');
@@ -91,21 +110,16 @@ Route::get('/tiket-saya/{kode}', [RegistrationController::class, 'show'])->name(
 
 // Notifikasi & Akun
 Route::middleware('auth')->group(function () {
-    // Notifikasi
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifikasi');
     Route::post('/notifikasi/tandai-semua', function (Request $request) {
         return redirect()->route('notifikasi', ['filter' => $request->input('filter', 'semua')]);
     })->name('notifikasi.tandai-semua');
 
-    // Akun
-    Route::get('/akun', fn () => view('pages.pengaturan-akun'))->name('akun');
-    Route::post('/akun', function () {
-        return redirect()->route('akun')->with('sukses', 'Perubahan berhasil disimpan.');
-    })->name('akun.update');
-    Route::get('/akun', [\App\Http\Controllers\ProfileController::class, 'index'])->name('akun');
-    Route::post('/akun', [\App\Http\Controllers\ProfileController::class, 'update'])->name('akun.update');
+    Route::get('/akun', [ProfileController::class, 'index'])->name('akun');
+    Route::post('/akun', [ProfileController::class, 'update'])->name('akun.update');
+    Route::post('/akun/atur-password', [ProfileController::class, 'setPassword'])->name('akun.set-password');
 });
- 
+
 // Logout
 Route::post('/logout', function (Request $request) {
     Auth::logout();
@@ -120,7 +134,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/penyelenggara/{id}/berkas', [AdminDashboardController::class, 'review'])->whereNumber('id')->name('admin.organizers.review');
     Route::post('/admin/penyelenggara/{id}/setujui', [AdminDashboardController::class, 'approve'])->name('admin.organizers.approve');
     Route::post('/admin/penyelenggara/{id}/tolak', [AdminDashboardController::class, 'reject'])->name('admin.organizers.reject');
-    
+
     Route::get('/admin/kegiatan', [AdminEventController::class, 'index'])->name('admin.events');
     Route::get('/admin/kegiatan/ekspor', [AdminEventController::class, 'export'])->name('admin.events.export');
     Route::get('/admin/kegiatan/{id}', [AdminEventController::class, 'show'])->whereNumber('id')->name('admin.events.show');
@@ -130,24 +144,22 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/admin/peserta/{id}/blokir', [AdminParticipantController::class, 'block'])->whereNumber('id')->name('admin.participants.block');
     Route::post('/admin/peserta/{id}/buka-blokir', [AdminParticipantController::class, 'unblock'])->whereNumber('id')->name('admin.participants.unblock');
 
-    /* Kelola penyelenggara */
     Route::get('/admin/penyelenggara', [AdminHostController::class, 'index'])->name('admin.hosts');
     Route::post('/admin/penyelenggara/{id}/blokir', [AdminHostController::class, 'block'])->whereNumber('id')->name('admin.hosts.block');
     Route::post('/admin/penyelenggara/{id}/buka-blokir', [AdminHostController::class, 'unblock'])->whereNumber('id')->name('admin.hosts.unblock');
 
-    /* Notifikasi admin */
     Route::get('/admin/notifikasi', [AdminNotificationController::class, 'index'])->name('admin.notifications');
     Route::get('/admin/notifikasi/{id}/buka', [AdminNotificationController::class, 'open'])->whereNumber('id')->name('admin.notifications.open');
     Route::post('/admin/notifikasi/baca-semua', [AdminNotificationController::class, 'readAll'])->name('admin.notifications.readall');
 
-    /* Profil admin */
+    // Profil admin
     Route::get('/admin/profil', [AdminProfileController::class, 'index'])->name('admin.profile');
     Route::post('/admin/profil', [AdminProfileController::class, 'update'])->name('admin.profile.update');
     Route::post('/admin/profil/foto', [AdminProfileController::class, 'uploadPhoto'])->name('admin.profile.photo');
     Route::post('/admin/profil/foto/hapus', [AdminProfileController::class, 'removePhoto'])->name('admin.profile.photo.remove');
 });
 
-          // DASBOR PENYELENGGARA
+// DASBOR PENYELENGGARA
 Route::middleware('auth')
     ->prefix('penyelenggara')
     ->name('penyelenggara.')
@@ -166,122 +178,109 @@ Route::middleware('auth')
         // Kegiatan Saya
         Route::get('/kegiatan', function () use ($hanyaHost) {
             abort_unless($hanyaHost(), 403);
-            return view('penyelenggara.kegiatan-saya');
+
+            // Ambil event milik penyelenggara yang login
+            $events = \App\Models\Event::where('organizer_id', auth()->id())
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            return view('penyelenggara.kegiatan-saya', compact('events'));
         })->name('kegiatan');
 
         // Form Buat Kegiatan
         Route::get('/kegiatan-baru', function () use ($hanyaHost) {
             abort_unless($hanyaHost(), 403);
+
+            // Cek status verifikasi
+            $status = auth()->user()->organizerProfile->verification_status ?? 'pending';
+            if ($status !== 'terverifikasi') {
+                return redirect()->route('penyelenggara.dashboard')
+                    ->with('error', 'Akun kamu belum diverifikasi oleh Admin. Kamu belum bisa membuat event.');
+            }
+
             return view('penyelenggara.kegiatan-baru');
         })->name('kegiatan-baru');
 
-        // Proses Publish Kegiatan
-        Route::post('/kegiatan-baru', function (Request $request) use ($hanyaHost) {
-            // ISI LAMA KAMU, JANGAN DIHAPUS
-        })->name('kegiatan.simpan');
+        // Proses Publish Kegiatan (pakai Controller BE)
+        Route::post('/kegiatan-baru', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'store'])->name('kegiatan.simpan');
 
-        // Edit Kegiatan
-        Route::get('/kegiatan/{slug}/edit', function ($slug) use ($hanyaHost) {
-            abort_unless($hanyaHost(), 403);
-            $daftarKegiatan = session('kegiatan_baru', []);
-            $daftarDummy    = session('kegiatan_dummy', []);
+        // ===== PESERTA PER KEGIATAN =====
+        Route::get('/kegiatan/{slug}/peserta', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'peserta'])->name('kegiatan.peserta');
 
-            $kegiatan = collect($daftarKegiatan)
-                ->merge($daftarDummy)
-                ->first(fn ($item) => ($item['slug'] ?? null) === $slug);
-
-            if (! $kegiatan) {
-                $kegiatan = [
-                    'slug'        => $slug,
-                    'judul'       => 'Kegiatan (Data Belum Tersambung)',
-                    'deskripsi'   => '',
-                    'kategori'    => 'Kreatif & Gaya Hidup',
-                    'harga'       => 0,
-                    'kuota'       => 0,
-                    'lokasi'      => '',
-                    'tanggal_iso' => '',
-                    'format'      => 'offline',
-                    'gambar'      => '',
-                ];
-            }
-
-            return view('penyelenggara.edit-kegiatan', ['kegiatan' => $kegiatan]);
-        })->name('kegiatan.edit');
-
-        // Proses Update
-        Route::put('/kegiatan/{slug}/update', function (Request $request, $slug) use ($hanyaHost) {
-            abort_unless($hanyaHost(), 403);
-
-            return redirect()
-                ->route('penyelenggara.kegiatan')
-                ->with('sukses', 'Kegiatan berhasil diperbarui.');
-        })->name('kegiatan.update');
-
-        // ===== PESERTA PER KEGIATAN (BARU) =====
-        Route::get('/kegiatan/{slug}/peserta', function ($slug) use ($hanyaHost) {
-            abort_unless($hanyaHost(), 403);
-
-            $dummy = [
-                'meetup-komunitas-kreatif-sesi-kolaborasi-portofolio-review' => [
-                    'judul'     => 'Meetup Komunitas Kreatif: Sesi Kolaborasi & Portofolio Review',
-                    'tanggal'   => 'Sabtu, 4 Okt 2025',
-                    'waktu'     => 'Sabtu, 4 Okt 2025 • Kroma Creative Hub, Jakarta',
-                    'kuota'     => 50,
-                ],
-                'malam-musik-komunitas-intimate-acoustic-session' => [
-                    'judul'     => 'Malam Musik Komunitas: Intimate Acoustic Session',
-                    'tanggal'   => 'Jumat, 10 Okt 2025',
-                    'waktu'     => 'Jumat, 10 Okt 2025 • The Hearthside Space, Jakarta',
-                    'kuota'     => 50,
-                ],
-                'festival-kopi-sesi-diskusi-desain-grafis-senja' => [
-                    'judul'     => 'Festival Kopi & Sesi Diskusi Desain Grafis Senja',
-                    'tanggal'   => 'Minggu, 26 Okt 2025',
-                    'waktu'     => 'Minggu, 26 Okt 2025 • Taman Literasi, Blok M',
-                    'kuota'     => 40,
-                ],
-            ];
-
-            $baru = collect(session('kegiatan_baru', []))->firstWhere('slug', $slug);
-
-            if ($baru) {
-                $kegiatan = [
-                    'judul'   => $baru['judul'],
-                    'tanggal' => $baru['tanggal'] ?? '-',
-                    'waktu'   => ($baru['tanggal'] ?? '-') . ' • ' . ($baru['lokasi'] ?? '-'),
-                    'kuota'   => $baru['kuota'] ?? 0,
-                ];
-                $peserta = []; // kegiatan baru belum ada peserta
-            } else {
-                abort_unless(isset($dummy[$slug]), 404);
-                $kegiatan = $dummy[$slug];
-                $peserta  = null; // null = pakai peserta dummy di view
-            }
-
-            return view('penyelenggara.kelola-peserta', compact('kegiatan', 'peserta'));
-        })->name('kegiatan.peserta');
-
-        // Detail Kegiatan
+        // DETAIL KEGIATAN PENYELENGGARA
         Route::get('/kegiatan/{slug}', function ($slug) use ($hanyaHost) {
-            // ISI LAMA KAMU, JANGAN DIHAPUS
+            abort_unless($hanyaHost(), 403);
+            $event = \App\Models\Event::where('share_slug', $slug)->firstOrFail();
+            return view('penyelenggara.detail-penyelenggara', [
+                'kegiatan' => $event,
+            ]);
         })->name('kegiatan.detail');
 
-        // Kelola Peserta (dari menu navbar)
-        Route::get('/kelola-peserta', function () use ($hanyaHost) {
-            abort_unless($hanyaHost(), 403);
-            return view('penyelenggara.kelola-peserta');
-        })->name('peserta');
+        Route::get('/kegiatan/{slug}/edit', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'edit'])->name('kegiatan.edit');
+        Route::put('/kegiatan/{slug}', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'update'])->name('kegiatan.update');
 
+        // Kelola Peserta (dari menu navbar)
+        Route::get('/kelola-peserta', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'kelolaPeserta'])->name('peserta');
+
+        // Tambahkan Route untuk tombol "Tandai Hadir" (AJAX)
+        Route::post('/kegiatan/absen/{id}', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'absenkan'])->name('kegiatan.absen');
+
+        // Tambahkan Route untuk tombol "Batalkan Absen" (AJAX)
+        Route::post('/kegiatan/batal-absen/{id}', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'batalkanAbsen'])->name('kegiatan.batal-absen');
         // Akun Penyelenggara
-        Route::get('/akun', function () use ($hanyaHost) {
-            abort_unless($hanyaHost(), 403);
-            return view('penyelenggara.akun-penyelenggara');
-        })->name('akun');
-        Route::post('/akun', [\App\Http\Controllers\ProfileController::class, 'update'])->name('akun.update');
-    
+        Route::get('/akun', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'akun'])->name('akun');
+        Route::post('/akun', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'updateProfil'])->name('akun.update');
+
         // Notifikasi Penyelenggara
-        Route::get('/notifikasi', function () use ($hanyaHost) {
-        abort_unless($hanyaHost(), 403);
-        return view('penyelenggara.notifikasi-penyelenggara');
-        })->name('notifikasi');
+        Route::get('/notifikasi', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'notifikasi'])->name('notifikasi');
+        
+        // TAMBAHKAN INI:
+        Route::post('/notifikasi/baca-semua', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'bacaSemuaNotifikasi'])->name('notifikasi.baca-semua');
+    });
+
+    // ==========================================
+    // MODE UJI COBA (PROTOTYPE) - TANPA BE
+    // ==========================================
+    Route::prefix('demo')->name('demo.')->middleware('demo.access')->group(function () {
+        Route::get('/', [PrototypeController::class, 'index'])->name('index');
+
+        // ===== PESERTA =====
+        Route::prefix('peserta')->name('peserta.')->group(function () {
+            Route::get('/beranda', [PrototypeController::class, 'pesertaBeranda'])->name('beranda');
+            Route::get('/jelajah', [PrototypeController::class, 'pesertaJelajah'])->name('jelajah');
+            Route::get('/event/{slug}', [PrototypeController::class, 'pesertaDetail'])->name('detail');
+            Route::get('/event/{slug}/konfirmasi', [PrototypeController::class, 'pesertaKonfirmasi'])->name('konfirmasi');
+            Route::get('/event/{slug}/pembayaran', [PrototypeController::class, 'pesertaPembayaran'])->name('pembayaran');
+            Route::get('/event/{slug}/berhasil', [PrototypeController::class, 'pesertaBerhasil'])->name('berhasil');
+            Route::get('/tiket-saya', [PrototypeController::class, 'pesertaTiketSaya'])->name('tiket-saya');
+            Route::get('/tiket-saya/{kode}', [PrototypeController::class, 'pesertaDetailTiket'])->name('detail-tiket');
+            Route::get('/notifikasi', [PrototypeController::class, 'pesertaNotifikasi'])->name('notifikasi');
+            Route::get('/akun', [PrototypeController::class, 'pesertaAkun'])->name('akun');
+            Route::get('/event/{slug}/berhasil', [PrototypeController::class, 'pesertaBerhasil'])->name('berhasil');
+            Route::get('/event/{slug}/gagal', [PrototypeController::class, 'pesertaGagal'])->name('gagal');
         });
+
+        // ===== PENYELENGGARA =====
+        Route::prefix('penyelenggara')->name('penyelenggara.')->group(function () {
+            Route::get('/dashboard', [PrototypeController::class, 'penyelenggaraDashboard'])->name('dashboard');
+            Route::get('/kegiatan', [PrototypeController::class, 'penyelenggaraKegiatan'])->name('kegiatan');
+            Route::get('/kegiatan-baru', [PrototypeController::class, 'penyelenggaraKegiatanBaru'])->name('kegiatan-baru');
+            Route::get('/kegiatan/{slug}/detail', [PrototypeController::class, 'penyelenggaraDetailKegiatan'])->name('detail-kegiatan');
+            Route::get('/kegiatan/{slug}/peserta', [PrototypeController::class, 'penyelenggaraKelolaPeserta'])->name('kelola-peserta');
+            Route::get('/akun', [PrototypeController::class, 'penyelenggaraAkun'])->name('akun');
+            Route::get('/notifikasi', [PrototypeController::class, 'penyelenggaraNotifikasi'])->name('notifikasi');
+            Route::get('/penyelenggara/kegiatan/{slug}/edit', [PrototypeController::class, 'penyelenggaraEditKegiatan'])->name('edit-kegiatan');
+        });
+
+        // ===== ADMIN =====
+        Route::prefix('admin')->name('admin.')->group(function () {
+            Route::get('/dashboard', [PrototypeController::class, 'adminDashboard'])->name('dashboard');
+            Route::get('/kegiatan', [PrototypeController::class, 'adminKegiatan'])->name('kegiatan');
+            Route::get('/peserta', [PrototypeController::class, 'adminPeserta'])->name('peserta');
+            Route::get('/penyelenggara', [PrototypeController::class, 'adminPenyelenggara'])->name('penyelenggara');
+            Route::get('/notifikasi', [PrototypeController::class, 'adminNotifikasi'])->name('notifikasi');
+            Route::get('/profil', [PrototypeController::class, 'adminProfil'])->name('profil');
+            Route::get('/event/{id}', [PrototypeController::class, 'adminDetailKegiatan'])->name('event-detail');
+            Route::get('/organizer-review/{id}', [PrototypeController::class, 'adminOrganizerReview'])->name('organizer-review');
+        });
+    });

@@ -463,8 +463,18 @@
                             @php
                                 $event    = $tiket->event;
                                 $url      = route('tiket.detail', $tiket->registration_code);
-                                $kategori = $event->categories->first()->name ?? 'Umum';
+                                $kategori = $event->categories->first()?->name ?? 'Lainnya';
                                 $harga    = $event->ticket_type === 'gratis' ? 'Gratis' : $rp($event->price);
+
+                                $gambarAcara = $event->image;
+
+                                if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
+                                    $gambarAcara = Storage::url(
+                                        str_contains($gambarAcara, '/')
+                                            ? $gambarAcara
+                                            : 'events/' . $gambarAcara
+                                    );
+                                }
                             @endphp
 
                             <article class="ticket-card">
@@ -473,10 +483,10 @@
 
                                 {{-- POSTER --}}
                                 <a href="{{ $url }}" class="ticket-poster">
-                                    <img src="{{ asset('images/events/' . $event->image) }}"
-                                         alt="{{ $event->title }}"
-                                         loading="lazy"
-                                         onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                                <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"
+                                    alt="{{ $event->title }}"
+                                    loading="lazy"
+                                    onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
                                     <span class="ticket-category">{{ $kategori }}</span>
                                 </a>
 

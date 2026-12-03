@@ -1,4 +1,13 @@
 @php
+    $gambarAcara = $event->image;
+
+    if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
+        $gambarAcara = Storage::url(
+            str_contains($gambarAcara, '/')
+                ? $gambarAcara
+                : 'events/' . $gambarAcara
+        );
+    }
     $mulai   = \Carbon\Carbon::parse($event->start_at);
     $tanggal = $mulai->translatedFormat('l, d M Y');
     $jam     = $mulai->format('H:i') . ' WIB';
@@ -185,10 +194,10 @@
 
                     <div class="event-summary">
 
-                        <img src="{{ asset('images/events/' . $event->image) }}"
-                             alt="{{ $event->title }}"
-                             class="event-poster"
-                             onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                        <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"
+                            alt="{{ $event->title }}"
+                            class="event-poster"
+                            onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
 
                         <div class="min-w-0 flex-1">
 

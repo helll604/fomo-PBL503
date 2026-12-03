@@ -11,25 +11,27 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#FFE4EA] via-[#FFD6DF] to-[#FFE9EE] font-['Plus_Jakarta_Sans'] antialiased">
+{{-- Mengubah overflow-hidden menjadi overflow-y-auto agar bisa di-scroll jika layar kecil --}}
+<body class="relative min-h-screen overflow-y-auto bg-gradient-to-br from-[#FFE4EA] via-[#FFD6DF] to-[#FFE9EE] font-['Plus_Jakarta_Sans'] antialiased">
 
     {{-- Blob dekorasi kiri atas --}}
-    <div class="pointer-events-none absolute -left-20 -top-16
+    <div class="pointer-events-none fixed -left-20 -top-16
                 h-96 w-96 rounded-full
                 bg-[#EFA0B1]/70 blur-2xl">
     </div>
 
     {{-- Blob dekorasi kanan bawah --}}
-    <div class="pointer-events-none absolute -bottom-16 -right-20
+    <div class="pointer-events-none fixed -bottom-16 -right-20
                 h-[420px] w-[420px] rounded-full
                 bg-[#EFA0B1]/70 blur-2xl">
     </div>
+    
     {{-- Konten utama --}}
-    <div class="relative z-10 mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
+    <div class="relative z-10 mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-12">
 
         {{-- Tombol kembali --}}
         <a href="{{ route('home') }}"
-           class="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-xs font-medium text-[#8B0A1F] shadow-sm transition hover:bg-white">
+           class="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-xs font-medium text-[#8B0A1F] shadow-sm transition hover:bg-white">
             <svg class="h-3.5 w-3.5"
                  fill="none"
                  stroke="currentColor"
@@ -41,6 +43,7 @@
             </svg>
             Kembali ke Beranda
         </a>
+
         {{-- Card login / register --}}
         <div class="rounded-3xl border border-white/80
                     bg-white/75 p-8

@@ -2,8 +2,9 @@
     $user = Auth::user();
     $nama = $user->name;
     $email = $user->email;
-    $fotoUrl = $user->avatar ? asset('storage/avatars/' . $user->avatar) : null;
+    $fotoProfil = $fotoProfil ?? $user->avatar;
 
+    $fotoUrl = $fotoProfil ? Storage::url($fotoProfil) : null;
     $kata = preg_split('/\s+/', trim($nama));
     $inisial = mb_strtoupper(
         count($kata) >= 2
@@ -290,7 +291,7 @@
 
                                 <div class="min-w-0">
                                     <label for="address" class="{{ $kelasLabel }}">Domisili</label>
-                                    <input type="text" id="address" name="address" value="{{ old('address', $user->address) }}"
+                                    <input type="text" id="address" name="address" value="{{ old('address', $domisili ?? $user->address) }}"
                                            placeholder="Kota atau kabupaten" class="{{ $kelasInput }}">
                                 </div>
 
@@ -331,7 +332,7 @@
 
                             <div class="mt-4 flex items-start gap-2 rounded-xl bg-[#FFF5F5] p-3 text-[11px] leading-relaxed text-[#9B2C4A]">
                                 {!! $ikon('info', 'h-4 w-4 shrink-0') !!}
-                                Kosongkan kolom kata sandi apabila kamu tidak ingin mengubah kata sandi akun.
+                                Kata sandi baru minimal 8 karakter dan wajib mengandung huruf besar, huruf kecil, angka, dan simbol. Kosongkan kolom kata sandi apabila tidak ingin mengubahnya.
                             </div>
                         </div>
 

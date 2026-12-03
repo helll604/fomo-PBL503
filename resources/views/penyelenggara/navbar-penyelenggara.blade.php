@@ -1,18 +1,31 @@
 @php
+    $adaNotifBaru = \App\Models\WebNotification::where('user_id', auth()->id())
+        ->where('is_read', false)
+        ->exists();
     $menuAktif = $menuAktif ?? 'beranda';
     $adaKegiatanAktif = $adaKegiatanAktif ?? false;
 
     $userHost  = auth()->user();
-    $namaHost  = $userHost->name ?? 'Penyelenggara';
+    $organizer = $userHost->organizerProfile; // Ambil data komunitas
+    
+    // Prioritas nama: Nama Komunitas -> Nama User -> Default
+    $namaHost  = $organizer->organization_name ?? $userHost->name ?? 'Penyelenggara';
+    $emailHost = $userHost->email ?? '';
+    
     $labelRole = in_array($userHost->role ?? '', ['organizer', 'penyelenggara'], true)
         ? 'Penyelenggara'
         : ucfirst($userHost->role ?? 'Penyelenggara');
 
-    $inisialHost = collect(explode(' ', trim($namaHost)))
-        ->filter()
-        ->take(2)
-        ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))
-        ->implode('') ?: 'P';
+    // Logika Inisial dari Nama Komunitas (Sama seperti di profil)
+    $kata = array_values(array_filter(explode(' ', trim($namaHost))));
+    if (count($kata) >= 2) {
+        $inisialHost = mb_strtoupper(mb_substr($kata[0], 0, 1) . mb_substr($kata[1], 0, 1));
+    } else {
+        $inisialHost = mb_strtoupper(mb_substr($namaHost, 0, 2)) ?: 'P';
+    }
+
+    // Cek apakah punya Avatar
+    $avatarHost = !empty($userHost->avatar) ? asset('storage/' . $userHost->avatar) : null;
 
     // Satu sumber data menu — dipakai desktop & mobile
     $menuNav = [
@@ -47,21 +60,30 @@
             @endforeach
         </nav>
 
-        {{-- Kanan: lonceng + akun --}}
-        <div class="flex shrink-0 items-center justify-end gap-2 sm:gap-3">
-             <a href="{{ route('penyelenggara.notifikasi') }}" aria-label="Notifikasi" class="relative text-[#720011]">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
-                </svg>
-                <span class="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#FF3B3B]"></span>
-            </a>
+            {{-- Kanan: lonceng + akun --}}
+            <div class="flex shrink-0 items-center justify-end gap-2 sm:gap-3">
+                <a href="{{ route('penyelenggara.notifikasi') }}" aria-label="Notifikasi" class="relative text-[#720011]">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+                    </svg>
+                    
+                    {{-- HANYA TAMPILKAN TITIK MERAH JIKA ADA NOTIF BARU --}}
+                    @if($adaNotifBaru)
+                        <span class="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#FF3B3B]"></span>
+                    @endif
+                </a>
+
 
             {{-- Akun + dropdown --}}
             <div class="relative">
                 <button type="button" id="hostTombolAkun" aria-label="Menu akun" aria-expanded="false"
                         class="flex items-center gap-1 rounded-full border border-[#720011]/10 bg-white py-0.5 pl-0.5 pr-2 shadow-sm transition hover:shadow">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#720011] text-[10px] font-bold text-white">
-                        {{ $inisialHost }}
+                    <span class="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#720011] text-[10px] font-bold text-white">
+                        @if($avatarHost)
+                            <img src="{{ $avatarHost }}" alt="Profil" class="h-full w-full object-cover">
+                        @else
+                            {{ $inisialHost }}
+                        @endif
                     </span>
                     <span id="hostPanahAkun" class="text-[#720011] transition-transform duration-200">
                         <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">

@@ -78,9 +78,21 @@
                 </button>
             </div>
 
-            <label for="mobileLokasi" class="{{ $lbl }}">Lokasi</label>
-            <input id="mobileLokasi" type="text" name="lokasi" value="{{ request('lokasi') }}" placeholder="Kota atau lokasi" class="{{ $inp }}">
+           <label for="mobileLokasi" class="{{ $lbl }}">Lokasi</label>
 
+            <div class="relative">
+                <input id="mobileLokasi"
+                    type="text"
+                    name="lokasi"
+                    value="{{ request('lokasi') }}"
+                    placeholder="Kota atau lokasi"
+                    autocomplete="off"
+                    class="{{ $inp }}">
+
+                <div id="saran-lokasi"
+                    class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-60 overflow-y-auto rounded-xl border border-[#F5C6D0] bg-white py-2 shadow-xl">
+                </div>
+            </div>
             <label for="mobileTanggal" class="{{ $lbl }}">Tanggal</label>
             <input id="mobileTanggal" type="date" name="tanggal" value="{{ request('tanggal') }}" class="{{ $inp }}">
 
@@ -152,8 +164,7 @@
 
                 {{-- POSTER --}}
                 <div class="relative overflow-hidden">
-                    <img src="{{ asset('images/events/' . $e->image) }}"
-                         alt="{{ $e->title }}"
+                    <img src="{{ Storage::url(str_contains($e->image ?? '', '/') ? $e->image : 'events/' . $e->image) }}"                         alt="{{ $e->title }}"
                          class="aspect-[16/9] w-full bg-[#FBD5DD] object-cover transition duration-300 hover:scale-105"
                          onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
 
@@ -264,7 +275,7 @@
 
                     <article class="min-w-0 overflow-hidden rounded-xl bg-white shadow-[0_3px_12px_rgba(117,0,15,.08)] transition md:rounded-2xl md:shadow-lg md:shadow-[#75000F]/5 md:hover:shadow-xl md:hover:shadow-[#75000F]/10">
                         <div class="relative">
-                            <img src="{{ asset('images/events/' . $r->image) }}" alt="{{ $r->title }}"
+                            <img src="{{ Storage::url(str_contains($r->image ?? '', '/') ? $r->image : 'events/' . $r->image) }}" alt="{{ $r->title }}"
                                  class="aspect-[16/10] w-full bg-[#FBD5DD] object-cover"
                                  onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
 
@@ -384,6 +395,116 @@
         document.addEventListener('keydown', e => e.key === 'Escape' && setOpen(false));
     })();
 </script>
+        <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById('mobileLokasi');
+            const dropdown = document.getElementById('saran-lokasi');
 
+            if (!input || !dropdown) return;
+
+            let timer;
+            let controller;
+
+            input.addEventListener('input', () => {
+                clearTimeout(timer);
+
+                if (controller) controller.abort();
+
+                const keyword = input.value.trim();
+
+                dropdown.replaceChildren();
+                dropdown.classList.add('hidden');
+
+                if (keyword.length < 2) return;
+
+                timer = setTimeout(async () => {
+                    controller = new AbortController();
+
+                    dropdown.textContent = 'Mencari lokasi...';
+                    dropdown.classList.remove('hidden');
+
+                    try {
+                        const url = new URL('https://photon.komoot.io/api/');
+                        url.searchParams.set('q', keyword);
+                        url.searchParams.set('limit', '6');
+
+                        const response = await fetch(url, {
+                            signal: controller.signal
+                        });
+
+                        if (!response.ok) {
+                            throw new Error('Gagal mencari lokasi');
+                        }
+
+                        const result = await response.json();
+
+                        dropdown.replaceChildren();
+
+                        result.features.forEach(feature => {
+                            const p = feature.properties || {};
+                            const name = p.name || p.city || p.district;
+
+                            if (!name) return;
+
+                            const detail = [
+                                p.city !== name ? p.city : null,
+                                p.state,
+                                p.country
+                            ].filter((v, i, arr) =>
+                                v && arr.indexOf(v) === i
+                            ).join(', ');
+
+                            const button = document.createElement('button');
+                            button.type = 'button';
+                            button.className =
+                                'block w-full px-4 py-3 text-left hover:bg-[#FFF0F2]';
+
+                            const title = document.createElement('span');
+                            title.className =
+                                'block text-xs font-bold text-[#4A0510]';
+                            title.textContent = name;
+
+                            const subtitle = document.createElement('span');
+                            subtitle.className =
+                                'mt-1 block text-[11px] text-[#9B2C4A]';
+                            subtitle.textContent = detail;
+
+                            button.append(title, subtitle);
+
+                            button.addEventListener('click', () => {
+                                input.value = name;
+                                dropdown.classList.add('hidden');
+                                dropdown.replaceChildren();
+                            });
+
+                            dropdown.appendChild(button);
+                        });
+
+                        if (!dropdown.children.length) {
+                            dropdown.textContent = 'Lokasi tidak ditemukan.';
+                        }
+
+                    } catch (error) {
+                        if (error.name === 'AbortError') return;
+
+                        dropdown.textContent =
+                            'Saran lokasi tidak tersedia. Coba lagi.';
+                    }
+                }, 500);
+            });
+
+            document.addEventListener('click', event => {
+                if (!dropdown.contains(event.target) && event.target !== input) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+
+            input.addEventListener('keydown', event => {
+                if (event.key === 'Escape') {
+                    dropdown.classList.add('hidden');
+                }
+            });
+        });
+</script>
 </body>
 </html>

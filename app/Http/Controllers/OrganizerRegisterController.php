@@ -16,7 +16,7 @@ class OrganizerRegisterController extends Controller
 
     public function register(Request $request)
     {
-        $validated = $request->validate([
+                $validated = $request->validate([
             'organization_name' => ['required', 'string', 'max:150'],
             'pic_name'          => ['required', 'string', 'max:255'],
             'whatsapp'          => ['required', 'string', 'max:20'],
@@ -26,8 +26,30 @@ class OrganizerRegisterController extends Controller
             'bank_type'         => ['required', 'string'],
             'bank_account'      => ['required', 'string', 'max:255'],
         ], [
+
+            'organization_name.required' => 'Nama penyelenggara wajib diisi.',
+            'organization_name.max' => 'Nama penyelenggara maksimal 150 karakter.',
+            
+            'pic_name.required' => 'Nama penanggung jawab wajib diisi.',
+            'pic_name.max' => 'Nama penanggung jawab maksimal 255 karakter.',
+            
+            'whatsapp.required' => 'Nomor WhatsApp wajib diisi.',
+            'whatsapp.max' => 'Nomor WhatsApp maksimal 20 karakter.',
+            
+            'address.required' => 'Alamat / Domisili wajib diisi.',
+            
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email ini sudah terdaftar.',
+            
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            
+            'bank_type.required' => 'Silakan pilih bank penyedia Virtual Account.',
+            
+            'bank_account.required' => 'Nomor Virtual Account / Rekening wajib diisi.',
+            'bank_account.max' => 'Nomor Rekening maksimal 255 karakter.',
         ]);
 
         $otp = (string) random_int(100000, 999999);

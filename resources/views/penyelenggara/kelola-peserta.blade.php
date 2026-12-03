@@ -1,27 +1,10 @@
 @php
-    // Data dari route. Kalau dibuka lewat menu navbar (tanpa data), pakai dummy ini.
-    $kegiatan = $kegiatan ?? [
-        'judul'   => 'Meetup Komunitas Kreatif: Sesi Kolaborasi & Portofolio Review',
-        'tanggal' => 'Sabtu, 4 Okt 2025',
-        'waktu'   => 'Sabtu, 4 Okt 2025 • Kroma Creative Hub, Jakarta',
-        'kuota'   => 50,
-    ];
-
-    $peserta = $peserta ?? [
-        ['nama' => 'Dimas Anggara', 'inisial' => 'DA', 'kode' => 'FOMO-7K3QX0', 'tiket' => 'Regular (Rp 50rb)', 'email' => 'dimas.anggara@ranahdua.id', 'catatan' => null, 'hadir' => '15:12', 'warna' => 'bg-[#FFC9D6] text-[#75000F]'],
-        ['nama' => 'Bagas Samudra', 'inisial' => 'BS', 'kode' => 'FOMO-8X1PQ2', 'tiket' => null, 'email' => 'bagas.samudra@creativehub.co.id', 'catatan' => null, 'hadir' => null, 'warna' => 'bg-[#FFE4E6] text-[#75000F]'],
-        ['nama' => 'Siti Nurhaliza', 'inisial' => 'SN', 'kode' => 'FOMO-2M9LA1', 'tiket' => null, 'email' => 'siti.nurhaliza@gmail.com', 'catatan' => null, 'hadir' => '15:09', 'warna' => 'bg-[#FF9DB5] text-[#75000F]'],
-        ['nama' => 'Dinda Kirana', 'inisial' => 'DK', 'kode' => 'FOMO-5P4ZW8', 'tiket' => null, 'email' => 'dinda.kirana@agencylab.id', 'catatan' => 'Gate A, Pintu 1', 'hadir' => '15:03', 'warna' => 'bg-[#4A0510] text-white'],
-        ['nama' => 'Anindya Rarasati', 'inisial' => 'AR', 'kode' => 'FOMO-6T19J4', 'tiket' => 'Regular (Rp 50rb)', 'email' => 'anindya.rarasati@creativehub.co.id', 'catatan' => null, 'hadir' => '14:58', 'warna' => 'bg-[#FFC9D6] text-[#75000F]'],
-    ];
-
     $total = count($peserta);
     $sudah = collect($peserta)->whereNotNull('hadir')->count();
     $belum = $total - $sudah;
     $persenHadir = $total ? round($sudah / $total * 100) : 0;
     $persenKapasitas = ($kegiatan['kuota'] ?? 0) > 0 ? round($total / $kegiatan['kuota'] * 100) : 0;
 
-    // Ikon SVG
     $ic = [
         'search' => 'M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z',
         'x' => 'M6 18L18 6M6 6l12 12',
@@ -64,16 +47,29 @@
             </div>
 
             <div class="flex flex-col gap-3 sm:flex-row sm:items-stretch">
-                <div class="min-w-0 flex-1 rounded-2xl bg-white p-3 shadow-sm lg:w-[360px]">
-                    <p class="text-[9px] font-bold tracking-widest text-[#9B2C4A]">KEGIATAN AKTIF TERPILIH</p>
-                    <a href="{{ route('penyelenggara.kegiatan') }}" class="mt-1 flex w-full items-center justify-between gap-2 text-left">
-                        <span class="flex items-center gap-2 text-xs font-bold">
-                            <span class="h-2 w-2 shrink-0 rounded-full bg-[#75000F]"></span>
-                            {{ $kegiatan['judul'] }}
-                        </span>
-                        <span class="text-[#75000F]">{!! $icon('chevron', 'h-3.5 w-3.5') !!}</span>
-                    </a>
-                    <p class="mt-1 flex items-center gap-1.5 text-[11px] text-[#9B2C4A]">{!! $icon('cal', 'h-3 w-3') !!} {{ $kegiatan['waktu'] }}</p>
+                            <div class="relative min-w-0 flex-1 lg:w-[360px]">
+                    {{-- Tombol Dropdown --}}
+                    <button type="button" id="btnDropdownKegiatan" class="w-full rounded-2xl bg-white p-3 shadow-sm text-left transition hover:bg-gray-50 focus:outline-none">
+                        <p class="text-[9px] font-bold tracking-widest text-[#9B2C4A]">KEGIATAN AKTIF TERPILIH</p>
+                        <div class="mt-1 flex w-full items-center justify-between gap-2">
+                            <span class="flex items-center gap-2 text-xs font-bold">
+                                <span class="h-2 w-2 shrink-0 rounded-full bg-[#75000F]"></span>
+                                {{ $kegiatan['judul'] }}
+                            </span>
+                            <span class="text-[#75000F]">{!! $icon('chevron', 'h-3.5 w-3.5') !!}</span>
+                        </div>
+                        <p class="mt-1 flex items-center gap-1.5 text-[11px] text-[#9B2C4A]">{!! $icon('cal', 'h-3 w-3') !!} {{ $kegiatan['waktu'] }}</p>
+                    </button>
+
+                    {{-- Menu Dropdown --}}
+                    <div id="menuDropdownKegiatan" class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-60 overflow-y-auto rounded-2xl border border-[#FBD5DD] bg-white p-2 shadow-xl">
+                        @foreach($semuaEvent as $ev)
+                            <a href="{{ route('penyelenggara.kegiatan.peserta', $ev->share_slug) }}" 
+                               class="block rounded-lg px-3 py-2 text-xs transition hover:bg-[#FFF0F1] {{ $ev->share_slug === $event->share_slug ? 'bg-[#FFE4E6] font-bold text-[#75000F]' : 'text-gray-700' }}">
+                                {{ $ev->title }}
+                            </a>
+                        @endforeach
+                    </div>
                 </div>
 
                 <button type="button" id="sinkron"
@@ -120,7 +116,7 @@
                                     class="absolute right-3 top-1/2 hidden -translate-y-1/2 text-[#75000F]">{!! $icon('x', 'h-3.5 w-3.5') !!}</button>
                         </div>
 
-                        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <div id="absen" class="flex flex-col gap-2 sm:flex-row sm:items-center">
                             <div class="relative w-full sm:w-40">
                                 <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#E58BA0]">{!! $icon('ticket', 'h-4 w-4') !!}</span>
                                 <input id="kode" type="text" maxlength="11" placeholder="KODE TIKET..."
@@ -151,10 +147,10 @@
 
                     <ul class="mt-3 space-y-2">
                         @foreach ($peserta as $p)
-                            <li data-peserta data-hadir="{{ $p['hadir'] ? 1 : 0 }}"
+                            <li data-peserta data-id="{{ $p['id'] }}" data-hadir="{{ $p['hadir'] ? 1 : 0 }}"
                                 data-nama-asli="{{ $p['nama'] }}" data-nama="{{ strtolower($p['nama']) }}"
                                 data-kode="{{ strtoupper($p['kode']) }}" data-email="{{ strtolower($p['email']) }}"
-                                class="group flex flex-col gap-3 rounded-xl border border-[#FBD5DD] bg-white p-3 transition data-[hadir=1]:border-transparent data-[hadir=1]:bg-[#FFE4E6]/70 sm:flex-row sm:items-center sm:justify-between">
+                                class="group flex flex-col gap-3 rounded-xl border border-[#FBD5DD] bg-white p-3 transition data-[hadir=1]:border-l-4 data-[hadir=1]:border-l-green-500 data-[hadir=1]:bg-green-50/30 sm:flex-row sm:items-center sm:justify-between">
 
                                 <div class="flex min-w-0 items-center gap-3">
                                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold {{ $p['warna'] }}">{{ $p['inisial'] }}</span>
@@ -182,9 +178,16 @@
                                     {{-- sudah hadir --}}
                                     <div class="hidden items-center justify-between gap-3 group-data-[hadir=1]:flex sm:justify-end">
                                         <span class="text-[11px] text-[#4A0510]">Hadir: <span data-jam>{{ $p['hadir'] }}</span> WIB</span>
-                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#75000F] px-3.5 py-1.5 text-[11px] font-semibold text-white">
-                                            {!! $icon('check', 'h-3.5 w-3.5') !!} Sudah Hadir
-                                        </span>
+                                        <div class="flex items-center gap-2">
+                                            {{-- Tombol Batal Absen --}}
+                                            <button type="button" data-batal
+                                                    class="text-[10px] font-semibold text-red-500 hover:underline">
+                                                Batal
+                                            </button>
+                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#75000F] px-3.5 py-1.5 text-[11px] font-semibold text-white">
+                                                {!! $icon('check', 'h-3.5 w-3.5') !!} Sudah Hadir
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             </li>
@@ -328,10 +331,68 @@
 
         function tandai(r) {
             if (r.dataset.hadir === '1') return false;
-            const d = new Date();
-            r.querySelector('[data-jam]').textContent =
-                String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-            r.dataset.hadir = '1';
+            
+            const id = r.dataset.id; 
+            
+            fetch(`/penyelenggara/kegiatan/absen/${id}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                }
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Gagal terhubung ke server');
+                return res.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    r.querySelector('[data-jam]').textContent = data.time;
+                    r.dataset.hadir = '1';
+                    segarkan();
+                } else {
+                    alert('Gagal mengabsen peserta.');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Terjadi kesalahan sistem.');
+            });
+            
+            return true;
+        }
+
+        // FUNGSI BATAL ABSEN
+        function batalkanHadir(r) {
+            if (r.dataset.hadir === '0') return false;
+            
+            const id = r.dataset.id;
+            
+            fetch(`/penyelenggara/kegiatan/batal-absen/${id}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                }
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Gagal terhubung ke server');
+                return res.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    r.querySelector('[data-jam]').textContent = '';
+                    r.dataset.hadir = '0';
+                    segarkan();
+                } else {
+                    alert('Gagal membatalkan absen.');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Terjadi kesalahan sistem.');
+            });
+            
             return true;
         }
 
@@ -356,7 +417,14 @@
         cari.addEventListener('input', segarkan);
         hapusCari.addEventListener('click', () => { cari.value = ''; segarkan(); cari.focus(); });
 
-        rows.forEach(r => r.querySelector('[data-tandai]').addEventListener('click', () => { tandai(r); segarkan(); }));
+        // Pasang event listener ke tombol batal & tandai
+        rows.forEach(r => {
+            const btnTandai = r.querySelector('[data-tandai]');
+            if (btnTandai) btnTandai.addEventListener('click', () => { tandai(r); });
+
+            const btnBatal = r.querySelector('[data-batal]');
+            if (btnBatal) btnBatal.addEventListener('click', () => { batalkanHadir(r); });
+        });
 
         function absenkan() {
             const kode = kodeInput.value.trim().toUpperCase();
@@ -410,6 +478,23 @@
         });
 
         segarkan();
+
+        // LOGIKA DROPDOWN KEGIATAN
+        const btnDropdown = document.getElementById('btnDropdownKegiatan');
+        const menuDropdown = document.getElementById('menuDropdownKegiatan');
+
+        if (btnDropdown && menuDropdown) {
+            btnDropdown.addEventListener('click', (e) => {
+                e.stopPropagation();
+                menuDropdown.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!menuDropdown.contains(e.target) && !btnDropdown.contains(e.target)) {
+                    menuDropdown.classList.add('hidden');
+                }
+            });
+        }
     </script>
 </body>
 </html>

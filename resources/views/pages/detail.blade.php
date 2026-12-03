@@ -1,4 +1,13 @@
 @php
+    $gambarAcara = $event->image;
+
+    if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
+        $gambarAcara = Storage::url(
+            str_contains($gambarAcara, '/')
+                ? $gambarAcara
+                : 'events/' . $gambarAcara
+        );
+    }
     $gratis = $event->ticket_type === 'gratis';
     $hargaTeks = $gratis ? 'Gratis' : 'Rp ' . number_format($event->price, 0, ',', '.');
     $isPeserta = session('user.role') === 'peserta';
@@ -18,16 +27,18 @@
     $kecil = 'flex items-center justify-center gap-2 rounded-xl bg-[#FFF0F2] px-2 py-3 text-xs font-semibold text-[#75000F]';
 
     // ---------- Data statis (idealnya dipindah ke controller / database) ----------
-    $agenda = [
-        ['15:00 – 15:30', 'Welcoming, Registrasi & Coffee Break', 'Sambut peserta, ambil name tag, dan nikmati kopi sebelum acara dimulai.'],
-        ['15:30 – 16:30', 'Portfolio Review & Sharing Session', 'Mentor mereview portofolio peserta, dilanjut sesi berbagi pengalaman.'],
-        ['16:30 – 18:00', 'Open Networking & Kolaborasi', 'Ngobrol bebas, cari partner proyek, dan foto bersama.'],
-    ];
-    $pembicara = [
-        ['Ardiansyah Pratama', 'ardiansyah-pratama', 'Lead Brand Designer', '10+ tahun merancang identitas visual.'],
-        ['Nadia Larasati', 'nadia-larasati', 'Senior Typography', 'Spesialis tipografi eksploratif.'],
-        ['Bima Wicaksana', 'bima-wicaksana', 'Creative Director', 'Fasilitator portfolio review.'],
-    ];
+    $agenda = collect($event->agenda ?? [])->map(fn ($a) => [
+        $a['waktu'] ?? $a['jam'] ?? '-',
+        $a['judul'] ?? '',
+        $a['deskripsi'] ?? $a['desc'] ?? '',
+    ])->all();
+
+    $pembicara = collect($event->speakers ?? [])->map(fn ($s) => [
+        $s['nama'] ?? 'Pembicara',
+        $s['foto'] ?? null,
+        $s['jabatan'] ?? '',
+        $s['bio'] ?? '',
+    ])->all();
     $persiapan = [
         ['laptop', 'Laptop / Portofolio Fisik', 'Bawa karya terbaikmu, digital atau cetak, untuk direview bersama.'],
         ['mail', 'Konfirmasi E-Tiket', 'Tunjukkan e-tiket saat registrasi atau check-in acara.'],
@@ -104,8 +115,7 @@
                 {{-- POSTER & INFO UTAMA --}}
                 <section class="{{ $card }} overflow-hidden">
                     <div class="relative overflow-hidden bg-[#FBD5DD]">
-                        <img src="{{ asset('images/events/' . $event->image) }}" alt="{{ $event->title }}"
-                             class="aspect-[16/9] w-full object-cover"
+                        <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"                             class="aspect-[16/9] w-full object-cover"
                              onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
 
                         <div class="absolute left-3 top-3 flex flex-wrap gap-2 sm:left-5 sm:top-5">
@@ -126,10 +136,20 @@
                         </h1>
 
                         <div class="mt-5 flex items-center gap-3 border-b border-[#F3E2E6] pb-5">
-                            <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#75000F] to-[#D45378] text-xs font-bold text-white">OR</span>
+                            @if ($event->organizer?->avatar)
+                                <img src="{{ asset('storage/' . $event->organizer->avatar) }}"
+                                    alt="Penyelenggara"
+                                    class="size-11 shrink-0 rounded-full object-cover">
+                            @else
+                                <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#75000F] to-[#D45378] text-xs font-bold text-white">
+                                    {{ mb_strtoupper(mb_substr($event->organizer?->organizerProfile?->organization_name ?? $event->organizer?->name ?? 'OR', 0, 2)) }}
+                                </span>
+                            @endif
                             <div class="min-w-0">
                                 <p class="text-[10px] text-[#9B2C4A]">Diselenggarakan oleh</p>
-                                <p class="text-sm font-bold">Organizer FOMO</p>
+                                <p class="text-sm font-bold">
+                                    {{ $event->organizer?->organizerProfile?->organization_name ?? $event->organizer?->name ?? 'Organizer FOMO' }}
+                                </p>
                             </div>
                         </div>
 
@@ -201,8 +221,7 @@
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         @foreach ($pembicara as [$nama, $foto, $peran, $ket])
                             <div class="flex items-center gap-4 rounded-2xl border border-[#F3DFE4] bg-[#FFF8F9] p-4 sm:flex-col sm:text-center">
-                                <img src="{{ asset("images/events/$foto.png") }}" alt="{{ $nama }}"
-                                     class="size-16 shrink-0 rounded-full object-cover sm:size-20"
+                                <img src="{{ $foto ? asset('storage/' . $foto) : asset('images/logo-fomo.png') }}"                                     class="size-16 shrink-0 rounded-full object-cover sm:size-20"
                                      onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
                                 <div class="min-w-0">
                                     <h3 class="text-xs font-bold text-[#4A0510] sm:text-sm">{{ $nama }}</h3>
@@ -362,8 +381,7 @@
 
             document.getElementById('salin').onclick = () => copy(document.getElementById('salinTeks'));
 
-            document.getElementById('shareEvent').onclick = async () => {
-                try {
+            document.getElementById('shareEvent')?.addEventListener('click', async () => {                try {
                     if (!navigator.share) throw 0;
                     await navigator.share({ title, url });
                 } catch (e) {

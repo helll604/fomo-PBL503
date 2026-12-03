@@ -42,8 +42,6 @@
         return '<svg class="' . $kelas . '" fill="none" stroke="currentColor" stroke-width="' . $tebal . '" viewBox="0 0 24 24">'
             . '<path stroke-linecap="round" stroke-linejoin="round" d="' . $ic[$nama] . '"/></svg>';
     };
-
-    $namaHost = auth()->user()->name ?? '';
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -77,10 +75,8 @@
 
     <main class="mx-auto w-full max-w-[832px] flex-1 px-4 py-8 sm:px-6">
 
-        <a href="{{ route('penyelenggara.kegiatan') }}"
-           class="inline-flex items-center gap-2 text-xs font-semibold transition hover:underline">
-            {!! $ikon('kembali', 'h-3.5 w-3.5', '2') !!}
-            Kembali
+        <a href="{{ route('penyelenggara.kegiatan') }}" class="inline-flex items-center gap-2 text-xs font-semibold transition hover:underline">
+            {!! $ikon('kembali', 'h-3.5 w-3.5', '2') !!} Kembali
         </a>
 
         <h1 class="mt-5 text-[32px] font-extrabold leading-tight tracking-tight">Edit Kegiatan</h1>
@@ -89,9 +85,7 @@
         </p>
 
         @if (session('error'))
-            <div class="mt-5 rounded-xl bg-[#FFE3E3] px-4 py-3 text-xs font-semibold text-[#B4002B]">
-                {{ session('error') }}
-            </div>
+            <div class="mt-5 rounded-xl bg-[#FFE3E3] px-4 py-3 text-xs font-semibold text-[#B4002B]">{{ session('error') }}</div>
         @endif
 
         @if ($errors->any())
@@ -112,10 +106,7 @@
                         <label for="judul" class="{{ $kelasLabel }} !mb-0">Judul Kegiatan <span>*</span></label>
                         <span class="text-[10px] text-[#720011]/80"><span id="hitungJudul">0</span> / 80 karakter</span>
                     </div>
-                    <input type="text" id="judul" name="judul" maxlength="80" required
-                           value="{{ $nilai('judul') }}"
-                           placeholder="Meetup Komunitas Kreatif: Sesi Kolaborasi & Portofolio Review"
-                           class="{{ $kelasInput }} mt-1.5">
+                    <input type="text" id="judul" name="judul" maxlength="80" required value="{{ $nilai('judul') }}" placeholder="Meetup Komunitas Kreatif: Sesi Kolaborasi & Portofolio Review" class="{{ $kelasInput }} mt-1.5">
                     @error('judul') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                 </div>
 
@@ -125,9 +116,7 @@
                         <label for="deskripsi" class="{{ $kelasLabel }} !mb-0">Deskripsi Kegiatan <span>*</span></label>
                         <span class="hidden text-right text-[10px] text-[#720011]/80 sm:block">Jelaskan konsep, agenda, dan hal menarik dari kegiatanmu.</span>
                     </div>
-                    <textarea id="deskripsi" name="deskripsi" rows="10" required
-                              placeholder="Kumpul santai kolaborasi desainer, seniman, dan penggiat visual untuk berbagi proyek masa depan."
-                              class="{{ $kelasInput }} mt-1.5 min-h-[250px] resize-y leading-relaxed">{{ $nilai('deskripsi') }}</textarea>
+                    <textarea id="deskripsi" name="deskripsi" rows="10" required placeholder="Kumpul santai kolaborasi desainer, seniman, dan penggiat visual untuk berbagi proyek masa depan." class="{{ $kelasInput }} mt-1.5 min-h-[250px] resize-y leading-relaxed">{{ $nilai('deskripsi') }}</textarea>
                     @error('deskripsi') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                 </div>
 
@@ -186,12 +175,8 @@
                 <div>
                     <label for="lokasi" id="labelLokasi" class="{{ $kelasLabel }}">Alamat Lokasi &amp; Nama Tempat <span>*</span></label>
                     <div class="relative">
-                        <span id="ikonLokasi" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011]">
-                            {!! $ikon('pin', 'h-4 w-4') !!}
-                        </span>
-                        <input type="text" id="lokasi" name="lokasi" required value="{{ $nilai('lokasi') }}"
-                               placeholder="Kroma Creative Hub, Jl. Panglima Polim No. 12, Melawai, Kebayoran Baru, Batam"
-                               class="{{ $kelasInput }} pl-11">
+                        <span id="ikonLokasi" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011]">{!! $ikon('pin', 'h-4 w-4') !!}</span>
+                        <input type="text" id="lokasi" name="lokasi" required value="{{ $nilai('lokasi') }}" placeholder="Kroma Creative Hub, Jl. Panglima Polim No. 12, Melawai, Kebayoran Baru, Batam" class="{{ $kelasInput }} pl-11">
                     </div>
                     @error('lokasi') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                 </div>
@@ -205,7 +190,7 @@
                             <div class="relative">
                                 <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011] z-20">{!! $ikon('kalender', 'h-4 w-4') !!}</span>
                                 <input type="date" id="inputTanggal" name="tanggal" required value="{{ old('tanggal', $k['tanggal_iso'] ?? '') }}" aria-label="Tanggal kegiatan" class="{{ $kelasInput }} relative z-10 cursor-pointer pl-11 text-transparent">
-                                <div id="tampilanTanggal" class="pointer-events-none absolute left-11 top-1/2 z-20 -translate-y-1/2 text-xs text-[#4A0510]">10/04/2025</div>
+                                <div id="tampilanTanggal" class="pointer-events-none absolute left-11 top-1/2 z-20 -translate-y-1/2 text-xs text-[#4A0510]">{{ $k['tanggal_iso'] ? \Carbon\Carbon::parse($k['tanggal_iso'])->format('d/m/Y') : '10/04/2025' }}</div>
                                 
                                 <div id="panelKalender" class="anim-slide-down absolute left-0 top-[52px] z-50 hidden w-[264px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[#720011]/10 bg-white p-4 shadow-xl">
                                     <div class="flex items-center justify-between">
@@ -326,22 +311,166 @@
                     @error('kategori') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                 </div>
 
-                {{-- 11. Rundown agenda --}}
+                {{-- 11. Rundown Agenda --}}
                 <div>
                     <label class="{{ $kelasLabel }}">Rundown Agenda</label>
-                    <div id="daftarAgenda" class="space-y-3"></div>
+                    <div id="daftarAgenda" class="space-y-3">
+                        @if(!empty($k['agenda']))
+                            @foreach($k['agenda'] as $i => $ag)
+                                <div class="rounded-xl border border-[#FFE3E3] bg-[#FFF0F1] p-3" id="agenda-lama-{{ $i }}">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="text-[10px] font-bold text-[#720011]">Agenda #{{ $i + 1 }}</span>
+                                        <button type="button" onclick="document.getElementById('agenda-lama-{{ $i }}').remove()" class="text-[10px] font-bold text-[#B4002B] hover:underline">Hapus</button>
+                                    </div>
+                                    <input type="text" name="agenda[{{ $i }}][jam]" value="{{ $ag['jam'] ?? '' }}" placeholder="15:00 - 15:30" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs mb-2 outline-none focus:ring-1 focus:ring-[#720011]">
+                                    <input type="text" name="agenda[{{ $i }}][judul]" value="{{ $ag['judul'] ?? '' }}" placeholder="Judul Agenda" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs mb-2 outline-none focus:ring-1 focus:ring-[#720011]">
+                                    <input type="text" name="agenda[{{ $i }}][deskripsi]" value="{{ $ag['deskripsi'] ?? '' }}" placeholder="Deskripsi singkat..." class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
+                                </div>
+                            @endforeach
+                        @endif
+                    </div>
                     <button type="button" id="tambahAgenda" class="mt-3 w-full rounded-xl bg-[#FFE3E3] py-3 text-[11px] font-semibold transition hover:bg-[#ffd3d3]">+ Tambah Agenda</button>
                 </div>
 
-                {{-- 12. Pembicara --}}
+                                {{-- 12. Pembicara --}}
                 <div>
                     <label class="{{ $kelasLabel }}">Pembicara &amp; Mentor</label>
-                    <div id="daftarPembicara" class="space-y-3"></div>
+                    <div id="daftarPembicara" class="space-y-3">
+                        @if(!empty($k['speakers']))
+                            @foreach($k['speakers'] as $i => $sp)
+                                <div class="rounded-xl border border-[#FFE3E3] bg-[#FFF0F1] p-4" id="pembicara-lama-{{ $i }}">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <span class="text-[11px] font-bold text-[#720011]">Pembicara #{{ $i + 1 }}</span>
+                                        <button type="button" onclick="document.getElementById('pembicara-lama-{{ $i }}').remove()" class="text-[10px] font-bold text-[#B4002B] hover:underline">Hapus</button>
+                                    </div>
+                                    
+                                    {{-- Preview Foto Pembicara Lama --}}
+                                    <div class="mb-3">
+                                        @if(!empty($sp['foto']))
+                                            <img src="{{ asset('storage/' . $sp['foto']) }}" alt="Foto {{ $sp['nama'] }}" class="h-16 w-16 object-cover rounded-full border border-[#FBD5DD]">
+                                        @else
+                                            <div class="flex h-16 w-16 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F] font-bold text-lg">
+                                                {{ strtoupper(substr($sp['nama'] ?? 'P', 0, 2)) }}
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    <div class="grid gap-3 sm:grid-cols-2 mb-3">
+                                        <input type="text" name="pembicara[{{ $i }}][nama]" value="{{ $sp['nama'] ?? '' }}" placeholder="Nama Pembicara" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
+                                        <input type="text" name="pembicara[{{ $i }}][jabatan]" value="{{ $sp['jabatan'] ?? '' }}" placeholder="Jabatan / Spesialisasi" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
+                                    </div>
+                                    <input type="text" name="pembicara[{{ $i }}][bio]" value="{{ $sp['bio'] ?? '' }}" placeholder="Bio singkat" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs mb-3 outline-none focus:ring-1 focus:ring-[#720011]">
+                                    
+                                    {{-- Input Ganti Foto --}}
+                                    <div>
+                                        <label class="text-[10px] text-[#720011]/70 block mb-1">Ganti Foto Pembicara (Opsional)</label>
+                                        <input type="file" name="pembicara[{{ $i }}][foto]" accept="image/png,image/jpeg,image/webp" class="w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-[#FFE3E3] file:px-3 file:py-1.5 file:text-[10px] file:font-semibold file:text-[#720011] hover:file:bg-[#ffd3d3]">
+                                    </div>
+                                </div>
+                            @endforeach
+                        @endif
+                    </div>
                     <button type="button" id="tambahPembicara" class="mt-3 w-full rounded-xl bg-[#FFE3E3] py-3 text-[11px] font-semibold transition hover:bg-[#ffd3d3]">+ Tambah Pembicara</button>
                 </div>
 
                 {{-- 13. Perlengkapan --}}
                 <div>
                     <label class="{{ $kelasLabel }}">Hal yang Perlu Disiapkan</label>
-                    <div id="daftarPerlengkapan" class="space-y-3"></div>
-                    <button type="button" id="tambahPerlengkapan" class="mt-3 w-full rounded-xl bg-[#
+                    <div id="daftarPerlengkapan" class="space-y-3">
+                        @if(!empty($k['requirements']))
+                            @foreach($k['requirements'] as $i => $req)
+                                <div class="rounded-xl border border-[#FFE3E3] bg-[#FFF0F1] p-3" id="perlengkapan-lama-{{ $i }}">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="text-[10px] font-bold text-[#720011]">Perlengkapan #{{ $i + 1 }}</span>
+                                        <button type="button" onclick="document.getElementById('perlengkapan-lama-{{ $i }}').remove()" class="text-[10px] font-bold text-[#B4002B] hover:underline">Hapus</button>
+                                    </div>
+                                    {{-- PERBAIKAN: $req diubah jadi String jika bentuknya Array --}}
+                                    <input type="text" name="perlengkapan[{{ $i }}]" value="{{ is_array($req) ? implode(', ', $req) : $req }}" placeholder="Contoh: Laptop & Alat Tulis" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
+                                </div>
+                            @endforeach
+                        @endif
+                    </div>
+                    <button type="button" id="tambahPerlengkapan" class="mt-3 w-full rounded-xl bg-[#FFE3E3] py-3 text-[11px] font-semibold transition hover:bg-[#ffd3d3]">+ Tambah Perlengkapan</button>
+                </div>
+
+                <div class="border-t border-[#FFE3E3] pt-6">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+                        <a href="{{ route('penyelenggara.kegiatan') }}" class="rounded-full border border-[#720011] px-6 py-3 text-center text-xs font-bold text-[#720011] transition hover:bg-[#FFE3E3]">Batal</a>
+                        <button type="submit" class="rounded-full bg-[#720011] px-8 py-3 text-center text-xs font-bold text-white transition hover:bg-[#5E000C] btn-press">Simpan Perubahan</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const radiosBiaya = document.querySelectorAll('input[name="biaya"]');
+            const blokHarga = document.getElementById('blokHarga');
+            
+            const toggleHarga = () => {
+                const checked = document.querySelector('input[name="biaya"]:checked').value;
+                if(checked === 'berbayar') {
+                    blokHarga.classList.remove('hidden');
+                } else {
+                    blokHarga.classList.add('hidden');
+                }
+            };
+            radiosBiaya.forEach(r => r.addEventListener('change', toggleHarga));
+            toggleHarga();
+        });
+
+        let countAgenda = {{ count($k['agenda'] ?? []) }};
+        document.getElementById('tambahAgenda').addEventListener('click', () => {
+            const html = `
+                <div class="rounded-xl border border-[#FFE3E3] bg-[#FFF0F1] p-3" id="agenda-${countAgenda}">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-[10px] font-bold text-[#720011]">Agenda #${countAgenda + 1}</span>
+                        <button type="button" onclick="document.getElementById('agenda-${countAgenda}').remove()" class="text-[10px] font-bold text-[#B4002B] hover:underline">Hapus</button>
+                    </div>
+                    <input type="text" name="agenda[${countAgenda}][jam]" placeholder="15:00 - 15:30" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs mb-2 outline-none focus:ring-1 focus:ring-[#720011]">
+                    <input type="text" name="agenda[${countAgenda}][judul]" placeholder="Judul Agenda" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs mb-2 outline-none focus:ring-1 focus:ring-[#720011]">
+                    <input type="text" name="agenda[${countAgenda}][deskripsi]" placeholder="Deskripsi singkat..." class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
+                </div>`;
+            document.getElementById('daftarAgenda').insertAdjacentHTML('beforeend', html);
+            countAgenda++;
+        });
+
+                let countPembicara = {{ count($k['speakers'] ?? []) }};
+        document.getElementById('tambahPembicara').addEventListener('click', () => {
+            const html = `
+                <div class="rounded-xl border border-[#FFE3E3] bg-[#FFF0F1] p-4" id="pembicara-${countPembicara}">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-[11px] font-bold text-[#720011]">Pembicara #${countPembicara + 1}</span>
+                        <button type="button" onclick="document.getElementById('pembicara-${countPembicara}').remove()" class="text-[10px] font-bold text-[#B4002B] hover:underline">Hapus</button>
+                    </div>
+                    <div class="grid gap-3 sm:grid-cols-2 mb-3">
+                        <input type="text" name="pembicara[${countPembicara}][nama]" placeholder="Nama Pembicara" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
+                        <input type="text" name="pembicara[${countPembicara}][jabatan]" placeholder="Jabatan / Spesialisasi" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
+                    </div>
+                    <input type="text" name="pembicara[${countPembicara}][bio]" placeholder="Bio singkat" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs mb-3 outline-none focus:ring-1 focus:ring-[#720011]">
+                    <div>
+                        <label class="text-[10px] text-[#720011]/70 block mb-1">Upload Foto Pembicara</label>
+                        <input type="file" name="pembicara[${countPembicara}][foto]" accept="image/png,image/jpeg,image/webp" class="w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-[#FFE3E3] file:px-3 file:py-1.5 file:text-[10px] file:font-semibold file:text-[#720011] hover:file:bg-[#ffd3d3]">
+                    </div>
+                </div>`;
+            document.getElementById('daftarPembicara').insertAdjacentHTML('beforeend', html);
+            countPembicara++;
+        });
+        
+        let countPerlengkapan = {{ count($k['requirements'] ?? []) }};
+        document.getElementById('tambahPerlengkapan').addEventListener('click', () => {
+            const html = `
+                <div class="rounded-xl border border-[#FFE3E3] bg-[#FFF0F1] p-3" id="perlengkapan-${countPerlengkapan}">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-[10px] font-bold text-[#720011]">Perlengkapan #${countPerlengkapan + 1}</span>
+                        <button type="button" onclick="document.getElementById('perlengkapan-${countPerlengkapan}').remove()" class="text-[10px] font-bold text-[#B4002B] hover:underline">Hapus</button>
+                    </div>
+                    <input type="text" name="perlengkapan[${countPerlengkapan}]" placeholder="Contoh: Laptop & Alat Tulis" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
+                </div>`;
+            document.getElementById('daftarPerlengkapan').insertAdjacentHTML('beforeend', html);
+            countPerlengkapan++;
+        });
+    </script>
+</body>
+</html>

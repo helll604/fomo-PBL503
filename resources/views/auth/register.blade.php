@@ -80,6 +80,7 @@
                     name="password"
                     type="password"
                     placeholder="Minimal 8 karakter"
+                    hint="Wajib mengandung huruf besar, huruf kecil, angka, dan simbol."
                     icon="M16 11V7a4 4 0 00-8 0v4m-2 0h12a1 1 0 011 1v7a1 1 0 01-1 1H6a1 1 0 01-1-1v-7a1 1 0 011-1z" />
 
                 <button type="submit"

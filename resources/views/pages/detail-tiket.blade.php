@@ -1,5 +1,14 @@
 @php
     $event = $tiket->event;
+    $gambarAcara = $event->image;
+
+    if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
+        $gambarAcara = Storage::url(
+            str_contains($gambarAcara, '/')
+                ? $gambarAcara
+                : 'events/' . $gambarAcara
+        );
+    }
     $gratis = $event->ticket_type === 'gratis';
     $lokasi = $event->location_detail ?? 'Lokasi belum tersedia';
     $linkMaps = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($event->location_detail ?? '');
@@ -86,8 +95,7 @@
 
                 {{-- POSTER & JUDUL --}}
                 <div class="min-w-0 p-3.5 pb-5 md:p-[22px] lg:col-start-1 lg:row-start-1 lg:px-7 lg:pb-5 lg:pt-7">
-                    <img src="{{ asset('images/events/' . $event->image) }}" alt="{{ $event->title }}"
-                         class="aspect-[16/9] w-full rounded-[11px] bg-[#FBD5DD] object-cover md:aspect-[16/8] md:rounded-[15px]"
+                <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"                         class="aspect-[16/9] w-full rounded-[11px] bg-[#FBD5DD] object-cover md:aspect-[16/8] md:rounded-[15px]"
                          onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
 
                     <div class="mt-4 flex flex-wrap items-center gap-2">
