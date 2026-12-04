@@ -2,7 +2,13 @@
     $adaNotifBaru = \App\Models\WebNotification::where('user_id', auth()->id())
         ->where('is_read', false)
         ->exists();
-    $menuAktif = $menuAktif ?? 'beranda';
+    $menuAktif = $menuAktif ?? match (true) {
+        request()->routeIs('penyelenggara.akun') => 'akun',
+        request()->routeIs('penyelenggara.notifikasi') => 'notifikasi',
+        request()->routeIs('penyelenggara.peserta') => 'kelola-peserta',
+        request()->routeIs('penyelenggara.kegiatan') => 'kegiatan',
+        default => 'beranda',
+    };
     $adaKegiatanAktif = $adaKegiatanAktif ?? false;
 
     $userHost  = auth()->user();
@@ -34,107 +40,113 @@
         ['kunci' => 'kelola-peserta', 'label' => 'Kelola Peserta', 'route' => route('penyelenggara.peserta')],
     ];
 
-    $kelasMenu = fn ($kunci) => $menuAktif === $kunci
-        ? 'border-[#720011] text-[#720011]'
-        : 'border-transparent text-[#584140] hover:text-[#720011]';
-
-    $kelasMenuMobile = fn ($kunci) => $menuAktif === $kunci
-        ? 'bg-[#FFF1F0] font-semibold'
-        : 'font-medium text-[#584140] hover:bg-[#FFF1F0]';
+    $hostIcons = [
+        'beranda' => 'M3 10l9-7 9 7v10H3zM9 20v-8h6v8',
+        'kegiatan' => 'M5 5h14a1 1 0 011 1v14H4V6a1 1 0 011-1zM8 3v4m8-4v4M4 10h16',
+        'kelola-peserta' => 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M13 7a4 4 0 11-8 0 4 4 0 018 0zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',
+        'akun' => 'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21v-2a8 8 0 0116 0v2',
+        'bell' => 'M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',
+        'logout' => 'M10 17l5-5-5-5m5 5H3m12-9h4a2 2 0 012 2v14a2 2 0 01-2 2h-4',
+    ];
+    $hostIcon = fn ($name, $class = 'h-5 w-5') =>
+        '<svg class="'.$class.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="'.($hostIcons[$name] ?? '').'"/></svg>';
+    $menuMobileHost = [...$menuNav, ['kunci' => 'akun', 'label' => 'Akun', 'route' => route('penyelenggara.akun')]];
 @endphp
 
-<header class="relative z-40 border-b border-[#720011]/10 bg-[#FFF6F7]">
-    <div class="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-12">
-        {{-- Logo --}}
-        <a href="{{ route('penyelenggara.dashboard') }}" class="w-fit shrink-0">
-            <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-6 w-auto">
-        </a>
+<style>
+    /* Ruang untuk navbar fixed; tidak mengubah padding konten halaman. */
+    #hostNavSpacer { height: 88px; }
+    #hostNavbar { position: fixed; inset: 0 0 auto; z-index: 100; padding: 16px 3% 0; }
+    #hostNavbar .host-nav-shell {
+        display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+        max-width: 1800px; margin: auto; min-height: 60px; padding: 10px 40px;
+        border: 1px solid rgba(255,255,255,.7); border-radius: 999px;
+        background: rgba(255,255,255,.7); backdrop-filter: blur(20px);
+        box-shadow: 0 8px 25px rgba(117,0,15,.10);
+    }
+    .host-nav-links { display: flex; align-items: center; gap: 40px; }
+    .host-nav-link { position: relative; padding: 8px 0; color: #475569; font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .host-nav-link:hover, .host-nav-link.active { color: #75000F; }
+    .host-nav-link::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 0; height: 2px; transform: translateX(-50%); background: #75000F; border-radius: 5px; transition: width .2s; }
+    .host-nav-link:hover::after, .host-nav-link.active::after { width: 100%; }
+    #hostBottomNav { display: none; }
+    @media (min-width: 1280px) { .host-nav-links { gap: 64px; } }
+    @media (max-width: 1023px) {
+        #hostNavSpacer { height: 64px; }
+        #hostNavbar { padding: 0; }
+        #hostNavbar .host-nav-shell { display: flex; justify-content: space-between; min-height: 64px; padding: 0 20px; border: 0; border-bottom: 1px solid rgba(117,0,15,.06); border-radius: 0; background: rgba(255,245,245,.85); box-shadow: none; }
+        .host-nav-links { display: none; }
+        #hostBottomNav { position: fixed; inset: auto 0 0; z-index: 100; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); background: rgba(255,255,255,.95); backdrop-filter: blur(20px); box-shadow: 0 -5px 25px rgba(117,0,15,.07); padding-bottom: env(safe-area-inset-bottom,0px); }
+        #hostBottomNav a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 68px; gap: 5px; font-size: 10px; font-weight: 500; color: #8C8C95; text-decoration: none; }
+        #hostBottomNav svg { width: 23px; height: 23px; }
+        #hostBottomNav a.active { color: #75000F; font-weight: 700; }
+        #hostBottomNav a.active::before { content: ''; position: absolute; top: 0; left: 20%; width: 60%; height: 3px; border-radius: 0 0 5px 5px; background: #75000F; }
+        body { padding-bottom: calc(76px + env(safe-area-inset-bottom,0px)); }
+    }
+    @media (prefers-reduced-motion: reduce) { .host-nav-link::after { transition: none; } }
+</style>
 
-        {{-- Menu tengah (layar lebar) --}}
-        <nav class="hidden flex-1 items-center justify-center gap-8 md:flex">
+<header id="hostNavbar" class="font-['Plus_Jakarta_Sans']">
+    <div class="host-nav-shell">
+        <a href="{{ route('penyelenggara.dashboard') }}" class="w-fit shrink-0">
+            <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-7 w-auto transition hover:scale-105">
+        </a>
+        <nav class="host-nav-links" aria-label="Navigasi penyelenggara">
             @foreach ($menuNav as $item)
-                <a href="{{ $item['route'] }}"
-                   class="border-b-2 pb-1 text-[14px] font-semibold leading-[18px] tracking-[0.14px] transition {{ $kelasMenu($item['kunci']) }}">
-                    {{ $item['label'] }}
-                </a>
+                <a href="{{ $item['route'] }}" class="host-nav-link {{ $menuAktif === $item['kunci'] ? 'active' : '' }}" @if ($menuAktif === $item['kunci']) aria-current="page" @endif>{{ $item['label'] }}</a>
             @endforeach
         </nav>
-
-            {{-- Kanan: lonceng + akun --}}
-            <div class="flex shrink-0 items-center justify-end gap-2 sm:gap-3">
-                <a href="{{ route('penyelenggara.notifikasi') }}" aria-label="Notifikasi" class="relative text-[#720011]">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
-                    </svg>
-                    
-                    {{-- HANYA TAMPILKAN TITIK MERAH JIKA ADA NOTIF BARU --}}
-                    @if($adaNotifBaru)
-                        <span class="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#FF3B3B]"></span>
-                    @endif
-                </a>
-
-
-            {{-- Akun + dropdown --}}
+        <div class="flex shrink-0 items-center justify-end gap-3 lg:gap-5">
+            <a href="{{ route('penyelenggara.notifikasi') }}" aria-label="{{ $adaNotifBaru ? 'Notifikasi baru' : 'Notifikasi' }}" class="relative flex h-9 w-9 items-center justify-center rounded-full text-[#75000F] transition hover:bg-[#FFDEE2] {{ $menuAktif === 'notifikasi' ? 'bg-[#FFDEE2]' : '' }}">
+                {!! $hostIcon('bell', 'h-6 w-6') !!}
+                @if ($adaNotifBaru)
+                    <span class="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border border-white bg-[#E11D2E]"></span>
+                @endif
+            </a>
+            <span class="hidden h-8 w-px bg-[#75000F]/15 lg:block"></span>
             <div class="relative">
-                <button type="button" id="hostTombolAkun" aria-label="Menu akun" aria-expanded="false"
-                        class="flex items-center gap-1 rounded-full border border-[#720011]/10 bg-white py-0.5 pl-0.5 pr-2 shadow-sm transition hover:shadow">
-                    <span class="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#720011] text-[10px] font-bold text-white">
-                        @if($avatarHost)
-                            <img src="{{ $avatarHost }}" alt="Profil" class="h-full w-full object-cover">
-                        @else
-                            {{ $inisialHost }}
+                <button type="button" id="hostTombolAkun" aria-label="Menu akun" aria-expanded="false" aria-controls="hostPanelAkun" class="group flex shrink-0 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#75000F] rounded-full">
+                    <span class="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#75000F] text-sm font-bold text-white transition-colors duration-200 group-hover:bg-[#9B2C4A]">
+                        {{ $inisialHost }}
+                        @if ($avatarHost)
+                            <img src="{{ $avatarHost }}" alt="" class="absolute inset-0 h-full w-full object-cover" onerror="this.remove()">
                         @endif
                     </span>
-                    <span id="hostPanahAkun" class="text-[#720011] transition-transform duration-200">
-                        <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
-                        </svg>
-                    </span>
+                    <span id="hostPanahAkun" class="text-[#75000F] transition-transform duration-200"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></span>
                 </button>
-
-                <div id="hostPanelAkun"
-                     class="absolute right-0 top-11 z-50 hidden w-[216px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[#720011]/5 bg-white p-3.5 text-[#70020F] shadow-[0_10px_30px_rgba(114,0,17,0.15)]">
-
-                    <p class="text-sm font-extrabold leading-tight">{{ $namaHost }}</p>
-                    <p class="mt-0.5 break-all text-[11px] text-[#720011]/60">{{ $userHost->email ?? '' }}</p>
-
-                    <span class="mt-2 inline-block rounded-full bg-[#FFE3E3] px-2.5 py-0.5 text-[10px] font-semibold">
-                        {{ $labelRole }}
-                    </span>
-
-                    <div class="my-2.5 border-t border-[#FFD0D5]"></div>
-
-                    {{-- Menu navigasi (hanya tampil di layar sempit) --}}
-                    <div class="md:hidden">
-                        @foreach ($menuNav as $item)
-                            <a href="{{ $item['route'] }}"
-                               class="block rounded-lg px-2 py-1.5 text-xs transition {{ $kelasMenuMobile($item['kunci']) }}">
-                                {{ $item['label'] }}
-                            </a>
-                        @endforeach
-                        <div class="my-2.5 border-t border-[#FFD0D5]"></div>
+                <div id="hostPanelAkun" class="absolute right-0 top-[calc(100%+12px)] z-50 hidden w-[255px] max-w-[calc(100vw-32px)] rounded-2xl border border-[#EBC7D0] bg-white p-4 text-[#75000F] shadow-[0_10px_30px_rgba(117,0,15,0.15)]">
+                    <div class="flex items-center gap-3">
+                        <span class="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#75000F] text-sm font-bold text-white">
+                            {{ $inisialHost }}
+                            @if ($avatarHost)<img src="{{ $avatarHost }}" alt="" class="absolute inset-0 h-full w-full object-cover" onerror="this.remove()">@endif
+                        </span>
+                        <div class="min-w-0"><p class="break-words text-sm font-extrabold">{{ $namaHost }}</p><p class="mt-1 break-all text-[11px] text-[#9B2C4A]">{{ $emailHost }}</p></div>
                     </div>
-
-                    <a href="{{ route('penyelenggara.akun') }}" class="mb-1 block rounded-lg bg-[#FFF1F0] px-3 py-2 text-xs font-bold text-[#75000F] transition hover:bg-[#FFE4E6]">
-                        Pengaturan Akun
-                    </a>
-
+                    <span class="mt-3 inline-block rounded-full bg-[#FFDEE2] px-3 py-1 text-[10px] font-semibold">{{ $labelRole }}</span>
+                    <div class="my-3 border-t border-[#EBC7D0]"></div>
+                    <a href="{{ route('penyelenggara.akun') }}" class="mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition hover:bg-[#FFF5F5]">{!! $hostIcon('akun') !!} Pengaturan Akun</a>
                     <form id="formKeluarHost" action="{{ route('logout') }}" method="POST">
                         @csrf
-                        <button type="button" data-keluar
-                                class="block w-full rounded-lg px-2 py-1.5 text-left text-xs font-medium text-[#E11D2E] transition hover:bg-red-50">
-                            Keluar
-                        </button>
+                        <button type="button" data-keluar class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-[#E11D2E] transition hover:bg-red-50">{!! $hostIcon('logout') !!} Keluar</button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
 </header>
+<div id="hostNavSpacer" aria-hidden="true"></div>
+<nav id="hostBottomNav" aria-label="Navigasi mobile penyelenggara" class="font-['Plus_Jakarta_Sans']">
+    @foreach ($menuMobileHost as $item)
+        <a href="{{ $item['route'] }}" class="{{ $menuAktif === $item['kunci'] ? 'active' : '' }}" @if ($menuAktif === $item['kunci']) aria-current="page" @endif>
+            {!! $hostIcon($item['kunci']) !!}
+            <span>{{ $item['label'] }}</span>
+        </a>
+    @endforeach
+</nav>
 
 {{-- POP-UP: KONFIRMASI KELUAR --}}
 <div id="hostModalKeluar" role="dialog" aria-modal="true" aria-labelledby="hostJudulKeluar"
-     class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 px-4 backdrop-blur-sm">
+     class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/40 px-4 backdrop-blur-sm">
     <div class="relative w-full max-w-[400px] rounded-3xl bg-white px-6 pb-6 pt-8 text-center shadow-2xl">
         <button type="button" data-tutup-host aria-label="Tutup"
                 class="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F] transition hover:bg-[#FBD5DD]">
@@ -155,7 +167,7 @@
 
 {{-- POP-UP: TIDAK DAPAT KELUAR --}}
 <div id="hostModalTolak" role="dialog" aria-modal="true" aria-labelledby="hostJudulTolak"
-     class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 px-4 backdrop-blur-sm">
+     class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/40 px-4 backdrop-blur-sm">
     <div class="relative w-full max-w-[400px] rounded-3xl bg-white px-6 pb-6 pt-8 text-center shadow-2xl">
         <button type="button" data-tutup-host aria-label="Tutup"
                 class="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F] transition hover:bg-[#FBD5DD]">
@@ -198,11 +210,11 @@
         });
 
         document.addEventListener('click', (e) => {
-            if (!panel.contains(e.target)) tutup();
+            if (!panel.contains(e.target) && !tombol.contains(e.target)) tutup();
         });
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') tutup();
+            if (e.key === 'Escape' && !panel.classList.contains('hidden')) { tutup(); tombol.focus(); }
         });
     })();
 
@@ -214,12 +226,23 @@
 
         if (!modalKeluar || !modalTolak || !formKeluar) return;
 
-        const buka  = (m) => { m.classList.remove('hidden'); m.classList.add('flex'); document.body.style.overflow = 'hidden'; };
-        const tutup = (m) => { m.classList.add('hidden'); m.classList.remove('flex'); document.body.style.overflow = ''; };
+        let previousOverflow = '';
+        const buka = (m) => {
+            previousOverflow = document.body.style.overflow;
+            m.classList.remove('hidden'); m.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            m.querySelector('[data-tutup-host]')?.focus();
+        };
+        const tutup = (m) => {
+            if (m.classList.contains('hidden')) return;
+            m.classList.add('hidden'); m.classList.remove('flex');
+            document.body.style.overflow = previousOverflow;
+            document.getElementById('hostTombolAkun')?.focus();
+        };
         const tutupSemua = () => { tutup(modalKeluar); tutup(modalTolak); };
 
         document.addEventListener('click', (e) => {
-            if (e.target.closest('[data-keluar]')) {
+            if (e.target.closest('#formKeluarHost [data-keluar]')) {
                 document.getElementById('hostPanelAkun')?.classList.add('hidden');
                 document.getElementById('hostPanahAkun')?.classList.remove('rotate-180');
                 document.getElementById('hostTombolAkun')?.setAttribute('aria-expanded', 'false');
@@ -233,7 +256,7 @@
                 return;
             }
 
-            if (e.target.closest('[data-tutup-host]') || e.target === modalKeluar || e.target === modalTolak) {
+            if (e.target.closest('#hostModalKeluar [data-tutup-host], #hostModalTolak [data-tutup-host]') || e.target === modalKeluar || e.target === modalTolak) {
                 tutupSemua();
             }
         });
