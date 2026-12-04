@@ -71,223 +71,128 @@
       }
     @endphp
 
-    @if ($mode === 'cards')
-
-      {{-- Tampilan kartu untuk tab Menunggu Persetujuan --}}
-      @forelse ($hosts as $h)
-        <article class="card hp-app">
-          <header class="hp-app-head">
-            <span class="hp-av is-solid is-lg">{{ $h['initials'] }}</span>
-            <div class="hp-app-title">
-              <h2>{{ $h['org'] }}</h2>
-              <p class="hp-cat">{{ $h['categories'] }}</p>
-              <p class="hp-wait"><i></i>Menunggu Review Admin</p>
-              <p class="hp-date">Didaftarkan: {{ $h['submitted'] }}</p>
-            </div>
-            <a href="{{ route('admin.organizers.review', ['id' => $h['id'], 'back' => request()->getRequestUri()]) }}" class="hp-outline">Lihat Detail</a>
-          </header>
-
-          <div class="hp-panel">
-            <div class="hp-col">
-              <dl>
-                <dt>Nama Penanggung Jawab (Sesuai KTP)</dt>
-                <dd>{{ $h['pic'] }}</dd>
-              </dl>
-              <dl>
-                <dt>Nomor WhatsApp Aktif</dt>
-                <dd class="has-ico"><svg class="ico"><use href="#i-phone"/></svg>{{ $h['phone'] }}</dd>
-              </dl>
-              <dl>
-                <dt>Alamat Domisili Komunitas</dt>
-                <dd class="is-addr">{{ $h['address'] }}</dd>
-              </dl>
-            </div>
-
-            <div class="hp-col">
-              <dl>
-                <dt>Email Resmi</dt>
-                <dd class="has-ico"><svg class="ico"><use href="#i-mail"/></svg>{{ $h['email'] }}</dd>
-                <span class="hp-badge"><svg class="ico"><use href="#i-check"/></svg>Email Terverifikasi OTP</span>
-              </dl>
-
-              <dl>
-                <dt>Rekening Pencairan Dana (Escrow Payout)</dt>
-                <div class="hp-rek-box">
-                  <div class="hp-rek-top">
-                    <b>Bank {{ $h['bank'] }}</b>
-                    @if ($h['has_account'])
-                      <span class="hp-badge {{ $h['match'] < 100 ? 'is-warn' : '' }}">Cocok {{ $h['match'] }}%</span>
-                    @endif
-                  </div>
-                  <div class="hp-rek-num {{ $h['has_account'] ? '' : 'is-empty' }}">{{ $h['full'] }}</div>
-                  @if ($h['has_account'])
-                    <div class="hp-rek-name">a.n {{ \Illuminate\Support\Str::upper($h['holder']) }}</div>
-                    <div class="hp-rek-note {{ $h['match'] < 100 ? 'is-warn' : '' }}">
-                      <svg class="ico"><use href="#i-swap"/></svg>
-                      {{ $h['match'] === 100 ? 'Nama rekening identik dengan Nama Penanggung Jawab' : 'Nama rekening berbeda dengan Nama Penanggung Jawab' }}
-                    </div>
-                  @else
-                    <div class="hp-rek-note is-warn"><svg class="ico"><use href="#i-alerttri"/></svg>Rekening pencairan belum diisi</div>
-                  @endif
-                </div>
-              </dl>
-            </div>
-          </div>
-
-          <div class="hp-app-acts">
-            <form method="POST" action="{{ route('admin.organizers.reject', $h['id']) }}"
-                  onsubmit="return confirm('Tolak pengajuan {{ addslashes($h['org']) }}?')">
-              @csrf
-              <button type="submit" class="hp-ghost"><svg class="ico"><use href="#i-x"/></svg>Tolak Pengajuan</button>
-            </form>
-
-            @if ($h['blocker'])
-              <button type="button" class="hp-approve is-locked" disabled title="{{ $h['blocker'] }}"><svg class="ico"><use href="#i-badge"/></svg>Setujui Akun Host</button>
-              <span class="hp-lock">{{ $h['blocker'] }}</span>
-            @else
-              <form method="POST" action="{{ route('admin.organizers.approve', $h['id']) }}">
-                @csrf
-                <button type="submit" class="hp-approve"><svg class="ico"><use href="#i-badge"/></svg>Setujui Akun Host</button>
-              </form>
-            @endif
-          </div>
-        </article>
-      @empty
-        <article class="card hp-card"><p class="empty">Tidak ada pengajuan yang menunggu persetujuan.</p></article>
-      @endforelse
-
-      @if ($hosts->total() > 0 && $last > 1)
-        <div class="hp-foot hp-foot-plain">
-          <span class="hp-info">Menampilkan <b>{{ $hosts->firstItem() }} – {{ $hosts->lastItem() }}</b> dari <b>{{ number_format($hosts->total(), 0, ',', '.') }}</b> pengajuan</span>
-          @include('admin.partials.host-pager')
+    {{-- Tampilan tabel seragam untuk semua tab (termasuk Menunggu Persetujuan) --}}
+    <section class="card hp-card">
+      <header class="hp-card-head">
+        <div>
+          <h2>Daftar Penyelenggara Terdaftar &amp; Pengawasan</h2>
+          <p>Penyelenggara aktif, pengajuan baru, serta akun yang terkena tindakan sanksi operasional</p>
         </div>
-      @endif
 
-    @else
+        <form method="GET" action="{{ route('admin.hosts') }}" class="hp-filter" role="search">
+          <label class="hp-search">
+            <svg class="ico"><use href="#i-search"/></svg>
+            <input type="search" name="q" value="{{ $q }}" placeholder="Cari nama komunitas, penanggung jawab" autocomplete="off">
+          </label>
 
-      {{-- Tampilan tabel untuk tab lainnya --}}
-      <section class="card hp-card">
-        <header class="hp-card-head">
-          <div>
-            <h2>Daftar Penyelenggara Terdaftar &amp; Pengawasan</h2>
-            <p>Penyelenggara aktif, dalam proses, serta akun yang terkena tindakan sanksi operasional</p>
+          <div class="hp-select">
+            <select name="status" onchange="this.form.submit()" aria-label="Filter status">
+              <option value="semua"     @selected($status === 'semua')>Semua Status</option>
+              <option value="menunggu"  @selected($status === 'menunggu')>Menunggu Tinjauan</option>
+              <option value="disetujui" @selected($status === 'disetujui')>Aktif Terverifikasi</option>
+              <option value="ditolak"   @selected($status === 'ditolak')>Ditolak</option>
+              <option value="diblokir"  @selected($status === 'diblokir')>Diblokir</option>
+            </select>
+            <svg class="ico"><use href="#i-chevdown"/></svg>
           </div>
+        </form>
+      </header>
 
-          <form method="GET" action="{{ route('admin.hosts') }}" class="hp-filter" role="search">
-            <label class="hp-search">
-              <svg class="ico"><use href="#i-search"/></svg>
-              <input type="search" name="q" value="{{ $q }}" placeholder="Cari nama komunitas, penanggung jawab" autocomplete="off">
-            </label>
+      <div class="hp-table">
+        <div class="hp-thead">
+          <span>Nama Komunitas &amp; Kategori</span>
+          <span>Penanggung Jawab</span>
+          <span>Rekening Escrow</span>
+          <span>Status Akun</span>
+          <span>Tindakan Moderasi</span>
+        </div>
 
-            <div class="hp-select">
-              <select name="status" onchange="this.form.submit()" aria-label="Filter status">
-                <option value="semua"     @selected($status === 'semua')>Semua Status</option>
-                <option value="menunggu"  @selected($status === 'menunggu')>Menunggu Tinjauan</option>
-                <option value="disetujui" @selected($status === 'disetujui')>Aktif Terverifikasi</option>
-                <option value="ditolak"   @selected($status === 'ditolak')>Ditolak</option>
-                <option value="diblokir"  @selected($status === 'diblokir')>Diblokir</option>
-              </select>
-              <svg class="ico"><use href="#i-chevdown"/></svg>
-            </div>
-          </form>
-        </header>
-
-        <div class="hp-table">
-          <div class="hp-thead">
-            <span>Nama Komunitas &amp; Kategori</span>
-            <span>Penanggung Jawab</span>
-            <span>Rekening Escrow</span>
-            <span>Status Akun</span>
-            <span>Tindakan Moderasi</span>
-          </div>
-
-          @forelse ($hosts as $h)
-            <div class="hp-row {{ $h['state'] === 'diblokir' ? 'is-blocked' : '' }}">
-              <div class="hp-name">
-                <span class="hp-av {{ $h['state'] === 'menunggu' ? 'is-solid' : '' }}">{{ $h['initials'] }}</span>
-                <div>
-                  <strong>{{ $h['org'] }}</strong>
-                  <small>{{ $h['sub'] }}</small>
-                </div>
-              </div>
-
-              <div class="hp-pj">
-                <strong>{{ $h['pic'] }}</strong>
-                <small><svg class="ico"><use href="#i-phone"/></svg>{{ $h['phone'] }}</small>
-              </div>
-
-              <div class="hp-rek">
-                @if ($h['has_account'])
-                  <strong>{{ $h['bank'] }} {{ $h['masked'] }}</strong>
-                  <small>a.n {{ $h['holder'] }}</small>
-                @else
-                  <strong class="is-empty">Belum diisi</strong>
-                @endif
-              </div>
-
+        @forelse ($hosts as $h)
+          <div class="hp-row {{ $h['state'] === 'diblokir' ? 'is-blocked' : '' }}">
+            <div class="hp-name">
+              <span class="hp-av {{ $h['state'] === 'menunggu' ? 'is-solid' : '' }}">{{ $h['initials'] }}</span>
               <div>
-                @switch($h['state'])
-                  @case('menunggu')
-                    <span class="hp-chip hp-chip-menunggu"><i></i>Menunggu Tinjauan</span>
-                    @break
-                  @case('disetujui')
-                    <span class="hp-chip hp-chip-disetujui"><svg class="ico"><use href="#i-badge"/></svg>Aktif Terverifikasi</span>
-                    @break
-                  @case('ditolak')
-                    <span class="hp-chip hp-chip-ditolak"><svg class="ico"><use href="#i-x"/></svg>Ditolak</span>
-                    @break
-                  @default
-                    <span class="hp-chip hp-chip-diblokir"><svg class="ico"><use href="#i-ban"/></svg>Diblokir Permanen</span>
-                @endswitch
-              </div>
-
-              <div class="hp-acts">
-                @if ($h['state'] === 'menunggu')
-                  <a href="{{ route('admin.organizers.review', ['id' => $h['id'], 'back' => request()->getRequestUri()]) }}" class="hp-btn hp-btn-solid">Tinjau Berkas</a>
-                  <form method="POST" action="{{ route('admin.organizers.reject', $h['id']) }}"
-                        onsubmit="return confirm('Tolak pengajuan {{ addslashes($h['org']) }}?')">
-                    @csrf
-                    <button type="submit" class="hp-btn hp-btn-soft">Tolak</button>
-                  </form>
-
-                @elseif ($h['state'] === 'disetujui')
-                  <a href="{{ route('admin.organizers.review', ['id' => $h['id'], 'back' => request()->getRequestUri()]) }}" class="hp-btn hp-btn-plain">Detail Host</a>
-                  <button type="button" class="hp-btn hp-btn-soft" data-block-open data-id="{{ $h['id'] }}" data-name="{{ $h['org'] }}">Blokir Akun</button>
-
-                @elseif ($h['state'] === 'ditolak')
-                  <a href="{{ route('admin.organizers.review', ['id' => $h['id'], 'back' => request()->getRequestUri()]) }}" class="hp-btn hp-btn-plain">Detail Host</a>
-                  <a href="{{ route('admin.organizers.review', ['id' => $h['id'], 'back' => request()->getRequestUri()]) }}" class="hp-btn hp-btn-soft">Tinjau Ulang</a>
-
-                @else
-                  <form method="POST" action="{{ route('admin.hosts.unblock', $h['id']) }}"
-                        onsubmit="return confirm('Buka blokir akun {{ addslashes($h['org']) }}?')">
-                    @csrf
-                    <button type="submit" class="hp-btn hp-btn-plain">Buka Blokir</button>
-                  </form>
-                  <button type="button" class="hp-btn hp-btn-soft" data-note-open
-                          data-name="{{ $h['org'] }}" data-reason="{{ $h['reason'] }}" data-note="{{ $h['note'] }}" data-date="{{ $h['blocked_at'] }}">Lihat Catatan</button>
-                @endif
+                <strong>{{ $h['org'] }}</strong>
+                <small>{{ $h['sub'] }}</small>
               </div>
             </div>
-          @empty
-            <p class="empty empty--hp">Tidak ada penyelenggara yang cocok dengan filter ini.</p>
-          @endforelse
-        </div>
 
-        <div class="hp-foot">
-          <span class="hp-info">
-            @if ($hosts->total())
-              Menampilkan <b>{{ $hosts->firstItem() }} – {{ $hosts->lastItem() }}</b> dari <b>{{ number_format($hosts->total(), 0, ',', '.') }}</b> penyelenggara terdaftar
-            @else
-              Tidak ada penyelenggara ditemukan
-            @endif
-          </span>
+            <div class="hp-pj">
+              <strong>{{ $h['pic'] }}</strong>
+              <small><svg class="ico"><use href="#i-phone"/></svg>{{ $h['phone'] }}</small>
+            </div>
+
+            <div class="hp-rek">
+              @if ($h['has_account'])
+                <strong>{{ $h['bank'] }} {{ $h['masked'] }}</strong>
+                <small>a.n {{ $h['holder'] }}</small>
+              @else
+                <strong class="is-empty">Belum diisi</strong>
+              @endif
+            </div>
+
+            <div>
+              @switch($h['state'])
+                @case('menunggu')
+                  <span class="hp-chip hp-chip-menunggu"><i></i>Menunggu Tinjauan</span>
+                  @break
+                @case('disetujui')
+                  <span class="hp-chip hp-chip-disetujui"><svg class="ico"><use href="#i-badge"/></svg>Aktif Terverifikasi</span>
+                  @break
+                @case('ditolak')
+                  <span class="hp-chip hp-chip-ditolak"><svg class="ico"><use href="#i-x"/></svg>Ditolak</span>
+                  @break
+                @default
+                  <span class="hp-chip hp-chip-diblokir"><svg class="ico"><use href="#i-ban"/></svg>Diblokir Permanen</span>
+              @endswitch
+            </div>
+
+            <div class="hp-acts">
+              @if ($h['state'] === 'menunggu')
+                <a href="{{ route('admin.organizers.review', ['id' => $h['id'], 'back' => request()->getRequestUri()]) }}" class="hp-btn hp-btn-solid">Tinjau Berkas</a>
+                <form method="POST" action="{{ route('admin.organizers.reject', $h['id']) }}"
+                      onsubmit="return confirm('Tolak pengajuan {{ addslashes($h['org']) }}?')">
+                  @csrf
+                  <button type="submit" class="hp-btn hp-btn-soft">Tolak</button>
+                </form>
+
+              @elseif ($h['state'] === 'disetujui')
+                <a href="{{ route('admin.organizers.review', ['id' => $h['id'], 'back' => request()->getRequestUri()]) }}" class="hp-btn hp-btn-plain">Detail Host</a>
+                <button type="button" class="hp-btn hp-btn-soft" data-block-open data-id="{{ $h['id'] }}" data-name="{{ $h['org'] }}">Blokir Akun</button>
+
+              @elseif ($h['state'] === 'ditolak')
+                <a href="{{ route('admin.organizers.review', ['id' => $h['id'], 'back' => request()->getRequestUri()]) }}" class="hp-btn hp-btn-plain">Detail Host</a>
+                <a href="{{ route('admin.organizers.review', ['id' => $h['id'], 'back' => request()->getRequestUri()]) }}" class="hp-btn hp-btn-soft">Tinjau Ulang</a>
+
+              @else
+                <form method="POST" action="{{ route('admin.hosts.unblock', $h['id']) }}"
+                      onsubmit="return confirm('Buka blokir akun {{ addslashes($h['org']) }}?')">
+                  @csrf
+                  <button type="submit" class="hp-btn hp-btn-plain">Buka Blokir</button>
+                </form>
+                <button type="button" class="hp-btn hp-btn-soft" data-note-open
+                        data-name="{{ $h['org'] }}" data-reason="{{ $h['reason'] }}" data-note="{{ $h['note'] }}" data-date="{{ $h['blocked_at'] }}">Lihat Catatan</button>
+              @endif
+            </div>
+          </div>
+        @empty
+          <p class="empty empty--hp">Tidak ada penyelenggara yang cocok dengan filter ini.</p>
+        @endforelse
+      </div>
+
+      <div class="hp-foot">
+        <span class="hp-info">
           @if ($hosts->total())
-            @include('admin.partials.host-pager')
+            Menampilkan <b>{{ $hosts->firstItem() }} – {{ $hosts->lastItem() }}</b> dari <b>{{ number_format($hosts->total(), 0, ',', '.') }}</b> penyelenggara terdaftar
+          @else
+            Tidak ada penyelenggara ditemukan
           @endif
-        </div>
-      </section>
-    @endif
+        </span>
+        @if ($hosts->total())
+          @include('admin.partials.host-pager')
+        @endif
+      </div>
+    </section>
 
     {{-- Dialog blokir akun --}}
     <dialog id="block-dialog" class="lg-dialog" aria-labelledby="bk-title">

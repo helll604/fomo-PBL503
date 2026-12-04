@@ -116,12 +116,6 @@
 
 {{-- Main --}}
 <div class="main">
-  <div class="topbar">
-    <a href="{{ \Illuminate\Support\Facades\Route::has('admin.profile') ? route('admin.profile') : '#' }}" class="top-avatar" aria-label="Kelola akun" title="Kelola akun">
-      @if ($avatarUrl)<img src="{{ $avatarUrl }}" alt="">@else<svg class="ico"><use href="#i-person"/></svg>@endif
-    </a>
-  </div>
-
   <div class="content @yield('content_class')">
 @yield('content')
   </div>
