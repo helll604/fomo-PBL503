@@ -1,14 +1,14 @@
 @php
     // 1. Ambil semua event milik penyelenggara ini
     $eventQuery = \App\Models\Event::where('organizer_id', auth()->id());
-    
+
     // 2. Hitung Statistik
     $totalEventAktif = (clone $eventQuery)->where('status', 'published')->count();
-    
+
     // Hitung total peserta terdaftar di semua event penyelenggara ini
     $eventIds = (clone $eventQuery)->pluck('id');
     $totalPeserta = \App\Models\Registration::whereIn('event_id', $eventIds)->count();
-    
+
     // Pendapatan bruto pembayaran berhasil; query baca saja.
     // Skema mengacu pada migration payments di arsip project FOMO.
     $incomeAvailable = \Illuminate\Support\Facades\Schema::hasTable('payments')
@@ -59,7 +59,7 @@
         'aktif'      => $totalEventAktif,
         'peserta'    => $totalPeserta,
         'pendapatan' => $totalPendapatan,
-        'hari_ini'   => 0, // Bisa dihitung nanti pakai whereDate('start_at', today())
+        'hari_ini'   => 0,
         'baru'       => 0,
         'hadir'      => 0,
     ];
@@ -75,25 +75,21 @@
         'terisi'   => \App\Models\Registration::where('event_id', $eventHariIni->id)->count(),
         'kuota'    => $eventHariIni->quota,
         'checkin'  => 0,
-    ] : null; // Kalau nggak ada event hari ini, set null
+    ] : null;
 
-        // 4. Ambil 2 Event Terbaru untuk "Kegiatan Kamu"
-    $events = (clone $eventQuery)->orderBy('created_at', 'desc')->take(2)->get()->map(function($e) {
-        
-        // 1. Ambil data pendaftar yang statusnya 'terdaftar' atau 'hadir'
+    // 4. Ambil 2 Event Terbaru untuk "Kegiatan Kamu"
+    $events = (clone $eventQuery)->orderBy('created_at', 'desc')->take(2)->get()->map(function ($e) {
         $pendaftar = \App\Models\Registration::with('user')
             ->where('event_id', $e->id)
             ->whereIn('status', ['terdaftar', 'hadir'])
             ->get();
 
-        // 2. Ambil 3 inisial pertama
-        $avatarList = $pendaftar->take(3)->map(function($reg) {
+        $avatarList = $pendaftar->take(3)->map(function ($reg) {
             $nama = $reg->user->name ?? 'P';
             $kata = explode(' ', trim($nama));
             return strtoupper(substr($kata[0], 0, 1) . (isset($kata[1]) ? substr($kata[1], 0, 1) : ''));
         })->toArray();
 
-        // 3. Hitung sisa pendaftar lainnya
         $lainnya = max(0, $pendaftar->count() - 3);
 
         return [
@@ -108,7 +104,7 @@
         ];
     })->toArray();
 
-    // 5. Alat Host 
+    // 5. Alat Host
     $tools = [
         ['ikon' => 'baru',    'title' => 'Buat Kegiatan Baru',           'desc' => 'Siapkan informasi acara, jadwal, dan tiket kegiatanmu.', 'cta' => 'Mulai Buat Kegiatan', 'href' => route('penyelenggara.kegiatan-baru')],
         ['ikon' => 'qr',      'title' => 'Presensi Tiket',               'desc' => 'Akses pengelolaan presensi dan validasi tiket peserta.', 'cta' => 'Buka Absen Web',      'href' => route('penyelenggara.peserta')],
@@ -119,8 +115,6 @@
     $barWidth = fn ($a, $b) => max(0, min(100, $persen($a, $b)));
     $namaHost = auth()->user()->name ?? 'Penyelenggara';
     $fallback = asset('images/logo-fomo.png');
-
-    // Lokasi file maskot Tiki: public/images/tiki.png
     $maskotTiki = asset('images/tiki.png');
 
     $ic = [
@@ -137,6 +131,31 @@
     $ikon = fn ($nama, $kelas = 'h-4 w-4', $tebal = '1.8') => isset($ic[$nama])
         ? '<svg class="' . $kelas . '" fill="none" stroke="currentColor" stroke-width="' . $tebal . '" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="' . $ic[$nama] . '"/></svg>'
         : '';
+
+    $freeFeatures = [
+        'Membuat dan mengelola event',
+        'Mengatur kuota peserta',
+        'Melihat daftar peserta',
+        'Check-in peserta',
+        'Dashboard statistik dasar',
+        'Mengedit informasi event',
+    ];
+
+    $proFeatures = [
+        'Semua fitur Free',
+        'Promosi event dengan label Featured',
+        'Statistik pengunjung dan pendaftaran lebih lengkap',
+        'Ekspor data peserta ke Excel/CSV',
+        'Laporan performa event (PDF/Excel)',
+        'Analisis sumber pendaftaran',
+        'Prioritas tampilan event di hasil pencarian',
+    ];
+
+    $footerSocials = [
+        'Instagram' => 'M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4zM16 12a4 4 0 11-8 0 4 4 0 018 0zM17.5 6.5h.01',
+        'TikTok'    => 'M14 3v13a4 4 0 11-4-4M14 3c0 4 3 6 7 6',
+        'Email'     => 'M3 5h18v14H3zM3 6l9 7 9-7',
+    ];
 @endphp
 
 <!DOCTYPE html>
@@ -153,154 +172,55 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
-        @keyframes fadeUp    { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
-        @keyframes fadeIn    { from { opacity:0; }                            to { opacity:1; } }
-        @keyframes popIn     { from { opacity:0; transform:scale(.94); }      to { opacity:1; transform:scale(1); } }
-        @keyframes slideDown { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+        /* ================= ANIMASI & INTERAKSI ================= */
+        @keyframes fadeUp    { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn    { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes popIn     { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fomoFloat { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-5px); } }
+        @keyframes fomoCheck { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
 
-        .anim-fade-up    { animation: fadeUp .55s cubic-bezier(.22,1,.36,1) both; }
-        .anim-fade-in    { animation: fadeIn .35s ease both; }
-        .anim-pop-in     { animation: popIn .35s cubic-bezier(.22,1,.36,1) both; }
-        .anim-slide-down { animation: slideDown .22s cubic-bezier(.22,1,.36,1) both; }
+        .anim-fade-up    { animation: fadeUp .45s cubic-bezier(.22, 1, .36, 1) both; }
+        .anim-fade-in    { animation: fadeIn .28s ease both; }
+        .anim-pop-in     { animation: popIn .24s cubic-bezier(.22, 1, .36, 1) both; }
+        .anim-slide-down { animation: slideDown .18s cubic-bezier(.22, 1, .36, 1) both; }
 
-        .stagger-1 { animation-delay: .05s; } .stagger-2 { animation-delay: .12s; }
-        .stagger-3 { animation-delay: .19s; } .stagger-4 { animation-delay: .26s; }
-        .stagger-5 { animation-delay: .33s; }
+        .stagger-1 { animation-delay: .04s; }
+        .stagger-2 { animation-delay: .09s; }
+        .stagger-3 { animation-delay: .14s; }
+        .stagger-4 { animation-delay: .19s; }
+        .stagger-5 { animation-delay: .24s; }
 
-        .card-lift { transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease; will-change: transform; }
-        .card-lift:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(114,0,17,.10); }
-
-        .btn-press { transition: transform .15s ease, background-color .2s ease; }
-        .btn-press:active { transform: scale(.96); }
-
-        .progress-fill { transition: width .8s cubic-bezier(.22,1,.36,1); }
+        .btn-press { transition: transform .14s ease, background-color .2s ease, box-shadow .2s ease; }
+        .btn-press:active { transform: scale(.97); }
+        .progress-fill { transition: width .75s cubic-bezier(.22, 1, .36, 1); }
 
         @media (prefers-reduced-motion: reduce) {
             .anim-fade-up, .anim-fade-in, .anim-pop-in, .anim-slide-down,
-            .card-lift, .btn-press, .progress-fill {
-                animation: none !important; transition: none !important;}}
-
-        .membership-reveal {
-            opacity: 1;
-            transform: none;
-            transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1);
-        }
-        .membership-reveal.is-visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .membership-card {
-            opacity: 1;
-            transform: none;
-            transition: opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);
-            transition-delay: var(--delay, 0ms);
-        }
-        .membership-reveal.is-visible .membership-card {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .membership-reveal,
-            .membership-card {
-                opacity: 1 !important;
-                transform: none !important;
+            .btn-press, .progress-fill, .fomo-mascot, .fomo-verified-check,
+            .modern-stat, .modern-event-card, .modern-tool-card, .fomo-plan-card {
+                animation: none !important;
                 transition: none !important;
             }
         }
 
-        /* ================= MODERN BURGUNDY DASHBOARD ================= */
-        .host-dashboard-hero { position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.48fr); align-items:center; gap:24px; padding:36px 40px; border:1px solid #EBC7D0; border-radius:26px; background:linear-gradient(110deg,#FFF5F5 0%,#FFDEE2 70%,#EFC0CD 100%); box-shadow:0 10px 30px rgba(117,0,15,.06); }
-        .host-hero-copy { position:relative; z-index:1; min-width:0; }
-        .host-eyebrow,.host-kicker { display:block; font-size:10px; font-weight:800; letter-spacing:.14em; color:#9B2C4A; }
-        .host-dashboard-hero h1 { margin-top:12px; font-size:clamp(25px,3vw,40px); line-height:1.2; font-weight:800; letter-spacing:-.035em; color:#75000F; overflow-wrap:anywhere; }
-        .host-dashboard-hero p { margin-top:14px; max-width:610px; color:#8A3C55; font-size:14px; line-height:1.8; }
-        .host-hero-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:24px; }
-        .host-primary-button,.host-secondary-button,.host-pending { display:inline-flex; align-items:center; justify-content:center; gap:9px; padding:12px 20px; border-radius:999px; font-size:12px; font-weight:700; }
-        .host-primary-button { color:white; background:#75000F; box-shadow:0 5px 14px rgba(117,0,15,.16); }
-        .host-primary-button:hover { background:#52000A; }
-        .host-secondary-button,.host-pending { border:1px solid #D9A0AD; background:rgba(255,255,255,.65); color:#75000F; }
-        .host-secondary-button:hover { background:white; }
-        .host-hero-art svg { width:100%; max-width:310px; margin:auto; display:block; }
-        .host-section-heading { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:-16px; }
-        .host-section-heading h2 { margin-top:6px; font-size:23px; font-weight:800; letter-spacing:-.025em; color:#75000F; }
-        .host-section-heading p { margin-top:4px; font-size:12px; color:#9B2C4A; }
-        .host-stat-card,.host-event-card,.host-tool-card { border:1px solid #F1DFE3; box-shadow:0 7px 22px rgba(117,0,15,.055); }
-        .host-stat-number { font-size:clamp(23px,2.4vw,34px); color:#75000F; }
-        .host-stat-unit { font-size:12px; font-weight:600; color:#9B2C4A; }
-        .host-stat-card > div:first-child { min-height:116px; gap:10px; }
-        .host-stat-card > div:first-child > div:first-child { min-width:0; }
-        .host-stat-card > div:first-child > div:first-child > p:first-child { font-size:12px; font-weight:600; }
-        .host-stat-card > div:last-child { border-top:1px solid #F1DFE3; min-height:43px; border-radius:0 0 16px 16px; flex-wrap:wrap; gap:6px; }
-        .host-small-button { display:inline-flex; align-items:center; padding:8px 13px; background:#FFF0F2; border:1px solid #EBC7D0; border-radius:999px; color:#75000F; font-size:11px; font-weight:700; }
-        .host-small-button:hover { background:#FFDEE2; }
-        .host-tool-card { transition:transform .2s,box-shadow .2s; }
-        .host-tool-card:hover { transform:translateY(-3px); box-shadow:0 12px 25px rgba(117,0,15,.1); }
-        #section-membership .membership-card { border:1px solid #EBC7D0; }
-        #section-membership li { font-size:12px; }
-        @media(max-width:767px) { .host-dashboard-hero { grid-template-columns:minmax(0,1fr); padding:24px 20px; gap:12px; border-radius:20px; } .host-hero-art svg { max-width:180px; } .host-dashboard-hero p { font-size:12px; } .host-hero-actions { margin-top:18px; } .host-primary-button,.host-secondary-button,.host-pending { padding:10px 13px; font-size:11px; } .host-section-heading h2 { font-size:20px; } .host-stat-card > div:first-child { min-height:90px; } .host-section-heading { margin-bottom:-16px; } }
-        @media(prefers-reduced-motion:reduce) { .host-tool-card { transition:none; } }
-
-        /* Compact Horizontal Statistics & Revenue */
-        .revenue-welcome { display:flex; align-items:center; justify-content:space-between; gap:20px; }
-        .revenue-welcome h1 { font-size:clamp(23px,2.6vw,32px); font-weight:800; letter-spacing:-.035em; color:#75000F; overflow-wrap:anywhere; }
-        .revenue-welcome p { color:#79545C; font-size:14px; margin-top:6px; }
-        .revenue-welcome .host-primary-button,.revenue-welcome .host-pending { flex-shrink:0; box-shadow:none; }
-        .revenue-layout { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:20px; align-items:center; }
-        .revenue-panel,.revenue-stat { border:1px solid #EBDDE0; background:#fff; border-radius:16px; min-width:0; }
-        .revenue-panel { padding:16px; display:flex; flex-direction:column; gap:5px; }
-        .revenue-header,.revenue-stat-head { display:flex; align-items:center; justify-content:space-between; gap:6px; }
-        .revenue-header { flex-wrap:wrap; }
-        .revenue-header h2 { font-size:15px; font-weight:750; color:#75000F; }
-        .revenue-header select { background:#fff; color:#75000F; border:1px solid #EBDDE0; border-radius:8px; padding:6px 8px; font-size:11px; max-width:100%; }
-        .revenue-caption { font-size:11px; color:#79545C; }
-        .revenue-total { font-size:clamp(19px,2vw,25px); color:#75000F; font-weight:800; letter-spacing:-.025em; overflow-wrap:anywhere; }
-        .revenue-chart-wrap { width:100%; min-width:0; height:158px; }
-        #revenueChart { display:block; width:100%; height:100%; overflow:visible; }
-        #revenueChart text { font-family:inherit; }
-        #revenueChart .revenue-point { cursor:pointer; outline:none; }
-        #revenueChart .revenue-point:focus,#revenueChart .revenue-point:hover { stroke-width:4; }
-        .revenue-legend { display:flex; align-items:center; gap:6px; color:#79545C; font-size:11px; }
-        .revenue-legend span { width:16px; height:2px; background:#75000F; border-radius:3px; }
-        .revenue-empty { display:grid; place-items:center; min-height:140px; text-align:center; padding:12px; color:#79545C; font-size:12px; background:#FFF5F5; border-radius:12px; }
-        .revenue-summary { min-width:0; display:grid; gap:12px; }
-        .revenue-summary h2 { font-size:18px; font-weight:750; color:#75000F; }
-        .revenue-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:stretch; }
-        .revenue-stat { padding:14px; display:flex; flex-direction:column; justify-content:flex-start; gap:8px; color:#75000F; min-height:132px; }
-        .revenue-stat-head { flex-wrap:wrap; align-items:center; }
-        .revenue-stat-head p { font-size:12px; font-weight:600; }
-        .revenue-stat-value { font-size:clamp(18px,1.65vw,24px); line-height:1.2; font-weight:800; letter-spacing:-.025em; overflow-wrap:anywhere; }
-        .revenue-stat:last-child .revenue-stat-value { font-size:clamp(15px,1.4vw,21px); }
-        .revenue-stat-value small { font-size:11px; font-weight:600; letter-spacing:0; }
-        .revenue-stat-note { font-size:11px; color:#79545C; line-height:1.4; }
-        .revenue-icon { display:grid; place-items:center; width:30px; height:30px; flex-shrink:0; border-radius:8px; background:#FFDEE2; color:#75000F; }
-        .revenue-stat-primary { background:#FFFFFF; border-color:#EBDDE0; color:#75000F; position:relative; z-index:10; }
-        .revenue-stat-primary .revenue-stat-note { color:#79545C; }
-        .revenue-stat-primary #tombolKalender,.revenue-stat-primary #panelKalender { color:#75000F; }
-        .revenue-stat-primary #tombolKalender { width:30px; height:30px; }
-        .revenue-stat-primary #panelKalender { background:#fff; left:0; right:auto; }
-        @media(max-width:1100px) { .revenue-layout { grid-template-columns:minmax(0,1fr); gap:16px; } .revenue-stat-value { font-size:23px; } .revenue-stat:last-child .revenue-stat-value { font-size:20px; } }
-        @media(max-width:600px) { .revenue-welcome { align-items:flex-start; flex-direction:column; gap:14px; } .revenue-welcome .host-primary-button,.revenue-welcome .host-pending { width:100%; } .revenue-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .revenue-stat:last-child { grid-column:1/-1; min-height:0; } .revenue-stat { padding:12px; min-height:112px; } .revenue-panel { padding:14px; } }
-        @media(max-width:380px) { .revenue-stat-primary #panelKalender { left:-60px; } }
-
-
-        /* FOMO organizer profile banner — Tiki on the left */
+        /* ================= HERO BANNER PROFIL PENYELENGGARA ================= */
         .fomo-profile-banner {
             position: relative;
             isolation: isolate;
             overflow: hidden;
             display: grid;
-            grid-template-columns: clamp(230px, 30%, 350px) minmax(0, 1fr);
+            grid-template-columns: clamp(200px, 28%, 350px) minmax(0, 1fr);
             align-items: center;
             gap: 30px;
             min-height: 232px;
-            padding: 12px 40px 12px 18px;
-            border-radius: 20px;
-            color: #fff;
-            background: linear-gradient(115deg, #52000A 0%, #75000F 58%, #9B2C4A 100%);
-            box-shadow: 0 8px 22px #75000f18;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            padding: 14px 40px 14px 20px;
+            border: 1px solid #EBC7D0;
+            border-radius: 24px;
+            color: #FFFFFF;
+            background: linear-gradient(115deg, #52000A 0%, #75000F 56%, #9B2C4A 100%);
+            box-shadow: 0 14px 34px rgba(117, 0, 15, .15);
+            font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif;
         }
         .fomo-profile-banner::before {
             content: "";
@@ -309,7 +229,7 @@
             inset: -80% 65% -80% -20%;
             border-radius: 50%;
             background: #BF5270;
-            opacity: .16;
+            opacity: .18;
             pointer-events: none;
         }
         .fomo-profile-wave {
@@ -330,12 +250,12 @@
         .fomo-mascot {
             display: block;
             width: 100%;
-            height: 208px;
+            height: 204px;
             object-fit: contain;
-            animation: fomo-float 3.5s ease-in-out infinite;
-            filter: drop-shadow(0 8px 10px rgba(40, 0, 8, .18));
+            animation: fomoFloat 3.5s ease-in-out infinite;
+            filter: drop-shadow(0 8px 12px rgba(40, 0, 8, .22));
         }
-        .fomo-profile-info { min-width: 0; padding: 18px 0; }
+        .fomo-profile-info { min-width: 0; padding: 12px 0; }
         .fomo-profile-info .fomo-greeting {
             font-size: clamp(13px, 1.3vw, 17px);
             font-weight: 500;
@@ -344,13 +264,13 @@
         }
         .fomo-profile-info h1 {
             font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif;
-            font-size: clamp(28px, 3.5vw, 46px);
-            font-weight: 700;
-            line-height: 1.12;
-            letter-spacing: -.025em;
+            font-size: clamp(28px, 3.5vw, 44px);
+            font-weight: 800;
+            line-height: 1.14;
+            letter-spacing: -.03em;
             overflow-wrap: anywhere;
-            margin: 6px 0 9px;
-            color: #fff;
+            margin: 6px 0 8px;
+            color: #FFFFFF;
         }
         .fomo-profile-info .fomo-email {
             font-size: clamp(12px, 1.15vw, 15px);
@@ -362,209 +282,782 @@
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            margin-top: 15px;
-            padding: 7px 13px;
+            margin-top: 14px;
+            padding: 7px 14px;
             border-radius: 999px;
             background: #FFF5F5;
             color: #75000F;
             font-size: 12px;
             font-weight: 700;
+            box-shadow: 0 2px 8px rgba(40, 0, 8, .12);
         }
-        .fomo-verified svg { width: 21px; height: 21px; flex: none; }
-        .fomo-verified-check { stroke-dasharray: 24; animation: fomo-check .7s ease-out both; }
-        @keyframes fomo-float { 0%,100% {transform:translateY(2px)} 50% {transform:translateY(-5px)} }
-        @keyframes fomo-check { from {stroke-dashoffset:24} to {stroke-dashoffset:0} }
-        @media (max-width: 767px) {
-            .fomo-profile-banner { grid-template-columns: minmax(100px, 35%) minmax(0, 1fr); gap: 12px; padding: 16px 18px; min-height: 170px; }
-            .fomo-mascot { height: 145px; }
-            .fomo-profile-info { padding: 8px 0; }
-            .fomo-profile-info h1 { font-size: clamp(21px, 4vw, 30px); }
-            .fomo-profile-info .fomo-greeting { font-size: 12px; }
-            .fomo-profile-info .fomo-email { font-size: 11px; }
-            .fomo-verified { font-size: 10px; padding: 5px 8px; margin-top: 10px; }
-            .fomo-verified svg { width: 16px; height: 16px; }
-        }
-        @media (max-width: 380px) {
-            .fomo-profile-banner { grid-template-columns: minmax(75px, 32%) minmax(0, 1fr); padding: 12px; gap: 8px; }
-            .fomo-mascot { height: 115px; }
-            .fomo-profile-info h1 { font-size: 20px; }
-        }
-        @media (prefers-reduced-motion: reduce) { .fomo-mascot,.fomo-verified-check { animation: none; } }
+        .fomo-verified svg { width: 20px; height: 20px; flex: none; }
+        .fomo-verified-check { stroke-dasharray: 24; animation: fomoCheck .7s ease-out both; }
 
-
-        /* Compact dashboard revision */
-        .fomo-profile-banner { max-width: 960px; margin-inline: auto; grid-template-columns: clamp(155px, 30%, 245px) minmax(0, 1fr); min-height: 180px; padding: 12px 30px 12px 12px; gap: 20px; }
-        .fomo-mascot { height: 164px; }
-        .fomo-profile-info { padding: 8px 0; }
-        .fomo-profile-info h1 { font-size: clamp(26px, 3vw, 38px); }
-        .fomo-profile-info .fomo-greeting { font-size: 14px; }
-        .fomo-profile-info .fomo-email { font-size: 13px; }
-        .fomo-verified { margin-top: 10px; }
-        .revenue-layout { grid-template-columns: minmax(0,1fr); gap: 16px; align-items: start; }
-        .revenue-stats { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
-        .revenue-stat { min-height: 150px; padding: 18px; gap: 10px; border-radius: 18px; }
-        .revenue-stat-head { flex-wrap: nowrap; }
-        .revenue-stat-head p { font-size: 14px; }
-        .revenue-stat-value { font-size: 28px; }
-        .revenue-stat:last-child .revenue-stat-value { font-size: clamp(21px,2.1vw,28px); }
-        .revenue-stat-note { font-size: 12px; }
-        .revenue-stat-primary #panelKalender { left: auto; right: 0; }
-        @media(min-width:768px) and (max-width:1000px) { .revenue-stat-primary #panelKalender { left: -100px; right: auto; } }
-        .revenue-panel { padding: 18px 20px; }
-        .revenue-chart-wrap { height: 180px; }
-        .host-event-grid { grid-template-columns: repeat(auto-fill,minmax(min(100%,280px),1fr)); max-width: 840px; }
-        .host-event-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-        .host-event-poster { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #FFDEE2; }
-        .host-event-content { padding: 16px; flex: 1; display: flex; flex-direction: column; }
-        .host-event-content > .host-event-bottom { margin-top: 14px; padding-top: 14px; }
-        #section-membership .membership-grid { max-width: 780px; margin-inline: auto; gap: 18px; }
-        #section-membership .membership-card { padding: 20px; }
-        #section-membership .membership-card ul { margin-top: 14px; }
-        #section-membership .membership-card li { font-size: 11px; margin-top: 5px; line-height: 1.45; }
-        #section-membership .membership-card button { margin-top: 14px; }
-        @media(max-width:767px) {
-            .fomo-profile-banner { grid-template-columns: minmax(90px,34%) minmax(0,1fr); min-height: 150px; padding: 12px 16px; gap: 12px; }
-            .fomo-mascot { height: 135px; }
-            .fomo-profile-info h1 { font-size: clamp(20px,4vw,30px); }
-            .fomo-profile-info .fomo-greeting,.fomo-profile-info .fomo-email { font-size: 11px; }
-            .revenue-stats { gap: 10px; }
-            .revenue-stat { min-height: 125px; padding: 12px; }
-            .revenue-stat-head p { font-size: 12px; }
-            .revenue-stat-value { font-size: 23px; }
-            .revenue-stat-note { font-size: 11px; }
-            .revenue-stat-primary #panelKalender { right: auto; left: 0; }
+        /* ================= TOMBOL & BADGE ================= */
+        .host-primary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 20px;
+            border-radius: 999px;
+            background: #75000F;
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 8px 18px rgba(117, 0, 15, .18);
+            transition: background-color .2s ease, transform .15s ease, box-shadow .2s ease;
         }
-        @media(max-width:600px) {
-            .revenue-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
-            .revenue-stat:last-child { grid-column: 1/-1; min-height: 100px; }
-            .revenue-panel { padding: 14px; }
-            .revenue-stat-primary #panelKalender { left: -55px; }
-            .host-event-grid { grid-template-columns: minmax(0,1fr); }
+        .host-primary-button:hover {
+            background: #52000A;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(117, 0, 15, .24);
+        }
+        .host-small-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 14px;
+            background: #75000F;
+            border: 1px solid #75000F;
+            border-radius: 999px;
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 700;
+            transition: background-color .2s ease, transform .15s ease;
+        }
+        .host-small-button:hover {
+            background: #52000A;
+            border-color: #52000A;
+            transform: translateY(-1px);
         }
 
-        /* Final: three compact horizontal KPIs, revenue chart on the right. */
-        .revenue-layout { grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); align-items: start; gap: 20px; }
-        .revenue-summary { gap: 14px; }
-        .revenue-summary h2 { font-size: 21px; font-weight: 750; }
-        .revenue-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-        .revenue-stat { min-height: 142px; height: auto; padding: 15px; gap: 9px; border-radius: 18px; }
-        .revenue-stat-head { flex-wrap: nowrap; gap: 6px; }
-        .revenue-stat-head p { font-size: 13px; }
-        .revenue-stat-value { font-size: clamp(22px, 2vw, 30px); }
-        .revenue-stat:last-child .revenue-stat-value { font-size: clamp(18px, 1.7vw, 26px); }
-        .revenue-stat-note { font-size: 11px; line-height: 1.5; }
-        .revenue-panel { padding: 14px 16px; gap: 5px; border-radius: 18px; }
-        .revenue-header h2 { font-size: 16px; }
-        .revenue-total { font-size: 25px; }
-        .revenue-chart-wrap { height: 125px; margin-top: 3px; }
-        .revenue-stat-primary #panelKalender { left: 0; right: auto; }
+        /* ================= STATISTIK MODERN ================= */
+        .revenue-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            align-items: start;
+        }
+        .revenue-summary { min-width: 0; display: grid; gap: 14px; }
+        .revenue-summary h2 {
+            font-size: clamp(20px, 2vw, 24px);
+            font-weight: 800;
+            letter-spacing: -.025em;
+            color: #75000F;
+        }
+        .revenue-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            align-items: stretch;
+        }
+        .modern-stat {
+            position: relative;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 152px;
+            min-width: 0;
+            border: 1px solid #EBC7D0;
+            border-top: 3px solid #75000F;
+            background: #FFFFFF;
+            color: #75000F;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(117, 0, 15, .04);
+            transition: transform .22s cubic-bezier(.22, 1, .36, 1), box-shadow .22s ease, border-color .22s ease;
+        }
+        .modern-stat:hover {
+            transform: translateY(-3px);
+            border-color: #D496A5;
+            box-shadow: 0 14px 28px rgba(117, 0, 15, .08);
+        }
+        .modern-stat-featured {
+            background: linear-gradient(160deg, #FFFFFF 0%, #FFF7F8 100%);
+            border-top-color: #9B2C4A;
+        }
+        .revenue-stat-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .revenue-stat-head p,
+        .revenue-trigger-label {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: #9B2C4A;
+        }
+        .revenue-stat-value {
+            font-size: clamp(24px, 2.2vw, 32px);
+            line-height: 1.15;
+            font-weight: 800;
+            letter-spacing: -.035em;
+            color: #75000F;
+            overflow-wrap: anywhere;
+        }
+        .revenue-stat-value small { font-size: 12px; font-weight: 600; letter-spacing: 0; color: #79545C; }
+        .revenue-stat-note { font-size: 11px; color: #79545C; line-height: 1.5; }
+        .revenue-caption { font-size: 12px; color: #79545C; }
+        .revenue-icon {
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: #FFF0F2;
+            color: #75000F;
+            transition: background-color .2s ease, color .2s ease;
+        }
+        .modern-stat:hover .revenue-icon {
+            background: #75000F;
+            color: #FFFFFF;
+        }
+        .revenue-stat-primary { position: relative; z-index: 20; }
+        .revenue-stat-primary #tombolKalender {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #FFF0F2;
+            color: #75000F;
+        }
+        .revenue-stat-primary #tombolKalender:hover {
+            background: #75000F;
+            color: #FFFFFF;
+        }
+        .revenue-stat-primary #panelKalender {
+            background: #FFFFFF;
+            border: 1px solid #EBC7D0;
+            left: auto;
+            right: 0;
+            color: #4A0510;
+        }
 
-        /* Banner only: Manrope and a dedicated account status area. */
-        .fomo-profile-banner { width: 100%; max-width: 1060px; grid-template-columns: minmax(135px, 220px) minmax(0,1fr) auto; min-height: 180px; gap: 24px; padding: 12px 28px 12px 16px; font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif; }
-        .fomo-mascot { height: 164px; }
-        .fomo-profile-info h1 { font-size: clamp(25px, 3vw, 38px); font-weight: 800; letter-spacing: -.045em; }
-        .fomo-profile-info .fomo-greeting { font-weight: 600; }
-        .fomo-banner-status { align-self: center; border-left: 1px solid rgba(255,255,255,.25); padding-left: 22px; min-width: 0; }
-        .fomo-status-label { font-size: 11px; font-weight: 600; color: #FFDEE2; }
-        .fomo-banner-status .fomo-verified { margin-top: 8px; max-width: 100%; white-space: normal; }
-        .fomo-banner-status .is-pending { background: #FFF5F5; color: #75000F; }
-        @media (max-width: 1100px) {
-            .revenue-layout { grid-template-columns: minmax(0,1fr); gap: 16px; }
-            .revenue-stat { min-height: 130px; }
-            .revenue-chart-wrap { height: 150px; }
+        .revenue-trigger {
+            appearance: none;
+            cursor: pointer;
+            font: inherit;
+            text-align: left;
+            width: 100%;
         }
-        @media (max-width: 767px) {
-            .fomo-profile-banner { grid-template-columns: minmax(90px,34%) minmax(0,1fr); gap: 8px 12px; padding: 16px; min-height: 150px; }
-            .fomo-mascot-stage { grid-row: 1 / 3; }
-            .fomo-mascot { height: 150px; }
-            .fomo-profile-info { padding: 0; }
-            .fomo-profile-info h1 { font-size: clamp(20px,4vw,30px); }
-            .fomo-banner-status { grid-column: 2; border: 0; padding: 0; }
-            .fomo-status-label { display: none; }
-            .fomo-banner-status .fomo-verified { margin-top: 0; }
+        .revenue-trigger:focus-visible,
+        .revenue-close:focus-visible { outline: 2px solid #75000F; outline-offset: 3px; }
+        .revenue-trigger-link {
+            font-size: 12px;
+            font-weight: 800;
+            color: #75000F;
+            margin-top: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: gap .2s ease;
         }
-        @media (max-width: 600px) {
-            .revenue-stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-            .revenue-stat { min-height: 115px; padding: 12px; }
-            .revenue-stat-head p { font-size: 12px; }
-            .revenue-stat:last-child { grid-column: 1/-1; min-height: 100px; }
-            .revenue-stat-primary #panelKalender { left: -55px; }
-        }
-        @media (max-width: 380px) { .fomo-mascot { height: 120px; } .fomo-profile-banner { padding: 12px; } }
+        .revenue-trigger:hover .revenue-trigger-link { gap: 9px; }
 
-        /* Reference layout: full-width banner, verification below email. */
-        .fomo-profile-banner { max-width: none; grid-template-columns: clamp(200px, 28%, 350px) minmax(0,1fr); min-height: 232px; padding: 12px 40px 12px 18px; gap: 30px; }
-        .fomo-mascot-stage { grid-row: auto; }
-        .fomo-mascot { height: 208px; }
-        .fomo-profile-info { padding: 12px 0; }
-        .fomo-profile-info h1 { font-size: clamp(28px,3.5vw,46px); }
-        .fomo-profile-info .fomo-greeting { font-size: clamp(13px,1.3vw,17px); }
-        .fomo-profile-info .fomo-email { font-size: clamp(12px,1.15vw,15px); }
-        .fomo-profile-info .fomo-verified { margin-top: 14px; }
-        /* Keep statistics and chart side by side on desktop. */
-        .revenue-chart-wrap { height: 158px; }
-        @media (max-width:767px) {
-            .fomo-profile-banner { grid-template-columns: minmax(90px,34%) minmax(0,1fr); min-height: 150px; padding: 16px; gap: 12px; }
-            .fomo-mascot { height: 145px; }
-            .fomo-profile-info { padding: 0; }
-            .fomo-profile-info h1 { font-size: clamp(20px,4vw,30px); }
-            .fomo-profile-info .fomo-greeting,.fomo-profile-info .fomo-email { font-size: 11px; }
-            .fomo-profile-info .fomo-verified { margin-top: 10px; }
+        /* ================= MODAL & GRAFIK PENDAPATAN MODERN ================= */
+        .revenue-dialog {
+            position: fixed;
+            inset: 0;
+            margin: auto;
+            width: min(720px, calc(100% - 32px));
+            max-height: calc(100dvh - 32px);
+            overflow: auto;
+            padding: 0;
+            border: 1px solid #EBC7D0;
+            border-radius: 24px;
+            background: #FFFFFF;
+            color: #4A0510;
+            box-shadow: 0 24px 70px rgba(74, 5, 16, .24);
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
-        @media (max-width:380px) { .fomo-mascot { height: 115px; } .fomo-profile-banner { padding: 12px; } }
-
-        /* Revenue popup: three compact cards only on the dashboard. */
-        .revenue-layout { grid-template-columns: minmax(0,1fr); gap: 0; align-items: start; }
-        .revenue-stats { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; align-items: stretch; }
-        .revenue-stat { min-height: 140px; padding: 16px 20px; gap: 8px; }
-        .revenue-trigger { appearance: none; cursor: pointer; font: inherit; text-align: left; width: 100%; transition: border-color .2s, box-shadow .2s; }
-        .revenue-trigger:hover { border-color: #75000F; box-shadow: 0 4px 14px #75000F14; }
-        .revenue-trigger:focus-visible,.revenue-close:focus-visible { outline: 2px solid #75000F; outline-offset: 3px; }
-        .revenue-trigger-label { font-size: 13px; font-weight: 600; }
-        .revenue-trigger-link { font-size: 12px; font-weight: 700; color: #75000F; margin-top: auto; }
-        .revenue-trigger-link span { margin-left: 4px; }
-        .revenue-dialog { position: fixed; inset: 0; margin: auto; width: min(700px,calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 0; border: 1px solid #EBDDE0; border-radius: 20px; background: white; color: #4A0510; box-shadow: 0 24px 70px #4A051033; font-family: 'Plus Jakarta Sans',sans-serif; }
         .revenue-dialog:not([open]) { display: none; }
         .revenue-dialog[open] { animation: popIn .22s ease-out both; }
-        .revenue-dialog::backdrop { background: rgba(35,0,8,.48); backdrop-filter: blur(4px); }
+        .revenue-dialog::backdrop { background: rgba(53, 8, 17, .48); backdrop-filter: blur(4px); }
         .revenue-dialog-inner { padding: 24px; }
-        .revenue-modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
-        .revenue-modal-header h2 { font-size: 22px; font-weight: 800; color: #75000F; }
+        .revenue-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .revenue-modal-header h2 { font-size: 21px; font-weight: 800; color: #75000F; }
         .revenue-modal-header p { font-size: 12px; color: #79545C; margin-top: 4px; }
-        .revenue-close { width: 34px; height: 34px; flex: none; display: grid; place-items: center; background: #FFF0F2; border: 0; border-radius: 50%; font-size: 24px; line-height: 1; color: #75000F; cursor: pointer; }
-        .revenue-dialog .revenue-panel { padding: 0; border: 0; box-shadow: none; gap: 8px; }
-        .revenue-dialog .revenue-chart-wrap { height: 220px; margin-top: 8px; }
-        .revenue-modal-footer { display: flex; justify-content: flex-end; border-top: 1px solid #EBDDE0; padding-top: 16px; margin-top: 20px; }
-        @media(max-width:600px) {
-            .revenue-stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-            .revenue-stat { padding: 12px; min-height: 115px; }
-            .revenue-stat:last-child { grid-column: 1/-1; min-height: 105px; }
-            .revenue-dialog-inner { padding: 16px; }
-            .revenue-dialog .revenue-chart-wrap { height: 180px; }
-            .revenue-modal-header h2 { font-size: 18px; }
+        .revenue-close {
+            width: 34px;
+            height: 34px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            background: #FFF0F2;
+            border: 1px solid #EBC7D0;
+            border-radius: 50%;
+            font-size: 22px;
+            line-height: 1;
+            color: #75000F;
+            cursor: pointer;
+            transition: background-color .2s ease;
         }
-        @media(prefers-reduced-motion:reduce) { .revenue-dialog[open] { animation: none; } }
-        /* Consistent FOMO statistics palette */
-        .revenue-stat { background:#FFFFFF; border:1px solid #EBDDE0; color:#75000F; }
-        .revenue-stat-head p,.revenue-trigger-label { color:#75000F; font-weight:600; }
-        .revenue-stat-value { color:#75000F; font-weight:800; }
-        .revenue-stat-note,.revenue-caption { color:#79545C; }
-        .revenue-icon,.revenue-stat-primary #tombolKalender { width:36px; height:36px; border-radius:10px; background:#FFDEE2; color:#75000F; }
-        .revenue-stat-primary #tombolKalender:hover { background:#FFC9CE; }
-        .revenue-trigger:hover { border-color:#D9A0AD; box-shadow:0 5px 18px rgba(117,0,15,.06); }
-        @media(max-width:600px) {
-            .revenue-icon,.revenue-stat-primary #tombolKalender { width:30px; height:30px; }
+        .revenue-close:hover { background: #FFDEE2; }
+        .revenue-panel { display: flex; flex-direction: column; min-width: 0; }
+        .revenue-toolbar {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #FFF5F5 0%, #FFFDFD 100%);
+            border: 1px solid #EBC7D0;
         }
-        /* Footer — konsisten dengan role tamu dan peserta */
+        .revenue-segmented {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px;
+            border-radius: 999px;
+            background: #FFDEE2;
+            border: 1px solid #EBC7D0;
+            gap: 2px;
+        }
+        .revenue-seg-btn {
+            appearance: none;
+            border: 0;
+            background: transparent;
+            color: #75000F;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 7px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+        }
+        .revenue-seg-btn:hover:not(:disabled):not(.is-active) {
+            background: rgba(255, 255, 255, .65);
+        }
+        .revenue-seg-btn.is-active {
+            background: #75000F;
+            color: #FFFFFF;
+            box-shadow: 0 4px 10px rgba(117, 0, 15, .2);
+        }
+        .revenue-seg-btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+        .revenue-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .revenue-meta-card {
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid #F1DFE3;
+            background: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .revenue-meta-card span {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: #9B2C4A;
+        }
+        .revenue-meta-card strong {
+            font-size: 13px;
+            font-weight: 800;
+            color: #4A0510;
+        }
+        .revenue-chart-card {
+            margin-top: 12px;
+            padding: 16px;
+            border-radius: 18px;
+            border: 1px solid #EBC7D0;
+            background: #FFFFFF;
+        }
+        .revenue-total {
+            font-size: clamp(22px, 2.4vw, 28px);
+            color: #75000F;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            overflow-wrap: anywhere;
+            margin-top: 2px;
+        }
+        .revenue-chart-wrap { width: 100%; min-width: 0; height: 210px; }
+        #revenueChart { display: block; width: 100%; height: 100%; overflow: visible; }
+        #revenueChart text { font-family: inherit; }
+        #revenueChart .revenue-point { cursor: pointer; outline: none; }
+        .revenue-chart-foot {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #F3E4E8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .revenue-detail-pill {
+            font-size: 11px;
+            font-weight: 700;
+            color: #75000F;
+            background: #FFF5F5;
+            border: 1px solid #F1DFE3;
+            padding: 5px 11px;
+            border-radius: 999px;
+        }
+        .revenue-legend {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #79545C;
+            font-size: 11px;
+        }
+        .revenue-legend span {
+            width: 16px;
+            height: 2.5px;
+            background: #75000F;
+            border-radius: 999px;
+        }
+        .revenue-empty {
+            display: grid;
+            place-items: center;
+            min-height: 150px;
+            text-align: center;
+            padding: 16px;
+            margin-top: 12px;
+            color: #79545C;
+            font-size: 12px;
+            background: #FFF5F5;
+            border: 1px dashed #EBC7D0;
+            border-radius: 14px;
+        }
+        .revenue-modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            border-top: 1px solid #F1DFE3;
+            padding-top: 16px;
+            margin-top: 18px;
+        }
+
+        /* ================= KEGIATAN KAMU & ALAT HOST ================= */
+        .modern-today-card {
+            border: 1px solid #EBC7D0;
+            border-left: 4px solid #75000F;
+            border-radius: 22px;
+            background: #FFFFFF;
+            box-shadow: 0 8px 24px rgba(117, 0, 15, .05);
+        }
+        .modern-event-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
+            gap: 20px;
+        }
+        .modern-event-card {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #EBC7D0;
+            border-radius: 22px;
+            background: #FFFFFF;
+            box-shadow: 0 6px 20px rgba(117, 0, 15, .045);
+            transition: transform .22s cubic-bezier(.22, 1, .36, 1), box-shadow .22s ease, border-color .22s ease;
+        }
+        .modern-event-card:hover {
+            transform: translateY(-3px);
+            border-color: #D496A5;
+            box-shadow: 0 14px 28px rgba(117, 0, 15, .085);
+        }
+        .modern-event-media {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            background: #FFDEE2;
+        }
+        .modern-event-media img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .4s cubic-bezier(.22, 1, .36, 1);
+        }
+        .modern-event-card:hover .modern-event-media img {
+            transform: scale(1.03);
+        }
+        .modern-event-body {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .modern-event-footer {
+            margin-top: auto;
+            padding-top: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-top: 1px solid #F3E4E8;
+        }
+        .modern-tool-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 16px;
+        }
+        @media (min-width: 640px) {
+            .modern-tool-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 18px;
+            }
+        }
+        @media (min-width: 1024px) {
+            .modern-tool-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 20px;
+            }
+        }
+        .modern-tool-card {
+            display: flex;
+            flex-direction: column;
+            padding: 22px;
+            border: 1px solid #EBC7D0;
+            border-radius: 20px;
+            background: #FFFFFF;
+            box-shadow: 0 6px 20px rgba(117, 0, 15, .04);
+            transition: transform .22s cubic-bezier(.22, 1, .36, 1), box-shadow .22s ease, border-color .22s ease;
+        }
+        .modern-tool-card:hover {
+            transform: translateY(-3px);
+            border-color: #75000F;
+            box-shadow: 0 12px 26px rgba(117, 0, 15, .08);
+        }
+        .modern-tool-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .modern-tool-icon {
+            display: flex;
+            height: 44px;
+            width: 44px;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: #FFF0F2;
+            color: #75000F;
+            transition: background-color .2s ease, color .2s ease;
+        }
+        .modern-tool-card:hover .modern-tool-icon {
+            background: #75000F;
+            color: #FFFFFF;
+        }
+        .modern-tool-cta {
+            margin-top: 18px;
+            padding-top: 12px;
+            border-top: 1px solid #F3E4E8;
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 12px;
+            font-weight: 800;
+            color: #75000F;
+        }
+
+        /* ================= UPGRADE PLAN PENYELENGGARA ================= */
+        .fomo-plan-section {
+            position: relative;
+            z-index: 0;
+        }
+        .fomo-plan-header {
+            max-width: 620px;
+            margin: 0 auto 28px;
+            text-align: center;
+        }
+        .fomo-plan-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #FFDEE2;
+            border: 1px solid #EBC7D0;
+            color: #75000F;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+        .fomo-plan-header h2 {
+            margin-top: 10px;
+            font-size: clamp(22px, 2.3vw, 28px);
+            font-weight: 800;
+            letter-spacing: -.03em;
+            color: #75000F;
+        }
+        .fomo-plan-header p {
+            margin-top: 6px;
+            font-size: 12px;
+            line-height: 1.7;
+            color: #79545C;
+        }
+        .fomo-plan-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            max-width: 880px;
+            margin: 0 auto;
+            align-items: stretch;
+        }
+        .fomo-plan-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border-radius: 24px;
+            padding: 26px;
+            transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease, border-color .25s ease;
+        }
+        .fomo-plan-free {
+            background: #FFFFFF;
+            border: 1px solid #EBC7D0;
+            color: #4A0510;
+            box-shadow: 0 8px 24px rgba(117, 0, 15, .05);
+        }
+        .fomo-plan-free:hover {
+            transform: translateY(-4px);
+            border-color: #D9A0AD;
+            box-shadow: 0 14px 30px rgba(117, 0, 15, .09);
+        }
+        .fomo-plan-pro {
+            overflow: hidden;
+            background: linear-gradient(145deg, #4A0510 0%, #75000F 52%, #9B2C4A 100%);
+            border: 1px solid rgba(255, 222, 226, .28);
+            color: #FFFFFF;
+            box-shadow: 0 14px 34px rgba(117, 0, 15, .2);
+        }
+        .fomo-plan-pro::before {
+            content: "";
+            position: absolute;
+            top: -75px;
+            right: -65px;
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 222, 226, .22) 0%, rgba(255, 222, 226, 0) 72%);
+            pointer-events: none;
+        }
+        .fomo-plan-pro:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 40px rgba(117, 0, 15, .26);
+        }
+        .fomo-plan-top {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .fomo-plan-name {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -.02em;
+        }
+        .fomo-plan-free .fomo-plan-name { color: #75000F; }
+        .fomo-plan-pro .fomo-plan-name { color: #FFFFFF; }
+        .fomo-plan-badge-free {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #FFF0F2;
+            border: 1px solid #EBC7D0;
+            color: #75000F;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        .fomo-plan-badge-pro {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(255, 245, 245, .16);
+            border: 1px solid rgba(255, 222, 226, .35);
+            color: #FFDEE2;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .08em;
+        }
+        .fomo-plan-price-box {
+            position: relative;
+            z-index: 1;
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: 16px;
+        }
+        .fomo-plan-free .fomo-plan-price-box {
+            background: #FFF5F5;
+            border: 1px solid #F1DFE3;
+        }
+        .fomo-plan-pro .fomo-plan-price-box {
+            background: rgba(255, 255, 255, .09);
+            border: 1px solid rgba(255, 222, 226, .2);
+        }
+        .fomo-plan-price {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -.035em;
+        }
+        .fomo-plan-free .fomo-plan-price { color: #75000F; }
+        .fomo-plan-pro .fomo-plan-price { color: #FFFFFF; }
+        .fomo-plan-period { font-size: 12px; font-weight: 600; }
+        .fomo-plan-free .fomo-plan-period { color: #9B2C4A; }
+        .fomo-plan-pro .fomo-plan-period { color: #FFDEE2; }
+        .fomo-plan-desc {
+            position: relative;
+            z-index: 1;
+            margin-top: 14px;
+            font-size: 12px;
+            line-height: 1.65;
+        }
+        .fomo-plan-free .fomo-plan-desc { color: #79545C; }
+        .fomo-plan-pro .fomo-plan-desc { color: #FFDEE2; }
+        .fomo-plan-divider {
+            position: relative;
+            z-index: 1;
+            margin: 18px 0;
+            height: 1px;
+        }
+        .fomo-plan-free .fomo-plan-divider { background: #F1DFE3; }
+        .fomo-plan-pro .fomo-plan-divider { background: rgba(255, 222, 226, .2); }
+        .fomo-plan-list {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+        .fomo-plan-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .fomo-plan-check {
+            display: grid;
+            place-items: center;
+            width: 18px;
+            height: 18px;
+            margin-top: 1px;
+            flex-shrink: 0;
+            border-radius: 999px;
+        }
+        .fomo-plan-free .fomo-plan-check { background: #FFDEE2; color: #75000F; }
+        .fomo-plan-pro .fomo-plan-check { background: rgba(255, 245, 245, .18); color: #FFDEE2; }
+        .fomo-plan-btn {
+            position: relative;
+            z-index: 1;
+            margin-top: 24px;
+            width: 100%;
+            padding: 12px 18px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: not-allowed;
+        }
+        .fomo-plan-btn-free {
+            background: #FFF5F5;
+            border: 1px solid #EBC7D0;
+            color: #9B2C4A;
+        }
+        .fomo-plan-btn-pro {
+            background: #FFF5F5;
+            border: 1px solid #FFFFFF;
+            color: #75000F;
+            box-shadow: 0 6px 16px rgba(35, 0, 8, .22);
+        }
+
+        /* ================= FOOTER ================= */
         #footerFomo { background: #FFF5F5; font-family: 'Plus Jakarta Sans', sans-serif; }
         #footerFomo .footer-title { margin-bottom: 12px; color: #75000F; font-size: 14px; font-weight: 700; }
         #footerFomo .footer-links { display: flex; flex-direction: column; gap: 8px; }
-        #footerFomo .footer-links a, #footerFomo .footer-links span { color: #9B2C4A; font-size: 12px; line-height: 1.7; transition: color .2s; }
+        #footerFomo .footer-links a,
+        #footerFomo .footer-links span {
+            color: #9B2C4A;
+            font-size: 12px;
+            line-height: 1.7;
+            transition: color .2s;
+        }
         #footerFomo .footer-links a:hover { color: #75000F; text-decoration: underline; }
+
+        /* ================= RESPONSIVE ================= */
         @media (max-width: 767px) {
+            .fomo-profile-banner {
+                grid-template-columns: minmax(90px, 34%) minmax(0, 1fr);
+                min-height: 156px;
+                padding: 14px 16px;
+                gap: 12px;
+                border-radius: 20px;
+            }
+            .fomo-mascot { height: 142px; }
+            .fomo-profile-info { padding: 0; }
+            .fomo-profile-info h1 { font-size: clamp(20px, 4.2vw, 28px); }
+            .fomo-profile-info .fomo-greeting,
+            .fomo-profile-info .fomo-email { font-size: 11px; }
+            .fomo-verified { font-size: 10px; padding: 5px 10px; margin-top: 10px; }
+            .fomo-verified svg { width: 16px; height: 16px; }
+            .host-primary-button { padding: 10px 15px; font-size: 11px; }
+
+            .fomo-plan-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 16px;
+            }
+            .fomo-plan-card {
+                padding: 20px;
+                border-radius: 20px;
+            }
+            .fomo-plan-price { font-size: 28px; }
+
             #footerFomo .footer-title { margin-bottom: 15px; font-size: 13px; }
             #footerFomo .footer-links { gap: 11px; }
-            #footerFomo .footer-links a, #footerFomo .footer-links span { font-size: 11px; }
+            #footerFomo .footer-links a,
+            #footerFomo .footer-links span { font-size: 11px; }
+        }
+        @media (max-width: 600px) {
+            .revenue-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .modern-stat { min-height: 120px; padding: 14px; border-radius: 16px; }
+            .revenue-stat-head p,
+            .revenue-trigger-label { font-size: 11px; }
+            .revenue-stat-value { font-size: 22px; }
+            .modern-stat:last-child { grid-column: 1 / -1; min-height: 110px; }
+            .revenue-icon,
+            .revenue-stat-primary #tombolKalender { width: 30px; height: 30px; }
+            .revenue-stat-primary #panelKalender { left: -55px; right: auto; }
+            .revenue-dialog-inner { padding: 18px; }
+            .revenue-chart-wrap { height: 180px; }
+            .revenue-modal-header h2 { font-size: 18px; }
+            .modern-event-grid { grid-template-columns: minmax(0, 1fr); }
+            .revenue-meta-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 380px) {
+            .fomo-mascot { height: 115px; }
+            .fomo-profile-banner { padding: 12px; gap: 8px; }
+            .fomo-profile-info h1 { font-size: 19px; }
         }
     </style>
 </head>
@@ -576,13 +1069,13 @@
 
         {{-- ALERT AKSES DIBATASI --}}
         @if (session('error'))
-            <div class="mb-6 flex items-start gap-3 rounded-2xl bg-[#75000F] p-4 text-white shadow-md sm:items-center">
+            <div class="anim-fade-in flex items-start gap-3 rounded-2xl border border-[#9B2C4A]/30 bg-[#75000F] p-4 text-white shadow-md sm:items-center">
                 <svg class="h-5 w-5 shrink-0 opacity-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                 </svg>
                 <div>
                     <p class="text-xs font-bold tracking-wide">Akses Dibatasi</p>
-                    <p class="mt-1 text-[11px] font-medium leading-relaxed text-white/80">{{ session('error') }}</p>
+                    <p class="mt-1 text-[11px] font-medium leading-relaxed text-white/85">{{ session('error') }}</p>
                 </div>
             </div>
         @endif
@@ -594,7 +1087,7 @@
             $bannerName = $bannerProfile->organization_name ?? $namaHost;
             $bannerVerified = ($bannerProfile->verification_status ?? 'pending') === 'terverifikasi';
         @endphp
-        <section class="fomo-profile-banner" aria-label="Profil penyelenggara">
+        <section class="anim-fade-up stagger-1 fomo-profile-banner" aria-label="Profil penyelenggara">
             <svg class="fomo-profile-wave" viewBox="0 0 650 180" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0 180Q200 65 395 145T650 80V180Z" fill="#BF5270" opacity=".35"/>
                 <path d="M110 180Q340 65 470 157T650 112V180Z" fill="#FFDEE2" opacity=".18"/>
@@ -609,7 +1102,10 @@
 
                 <span class="fomo-verified {{ $bannerVerified ? 'is-verified' : 'is-pending' }}">
                     @if ($bannerVerified)
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#75000F" d="M12 1l4 2 4 1 1 4 2 4-2 4-1 4-4 1-4 2-4-2-4-1-1-4-2-4 2-4 1-4 4-1z"/><path class="fomo-verified-check" d="m7 12 3 3 7-7" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#75000F" d="M12 1l4 2 4 1 1 4 2 4-2 4-1 4-4 1-4 2-4-2-4-1-1-4-2-4 2-4 1-4 4-1z"/>
+                            <path class="fomo-verified-check" d="m7 12 3 3 7-7" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
                         Terverifikasi
                     @else
                         Belum Terverifikasi
@@ -618,170 +1114,193 @@
             </div>
         </section>
 
-        {{-- COMPACT HORIZONTAL STATISTICS & REVENUE --}}
-        <section class="revenue-layout" aria-label="Ringkasan performa penyelenggara">
+        {{-- RINGKASAN KEGIATAN & PENDAPATAN --}}
+        <section class="anim-fade-up stagger-2 revenue-layout" aria-label="Ringkasan performa penyelenggara">
             <div class="revenue-summary">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h2>Ringkasan Kegiatan</h2>
+                    <div>
+                        <h2>Ringkasan Kegiatan</h2>
+                        <p class="revenue-caption mt-0.5">Ringkasan seluruh kegiatan komunitasmu.</p>
+                    </div>
                     @if ($bannerVerified)
-                        <a href="{{ route('penyelenggara.kegiatan-baru') }}" class="host-primary-button"><span aria-hidden="true">+</span> Buat Kegiatan Baru</a>
+                        <a href="{{ route('penyelenggara.kegiatan-baru') }}" class="host-primary-button btn-press">
+                            <span aria-hidden="true">+</span> Buat Kegiatan Baru
+                        </a>
                     @endif
                 </div>
+
                 <div class="revenue-stats">
-                    <article class="revenue-stat revenue-stat-primary">
-                        <div class="revenue-stat-head"><p>Kegiatan Aktif</p>
-                        <div class="relative">
-                            <button type="button" id="tombolKalender" aria-label="Buka kalender" aria-expanded="false"
-                                    class="btn-press flex h-9 w-9 items-center justify-center rounded-full bg-[#FFDEE2] transition hover:bg-[#ffd3d3]">
-                                {!! $ikon('kalender', 'h-4 w-4') !!}
-                            </button>
-                        
-                            {{-- Panel Kalender (z-50) --}}
-                            <div id="panelKalender"
-                                 class="anim-slide-down absolute right-0 top-11 z-50 hidden w-[264px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[#75000F]/10 bg-white p-4 shadow-xl">
-                                <div class="flex items-center justify-between">
-                                    <button type="button" id="bulanPrev" aria-label="Bulan sebelumnya"
-                                            class="btn-press flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none hover:bg-[#FFDEE2]">‹</button>
-                                    <p id="judulBulan" class="text-xs font-bold"></p>
-                                    <button type="button" id="bulanNext" aria-label="Bulan berikutnya"
-                                            class="btn-press flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none hover:bg-[#FFDEE2]">›</button>
+                    <article class="modern-stat revenue-stat-primary">
+                        <div class="revenue-stat-head">
+                            <p>Kegiatan Aktif</p>
+                            <div class="relative">
+                                <button type="button" id="tombolKalender" aria-label="Buka kalender" aria-expanded="false"
+                                        class="btn-press flex h-9 w-9 items-center justify-center rounded-xl transition">
+                                    {!! $ikon('kalender', 'h-4 w-4') !!}
+                                </button>
+
+                                <div id="panelKalender"
+                                     class="anim-slide-down absolute right-0 top-11 z-50 hidden w-[264px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[#EBC7D0] bg-white p-4 shadow-xl">
+                                    <div class="flex items-center justify-between">
+                                        <button type="button" id="bulanPrev" aria-label="Bulan sebelumnya"
+                                                class="btn-press flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none text-[#75000F] hover:bg-[#FFDEE2]">‹</button>
+                                        <p id="judulBulan" class="text-xs font-bold text-[#75000F]"></p>
+                                        <button type="button" id="bulanNext" aria-label="Bulan berikutnya"
+                                                class="btn-press flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none text-[#75000F] hover:bg-[#FFDEE2]">›</button>
+                                    </div>
+                                    <div class="mt-3 grid grid-cols-7 text-center text-[10px] font-semibold text-[#9B2C4A]">
+                                        <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span>
+                                        <span>Jum</span><span>Sab</span><span>Min</span>
+                                    </div>
+                                    <div id="gridTanggal" class="mt-1 grid grid-cols-7 place-items-center gap-y-1 text-[11px] text-[#4A0510]"></div>
                                 </div>
-                                <div class="mt-3 grid grid-cols-7 text-center text-[10px] font-semibold text-[#75000F]/60">
-                                    <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span>
-                                    <span>Jum</span><span>Sab</span><span>Min</span>
-                                </div>
-                                <div id="gridTanggal" class="mt-1 grid grid-cols-7 place-items-center gap-y-1 text-[11px]"></div>
                             </div>
-                        </div>
                         </div>
                         <p class="revenue-stat-value">{{ $stats['aktif'] }} <small>Kegiatan</small></p>
                         <p class="revenue-stat-note">{{ $todayEvent ? 'Ada kegiatan terjadwal hari ini' : 'Tidak ada kegiatan terjadwal hari ini' }}</p>
                     </article>
-                    <article class="revenue-stat">
-                        <div class="revenue-stat-head"><p>Total Peserta</p><span class="revenue-icon">{!! $ikon('peserta', 'h-5 w-5') !!}</span></div>
+
+                    <article class="modern-stat">
+                        <div class="revenue-stat-head">
+                            <p>Total Peserta</p>
+                            <span class="revenue-icon">{!! $ikon('peserta', 'h-[18px] w-[18px]') !!}</span>
+                        </div>
                         <p class="revenue-stat-value">{{ $stats['peserta'] }} <small>Orang</small></p>
                         <p class="revenue-stat-note">Pendaftaran seluruh kegiatan</p>
                     </article>
-                    <button type="button" id="openRevenue" class="revenue-stat revenue-trigger" aria-haspopup="dialog" aria-controls="revenueModal">
-                        <span class="revenue-stat-head"><span class="revenue-trigger-label">Total Pendapatan</span><span class="revenue-icon">{!! $ikon('dompet', 'h-5 w-5') !!}</span></span>
+
+                    <button type="button" id="openRevenue" class="modern-stat modern-stat-featured revenue-trigger" aria-haspopup="dialog" aria-controls="revenueModal">
+                        <span class="revenue-stat-head">
+                            <span class="revenue-trigger-label">Total Pendapatan</span>
+                            <span class="revenue-icon">{!! $ikon('dompet', 'h-[18px] w-[18px]') !!}</span>
+                        </span>
                         <span class="revenue-stat-value">{{ $incomeAvailable ? 'Rp ' . number_format($stats['pendapatan'], 0, ',', '.') : '—' }}</span>
-                        <span class="revenue-stat-note">{{ $incomeAvailable ? 'Seluruh pembayaran berhasil ' : 'Data pembayaran belum tersedia' }}</span>
+                        <span class="revenue-stat-note">{{ $incomeAvailable ? 'Seluruh pembayaran berhasil' : 'Data pembayaran belum tersedia' }}</span>
                         <span class="revenue-trigger-link">Lihat grafik <span aria-hidden="true">↗</span></span>
                     </button>
                 </div>
-                <p class="revenue-caption">Ringkasan seluruh kegiatan komunitasmu.</p>
             </div>
-
         </section>
 
         {{-- KEGIATAN HARI INI --}}
         @if ($todayEvent)
-        <section class="anim-fade-up stagger-3 card-lift relative z-0 flex flex-col gap-5 rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.05)] sm:flex-row sm:items-center sm:gap-8 sm:p-8">
-            <div class="relative h-[160px] w-full shrink-0 overflow-hidden rounded-xl bg-[#FFDEE2] sm:h-[160px] sm:w-[160px]">
-                <img src="{{ $todayEvent['image'] }}" alt="{{ $todayEvent['title'] }}"
-                     class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
-                     onerror="this.onerror=null;this.src='{{ $fallback }}';">
-                <span class="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[9px] font-medium text-white backdrop-blur">
-                    {!! $ikon('pin', 'h-2.5 w-2.5', '2') !!}
-                    {{ $todayEvent['badge'] }}
-                </span>
-            </div>
-
-            <div class="min-w-0 flex-1">
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FFDEE2] px-2.5 py-1 text-[9px] font-semibold">
-                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-[#75000F]"></span>
-                    Berlangsung Hari Ini
-                </span>
-
-                <h2 class="mt-2 text-xl font-extrabold leading-snug tracking-tight text-[#75000F] sm:text-2xl">{{ $todayEvent['title'] }}</h2>
-
-                <div class="mt-2 flex flex-col gap-y-1.5 text-[11px] text-[#75000F]/80 sm:flex-row sm:gap-x-5">
-                    <span class="inline-flex items-center gap-1.5">
-                        {!! $ikon('kalender', 'h-3.5 w-3.5') !!}
-                        {{ $todayEvent['date'] }}
-                    </span>
-                    <span class="inline-flex items-center gap-1.5">
-                        {!! $ikon('pin', 'h-3.5 w-3.5') !!}
-                        {{ $todayEvent['location'] }}
+            <section class="anim-fade-up stagger-3 modern-today-card relative z-0 flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:gap-8 sm:p-7">
+                <div class="relative h-[160px] w-full shrink-0 overflow-hidden rounded-2xl bg-[#FFDEE2] sm:h-[160px] sm:w-[160px]">
+                    <img src="{{ $todayEvent['image'] }}" alt="{{ $todayEvent['title'] }}"
+                         class="h-full w-full object-cover"
+                         onerror="this.onerror=null;this.src='{{ $fallback }}';">
+                    <span class="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-[#4A0510]/75 px-2.5 py-1 text-[9px] font-semibold text-white">
+                        {!! $ikon('pin', 'h-2.5 w-2.5', '2') !!}
+                        {{ $todayEvent['badge'] }}
                     </span>
                 </div>
 
-                <div class="mt-4 max-w-xl">
-                    <div class="flex justify-between text-[10px] font-semibold">
-                        <span>Progres Pendaftaran Peserta</span>
-                        <span>{{ $todayEvent['terisi'] }} / {{ $todayEvent['kuota'] }} Peserta</span>
-                    </div>
-                    <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#FFDEE2]">
-                        <div class="progress-fill h-full rounded-full bg-[#75000F]"
-                             style="width: {{ $barWidth($todayEvent['terisi'], $todayEvent['kuota']) }}%"></div>
-                    </div>
-                </div>
+                <div class="min-w-0 flex-1">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FFDEE2] px-3 py-1 text-[10px] font-bold text-[#75000F]">
+                        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-[#75000F]"></span>
+                        Berlangsung Hari Ini
+                    </span>
 
-                <button type="button" id="tombolCheckin"
-                        class="btn-press mt-4 inline-flex items-center gap-2 rounded-full bg-[#75000F] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#52000A]">
-                    {!! $ikon('cek', 'h-3.5 w-3.5') !!}
-                    Lihat Ringkasan Check-in
-                </button>
-            </div>
-        </section>
+                    <h2 class="mt-2 text-xl font-extrabold leading-snug tracking-tight text-[#75000F] sm:text-2xl">{{ $todayEvent['title'] }}</h2>
+
+                    <div class="mt-2 flex flex-col gap-y-1.5 text-xs text-[#9B2C4A] sm:flex-row sm:gap-x-5">
+                        <span class="inline-flex items-center gap-1.5">
+                            {!! $ikon('kalender', 'h-3.5 w-3.5') !!}
+                            {{ $todayEvent['date'] }}
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                            {!! $ikon('pin', 'h-3.5 w-3.5') !!}
+                            {{ $todayEvent['location'] }}
+                        </span>
+                    </div>
+
+                    <div class="mt-4 max-w-xl">
+                        <div class="flex justify-between text-[11px] font-semibold text-[#75000F]">
+                            <span>Progres Pendaftaran Peserta</span>
+                            <span>{{ $todayEvent['terisi'] }} / {{ $todayEvent['kuota'] }} Peserta</span>
+                        </div>
+                        <div class="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#FFF0F2]">
+                            <div class="progress-fill h-full rounded-full bg-[#75000F]"
+                                 style="width: {{ $barWidth($todayEvent['terisi'], $todayEvent['kuota']) }}%"></div>
+                        </div>
+                    </div>
+
+                    <button type="button" id="tombolCheckin"
+                            class="btn-press mt-4 inline-flex items-center gap-2 rounded-full bg-[#75000F] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#52000A]">
+                        {!! $ikon('cek', 'h-3.5 w-3.5') !!}
+                        Lihat Ringkasan Check-in
+                    </button>
+                </div>
+            </section>
         @endif
 
         {{-- KEGIATAN KAMU --}}
         <section class="anim-fade-up stagger-4 relative z-0">
-            <div class="mb-3 flex items-end justify-between gap-4">
-                <h2 class="text-xl font-extrabold tracking-tight text-[#75000F] sm:text-2xl">Kegiatan Kamu</h2>
-                <a href="{{ route('penyelenggara.kegiatan') }}" class="text-[11px] font-semibold text-[#75000F] hover:underline">
+            <div class="mb-4 flex items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold tracking-tight text-[#75000F] sm:text-2xl">Kegiatan Kamu</h2>
+                    <p class="mt-0.5 text-xs text-[#79545C]">Pantau status publikasi dan kuota pendaftar terbaru.</p>
+                </div>
+                <a href="{{ route('penyelenggara.kegiatan') }}" class="text-xs font-bold text-[#9B2C4A] transition hover:text-[#75000F] hover:underline">
                     Lihat Semua Kegiatan →
                 </a>
             </div>
 
-            <div class="host-event-grid grid gap-4 sm:gap-5">
+            <div class="modern-event-grid">
                 @forelse ($events as $event)
-                    <article class="host-event-card card-lift rounded-2xl bg-white">
-                        <img src="{{ $event['image'] }}" alt="{{ $event['title'] }}"
-                                 class="host-event-poster"
+                    <article class="modern-event-card">
+                        <div class="modern-event-media">
+                            <img src="{{ $event['image'] }}" alt="{{ $event['title'] }}"
                                  onerror="this.onerror=null;this.src='{{ $fallback }}';">
-                        <div class="host-event-content">
+                            <span class="absolute left-3 top-3 rounded-full bg-[#75000F] px-3 py-1 text-[10px] font-bold text-white shadow-sm">
+                                {{ $event['status'] }}
+                            </span>
+                        </div>
+
+                        <div class="modern-event-body">
                             <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-2 text-[9px]">
-                                    <span class="rounded-full bg-[#FFDEE2] px-2 py-0.5 font-semibold">{{ $event['status'] }}</span>
-                                    <span class="text-[#75000F]/70">{{ $event['date'] }}</span>
+                                <p class="text-[11px] font-semibold text-[#9B2C4A]">{{ $event['date'] }}</p>
+                                <h3 class="mt-1 break-words text-base font-extrabold leading-snug text-[#75000F]">{{ $event['title'] }}</h3>
+
+                                <div class="mt-3.5 flex items-center justify-between text-xs font-semibold text-[#4A0510]">
+                                    <span class="inline-flex items-center gap-1.5">
+                                        {!! $ikon('tiket', 'h-3.5 w-3.5 text-[#9B2C4A]') !!}
+                                        {{ $event['terisi'] }} / {{ $event['kuota'] }} Terdaftar
+                                    </span>
+                                    <span class="text-[11px] font-bold text-[#75000F]">{{ $persen($event['terisi'], $event['kuota']) }}%</span>
                                 </div>
-                                <h3 class="mt-2 text-base font-bold leading-snug break-words text-[#75000F]">{{ $event['title'] }}</h3>
-                                <p class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[#75000F]/70">
-                                    {!! $ikon('tiket', 'h-3 w-3') !!}
-                                    {{ $event['terisi'] }} / {{ $event['kuota'] }} Terdaftar
-                                    ({{ $persen($event['terisi'], $event['kuota']) }}% Kuota)
-                                </p>
+
+                                <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-[#FFF0F2]" aria-hidden="true">
+                                    <div class="progress-fill h-full rounded-full bg-[#75000F]"
+                                         style="width: {{ $barWidth($event['terisi'], $event['kuota']) }}%"></div>
+                                </div>
                             </div>
 
-                        <div class="mt-4 h-2 overflow-hidden rounded-full bg-[#FFDEE2]" aria-hidden="true"><div class="h-full rounded-full bg-[#75000F]" style="width: {{ $barWidth($event['terisi'], $event['kuota']) }}%"></div></div>
-                        {{-- Bagian Bawah Card --}}
-                        <div class="host-event-bottom flex flex-wrap items-center justify-between gap-3 border-t border-[#F1DFE3]">
-                            <div class="flex items-center">
-                                {{-- Avatar Pendaftar --}}
-                                @if (count($event['avatars']) > 0)
-                                    @foreach ($event['avatars'] as $i => $inisial)
-                                        <span class="{{ $i ? '-ml-2' : '' }} flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#FFC9CE] text-[9px] font-bold">
-                                            {{ $inisial }}
-                                        </span>
-                                    @endforeach
-                                    
-                                    @if ($event['lainnya'] > 0)
-                                        <span class="ml-1.5 text-[9px] text-[#75000F]/70">+{{ $event['lainnya'] }} lainnya</span>
+                            <div class="modern-event-footer">
+                                <div class="flex items-center">
+                                    @if (count($event['avatars']) > 0)
+                                        @foreach ($event['avatars'] as $i => $inisial)
+                                            <span class="{{ $i ? '-ml-2' : '' }} flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#FFDEE2] text-[9px] font-bold text-[#75000F]">
+                                                {{ $inisial }}
+                                            </span>
+                                        @endforeach
+
+                                        @if ($event['lainnya'] > 0)
+                                            <span class="ml-2 text-[10px] font-semibold text-[#79545C]">+{{ $event['lainnya'] }} lainnya</span>
+                                        @endif
+                                    @else
+                                        <span class="text-[10px] text-[#79545C]">Belum ada pendaftar</span>
                                     @endif
-                                @else
-                                    <span class="text-[9px] text-[#75000F]/70">Belum ada pendaftar</span>
-                                @endif
+                                </div>
+
+                                <a href="{{ route('penyelenggara.kegiatan') }}" class="host-small-button">
+                                    Kelola Kegiatan
+                                </a>
                             </div>
-                            <a href="{{ route('penyelenggara.kegiatan') }}" class="host-small-button">
-                                Kelola Kegiatan
-                            </a>
-                        </div>
                         </div>
                     </article>
                 @empty
-                    <div class="col-span-full rounded-2xl border border-dashed border-[#EBC7D0] bg-white p-8 text-center text-sm text-[#9B2C4A] shadow-sm">
+                    <div class="col-span-full rounded-2xl border border-dashed border-[#EBC7D0] bg-white p-8 text-center text-sm text-[#9B2C4A]">
                         Kamu belum membuat kegiatan apa pun.
                     </div>
                 @endforelse
@@ -792,308 +1311,247 @@
         <section class="anim-fade-up stagger-5 relative z-0">
             <div class="mb-4">
                 <h2 class="text-xl font-extrabold tracking-tight text-[#75000F] sm:text-2xl">Pintasan Alat Host</h2>
-                <p class="mt-1 text-[11px] text-[#75000F]/65">Akses fitur yang membantu pengelolaan kegiatanmu.</p>
+                <p class="mt-0.5 text-xs text-[#79545C]">Akses cepat fitur utama untuk pengelolaan kegiatanmu.</p>
             </div>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+            <div class="modern-tool-grid">
                 @foreach ($tools as $tool)
-                    {{-- Bungkus dengan tag <a> --}}
-                    <a href="{{ $tool['href'] }}" class="host-tool-card flex flex-col rounded-2xl bg-white p-5">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFDEE2] text-[#75000F]">
-                            {!! $ikon($tool['ikon'], 'h-[19px] w-[19px]') !!}
+                    <a href="{{ $tool['href'] }}" class="modern-tool-card">
+                        <div class="modern-tool-top">
+                            <div class="modern-tool-icon">
+                                {!! $ikon($tool['ikon'], 'h-5 w-5') !!}
+                            </div>
+                            <h3 class="text-sm font-extrabold leading-snug text-[#75000F]">{{ $tool['title'] }}</h3>
                         </div>
-                        
-                        <h3 class="mt-4 text-base font-bold leading-snug text-[#75000F]">{{ $tool['title'] }}</h3>
-                        
-                        <p class="mt-2 flex-1 text-xs leading-relaxed text-[#75000F]/70">{{ $tool['desc'] }}</p>
-                        
-                        {{-- Teks CTA (Call to Action) --}}
-                        <div class="mt-4 inline-flex items-center text-xs font-bold text-[#75000F]">
-                            {{ $tool['cta'] }} &rarr;
-                        </div>
+
+                        <p class="mt-3 flex-1 text-xs leading-relaxed text-[#79545C]">{{ $tool['desc'] }}</p>
+
+                        <span class="modern-tool-cta">
+                            <span>{{ $tool['cta'] }}</span>
+                            <span aria-hidden="true">→</span>
+                        </span>
                     </a>
                 @endforeach
             </div>
         </section>
 
-     {{-- MEMBERSHIP PENYELENGGARA --}}
-<section id="section-membership" class="membership-reveal relative z-0">
-
-    {{-- Judul Membership --}}
-    <div class="mx-auto mb-7 w-full max-w-[780px] text-center">
-        <h2 class="text-xl font-extrabold tracking-tight text-[#75000F] sm:text-2xl">
-            Upgrade Plan Penyelenggara
-        </h2>
-    </div>
-
-    {{-- Data Benefit Membership --}}
-    @php
-        $freeFeatures = [
-            'Membuat dan mengelola event',
-            'Mengatur kuota peserta',
-            'Melihat daftar peserta',
-            'Check-in peserta',
-            'Dashboard statistik dasar',
-            'Mengedit informasi event',
-        ];
-
-        $proFeatures = [
-            'Semua fitur Free',
-            'Promosi event dengan label Featured',
-            'Statistik pengunjung dan pendaftaran lebih lengkap',
-            'Ekspor data peserta ke Excel/CSV',
-            'Laporan performa event (PDF/Excel)',
-            'Analisis sumber pendaftaran',
-            'Prioritas tampilan event di hasil pencarian',
-        ];
-    @endphp
-
-    <div class="fomo-membership-grid mx-auto grid w-full max-w-[780px] grid-cols-1 gap-5 md:grid-cols-2">
-
-        {{-- ================= CARD FREE ================= --}}
-        <div class="membership-card card-lift flex flex-col rounded-2xl border border-[#EBC7D0] bg-white p-5"
-             style="--delay: 0ms">
-
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-extrabold text-[#75000F]">
-                    FREE
-                </h3>
-
-                <span class="rounded-full bg-[#FFF0F1] px-3 py-1 text-[10px] font-semibold text-[#75000F]">
-                    Plan Aktif
-                </span>
+        {{-- MEMBERSHIP PENYELENGGARA --}}
+        <section id="section-membership" class="fomo-plan-section">
+            <div class="fomo-plan-header">
+                <span class="fomo-plan-eyebrow">Paket Penyelenggara</span>
+                <h2>Upgrade Plan Penyelenggara</h2>
+                <p>Pilih paket yang sesuai untuk mengelola dan mengembangkan kegiatan komunitasmu.</p>
             </div>
 
-            <p class="mt-1 text-sm font-medium text-[#75000F]/70">
-                Gratis
-            </p>
+            <div class="fomo-plan-grid">
+                {{-- ================= CARD FREE ================= --}}
+                <div class="fomo-plan-card fomo-plan-free">
+                    <div class="fomo-plan-top">
+                        <div>
+                            <h3 class="fomo-plan-name">FREE</h3>
+                            <span class="fomo-plan-period">Gratis</span>
+                        </div>
+                        <span class="fomo-plan-badge-free">Plan Aktif</span>
+                    </div>
 
-            {{-- Harga Free --}}
-            <div class="mt-4">
-                <span class="text-3xl font-extrabold tracking-tight text-[#75000F]">
-                    Rp0
-                </span>
+                    <div class="fomo-plan-price-box">
+                        <span class="fomo-plan-price">Rp0</span>
+                    </div>
+
+                    <p class="fomo-plan-desc">
+                        Untuk penyelenggara yang baru memulai.
+                    </p>
+
+                    <div class="fomo-plan-divider"></div>
+
+                    <ul class="fomo-plan-list">
+                        @foreach ($freeFeatures as $feature)
+                            <li class="fomo-plan-item text-[#4A0510]">
+                                <span class="fomo-plan-check" aria-hidden="true">
+                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </span>
+                                <span>{{ $feature }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+
+                    <button type="button" disabled class="fomo-plan-btn fomo-plan-btn-free">
+                        Plan Aktif
+                    </button>
+                </div>
+
+                {{-- ================= CARD PRO ================= --}}
+                <div class="fomo-plan-card fomo-plan-pro">
+                    <div class="fomo-plan-top">
+                        <div>
+                            <h3 class="fomo-plan-name">PRO</h3>
+                            <span class="fomo-plan-period">Premium</span>
+                        </div>
+                        <span class="fomo-plan-badge-pro">✦ PREMIUM</span>
+                    </div>
+
+                    <div class="fomo-plan-price-box">
+                        <div class="flex flex-wrap items-baseline gap-1.5">
+                            <span class="fomo-plan-price">Rp49.999</span>
+                            <span class="fomo-plan-period">/ bulan</span>
+                        </div>
+                    </div>
+
+                    <p class="fomo-plan-desc">
+                        Untuk penyelenggara yang ingin mengelola event secara lebih profesional.
+                    </p>
+
+                    <div class="fomo-plan-divider"></div>
+
+                    <ul class="fomo-plan-list">
+                        @foreach ($proFeatures as $feature)
+                            <li class="fomo-plan-item text-white">
+                                <span class="fomo-plan-check" aria-hidden="true">
+                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </span>
+                                <span>{{ $feature }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+
+                    <button type="button" disabled class="fomo-plan-btn fomo-plan-btn-pro">
+                        Upgrade ke Pro (belum tersedia)
+                    </button>
+                </div>
             </div>
-
-            <p class="mt-3 text-xs leading-relaxed text-[#75000F]/70">
-                Untuk penyelenggara yang baru memulai.
-            </p>
-
-            <div class="my-4 border-t border-[#EBC7D0]"></div>
-
-            {{-- Benefit Free --}}
-            <ul class="flex-1 space-y-3">
-
-                @foreach ($freeFeatures as $feature)
-                    <li class="flex items-start gap-2.5 text-xs leading-relaxed text-[#75000F]">
-
-                        <svg class="mt-0.5 h-4 w-4 shrink-0"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="2.5"
-                             viewBox="0 0 24 24">
-
-                            <path stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  d="M5 13l4 4L19 7"/>
-
-                        </svg>
-
-                        <span>{{ $feature }}</span>
-                    </li>
-                @endforeach
-
-            </ul>
-
-            {{-- Tombol Free --}}
-            <button type="button"
-                    disabled
-                    class="mt-6 w-full cursor-not-allowed rounded-full border border-[#EBC7D0] bg-[#FFF5F5] px-5 py-3 text-xs font-semibold text-[#75000F]/60">
-
-                Plan Aktif
-
-            </button>
-        </div>
-
-
-        {{-- ================= CARD PRO ================= --}}
-        <div class="membership-card relative flex flex-col rounded-2xl bg-gradient-to-br from-[#75000F] to-[#9B2C4A] p-5 text-white shadow-md"
-             style="--delay: 120ms">
-
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-extrabold">
-                    PRO
-                </h3>
-
-                <span class="rounded-full bg-white/15 px-3 py-1 text-[10px] font-semibold text-white">
-                    PREMIUM
-                </span>
-            </div>
-
-            <p class="mt-1 text-sm font-medium text-[#FFDEE2]">
-                Premium
-            </p>
-
-            {{-- Harga Pro --}}
-            <div class="mt-4 flex flex-wrap items-baseline gap-1">
-
-                <span class="text-3xl font-extrabold tracking-tight">
-                    Rp49.999
-                </span>
-
-                <span class="text-xs text-[#FFDEE2]">
-                    / bulan
-                </span>
-
-            </div>
-
-            <p class="mt-3 text-xs leading-relaxed text-[#FFDEE2]">
-                Untuk penyelenggara yang ingin mengelola event secara lebih profesional.
-            </p>
-
-            <div class="my-4 border-t border-white/20"></div>
-
-            {{-- Benefit Pro --}}
-            <ul class="flex-1 space-y-3">
-
-                @foreach ($proFeatures as $feature)
-                    <li class="flex items-start gap-2.5 text-xs leading-relaxed text-white">
-
-                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#FFDEE2]"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="2.5"
-                             viewBox="0 0 24 24">
-
-                            <path stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  d="M5 13l4 4L19 7"/>
-
-                        </svg>
-
-                        <span>{{ $feature }}</span>
-                    </li>
-                @endforeach
-
-            </ul>
-
-            {{-- Tombol Pro --}}
-            <button type="button"
-                    disabled
-                    class="mt-6 w-full cursor-not-allowed rounded-full bg-white px-5 py-3 text-xs font-bold text-[#75000F]">
-
-                Upgrade ke Pro (belum tersedia)
-
-            </button>
-
-        </div>
-
-    </div>
-</section></main>
+        </section>
+    </main>
 
     {{-- POPUP PENDAPATAN TIKET --}}
     <dialog id="revenueModal" class="revenue-dialog" aria-labelledby="revenueModalTitle">
         <div class="revenue-dialog-inner">
             <header class="revenue-modal-header">
-                <div><h2 id="revenueModalTitle">Pendapatan Tiket</h2><p>Pantau pendapatan dari kegiatanmu.</p></div>
+                <div>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FFDEE2] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#75000F]">
+                        Analitik Tiket
+                    </span>
+                    <h2 id="revenueModalTitle" class="mt-2">Pendapatan Tiket</h2>
+                    <p>Pantau performa dan tren pendapatan dari kegiatanmu.</p>
+                </div>
                 <button type="button" id="closeRevenue" class="revenue-close" aria-label="Tutup grafik" autofocus>×</button>
             </header>
+
             <div class="revenue-panel">
-                <div class="revenue-header">
-                    <h2>Detail pendapatan</h2>
-                    <select id="revenuePeriod" aria-label="Periode pendapatan" @disabled(!$incomeAvailable)>
-                        <option value="week">1 Minggu</option>
-                        <option value="month" selected>1 Bulan</option>
-                        <option value="year">1 Tahun</option>
-                    </select>
-                </div>
-                <p class="revenue-caption">Total pendapatan periode terpilih</p>
-                <p id="revenueTotal" class="revenue-total" aria-live="polite">{{ $incomeAvailable ? 'Rp ' . number_format(array_sum(array_column($incomeBuckets['month'], 'value')), 0, ',', '.') : '—' }}</p>
-                @if ($incomeAvailable)
-                    <div class="revenue-chart-wrap">
-                        <svg id="revenueChart" role="img" aria-label="Grafik garis pendapatan tiket" viewBox="0 0 360 180"></svg>
+                <div class="revenue-toolbar">
+                    <div>
+                        <p class="revenue-caption">Total pendapatan periode terpilih</p>
+                        <p id="revenueTotal" class="revenue-total" aria-live="polite">
+                            {{ $incomeAvailable ? 'Rp ' . number_format(array_sum(array_column($incomeBuckets['month'], 'value')), 0, ',', '.') : '—' }}
+                        </p>
                     </div>
-                    <p id="revenueDetail" class="revenue-caption" aria-live="polite">Pilih titik grafik untuk melihat nominal.</p>
-                    <div class="revenue-legend"><span></span>Pembayaran berhasil (bruto)</div>
+
+                    <div class="revenue-segmented" role="group" aria-label="Filter periode pendapatan" data-active-period="month">
+                        <button type="button" class="revenue-seg-btn" data-period="week" @disabled(!$incomeAvailable)>Minggu</button>
+                        <button type="button" class="revenue-seg-btn is-active" data-period="month" aria-pressed="true" @disabled(!$incomeAvailable)>Bulan</button>
+                        <button type="button" class="revenue-seg-btn" data-period="year" @disabled(!$incomeAvailable)>Tahun</button>
+                    </div>
+                </div>
+
+                @if ($incomeAvailable)
+                    <div class="revenue-meta-grid">
+                        <div class="revenue-meta-card">
+                            <span>Titik Tertinggi</span>
+                            <strong id="revenuePeak">—</strong>
+                        </div>
+                        <div class="revenue-meta-card">
+                            <span>Rata-rata / Periode</span>
+                            <strong id="revenueAvg">—</strong>
+                        </div>
+                    </div>
+
+                    <div class="revenue-chart-card">
+                        <div class="revenue-chart-wrap">
+                            <svg id="revenueChart" role="img" aria-label="Grafik garis pendapatan tiket" viewBox="0 0 560 210"></svg>
+                        </div>
+
+                        <div class="revenue-chart-foot">
+                            <p id="revenueDetail" class="revenue-detail-pill" aria-live="polite">
+                                Arahkan atau klik titik grafik untuk melihat rincian nominal.
+                            </p>
+                            <div class="revenue-legend">
+                                <span></span>Pembayaran berhasil (bruto)
+                            </div>
+                        </div>
+                    </div>
                     <noscript><p class="revenue-caption">Aktifkan JavaScript untuk melihat grafik.</p></noscript>
                 @else
                     <div class="revenue-empty">Data pembayaran belum tersedia. Grafik akan muncul setelah skema pembayaran terhubung.</div>
                 @endif
             </div>
-            <footer class="revenue-modal-footer"><button type="button" id="doneRevenue" class="host-primary-button">Tutup</button></footer>
+
+            <footer class="revenue-modal-footer">
+                <button type="button" id="doneRevenue" class="host-primary-button btn-press">Tutup</button>
+            </footer>
         </div>
     </dialog>
 
-
     {{-- POP-UP DETAIL CHECK-IN --}}
     @if ($todayEvent)
-    <div id="modalCheckin" role="dialog" aria-modal="true" aria-label="Ringkasan check-in" class="fixed inset-0 z-[210] hidden items-center justify-center overflow-y-auto bg-black/50 backdrop-blur-sm px-4 py-6">
-        <div class="anim-pop-in relative w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl sm:p-7">
-            <button type="button" id="tutupCheckin" aria-label="Tutup pop-up"
-                    class="btn-press absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[#FFDEE2] text-[#75000F] transition hover:bg-[#FFC9CE] sm:right-5 sm:top-5">✕</button>
+        <div id="modalCheckin" role="dialog" aria-modal="true" aria-label="Ringkasan check-in" class="fixed inset-0 z-[210] hidden items-center justify-center overflow-y-auto bg-[#350811]/50 px-4 py-6 backdrop-blur-sm">
+            <div class="anim-pop-in relative w-full max-w-lg rounded-2xl border border-[#EBC7D0] bg-white p-5 shadow-2xl sm:p-7">
+                <button type="button" id="tutupCheckin" aria-label="Tutup pop-up"
+                        class="btn-press absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[#FFDEE2] text-[#75000F] transition hover:bg-[#FFC9CE] sm:right-5 sm:top-5">✕</button>
 
-            <div class="mb-6 pr-10">
-                <span class="inline-flex rounded-full bg-[#FFDEE2] px-3 py-1 text-[10px] font-bold text-[#75000F]">KEGIATAN HARI INI</span>
-                <h2 class="mt-3 text-xl font-extrabold text-[#75000F]">Kelola Absen & Check-in</h2>
-                <p class="mt-1 text-xs text-[#75000F]/60">Data check-in belum terhubung pada dashboard. Buka Kelola Peserta untuk pengelolaan lebih lanjut.</p>
-            </div>
-
-            <div class="rounded-xl bg-[#FFF5F5] p-4">
-                <h3 class="text-sm font-bold text-[#75000F]">{{ $todayEvent['title'] }}</h3>
-                <p class="mt-2 text-xs text-[#75000F]/70">{{ $todayEvent['date'] }}</p>
-                <p class="mt-1 text-xs text-[#75000F]/70">{{ $todayEvent['location'] }}</p>
-            </div>
-
-            <div class="mt-5 grid grid-cols-2 gap-3">
-                <div class="rounded-xl border border-[#FFDEE2] p-4">
-                    <p class="text-[11px] text-[#75000F]/60">Total Terdaftar</p>
-                    <p class="mt-2 text-2xl font-extrabold text-[#75000F]">{{ $todayEvent['terisi'] }}</p>
-                    <p class="text-[10px] text-[#75000F]/60">Peserta</p>
+                <div class="mb-6 pr-10">
+                    <span class="inline-flex rounded-full bg-[#FFDEE2] px-3 py-1 text-[10px] font-bold text-[#75000F]">KEGIATAN HARI INI</span>
+                    <h2 class="mt-3 text-xl font-extrabold text-[#75000F]">Kelola Absen &amp; Check-in</h2>
+                    <p class="mt-1 text-xs text-[#79545C]">Data check-in belum terhubung pada dashboard. Buka Kelola Peserta untuk pengelolaan lebih lanjut.</p>
                 </div>
-                <div class="rounded-xl border border-[#FFDEE2] p-4">
-                    <p class="text-[11px] text-[#75000F]/60">Sudah Check-in</p>
-                    <p class="mt-2 text-2xl font-extrabold text-green-700">—</p>
-                    <p class="text-[10px] text-[#75000F]/60">Peserta</p>
-                </div>
-            </div>
 
-            <div class="mt-5">
-                <div class="mb-2 flex justify-between text-xs font-semibold text-[#75000F]">
-                    <span>Progres Kehadiran</span>
-                    <span>Belum tersedia</span>
+                <div class="rounded-xl border border-[#F1DFE3] bg-[#FFF5F5] p-4">
+                    <h3 class="text-sm font-bold text-[#75000F]">{{ $todayEvent['title'] }}</h3>
+                    <p class="mt-2 text-xs text-[#9B2C4A]">{{ $todayEvent['date'] }}</p>
+                    <p class="mt-1 text-xs text-[#9B2C4A]">{{ $todayEvent['location'] }}</p>
                 </div>
-                <div class="h-2.5 overflow-hidden rounded-full bg-[#FFDEE2]">
-                    <div class="progress-fill h-full rounded-full bg-[#75000F]"
-                         style="width: 0%"></div>
-                </div>
-            </div>
 
-            <div class="mt-7 flex flex-wrap items-center justify-end gap-3">
-                <a href="{{ route('penyelenggara.peserta') }}" class="host-small-button">Buka Kelola Peserta →</a>
-                <button type="button" id="tombolSelesaiCheckin"
-                        class="btn-press rounded-full bg-[#75000F] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#52000A]">
-                    Selesai
-                </button>
+                <div class="mt-5 grid grid-cols-2 gap-3">
+                    <div class="rounded-xl border border-[#EBC7D0] bg-white p-4">
+                        <p class="text-[11px] font-medium text-[#79545C]">Total Terdaftar</p>
+                        <p class="mt-2 text-2xl font-extrabold text-[#75000F]">{{ $todayEvent['terisi'] }}</p>
+                        <p class="text-[10px] text-[#79545C]">Peserta</p>
+                    </div>
+                    <div class="rounded-xl border border-[#EBC7D0] bg-white p-4">
+                        <p class="text-[11px] font-medium text-[#79545C]">Sudah Check-in</p>
+                        <p class="mt-2 text-2xl font-extrabold text-emerald-700">—</p>
+                        <p class="text-[10px] text-[#79545C]">Peserta</p>
+                    </div>
+                </div>
+
+                <div class="mt-5">
+                    <div class="mb-2 flex justify-between text-xs font-semibold text-[#75000F]">
+                        <span>Progres Kehadiran</span>
+                        <span>Belum tersedia</span>
+                    </div>
+                    <div class="h-2.5 overflow-hidden rounded-full bg-[#FFDEE2]">
+                        <div class="progress-fill h-full rounded-full bg-[#75000F]" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="mt-7 flex flex-wrap items-center justify-end gap-3">
+                    <a href="{{ route('penyelenggara.peserta') }}" class="host-small-button">Buka Kelola Peserta →</a>
+                    <button type="button" id="tombolSelesaiCheckin"
+                            class="btn-press rounded-full bg-[#75000F] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#52000A]">
+                        Selesai
+                    </button>
+                </div>
             </div>
         </div>
-    </div>
     @endif
 
     {{-- FOOTER --}}
-    @php
-    $footerSocials = [
-        'Instagram' => 'M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4zM16 12a4 4 0 11-8 0 4 4 0 018 0zM17.5 6.5h.01',
-        'TikTok'    => 'M14 3v13a4 4 0 11-4-4M14 3c0 4 3 6 7 6',
-        'Email'     => 'M3 5h18v14H3zM3 6l9 7 9-7',
-    ];
-    @endphp
     <footer id="footerFomo" class="mt-8 border-t border-[#EBC7D0] bg-[#FFF5F5]">
-
         <div class="mx-auto max-w-[1800px] px-5 py-7 md:px-[7.5%] lg:py-10">
             <div class="grid grid-cols-2 gap-x-5 gap-y-6 lg:grid-cols-[2fr_1fr_1fr] lg:gap-12">
-
                 <div class="col-span-2 lg:col-span-1">
-
                     <a href="{{ route('penyelenggara.dashboard') }}">
                         <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-8 w-auto">
                     </a>
@@ -1115,7 +1573,6 @@
                             </span>
                         @endforeach
                     </div>
-
                 </div>
 
                 <div>
@@ -1136,7 +1593,6 @@
                         <li><span>Syarat &amp; Ketentuan</span></li>
                     </ul>
                 </div>
-
             </div>
         </div>
 
@@ -1146,7 +1602,6 @@
                 <p class="text-[10px] text-[#FFF5F5]">Made with ♡ by FOMO Team</p>
             </div>
         </div>
-
     </footer>
 
     <script>
@@ -1200,27 +1655,29 @@
             renderKalender();
         });
 
-        // POP-UP CHECK-IN (Diperbaiki dengan pengecekan if)
+        // POP-UP CHECK-IN
         const tombolCheckin        = document.getElementById('tombolCheckin');
         const modalCheckin         = document.getElementById('modalCheckin');
         const tutupCheckin         = document.getElementById('tutupCheckin');
         const tombolSelesaiCheckin = document.getElementById('tombolSelesaiCheckin');
 
         let checkinPreviousOverflow = '';
-        if (tombolCheckin && modalCheckin) {
-            function bukaModalCheckin() {
-                checkinPreviousOverflow = document.body.style.overflow;
-                modalCheckin.classList.remove('hidden');
-                modalCheckin.classList.add('flex');
-                document.body.style.overflow = 'hidden';
-            }
-            function tutupModalCheckin() {
-                modalCheckin.classList.add('hidden');
-                modalCheckin.classList.remove('flex');
-                document.body.style.overflow = checkinPreviousOverflow;
-                tombolCheckin.focus();
-            }
+        function bukaModalCheckin() {
+            if (!tombolCheckin || !modalCheckin) return;
+            checkinPreviousOverflow = document.body.style.overflow;
+            modalCheckin.classList.remove('hidden');
+            modalCheckin.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+        function tutupModalCheckin() {
+            if (!tombolCheckin || !modalCheckin) return;
+            modalCheckin.classList.add('hidden');
+            modalCheckin.classList.remove('flex');
+            document.body.style.overflow = checkinPreviousOverflow;
+            tombolCheckin.focus();
+        }
 
+        if (tombolCheckin && modalCheckin) {
             tombolCheckin.addEventListener('click', bukaModalCheckin);
             tutupCheckin.addEventListener('click', tutupModalCheckin);
             tombolSelesaiCheckin.addEventListener('click', tutupModalCheckin);
@@ -1230,13 +1687,12 @@
             });
         }
 
-        // Satu listener global untuk Escape & klik di luar kalender
         document.addEventListener('click', (e) => {
             if (!panelKalender.contains(e.target) && !tombolKalender.contains(e.target)) {
                 tutupKalender();
             }
         });
-        
+
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 tutupKalender();
@@ -1246,44 +1702,46 @@
             }
         });
 
-        // ANIMASI MEMBERSHIP ON-SCROLL
-            const sectionMembership = document.getElementById('section-membership');
-
-            if (sectionMembership && typeof IntersectionObserver !== 'undefined') {
-                const observerMembership = new IntersectionObserver((entries) => {
-                    entries.forEach((entry) => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('is-visible');
-                            observerMembership.unobserve(entry.target); // animasi sekali saja
-                        }
-                    });
-                }, {
-                    threshold: 0.15, // muncul saat 15% section terlihat
-                    rootMargin: '0px 0px -50px 0px' // trigger sedikit sebelum benar-benar masuk
-                });
-
-                observerMembership.observe(sectionMembership);
-            } else if (sectionMembership) {
-                sectionMembership.classList.add('is-visible');
-            }
-
-        // Grafik SVG native: tanpa CDN atau package baru.
+        // Grafik SVG native modern dengan filter Minggu / Bulan / Tahun
         (() => {
             const chart = document.getElementById('revenueChart');
-            const period = document.getElementById('revenuePeriod');
+            const segGroup = document.querySelector('.revenue-segmented');
+            const segButtons = Array.from(document.querySelectorAll('.revenue-seg-btn'));
             const total = document.getElementById('revenueTotal');
+            const peakEl = document.getElementById('revenuePeak');
+            const avgEl = document.getElementById('revenueAvg');
             const detail = document.getElementById('revenueDetail');
             const modal = document.getElementById('revenueModal');
             const trigger = document.getElementById('openRevenue');
             let previousOverflow = '';
+            let activePeriod = 'month';
+
             if (!modal || !trigger) return;
+
+            function setPeriod(nextPeriod) {
+                if (!['week', 'month', 'year'].includes(nextPeriod)) return;
+                activePeriod = nextPeriod;
+                if (segGroup) segGroup.dataset.activePeriod = nextPeriod;
+                segButtons.forEach((btn) => {
+                    const isSelected = btn.dataset.period === nextPeriod;
+                    btn.classList.toggle('is-active', isSelected);
+                    btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+                });
+                if (chart && total && detail) requestAnimationFrame(renderRevenue);
+            }
+
+            segButtons.forEach((btn) => {
+                btn.addEventListener('click', () => setPeriod(btn.dataset.period));
+            });
+
             trigger.addEventListener('click', () => {
                 if (modal.open) return;
                 previousOverflow = document.body.style.overflow;
                 modal.showModal();
                 document.body.style.overflow = 'hidden';
-                if (chart && period && total && detail) requestAnimationFrame(renderRevenue);
+                if (chart && total && detail) requestAnimationFrame(renderRevenue);
             });
+
             document.getElementById('closeRevenue').addEventListener('click', () => modal.close());
             document.getElementById('doneRevenue').addEventListener('click', () => modal.close());
             modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
@@ -1291,10 +1749,12 @@
                 document.body.style.overflow = previousOverflow;
                 trigger.focus();
             });
-            if (!chart || !period || !total || !detail) return;
+
+            if (!chart || !total || !detail) return;
             const series = @json($incomeBuckets);
-            const rupiah = v => 'Rp ' + Number(v).toLocaleString('id-ID', {maximumFractionDigits: 0});
+            const rupiah = v => 'Rp ' + Number(v).toLocaleString('id-ID', { maximumFractionDigits: 0 });
             const ns = 'http://www.w3.org/2000/svg';
+
             function element(name, attrs, label) {
                 const node = document.createElementNS(ns, name);
                 Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
@@ -1302,56 +1762,182 @@
                 chart.appendChild(node);
                 return node;
             }
+
             function renderRevenue() {
-                const data = series[period.value] || [];
+                const data = series[activePeriod] || [];
                 if (!data.length) return;
                 chart.replaceChildren();
-                const W = Math.max(240, Math.round(chart.clientWidth || 360));
-                const H = Math.max(150, Math.round(chart.clientHeight || 158));
-                const compact = W < 420;
+
+                const W = Math.max(260, Math.round(chart.clientWidth || 520));
+                const H = Math.max(165, Math.round(chart.clientHeight || 200));
+                const compact = W < 440;
                 chart.setAttribute('viewBox', `0 0 ${W} ${H}`);
-                const left = compact ? 48 : 56, right = W - 25, top = 10, bottom = H - 25;
+
+                const left = compact ? 48 : 58;
+                const right = W - 20;
+                const top = 14;
+                const bottom = H - 28;
+
                 const values = data.map(d => Number(d.value));
+                const sumVal = values.reduce((a, b) => a + b, 0);
                 const peak = Math.max(0, ...values);
+                const avgVal = values.length ? Math.round(sumVal / values.length) : 0;
+
+                total.textContent = rupiah(sumVal);
+                if (peakEl) peakEl.textContent = rupiah(peak);
+                if (avgEl) avgEl.textContent = rupiah(avgVal);
+
                 const raw = Math.max(1, peak / 4);
                 const power = 10 ** Math.floor(Math.log10(raw));
                 const step = ([1, 2, 5, 10].find(n => n * power >= raw) || 10) * power;
                 const max = step * 4;
-                const font = compact ? 10 : 12;
-                const points = values.map((v, i) => [left + i * (right-left)/(data.length-1), bottom - v/max*(bottom-top)]);
-                total.textContent = rupiah(values.reduce((a,b) => a+b, 0));
-                detail.textContent = peak === 0 ? 'Belum ada pembayaran berhasil pada periode ini.' : 'Pilih titik grafik untuk melihat nominal.';
-                const axis = v => v >= 1000000 ? (v/1000000).toLocaleString('id-ID') + ' jt' : v >= 1000 ? (v/1000).toLocaleString('id-ID') + ' rb' : String(v);
-                for (let i=0;i<=4;i++) {
-                    const y = bottom-i*(bottom-top)/4;
-                    element('line',{x1:left,x2:right,y1:y,y2:y,stroke:'#EBDDE0','stroke-dasharray':'4 4'});
-                    element('text',{x:left-8,y:y+4,'text-anchor':'end',fill:'#79545C','font-size':font},axis(i*step));
+                const font = compact ? 10 : 11;
+
+                const denom = Math.max(1, data.length - 1);
+                const points = values.map((v, i) => [
+                    left + i * (right - left) / denom,
+                    bottom - (v / max) * (bottom - top)
+                ]);
+
+                detail.textContent = peak === 0
+                    ? 'Belum ada pembayaran berhasil pada periode ini.'
+                    : 'Arahkan atau klik titik grafik untuk melihat rincian nominal.';
+
+                const defs = element('defs', {});
+                const grad = document.createElementNS(ns, 'linearGradient');
+                grad.setAttribute('id', 'fomoRevenueGrad');
+                grad.setAttribute('x1', '0');
+                grad.setAttribute('y1', '0');
+                grad.setAttribute('x2', '0');
+                grad.setAttribute('y2', '1');
+                const stop1 = document.createElementNS(ns, 'stop');
+                stop1.setAttribute('offset', '0%');
+                stop1.setAttribute('stop-color', '#75000F');
+                stop1.setAttribute('stop-opacity', '0.24');
+                const stop2 = document.createElementNS(ns, 'stop');
+                stop2.setAttribute('offset', '100%');
+                stop2.setAttribute('stop-color', '#FFDEE2');
+                stop2.setAttribute('stop-opacity', '0.02');
+                grad.appendChild(stop1);
+                grad.appendChild(stop2);
+                defs.appendChild(grad);
+
+                const axis = v => v >= 1000000
+                    ? (v / 1000000).toLocaleString('id-ID') + ' jt'
+                    : v >= 1000
+                        ? (v / 1000).toLocaleString('id-ID') + ' rb'
+                        : String(v);
+
+                for (let i = 0; i <= 4; i++) {
+                    const y = bottom - i * (bottom - top) / 4;
+                    element('line', {
+                        x1: left,
+                        x2: right,
+                        y1: y,
+                        y2: y,
+                        stroke: '#EBDDE0',
+                        'stroke-dasharray': i === 0 ? 'none' : '4 4'
+                    });
+                    element('text', {
+                        x: left - 8,
+                        y: y + 4,
+                        'text-anchor': 'end',
+                        fill: '#79545C',
+                        'font-size': font,
+                        'font-weight': '600'
+                    }, axis(i * step));
                 }
-                const path = 'M'+points.map(p=>p.join(' ')).join('L');
-                element('path',{d:`${path}L${right} ${bottom}L${left} ${bottom}Z`,fill:'#FFDEE2','fill-opacity':'.55'});
-                element('path',{d:path,fill:'none',stroke:'#75000F','stroke-width':'2.5','stroke-linejoin':'round','stroke-linecap':'round'});
-                // Show at most six evenly spaced markers and labels, while the
-                // line and total still use every actual payment bucket.
-                const markerCount = Math.min(data.length, Math.max(3, Math.min(6, Math.floor((right-left)/54)+1)));
-                const markerIndices = new Set(Array.from({length: markerCount}, (_, j) =>
-                    markerCount === 1 ? 0 : Math.round(j*(data.length-1)/(markerCount-1))));
-                points.forEach(([x,y],i)=>{
+
+                const guideLine = element('line', {
+                    x1: left,
+                    x2: left,
+                    y1: top,
+                    y2: bottom,
+                    stroke: '#9B2C4A',
+                    'stroke-width': '1',
+                    'stroke-dasharray': '3 3',
+                    opacity: '0'
+                });
+
+                const path = 'M' + points.map(p => p.join(' ')).join('L');
+                element('path', {
+                    d: `${path}L${points[points.length - 1][0]} ${bottom}L${points[0][0]} ${bottom}Z`,
+                    fill: 'url(#fomoRevenueGrad)'
+                });
+                element('path', {
+                    d: path,
+                    fill: 'none',
+                    stroke: '#75000F',
+                    'stroke-width': '2.5',
+                    'stroke-linejoin': 'round',
+                    'stroke-linecap': 'round'
+                });
+
+                const markerCount = Math.min(data.length, Math.max(3, Math.min(6, Math.floor((right - left) / 64) + 1)));
+                const markerIndices = new Set(Array.from({ length: markerCount }, (_, j) =>
+                    markerCount === 1 ? 0 : Math.round(j * (data.length - 1) / (markerCount - 1))));
+
+                points.forEach(([x, y], i) => {
                     const visible = markerIndices.has(i);
                     if (visible) {
-                        element('text',{x,y:bottom+18,'text-anchor':'middle',fill:'#79545C','font-size':compact ? 9 : font},data[i].label);
+                        element('text', {
+                            x,
+                            y: bottom + 18,
+                            'text-anchor': 'middle',
+                            fill: '#79545C',
+                            'font-size': compact ? 9 : font,
+                            'font-weight': '600'
+                        }, data[i].label);
                     }
-                    const dot=element('circle',{cx:x,cy:y,r:visible ? 4 : 3,fill:visible ? '#fff' : 'transparent',stroke:visible ? '#75000F' : 'transparent','stroke-width':2,tabindex:0,role:'button','aria-label':(data[i].detail || data[i].label)+': '+rupiah(values[i]),class:'revenue-point'});
-                    if (!visible) {
-                        dot.addEventListener('focus',()=>{dot.setAttribute('stroke','#75000F');dot.setAttribute('fill','#fff');});
-                        dot.addEventListener('blur',()=>{dot.setAttribute('stroke','transparent');dot.setAttribute('fill','transparent');});
-                    }
-                    const tip=document.createElementNS(ns,'title'); tip.textContent=(data[i].detail || data[i].label)+': '+rupiah(values[i]); dot.appendChild(tip);
-                    const show=()=>{detail.textContent=(data[i].detail || data[i].label)+' — '+rupiah(values[i]);};
-                    dot.addEventListener('pointerenter',show); dot.addEventListener('focus',show); dot.addEventListener('click',show);
-                    dot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});
+
+                    const dot = element('circle', {
+                        cx: x,
+                        cy: y,
+                        r: visible ? 4.5 : 3.5,
+                        fill: visible ? '#FFFFFF' : 'transparent',
+                        stroke: visible ? '#75000F' : 'transparent',
+                        'stroke-width': 2.2,
+                        tabindex: 0,
+                        role: 'button',
+                        'aria-label': (data[i].detail || data[i].label) + ': ' + rupiah(values[i]),
+                        class: 'revenue-point'
+                    });
+
+                    const tip = document.createElementNS(ns, 'title');
+                    tip.textContent = (data[i].detail || data[i].label) + ': ' + rupiah(values[i]);
+                    dot.appendChild(tip);
+
+                    const show = () => {
+                        guideLine.setAttribute('x1', x);
+                        guideLine.setAttribute('x2', x);
+                        guideLine.setAttribute('opacity', '0.75');
+                        dot.setAttribute('fill', '#75000F');
+                        dot.setAttribute('stroke', '#FFDEE2');
+                        dot.setAttribute('r', '5.5');
+                        detail.textContent = (data[i].detail || data[i].label) + ' — ' + rupiah(values[i]);
+                    };
+
+                    const reset = () => {
+                        guideLine.setAttribute('opacity', '0');
+                        dot.setAttribute('fill', visible ? '#FFFFFF' : 'transparent');
+                        dot.setAttribute('stroke', visible ? '#75000F' : 'transparent');
+                        dot.setAttribute('r', visible ? '4.5' : '3.5');
+                    };
+
+                    dot.addEventListener('pointerenter', show);
+                    dot.addEventListener('pointerleave', reset);
+                    dot.addEventListener('focus', show);
+                    dot.addEventListener('blur', reset);
+                    dot.addEventListener('click', show);
+                    dot.addEventListener('keydown', e => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            show();
+                        }
+                    });
                 });
             }
-            period.addEventListener('change',renderRevenue);
+
             window.addEventListener('resize', () => { if (modal.open) renderRevenue(); });
         })();
     </script>

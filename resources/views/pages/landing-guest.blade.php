@@ -141,18 +141,85 @@
         .fomo-how-track::-webkit-scrollbar { display: none; }
         .fomo-how-track::after { content: ''; flex: 0 0 calc((100% - 40px) / 3 * 2 + 20px); }
         .fomo-how-slide { flex: 0 0 calc((100% - 40px) / 3); min-width: 0; scroll-snap-align: start; }
-        .fomo-phone-wrapper { display: flex; align-items: center; justify-content: center; padding: 10px 0; }
-        .fomo-phone-image {
-            display: block; width: 100%; max-width: 240px; height: auto;
-            aspect-ratio: 386 / 770; object-fit: contain; user-select: none;
-            transition: transform .3s ease;
+        .fomo-phone-wrapper { display: flex; align-items: center; justify-content: center; padding: 12px 0; }
+
+        /* Frame HP HTML/CSS */
+        .fomo-phone-frame {
+            position: relative;
+            width: 100%;
+            max-width: 235px;
+            aspect-ratio: 9 / 19.5;
+            padding: 9px;
+            border-radius: 36px;
+            background: linear-gradient(145deg, #2b2b2f 0%, #141416 50%, #26262a 100%);
+            box-shadow:
+                0 0 0 1.5px #48484e,
+                0 18px 34px -8px rgba(117, 0, 15, 0.22),
+                0 6px 14px -4px rgba(0, 0, 0, 0.25);
+            transition: transform .3s ease, box-shadow .3s ease;
+            user-select: none;
         }
-        .fomo-how-slide.is-active .fomo-phone-image { transform: translateY(-8px); }
+        .fomo-phone-frame::before,
+        .fomo-phone-frame::after {
+            content: '';
+            position: absolute;
+            background: #2b2b2f;
+            border-radius: 2px;
+        }
+        .fomo-phone-frame::before {
+            left: -2.5px;
+            top: 82px;
+            width: 2.5px;
+            height: 26px;
+            box-shadow: 0 36px 0 #2b2b2f;
+        }
+        .fomo-phone-frame::after {
+            right: -2.5px;
+            top: 96px;
+            width: 2.5px;
+            height: 40px;
+        }
+        .fomo-phone-screen {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: 28px;
+            background: #FFF5F5;
+        }
+        .fomo-phone-island {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            width: 62px;
+            height: 17px;
+            border-radius: 999px;
+            background: #0d0d0f;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+            pointer-events: none;
+        }
+        .fomo-phone-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+        }
+        .fomo-how-slide.is-active .fomo-phone-frame {
+            transform: translateY(-8px);
+            box-shadow:
+                0 0 0 1.5px #48484e,
+                0 24px 40px -8px rgba(117, 0, 15, 0.28),
+                0 10px 18px -4px rgba(0, 0, 0, 0.25);
+        }
+
         .fomo-slide-caption { padding: 12px 5px 5px; text-align: center; }
         .fomo-slide-number { display: inline-block; margin-bottom: 7px; font-size: 12px; font-weight: 800; color: #9B2C4A; }
         .fomo-slide-caption h3 { font-size: 13px; font-weight: 700; color: #75000F; }
         .fomo-slide-caption p { display: none; margin-top: 6px; font-size: 11px; line-height: 1.7; color: #9B2C4A; }
-        
+
         /* ================= KEGIATAN PILIHAN ================= */
         .featured-section { width: 100%; padding: 55px 0 85px; background: #FFF5F5; }
         .featured-container { width: 100%; max-width: 1800px; margin: 0 auto; padding: 0 7.5%; }
@@ -355,7 +422,8 @@
             .how-desktop-break { display: none; }
             .fomo-how-description { max-width: 520px; margin: 15px auto 0; }
             .fomo-how-current, .fomo-how-controls { display: none; }
-            .fomo-phone-image { max-width: 220px; }
+            .fomo-phone-frame { max-width: 215px; border-radius: 32px; padding: 8px; }
+            .fomo-phone-screen { border-radius: 25px; }
             .fomo-slide-caption p { display: block; }
 
             /* kegiatan pilihan */
@@ -415,7 +483,8 @@
             .fomo-how-slide { flex: 0 0 72%; }
             .fomo-how-track::after { flex-basis: calc(28% - 14px); }
             .fomo-phone-wrapper { padding: 8px 0 5px; }
-            .fomo-phone-image { max-width: 230px; }
+            .fomo-phone-frame { max-width: 220px; border-radius: 32px; padding: 8px; }
+            .fomo-phone-screen { border-radius: 25px; }
             .fomo-slide-caption { padding-top: 10px; }
             .fomo-slide-number { margin-bottom: 5px; font-size: 11px; }
             .fomo-slide-caption p { max-width: 230px; margin: 6px auto 0; }
@@ -496,7 +565,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .category-card, .banner-dot, .fomo-phone-image, .how-dot, .featured-card,
+            .category-card, .banner-dot, .fomo-phone-frame, .how-dot, .featured-card,
             .featured-poster img, .featured-view-all, .membership-card, .premium-button { transition: none; }
             .fomo-how-track { scroll-behavior: auto; }
         }
@@ -676,10 +745,15 @@
                         <article class="fomo-how-slide {{ $loop->first ? 'is-active' : '' }}">
 
                             <div class="fomo-phone-wrapper">
-                                <img src="{{ asset('images/mobile/' . $langkah['gambar']) }}"
-                                     alt="Tampilan mobile {{ $langkah['judul'] }}"
-                                     class="fomo-phone-image"
-                                     width="386" height="770" loading="lazy" draggable="false">
+                                <div class="fomo-phone-frame">
+                                    <div class="fomo-phone-screen">
+                                        <span class="fomo-phone-island" aria-hidden="true"></span>
+                                        <img src="{{ asset('images/mobile/' . $langkah['gambar']) }}"
+                                             alt="Tampilan mobile {{ $langkah['judul'] }}"
+                                             class="fomo-phone-image"
+                                             loading="lazy" draggable="false">
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="fomo-slide-caption">
@@ -839,7 +913,6 @@
                             </linearGradient>
                         </defs>
                         <ellipse cx="170" cy="236" rx="102" ry="10" fill="#75000F" opacity=".09"/>
-                        {{-- Stiker tiket: potongan sisi asli, tanpa ilustrasi hadiah --}}
                         <g transform="rotate(-10 170 135)">
                             <path d="M72 58H268Q280 58 280 70V119A16 16 0 0 0 280 151V200Q280 212 268 212H72Q60 212 60 200V151A16 16 0 0 0 60 119V70Q60 58 72 58Z" fill="url(#claimTicketGradient)" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
                             <text x="170" y="88" text-anchor="middle" fill="#FFDEE2" font-size="13" font-weight="800" letter-spacing="2">FOMO</text>
@@ -1244,3 +1317,6 @@
 
 </body>
 </html>
+[cite: 4]
+
+Pastikan 4 file di `public/images/mobile/` (`login-mobile.png`, `jelajah-mobile.png`, `detail-mobile.png`, `tiket-mobile.png`) berisi *screenshot* layarnya saja tanpa frame HP tambahan agar tidak bertumpuk[cite: 4, 6, 7, 8, 9]. Mau sekalian disesuaikan ukuran *Dynamic Island* atau warna bezel HP-nya?
