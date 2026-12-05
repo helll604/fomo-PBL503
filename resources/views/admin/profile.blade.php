@@ -85,7 +85,7 @@
             <div class="pf-phone">
               <span class="pf-prefix">+62</span>
               <div class="pf-input">
-                <input id="phone" name="phone" type="tel" inputmode="tel" value="{{ old('phone', $phone) }}" placeholder="812-3456-7890" autocomplete="tel-national" @if (!$hasPhoneCol) disabled @endif>
+                <input id="phone" name="phone" type="tel" inputmode="tel" minlength="8" maxlength="16" value="{{ old('phone', $phone) }}" placeholder="812-3456-7890" autocomplete="tel-national" @if (!$hasPhoneCol) disabled @endif>
                 <svg class="ico"><use href="#i-phone"/></svg>
               </div>
             </div>

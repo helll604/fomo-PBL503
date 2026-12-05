@@ -10,7 +10,7 @@
         'email'     => $user->email,
         'bank'      => $organizer->bank_type ?? 'BCA - Virtual Account / Rekening',
         'va'        => $organizer->bank_account ?? '',
-        'logo'      => !empty($user->avatar) ? asset('storage/' . $user->avatar) : null,
+        'logo'      => $user?->avatar_url,
         'bio'       => $organizer->bio ?? '',
         'instagram' => $organizer->instagram ?? '',
         'website'   => $organizer->website ?? '',
@@ -72,11 +72,11 @@
 
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'profil'])
 
-    <main class="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-8 lg:px-12">
+    <main class="mx-auto w-full max-w-[1280px] flex-1 px-4 py-5 sm:px-8 sm:py-6 lg:px-12">
 
         {{-- KARTU JUDUL --}}
-        <section class="rounded-3xl bg-[#FFFFFF] px-6 py-7 sm:px-9 sm:py-9">
-            <h1 class="text-3xl font-extrabold text-[#75000F] sm:text-[34px]">Profil Penyelenggara</h1>
+        <section class="rounded-2xl bg-[#FFFFFF] px-4 py-5 sm:rounded-3xl sm:px-9 sm:py-8">
+            <h1 class="text-xl font-extrabold text-[#75000F] sm:text-2xl md:text-[32px]">Profil Penyelenggara</h1>
             <p class="mt-2 max-w-xl text-xs leading-relaxed text-[#9B2C4A]">
                 Kelola informasi identitas organisasi/komunitas, penanggung jawab, kontak resmi, dan rekening pencairan dana secara terintegrasi.
             </p>
@@ -316,23 +316,7 @@
     </main>
 
     {{-- FOOTER --}}
-    <footer class="mt-8 bg-[#75000F] text-white">
-        <div class="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-4 pt-10 sm:flex-row sm:justify-between sm:px-8 lg:px-12">
-            <div>
-                <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-6 w-auto brightness-0 invert">
-                <p class="mt-2 text-[10px] text-[#FBD5DD]">Platform Event Komunitas</p>
-            </div>
-            <ul class="flex flex-wrap gap-x-8 gap-y-2 text-[11px] text-[#FBD5DD]">
-                <li><a href="#" class="hover:text-white">Bantuan</a></li>
-                <li><a href="#" class="hover:text-white">Syarat &amp; Ketentuan</a></li>
-                <li><a href="#" class="hover:text-white">Kebijakan Privasi</a></li>
-            </ul>
-        </div>
-        <div class="mx-auto flex w-full max-w-[1280px] flex-col gap-1 px-4 py-8 text-[10px] text-[#FBD5DD] sm:flex-row sm:justify-between sm:px-8 lg:px-12">
-            <p>© 2025 FOMO. Hak Cipta Dilindungi Undang-Undang.</p>
-            <p>Dirancang untuk Pengelola &amp; Komunitas Event</p>
-        </div>
-    </footer>
+    @include('penyelenggara.partials.footer-penyelenggara')
 
     <script>
         // Logo: ganti, preview, hapus

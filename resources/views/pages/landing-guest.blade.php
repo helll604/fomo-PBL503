@@ -1,12 +1,6 @@
 @php
     $login = Auth::check();
 
-    /* ===== BANNER ===== */
-    $banners = collect(['benner1.png', 'benner2.png', 'benner3.png'])
-        ->map(fn ($b) => file_exists(public_path('images/benners/' . $b)) ? $b : 'benner1.png')
-        ->all();
-    $slides = [end($banners), ...$banners, reset($banners)];
-
     /* ===== KATEGORI ===== */
     $categories = [
         ['name' => 'Olahraga',  'slug' => 'olahraga',  'desc' => 'Temukan berbagai aktivitas olahraga dan kebugaran yang seru.',
@@ -53,10 +47,10 @@
 
     /* ===== PREMIUM & FOOTER ===== */
     $benefits = [
-        'Akses kegiatan eksklusif',
-        'Prioritas informasi event terbaru',
-        'Penawaran khusus member',
-        'Kesempatan memperluas koneksi',
+        'Semua akses gratis',
+        'Diskon Khusus Event',
+        'Gratis Biaya Admin',
+        'Notifikasi Personalisasi',
     ];
 
     $socials = [
@@ -72,16 +66,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>FOMO - Platform Kegiatan Komunitas</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Instrument+Serif:ital@1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
-        /* ================= BANNER ================= */
-        .banner-slide { width: 84vw; aspect-ratio: 10 / 3; flex-shrink: 0; overflow: hidden; border-radius: 18px; }
-        .banner-slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
-        .banner-dot { width: 9px; height: 9px; border-radius: 20px; background: #D6A5AE; transition: all .3s ease; }
-        .banner-dot.active { width: 26px; background: #75000F; }
 
         /* ================= KATEGORI ================= */
         .category-card {
@@ -330,6 +319,25 @@
             line-height: 1.18; font-weight: 800; letter-spacing: -.035em;
         }
         .premium-description { max-width: 430px; margin-top: 18px; color: #FFDEE2; font-size: 14px; line-height: 1.85; }
+        .premium-price {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-top: 22px;
+            color: #FFFFFF;
+        }
+
+        .premium-price strong {
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: -.04em;
+        }
+
+        .premium-price span {
+            color: #FFDEE2;
+            font-size: 13px;
+            font-weight: 500;
+        }
         .premium-benefits { display: grid; gap: 12px; margin-top: 25px; }
         .premium-benefit { display: flex; align-items: center; gap: 10px; color: #FFF5F5; font-size: 13px; font-weight: 500; }
         .premium-benefit svg { width: 18px; height: 18px; flex-shrink: 0; color: #F6BACB; }
@@ -454,11 +462,6 @@
 
         /* ================= MOBILE ================= */
         @media (max-width: 767px) {
-            /* banner */
-            .banner-slide { width: 92vw; border-radius: 12px; }
-            #fomoCarousel .banner-dot { width: 6px; height: 6px; }
-            #fomoCarousel .banner-dot.active { width: 18px; }
-
             /* kategori */
             #kategoriKegiatan { padding: 30px 16px 40px; }
             #kategoriKegiatan h2 { margin-bottom: 20px; font-size: 18px; text-align: left; }
@@ -622,7 +625,10 @@
         .fomo-claim-consent input { width: 17px; height: 17px; flex-shrink: 0; margin-top: 3px; accent-color: #75000F; }
         .fomo-claim-submit { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin-top: 22px; border: 0; border-radius: 999px; padding: 12px 18px; color: white; background: linear-gradient(100deg,#75000F,#9B2C4A,#BF5270); font-size: 13px; font-weight: 800; cursor: pointer; }
         .fomo-claim-submit:hover { background: linear-gradient(100deg,#52000A,#75000F,#9B2C4A); }
+        .fomo-claim-submit:disabled { opacity: .7; cursor: wait; }
         .fomo-claim-feedback { margin-top: 15px; padding: 12px; border: 1px solid #EBC7D0; border-radius: 10px; background: #FFF5F5; color: #75000F; font-size: 12px; line-height: 1.7; }
+        .fomo-claim-feedback.is-success { border-color: #BBF7D0; background: #F0FDF4; color: #166534; }
+        .fomo-claim-feedback.is-error { border-color: #FECACA; background: #FEF2F2; color: #B91C1C; }
         .fomo-claim-feedback[hidden] { display: none; }
         .fomo-claim-button:focus-visible, .fomo-claim-close:focus-visible, .fomo-claim-submit:focus-visible { outline: 3px solid #D98A9E; outline-offset: 3px; }
         @media (max-width: 1023px) { .fomo-claim-section { padding: 0 5% 20px; } .fomo-claim-visual { min-height: 270px; } }
@@ -653,28 +659,7 @@
     @include($login ? 'partials.navbar-peserta' : 'partials.navbar-guest')
 
     {{-- ================= BANNER CAROUSEL ================= --}}
-    <section id="fomoCarousel"
-             aria-label="Banner promosi FOMO"
-             class="overflow-hidden {{ $login ? 'pt-24 md:pt-28' : 'pt-20 lg:pt-28' }}">
-
-        <div id="bannerTrack" class="flex gap-[3vw] transition-transform duration-700 ease-in-out">
-            @foreach ($slides as $banner)
-                <div class="banner-slide" @if ($loop->first || $loop->last) aria-hidden="true" @endif>
-                    <img src="{{ asset('images/benners/' . $banner) }}"
-                         alt="Banner promosi FOMO" width="1200" height="360">
-                </div>
-            @endforeach
-        </div>
-
-        <div class="mt-4 flex items-center justify-center gap-4 md:mt-6">
-            @foreach ($banners as $index => $banner)
-                <button type="button"
-                        aria-label="Tampilkan banner {{ $index + 1 }}"
-                        class="banner-dot {{ $loop->first ? 'active' : '' }}"></button>
-            @endforeach
-        </div>
-
-    </section>
+    @include('partials.banner-fomo', ['topClass' => $login ? 'pt-24 md:pt-28' : 'pt-20 lg:pt-28'])
 
     {{-- ================= KATEGORI KEGIATAN ================= --}}
     <section id="kategoriKegiatan" class="mx-auto max-w-[1800px] px-6 pb-20 pt-12 md:px-[7.5%] md:pt-16">
@@ -795,14 +780,7 @@
                             ? 'Gratis'
                             : 'Rp ' . number_format($event->price, 0, ',', '.');
                         $detailUrl = route('event.detail', ['slug' => $event->share_slug]);
-                        $gambarAcara = $event->image;
-                        if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
-                            $pathGambar = str_contains($gambarAcara, '/') ? $gambarAcara : 'events/' . $gambarAcara;
-                            $gambarAcara = !str_contains($event->image, '/') && file_exists(public_path('images/events/' . $event->image))
-                                && !file_exists(public_path('storage/' . $pathGambar))
-                                ? asset('images/events/' . $event->image)
-                                : Storage::url($pathGambar);
-                        }
+                        $gambarAcara = $event->gambar_url;
                     @endphp
 
                     <article class="featured-card">
@@ -811,8 +789,15 @@
                             <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"
                                  alt="{{ $event->title }}"
                                  loading="lazy"
-                                 onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
-                            <span class="featured-category">{{ $kategoriEvent }}</span>
+                                 onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';this.style.objectFit='contain';this.style.padding='24px';">
+                            @if ($event->isEnded())
+                                <div class="absolute inset-0 z-10 flex items-center justify-center bg-black/45">
+                                    <span class="rounded-full bg-[#FFF7EC] px-4 py-1.5 text-xs font-bold text-[#4A0510] shadow-md">
+                                        Event Berakhir
+                                    </span>
+                                </div>
+                            @endif
+                            <span class="featured-category z-20">{{ $kategoriEvent }}</span>
                         </a>
 
                         <div class="featured-content">
@@ -876,8 +861,8 @@
     {{-- ================= EARLY ACCESS FOMO ================= --}}
     @unless ($login)
         @php
-            $isClaimDemo = !isset($claimCount) && app()->environment('local');
-            $jumlahClaim = $claimCount ?? ($isClaimDemo ? 29 : 0);
+            $jumlahClaim = (int) ($claimCount ?? 0);
+            $avatarsClaim = collect($claimAvatars ?? [])->take(3)->values();
         @endphp
         <section id="claimFomo" class="fomo-claim-section" aria-labelledby="fomoClaimHeading">
             <div class="fomo-claim-banner">
@@ -890,16 +875,15 @@
                             <span class="fomo-claim-arrow">{!! $featuredIcon('arrow') !!}</span> Gabung Sekarang
                         </button>
                         <div class="fomo-claim-social">
-                            <div class="fomo-claim-avatars" aria-hidden="true">
-                                @if ($isClaimDemo)
-                                    <span class="fomo-claim-avatar">A</span><span class="fomo-claim-avatar">R</span><span class="fomo-claim-avatar">S</span>
-                                @endif
-                                <span class="fomo-claim-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M17 13a5 5 0 0 1 4 5v3"/></svg></span>
+                            <div id="fomoClaimAvatars" class="fomo-claim-avatars" aria-hidden="true">
+                                @foreach ($avatarsClaim as $inisial)
+                                    <span class="fomo-claim-avatar">{{ $inisial }}</span>
+                                @endforeach
+                                <span class="fomo-claim-avatar" data-claim-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M17 13a5 5 0 0 1 4 5v3"/></svg></span>
                             </div>
                             <div>
-                                <p class="fomo-claim-count"><strong>{{ number_format($jumlahClaim, 0, ',', '.') }}</strong> Orang Bergabung</p>
+                                <p class="fomo-claim-count"><strong id="fomoClaimCount">{{ number_format($jumlahClaim, 0, ',', '.') }}</strong> Orang Bergabung</p>
                                 <p class="fomo-claim-status"><span class="fomo-claim-dot"></span> Sudah mengikuti pre-launch</p>
-                                @if ($isClaimDemo)<p class="fomo-claim-demo">Data demo</p>@endif
                             </div>
                         </div>
                     </div>
@@ -957,6 +941,11 @@
                         dengan berbagai keuntungan eksklusif
                         bersama FOMO Premium.
                     </p>
+
+                    <div class="premium-price">
+                        <strong>Rp19.000</strong>
+                        <span>/ bulan</span>
+                    </div>
 
                     <div class="premium-benefits">
                         @foreach ($benefits as $benefit)
@@ -1092,77 +1081,6 @@
 
             const reduced = matchMedia('(prefers-reduced-motion: reduce)');
             const $ = id => document.getElementById(id);
-            (() => {
-                const carousel = $('fomoCarousel');
-                const track = $('bannerTrack');
-                const dots = carousel.querySelectorAll('.banner-dot');
-                const total = dots.length;
-
-                let current = 1;
-                let moving = false;
-                let timer, transitionTimer;
-
-                function render(animate = true) {
-
-                    track.style.transitionDuration = animate && !reduced.matches ? '700ms' : '0ms';
-
-                    const width = track.children[0].getBoundingClientRect().width;
-                    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-                    const offset = (carousel.clientWidth - width) / 2 - current * (width + gap);
-
-                    track.style.transform = `translateX(${offset}px)`;
-
-                    dots.forEach((dot, i) => {
-                        const active = i === (current - 1 + total) % total;
-                        dot.classList.toggle('active', active);
-                        dot.setAttribute('aria-pressed', String(active));
-                    });
-                }
-
-                function finish() {
-                    clearTimeout(transitionTimer);
-                    if (current > total) current = 1;
-                    render(false);
-                    moving = false;
-                }
-
-                function move(index) {
-                    if (moving || current === index) return;
-
-                    moving = true;
-                    current = index;
-                    render();
-
-                    if (reduced.matches) finish();
-                    else transitionTimer = setTimeout(finish, 750);
-                }
-
-                function autoplay() {
-                    clearInterval(timer);
-
-                    if (!reduced.matches
-                        && !document.hidden
-                        && !carousel.matches(':hover')
-                        && !carousel.contains(document.activeElement)) {
-                        timer = setInterval(() => move(current + 1), 5000);
-                    }
-                }
-
-                dots.forEach((dot, i) => dot.addEventListener('click', () => {
-                    move(i + 1);
-                    autoplay();
-                }));
-
-                ['mouseenter', 'mouseleave', 'focusin'].forEach(evt => carousel.addEventListener(evt, autoplay));
-                carousel.addEventListener('focusout', () => setTimeout(autoplay, 0));
-                document.addEventListener('visibilitychange', autoplay);
-                window.addEventListener('resize', finish);
-                reduced.addEventListener('change', autoplay);
-
-                render(false);
-                autoplay();
-
-            })();
 
             /* ================= CAROUSEL MOCKUP ================= */
             (() => {
@@ -1262,15 +1180,16 @@
                 <div class="fomo-claim-modal-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 6v3m0 3v1m0 3v2"/></svg></div>
                 <h2 id="fomoClaimModalTitle" class="fomo-claim-modal-title">Gabung Lebih Awal dengan FOMO</h2>
                 <p id="fomoClaimModalDesc" class="fomo-claim-modal-desc">Daftarkan email aktifmu untuk mendapatkan informasi peluncuran dan kesempatan mengakses FOMO lebih awal.</p>
-                <form id="fomoClaimForm" class="fomo-claim-form" method="dialog">
+                <form id="fomoClaimForm" class="fomo-claim-form" method="POST" action="{{ route('early-access.store') }}">
+                    @csrf
                     <label for="fomoClaimEmail" class="fomo-claim-label">Alamat Email</label>
                     <div class="fomo-claim-input-wrap">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 6l9 7 9-7"/></svg>
                         <input type="email" id="fomoClaimEmail" name="email" class="fomo-claim-input" placeholder="nama@email.com" autocomplete="email" maxlength="254" required>
                     </div>
-                    <label class="fomo-claim-consent"><input type="checkbox" name="marketing_consent" value="1"><span>Saya bersedia menerima informasi peluncuran, kabar terbaru, dan penawaran dari FOMO.</span></label>
+                    <label class="fomo-claim-consent"><input type="checkbox" id="fomoClaimConsent" name="marketing_consent" value="1"><span>Saya bersedia menerima informasi peluncuran, kabar terbaru, dan penawaran dari FOMO.</span></label>
                     <p id="fomoClaimFeedback" class="fomo-claim-feedback" role="status" aria-live="polite" hidden></p>
-                    <button type="submit" class="fomo-claim-submit">Gabung Sekarang <span class="[&>svg]:h-4 [&>svg]:w-4">{!! $featuredIcon('arrow') !!}</span></button>
+                    <button type="submit" id="fomoClaimSubmit" class="fomo-claim-submit">Gabung Sekarang <span class="[&>svg]:h-4 [&>svg]:w-4">{!! $featuredIcon('arrow') !!}</span></button>
                 </form>
             </div>
         </dialog>
@@ -1281,9 +1200,40 @@
                 const close = document.getElementById('fomoCloseClaim');
                 const form = document.getElementById('fomoClaimForm');
                 const email = document.getElementById('fomoClaimEmail');
+                const consent = document.getElementById('fomoClaimConsent');
+                const submitBtn = document.getElementById('fomoClaimSubmit');
                 const feedback = document.getElementById('fomoClaimFeedback');
-                if (!modal || !open || !close || !form || !email || !feedback) return;
+                const countEl = document.getElementById('fomoClaimCount');
+                const avatarsEl = document.getElementById('fomoClaimAvatars');
+                if (!modal || !open || !close || !form || !email || !feedback || !submitBtn) return;
+
+                const defaultSubmitHtml = submitBtn.innerHTML;
                 let previousOverflow = '';
+
+                function setFeedback(text, type) {
+                    feedback.textContent = text;
+                    feedback.classList.remove('is-success', 'is-error');
+                    if (type) feedback.classList.add(type === 'ok' ? 'is-success' : 'is-error');
+                    feedback.hidden = false;
+                }
+
+                function updateSocialBanner(count, avatars) {
+                    if (countEl && typeof count === 'number') {
+                        countEl.textContent = count.toLocaleString('id-ID');
+                    }
+                    if (avatarsEl && Array.isArray(avatars)) {
+                        const iconSpan = avatarsEl.querySelector('[data-claim-icon]');
+                        avatarsEl.querySelectorAll('.fomo-claim-avatar:not([data-claim-icon])').forEach(el => el.remove());
+                        avatars.slice(0, 3).forEach(initial => {
+                            const span = document.createElement('span');
+                            span.className = 'fomo-claim-avatar';
+                            span.textContent = initial;
+                            if (iconSpan) avatarsEl.insertBefore(span, iconSpan);
+                            else avatarsEl.appendChild(span);
+                        });
+                    }
+                }
+
                 open.addEventListener('click', () => {
                     if (modal.open) return;
                     previousOverflow = document.body.style.overflow;
@@ -1302,13 +1252,49 @@
                     const r = modal.getBoundingClientRect();
                     if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) modal.close();
                 });
-                form.addEventListener('submit', event => {
+
+                form.addEventListener('submit', async event => {
                     event.preventDefault();
                     email.value = email.value.trim();
                     if (!form.reportValidity()) return;
-                    // FRONTEND ONLY: hubungkan endpoint early access setelah tersedia.
-                    feedback.textContent = 'Email berhasil divalidasi. Pendaftaran early access belum terhubung ke sistem.';
-                    feedback.hidden = false;
+
+                    const token = form.querySelector('input[name="_token"]')?.value || '';
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Menyimpan...';
+
+                    try {
+                        const res = await fetch(form.action, {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': token,
+                            },
+                            body: JSON.stringify({
+                                email: email.value,
+                                marketing_consent: consent && consent.checked ? 1 : 0,
+                            }),
+                        });
+
+                        const data = await res.json().catch(() => ({}));
+
+                        if (res.ok && data.success) {
+                            setFeedback(data.message || 'Terima kasih! Kamu berhasil terdaftar di Early Access FOMO.', 'ok');
+                            updateSocialBanner(data.count, data.avatars);
+                            if (!data.already_registered) {
+                                email.value = '';
+                                if (consent) consent.checked = false;
+                            }
+                        } else {
+                            const errMsg = data?.errors?.email?.[0] || data?.message || 'Gagal mendaftar. Silakan periksa kembali emailmu.';
+                            setFeedback(errMsg, 'err');
+                        }
+                    } catch (err) {
+                        setFeedback('Terjadi gangguan koneksi. Silakan coba beberapa saat lagi.', 'err');
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = defaultSubmitHtml;
+                    }
                 });
                 email.addEventListener('input', () => { feedback.hidden = true; });
             })();

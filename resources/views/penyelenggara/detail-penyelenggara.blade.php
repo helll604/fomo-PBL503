@@ -1,52 +1,58 @@
 @php
     $k = $kegiatan ?? [];
+    $isModel = $k instanceof \App\Models\Event;
 
-    $judul = data_get($k, 'judul', 'Tanpa Judul');
-    $deskripsi = data_get($k, 'deskripsi', '-');
-    $kategori = data_get($k, 'kategori', 'Lainnya');
-    $banner = data_get($k, 'gambar');
-    $format = data_get($k, 'format_kegiatan', 'offline');
-    $visibilitas = data_get($k, 'visibilitas', 'publik');
-    $lokasi = data_get($k, 'lokasi', '-');
-    $tanggal = data_get($k, 'tanggal', '-');
-    $jam = data_get($k, 'jam', '-');
-    $waktuSelesai = data_get($k, 'waktu_selesai', '');
+    $judul = $isModel ? $k->title : data_get($k, 'judul', 'Tanpa Judul');
+    $deskripsi = $isModel ? $k->description : data_get($k, 'deskripsi', '-');
+    $kategori = $isModel ? ($k->categories->first()->name ?? 'Lainnya') : data_get($k, 'kategori', 'Lainnya');
+    $banner = $isModel ? $k->image : (data_get($k, 'gambar') ?? data_get($k, 'image'));
+    $format = $isModel ? $k->location_type : data_get($k, 'format_kegiatan', 'offline');
+    $visibilitas = $isModel ? $k->visibility : data_get($k, 'visibilitas', 'publik');
+    $lokasi = $isModel ? $k->location_detail : data_get($k, 'lokasi', '-');
+    $tanggal = $isModel && $k->start_at ? $k->start_at->translatedFormat('l, d F Y') : data_get($k, 'tanggal', '-');
+    $jam = $isModel && $k->start_at ? $k->start_at->format('H:i') : data_get($k, 'jam', '-');
+    $waktuSelesai = $isModel && $k->end_at ? $k->end_at->format('H:i') : data_get($k, 'waktu_selesai', '');
 
-    $biaya = data_get($k, 'biaya', 'gratis');
-    $harga = (int) data_get($k, 'harga', 0);
+    $biaya = $isModel ? $k->ticket_type : data_get($k, 'biaya', 'gratis');
+    $harga = (int) ($isModel ? $k->price : data_get($k, 'harga', 0));
 
     $hargaTeks = $biaya === 'gratis'
         ? 'Gratis'
         : 'Rp ' . number_format($harga, 0, ',', '.');
 
-    $kuota = (int) data_get($k, 'kuota', 0);
-    $terdaftar = (int) data_get($k, 'terdaftar', 0);
+    $kuota = (int) ($isModel ? $k->quota : data_get($k, 'kuota', 0));
+    $terdaftar = (int) ($isModel ? $k->confirmedRegistrationsCount() : data_get($k, 'terdaftar', 0));
     $sisaSlot = max(0, $kuota - $terdaftar);
 
     $persentase = $kuota > 0
         ? min(100, round(($terdaftar / $kuota) * 100))
         : 0;
 
-    $penyelenggara = data_get($k, 'penyelenggara', 'Penyelenggara FOMO');
-    $whatsapp = data_get($k, 'whatsapp', '');
-    $sosmed = data_get($k, 'sosmed', '');
+    $penyelenggara = $isModel
+        ? ($k->organizer?->organizerProfile?->organization_name ?? $k->organizer?->name ?? 'Penyelenggara FOMO')
+        : data_get($k, 'penyelenggara', 'Penyelenggara FOMO');
+    $whatsapp = $isModel ? ($k->organizer?->organizerProfile?->whatsapp ?? '') : data_get($k, 'whatsapp', '');
+    $sosmed = $isModel ? ($k->organizer?->organizerProfile?->instagram ?? '') : data_get($k, 'sosmed', '');
 
     $agenda = $agenda ?? data_get($k, 'agenda', []);
-    $pembicara = $pembicara ?? data_get($k, 'pembicara', []);
-    $perlengkapan = data_get($k, 'perlengkapan', []);
+    $pembicara = $pembicara ?? data_get($k, 'pembicara', data_get($k, 'speakers', []));
+    $perlengkapan = collect(data_get($k, 'perlengkapan', data_get($k, 'requirements', [])))
+        ->map(fn ($r) => is_array($r) ? ['nama' => $r['nama'] ?? '-', 'ket' => $r['ket'] ?? ''] : ['nama' => (string) $r, 'ket' => ''])
+        ->all();
 
-    $slug = data_get($k, 'slug', '');
+    $slug = data_get($k, 'slug', data_get($k, 'share_slug', ''));
 
-    $bannerUrl = $banner
-        ? asset('storage/' . $banner)
-        : asset('images/logo-fomo.png');
+    $bannerUrl = ($isModel ? $k->gambar_url : \App\Models\Event::resolveImageUrl($banner))
+        ?: asset('images/logo-fomo.png');
 
     $mapsUrl = 'https://www.google.com/maps/search/?api=1&query='
         . urlencode($lokasi);
 
-    $status = data_get($k, 'status', 'aktif');
+    $status = $isModel ? ($k->isEnded() ? 'selesai' : 'aktif') : data_get($k, 'status', 'aktif');
 
-    $tanggalPenutupan = data_get($k, 'tutup', '-');
+    $tanggalPenutupan = $isModel
+        ? ($k->registration_deadline?->translatedFormat('l, d F Y') ?? '-')
+        : data_get($k, 'tutup', '-');
 
     $ikon = [
         'panah' => 'M15 18l-6-6 6-6',
@@ -92,7 +98,7 @@
         'menuAktif' => 'kegiatan'
     ])
 
-    <main class="mx-auto w-full max-w-[1280px] px-4 pb-16 pt-8 sm:px-6 lg:px-12">
+    <main class="mx-auto w-full max-w-[1280px] px-4 pb-10 pt-5 sm:px-6 sm:pb-14 sm:pt-8 lg:px-12">
         <a href="{{ route('penyelenggara.kegiatan') }}"
            class="inline-flex items-center gap-2 text-xs font-semibold text-[#75000F] transition hover:underline">
 
@@ -258,10 +264,11 @@
                 </section>
 
                 {{-- RUNDOWN AGENDA --}}
+                @if (count($agenda) > 0)
                 <section class="rounded-2xl border border-[#FBD5DD] bg-white p-5 sm:p-7">
 
                     <h2 class="text-base font-extrabold text-[#75000F]">
-                        Rundown Agenda Acara
+                        {{ $k instanceof \App\Models\Event ? $k->sectionLabel('agenda', 'Rundown Agenda Acara') : 'Rundown Agenda Acara' }}
                     </h2>
                     <p class="mt-1 text-xs text-[#9B2C4A]">
                         Susunan kegiatan selama acara berlangsung.
@@ -305,12 +312,14 @@
                     </div>
 
                 </section>
+                @endif
 
                 {{-- PEMBICARA --}}
+                @if (count($pembicara) > 0)
                 <section class="rounded-2xl border border-[#FBD5DD] bg-white p-5 sm:p-7">
 
                     <h2 class="text-base font-extrabold text-[#75000F]">
-                        Pembicara & Mentor
+                        {{ $k instanceof \App\Models\Event ? $k->sectionLabel('speakers', 'Pembicara & Mentor') : 'Pembicara & Mentor' }}
                     </h2>
 
                     <p class="mt-1 text-xs text-[#9B2C4A]">
@@ -326,12 +335,10 @@
                                 @if(!empty($item['foto']))
 
                                     <img
-                                        src="{{ str_starts_with($item['foto'], 'pembicara/')
-                                            ? asset('storage/' . $item['foto'])
-                                            : asset('images/' . $item['foto']) }}"
+                                        src="{{ \App\Models\Event::resolveSpeakerPhotoUrl($item['foto']) ?: asset('images/logo-fomo.png') }}"
                                         alt="{{ $item['nama'] ?? 'Pembicara' }}"
                                         class="h-14 w-14 shrink-0 rounded-full bg-[#FBD5DD] object-cover"
-                                        onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';"
+                                        onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';this.classList.remove('object-cover');this.classList.add('object-contain','p-2');"
                                     >
 
                                 @else
@@ -371,12 +378,14 @@
                     </div>
 
                 </section>
+                @endif
 
                 {{-- PERLENGKAPAN --}}
+                @if (count($perlengkapan) > 0)
                 <section class="rounded-2xl border border-[#FBD5DD] bg-white p-5 sm:p-7">
 
                     <h2 class="text-base font-extrabold text-[#75000F]">
-                        Perlengkapan & Persiapan
+                        {{ $k instanceof \App\Models\Event ? $k->sectionLabel('requirements', 'Hal yang Perlu Disiapkan') : 'Perlengkapan & Persiapan' }}
                     </h2>
 
                     <p class="mt-1 text-xs text-[#9B2C4A]">
@@ -416,6 +425,7 @@
                     </div>
 
                 </section>
+                @endif
 
             </div>
 
@@ -589,29 +599,7 @@
     </main>
 
     {{-- FOOTER --}}
-    <footer class="bg-[#720011] px-6 py-7 text-white">
-
-        <div class="mx-auto flex max-w-[1280px] flex-col justify-between gap-4 sm:flex-row sm:items-center">
-
-            <div>
-                <img
-                    src="{{ asset('images/logo-fomo.png') }}"
-                    alt="FOMO"
-                    class="h-7 w-auto brightness-0 invert"
-                >
-
-                <p class="mt-2 text-[10px] text-white/70">
-                    Platform Kegiatan Komunitas
-                </p>
-            </div>
-
-            <p class="text-[10px] text-white/60">
-                © {{ date('Y') }} FOMO Inc. Hak cipta dilindungi.
-            </p>
-
-        </div>
-
-    </footer>
+    @include('penyelenggara.partials.footer-penyelenggara')
 
 </body>
 </html>

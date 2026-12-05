@@ -3,29 +3,62 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\EarlyAccessClaim;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
+use App\Services\ParticipantNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class EventController extends Controller
 {
     public function home()
     {
+        Event::syncExpiredEvents();
+
         $events = Event::with('categories')
-            ->where('status', 'published')
+            ->whereIn('status', ['published', 'selesai'])
+            ->orderByRaw("CASE WHEN status = 'published' THEN 0 ELSE 1 END")
             ->orderBy('start_at', 'asc')
             ->limit(3)
             ->get();
 
-        return view(Auth::check() ? 'pages.landing-peserta' : 'pages.landing-guest', compact('events'));
+        if (!Auth::check()) {
+            $hasClaimsTable = Schema::hasTable('early_access_claims');
+            $claimCount = $hasClaimsTable ? EarlyAccessClaim::count() : 0;
+            $claimAvatars = $hasClaimsTable ? EarlyAccessClaim::latestAvatars() : [];
+
+            return view('pages.landing-guest', compact('events', 'claimCount', 'claimAvatars'));
+        }
+
+        $rekomendasi = Event::with('categories')
+            ->whereIn('status', ['published', 'selesai'])
+            ->whereNotIn('id', $events->pluck('id'))
+            ->orderByRaw("CASE WHEN status = 'published' THEN 0 ELSE 1 END")
+            ->orderBy('start_at', 'asc')
+            ->limit(3)
+            ->get();
+
+        $upcomingTickets = Registration::with('event.categories')
+            ->where('user_id', Auth::id())
+            ->whereIn('status', ['terdaftar', 'waitinglist', 'hadir'])
+            ->get()
+            ->filter(fn ($ticket) => $ticket->event && !$ticket->event->isEnded())
+            ->sortBy(fn ($ticket) => $ticket->event->start_at)
+            ->values();
+
+        return view('pages.landing-peserta', compact('events', 'rekomendasi', 'upcomingTickets'));
     }
 
     public function index(Request $request)
     {
-        $query = Event::with('categories');
+        Event::syncExpiredEvents();
+
+        $query = Event::with('categories')
+            ->whereIn('status', ['published', 'selesai']);
 
         if ($request->filled('keyword')) {
             $keyword = $request->keyword;
@@ -53,11 +86,15 @@ class EventController extends Controller
             });
         }
 
-        $events = $query->orderBy('start_at', 'asc')->get();
+        $events = $query
+            ->orderByRaw("CASE WHEN status = 'published' THEN 0 ELSE 1 END")
+            ->orderBy('start_at', 'asc')
+            ->get();
         $categories = Category::orderBy('id')->get();
         
         $rekomendasi = Event::with('categories')
-            ->where('status', 'published')
+            ->whereIn('status', ['published', 'selesai'])
+            ->orderByRaw("CASE WHEN status = 'published' THEN 0 ELSE 1 END")
             ->inRandomOrder()
             ->limit(3)
             ->get();
@@ -68,22 +105,41 @@ class EventController extends Controller
     // 1. Fungsi untuk halaman Detail Event
     public function show(string $slug)
     {
+        Event::syncExpiredEvents();
+
         // Menggunakan share_slug (Punya Anda)
-        $event = Event::with('categories')->where('share_slug', $slug)->firstOrFail();
+        $event = Event::with(['categories', 'organizer.organizerProfile'])->where('share_slug', $slug)->firstOrFail();
 
-        $terdaftar = Registration::where('event_id', $event->id)->count();
-        $kuota = $event->quota ?? 50; 
+        $terdaftar = $event->confirmedRegistrationsCount();
+        $waitinglistCount = $event->waitinglistCount();
+        $kuota = $event->quota ?? 50;
         $sisa_slot = max(0, $kuota - $terdaftar);
-        $persentase = $kuota > 0 ? round(($terdaftar / $kuota) * 100) : 0;
+        $persentase = $kuota > 0 ? min(100, round(($terdaftar / $kuota) * 100)) : 0;
 
-        $sudahDaftar = false;
-        if (Auth::check()) {
-            $sudahDaftar = Registration::where('event_id', $event->id)
-                            ->where('user_id', Auth::id())
-                            ->exists();
-        }
+        $isEnded = $event->isEnded();
+        $isDeadlinePassed = $event->isDeadlinePassed();
+        $isFull = $sisa_slot <= 0 || $event->is_sold_out;
 
-        return view('pages.detail', compact('event', 'terdaftar', 'kuota', 'sisa_slot', 'persentase', 'slug', 'sudahDaftar'));
+        $pendaftaranUser = Auth::check()
+            ? Registration::where('event_id', $event->id)->where('user_id', Auth::id())->first()
+            : null;
+        $sudahDaftar = $pendaftaranUser !== null && $pendaftaranUser->status !== 'dibatalkan';
+        $statusPendaftaran = $pendaftaranUser?->status;
+
+        return view('pages.detail', compact(
+            'event',
+            'terdaftar',
+            'waitinglistCount',
+            'kuota',
+            'sisa_slot',
+            'persentase',
+            'slug',
+            'sudahDaftar',
+            'statusPendaftaran',
+            'isEnded',
+            'isDeadlinePassed',
+            'isFull'
+        ));
     }
 
     // 2. Fungsi Konfirmasi Pendaftaran
@@ -93,13 +149,26 @@ class EventController extends Controller
             return redirect()->route('login');
         }
 
+        Event::syncExpiredEvents();
+
         // Menggunakan share_slug (Punya Anda)
         $event = Event::with('categories')->where('share_slug', $slug)->firstOrFail();
 
+        if ($event->isEnded()) {
+            return redirect()->route('event.detail', $slug)
+                ->with('error', 'Event sudah berakhir.');
+        }
+
+        if ($event->isDeadlinePassed()) {
+            return redirect()->route('event.detail', $slug)
+                ->with('error', 'Batas waktu pendaftaran telah berakhir.');
+        }
+
+        $isWaitlist = $event->isQuotaFull();
         $snapToken = null;
 
-        // Jika event berbayar, buat token Midtrans (Punya Teman)
-        if ($event->ticket_type === 'berbayar') {
+        // Jika event berbayar dan masih ada slot reguler, buat token Midtrans
+        if ($event->ticket_type === 'berbayar' && !$isWaitlist) {
             $userSession = session('user');
             $orderId = 'FOMO-' . strtoupper(Str::random(6));
             $biayaLayanan = 2000;
@@ -125,51 +194,93 @@ class EventController extends Controller
             session()->put("midtrans_order_$slug", $orderId);
         }
 
-        return view('pages.konfirmasi', compact('event', 'slug', 'snapToken'));
+        return view('pages.konfirmasi', compact('event', 'slug', 'snapToken', 'isWaitlist'));
     }
 
-    // 3. Fungsi Memproses Pendaftaran Gratis
+    // 3. Fungsi Memproses Pendaftaran Gratis & Waiting List
     public function prosesDaftar(Request $request, $slug)
     {
         if (!Auth::check() || Auth::user()->role !== 'peserta') {
             return redirect()->route('login')->with('error', 'Silakan login sebagai peserta terlebih dahulu.');
         }
 
+        Event::syncExpiredEvents();
+
         // Menggunakan share_slug (Punya Anda)
         $event = Event::where('share_slug', $slug)->firstOrFail();
 
+        if ($event->isEnded()) {
+            return redirect()->route('event.detail', $slug)
+                ->with('error', 'Event sudah berakhir.');
+        }
+
+        if ($event->isDeadlinePassed()) {
+            return redirect()->route('event.detail', $slug)
+                ->with('error', 'Batas waktu pendaftaran telah berakhir.');
+        }
+
         $user = Auth::user();
 
-        $sudahDaftar = Registration::where('event_id', $event->id)
-                        ->where('user_id', $user->id)
-                        ->exists();
+        $existingReg = Registration::where('event_id', $event->id)
+            ->where('user_id', $user->id)
+            ->first();
 
-        if ($sudahDaftar) {
+        if ($existingReg && $existingReg->status !== 'dibatalkan') {
             return redirect()->route('event.detail', $slug)->with('error', 'Kamu sudah terdaftar di acara ini!');
+        }
+
+        if ($event->isQuotaFull()) {
+            $kode = 'WL-' . strtoupper(Str::random(6));
+
+            if ($existingReg) {
+                $existingReg->update([
+                    'registration_code' => $kode,
+                    'status' => 'waitinglist',
+                    'registered_at' => now(),
+                ]);
+                $registration = $existingReg;
+            } else {
+                $registration = Registration::create([
+                    'event_id' => $event->id,
+                    'user_id' => $user->id,
+                    'registration_code' => $kode,
+                    'status' => 'waitinglist',
+                    'registered_at' => now(),
+                ]);
+            }
+
+            ParticipantNotificationService::sendTicketNotification($registration);
+
+            return redirect()->route('tiket.saya')
+                ->with('sukses', 'Kuota penuh. Kamu berhasil terdaftar dalam Waiting List!');
         }
 
         if ($event->ticket_type === 'berbayar') {
             return redirect()->route('pembayaran', ['slug' => $slug])->with('info', 'Silakan selesaikan pembayaran.');
         }
 
-        // Simpan pendaftaran ke variabel $registration
-        $registration = Registration::create([
-            'event_id' => $event->id,
-            'user_id' => $user->id,
-            'registration_code' => 'FOMO-' . strtoupper(Str::random(6)),
-            'status' => 'terdaftar',
-            'registered_at' => now(), 
-        ]);
+        $kode = 'FOMO-' . strtoupper(Str::random(6));
+        if ($existingReg) {
+            $existingReg->update([
+                'registration_code' => $kode,
+                'status' => 'terdaftar',
+                'registered_at' => now(),
+            ]);
+            $registration = $existingReg;
+        } else {
+            // Simpan pendaftaran ke variabel $registration
+            $registration = Registration::create([
+                'event_id' => $event->id,
+                'user_id' => $user->id,
+                'registration_code' => $kode,
+                'status' => 'terdaftar',
+                'registered_at' => now(),
+            ]);
+        }
 
-        // Buat notifikasi
-        \App\Models\Notification::create([
-            'user_id' => $user->id,
-            'registration_id' => $registration->id,
-            'type' => 'konfirmasi',
-            'channel' => 'app',
-            'status' => 'queued',
-            'sent_at' => now(),
-        ]);
+        $event->syncQuotaState();
+
+        ParticipantNotificationService::sendTicketNotification($registration);
 
         return redirect()->route('tiket.saya')->with('sukses', 'Pendaftaran gratis berhasil!');
     }
@@ -180,8 +291,22 @@ class EventController extends Controller
             return redirect()->route('login');
         }
 
+        Event::syncExpiredEvents();
+
         // Menggunakan share_slug (Punya Anda)
         $event = Event::where('share_slug', $slug)->firstOrFail();
+
+        if ($event->isEnded()) {
+            return redirect()->route('event.detail', $slug)->with('error', 'Event sudah berakhir.');
+        }
+
+        if ($event->isDeadlinePassed()) {
+            return redirect()->route('event.detail', $slug)->with('error', 'Batas waktu pendaftaran telah berakhir.');
+        }
+
+        if ($event->isQuotaFull()) {
+            return redirect()->route('event.daftar', $slug)->with('info', 'Kuota penuh, silakan daftar melalui Waiting List.');
+        }
 
         $userSession = session('user');
         $orderId = 'FOMO-' . strtoupper(Str::random(6));
@@ -222,8 +347,14 @@ class EventController extends Controller
         $userSession = session('user');
         if (!$userSession) return response()->json(['message' => 'Unauthorized'], 401);
 
+        Event::syncExpiredEvents();
+
         // Menggunakan share_slug (Punya Anda)
         $event = Event::where('share_slug', $slug)->firstOrFail();
+
+        if ($event->isEnded() || $event->isDeadlinePassed() || $event->isQuotaFull()) {
+            return response()->json(['message' => 'Pendaftaran tidak tersedia'], 422);
+        }
 
         $user = User::where('email', $userSession['email'])->first();
         if (!$user) {
@@ -243,13 +374,17 @@ class EventController extends Controller
 
         $orderId = session("midtrans_order_$slug", 'FOMO-' . strtoupper(Str::random(6)));
 
-        Registration::create([
+        $registration = Registration::create([
             'event_id' => $event->id,
             'user_id' => $user->id,
             'registration_code' => $orderId,
             'status' => 'terdaftar',
             'registered_at' => now(), 
         ]);
+
+        $event->syncQuotaState();
+
+        ParticipantNotificationService::sendTicketNotification($registration);
 
         return response()->json(['message' => 'Success']);
     }

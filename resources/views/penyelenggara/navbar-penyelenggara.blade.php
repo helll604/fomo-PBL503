@@ -5,6 +5,7 @@
     $menuAktif = $menuAktif ?? match (true) {
         request()->routeIs('penyelenggara.akun') => 'akun',
         request()->routeIs('penyelenggara.notifikasi') => 'notifikasi',
+        request()->routeIs('penyelenggara.pendapatan*') => 'pendapatan',
         request()->routeIs('penyelenggara.peserta') => 'kelola-peserta',
         request()->routeIs('penyelenggara.kegiatan') => 'kegiatan',
         default => 'beranda',
@@ -31,19 +32,21 @@
     }
 
     // Cek apakah punya Avatar
-    $avatarHost = !empty($userHost->avatar) ? asset('storage/' . $userHost->avatar) : null;
+    $avatarHost = $userHost?->avatar_url;
 
     // Satu sumber data menu — dipakai desktop & mobile
     $menuNav = [
         ['kunci' => 'beranda',        'label' => 'Beranda',        'route' => route('penyelenggara.dashboard')],
         ['kunci' => 'kegiatan',       'label' => 'Kegiatan Saya',  'route' => route('penyelenggara.kegiatan')],
         ['kunci' => 'kelola-peserta', 'label' => 'Kelola Peserta', 'route' => route('penyelenggara.peserta')],
+        ['kunci' => 'pendapatan',     'label' => 'Pendapatan',     'route' => route('penyelenggara.pendapatan')],
     ];
 
     $hostIcons = [
         'beranda' => 'M3 10l9-7 9 7v10H3zM9 20v-8h6v8',
         'kegiatan' => 'M5 5h14a1 1 0 011 1v14H4V6a1 1 0 011-1zM8 3v4m8-4v4M4 10h16',
         'kelola-peserta' => 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M13 7a4 4 0 11-8 0 4 4 0 018 0zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',
+        'pendapatan' => 'M3 7a2 2 0 012-2h14a2 2 0 012 2v2M3 7v10a2 2 0 002 2h14a2 2 0 002-2v-2m0-6h-5a2 2 0 100 4h5V9z',
         'akun' => 'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21v-2a8 8 0 0116 0v2',
         'bell' => 'M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',
         'logout' => 'M10 17l5-5-5-5m5 5H3m12-9h4a2 2 0 012 2v14a2 2 0 01-2 2h-4',
@@ -72,16 +75,17 @@
     #hostBottomNav { display: none; }
     @media (min-width: 1280px) { .host-nav-links { gap: 64px; } }
     @media (max-width: 1023px) {
-        #hostNavSpacer { height: 64px; }
+        html, body { overflow-x: hidden; }
+        #hostNavSpacer { height: 58px; }
         #hostNavbar { padding: 0; }
-        #hostNavbar .host-nav-shell { display: flex; justify-content: space-between; min-height: 64px; padding: 0 20px; border: 0; border-bottom: 1px solid rgba(117,0,15,.06); border-radius: 0; background: rgba(255,245,245,.85); box-shadow: none; }
+        #hostNavbar .host-nav-shell { display: flex; justify-content: space-between; min-height: 58px; padding: 0 16px; border: 0; border-bottom: 1px solid rgba(117,0,15,.06); border-radius: 0; background: rgba(255,245,245,.9); box-shadow: none; }
         .host-nav-links { display: none; }
-        #hostBottomNav { position: fixed; inset: auto 0 0; z-index: 100; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); background: rgba(255,255,255,.95); backdrop-filter: blur(20px); box-shadow: 0 -5px 25px rgba(117,0,15,.07); padding-bottom: env(safe-area-inset-bottom,0px); }
-        #hostBottomNav a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 68px; gap: 5px; font-size: 10px; font-weight: 500; color: #8C8C95; text-decoration: none; }
-        #hostBottomNav svg { width: 23px; height: 23px; }
+        #hostBottomNav { position: fixed; inset: auto 0 0; z-index: 100; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); background: rgba(255,255,255,.96); backdrop-filter: blur(20px); box-shadow: 0 -5px 25px rgba(117,0,15,.07); padding-bottom: env(safe-area-inset-bottom,0px); }
+        #hostBottomNav a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 60px; gap: 3px; padding: 4px 2px; font-size: 9.5px; line-height: 1.15; font-weight: 500; color: #8C8C95; text-decoration: none; }
+        #hostBottomNav svg { width: 20px; height: 20px; }
         #hostBottomNav a.active { color: #75000F; font-weight: 700; }
         #hostBottomNav a.active::before { content: ''; position: absolute; top: 0; left: 20%; width: 60%; height: 3px; border-radius: 0 0 5px 5px; background: #75000F; }
-        body { padding-bottom: calc(76px + env(safe-area-inset-bottom,0px)); }
+        body { padding-bottom: calc(68px + env(safe-area-inset-bottom,0px)); }
     }
     @media (prefers-reduced-motion: reduce) { .host-nav-link::after { transition: none; } }
 </style>

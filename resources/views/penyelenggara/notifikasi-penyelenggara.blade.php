@@ -40,12 +40,12 @@
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'notifikasi'])
 
     {{-- REVISI: Menyesuaikan lebar max-w, padding, dan jarak agar mirip dengan halaman Peserta Kegiatan --}}
-    <main class="mx-auto w-full max-w-[1200px] px-4 pb-12 pt-8 sm:px-6 lg:px-0">
+    <main class="mx-auto w-full max-w-[1200px] px-4 pb-8 pt-5 sm:px-6 sm:pb-12 sm:pt-8 lg:px-0">
 
         {{-- Judul + tombol tandai semua --}}
-        <section class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between mb-8">
+        <section class="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between sm:mb-8">
             <div class="max-w-xl">
-                <h1 class="text-2xl font-extrabold text-[#75000F] sm:text-3xl md:text-4xl">Notifikasi</h1>
+                <h1 class="text-xl font-extrabold text-[#75000F] sm:text-2xl md:text-3xl">Notifikasi</h1>
                 <p class="mt-2 text-xs leading-relaxed text-[#9B2C4A] sm:text-sm">
                     Pantau pembaruan status pencairan dana, progres event, aktivitas peserta, dan aksi operasional komunitasmu secara real-time.
                 </p>
@@ -150,28 +150,7 @@
     </main>
 
     {{-- Footer --}}
-    <footer class="bg-[#720011] text-white">
-        <div class="mx-auto flex max-w-[1280px] flex-wrap items-start justify-between gap-6 px-6 py-10 sm:px-8 lg:px-12">
-            <div>
-                <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-6 w-auto brightness-0 invert">
-                <p class="mt-2 text-[10px] text-white/70">Platform Kegiatan Komunitas</p>
-            </div>
-
-            <nav class="flex flex-wrap gap-5 text-[11px] text-white/80">
-                <a href="#" class="hover:text-white">Perusahaan</a>
-                <a href="#" class="hover:text-white">Syarat &amp; Ketentuan</a>
-                <a href="#" class="hover:text-white">Kebijakan Privasi</a>
-            </nav>
-        </div>
-
-        <div class="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-3 px-6 pb-6 text-[10px] text-white/60 sm:px-8 lg:px-12">
-            <p>© {{ date('Y') }} FOMO Inc. Hak cipta dilindungi.</p>
-            <p class="inline-flex items-center gap-1.5">
-                <span class="h-1.5 w-1.5 rounded-full bg-[#FFB3C6]"></span>
-                Host Portal Terverifikasi
-            </p>
-        </div>
-    </footer>
+    @include('penyelenggara.partials.footer-penyelenggara')
 
     {{-- Toast --}}
     <div id="toast"

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +18,7 @@ class AdminEventController extends Controller
     public function index(Request $request)
     {
         $this->authorizeAdmin();
+        Event::syncExpiredEvents();
         Carbon::setLocale('id');
 
         $q = trim((string) $request->query('q', ''));
@@ -30,12 +33,13 @@ class AdminEventController extends Controller
             $hostName = $r->organization_name ?: $r->host_user;
 
             return [
-                'id'       => $r->id,
-                'code'     => '#KEG-' . str_pad($r->id, 4, '0', STR_PAD_LEFT),
-                'title'    => $r->title,
-                'image'    => $r->image ? asset('images/events/' . $r->image) : null,
-                'host'     => $hostName,
-                'host_ini' => $this->initials($hostName),
+                'id'          => $r->id,
+                'code'        => '#KEG-' . str_pad($r->id, 4, '0', STR_PAD_LEFT),
+                'title'       => $r->title,
+                'image'       => Event::resolveImageUrl($r->image),
+                'host'        => $hostName,
+                'host_avatar' => isset($r->host_avatar) ? (new User(['avatar' => $r->host_avatar]))->avatar_url : null,
+                'host_ini'    => $this->initials($hostName),
                 'host_sub' => $r->host_status === 'diblokir'
                     ? 'Akun Diblokir'
                     : match ($r->verification_status) {
@@ -114,19 +118,22 @@ class AdminEventController extends Controller
     public function show(int $id)
     {
         $this->authorizeAdmin();
+        Event::syncExpiredEvents();
         Carbon::setLocale('id');
+
+        $hostAvatarSelect = Schema::hasColumn('users', 'avatar') ? ', u.avatar as host_avatar' : '';
 
         $e = DB::table('events as e')
             ->join('users as u', 'u.id', '=', 'e.organizer_id')
             ->leftJoin('organizer_profiles as op', 'op.user_id', '=', 'e.organizer_id')
             ->where('e.id', $id)
-            ->selectRaw('
+            ->selectRaw("
                 e.id, e.title, e.description, e.image, e.start_at, e.end_at, e.location_type, e.location_detail,
                 e.ticket_type, e.price, e.quota, e.remaining_quota, e.status,
-                u.id as host_id, u.name as host_user, u.email as host_email, u.status as host_status, u.created_at as host_joined,
+                u.id as host_id, u.name as host_user, u.email as host_email, u.status as host_status, u.created_at as host_joined{$hostAvatarSelect},
                 op.organization_name, op.pic_name, op.whatsapp, op.address, op.bank_type, op.bank_account,
                 op.account_name, op.verification_status, op.verified_at
-            ')
+            ")
             ->first();
 
         abort_if(!$e, 404);
@@ -152,7 +159,7 @@ class AdminEventController extends Controller
             'code'            => '#KEG-' . str_pad($e->id, 4, '0', STR_PAD_LEFT),
             'title'           => $e->title,
             'description'     => $e->description,
-            'image'           => $e->image ? asset('images/events/' . $e->image) : null,
+            'image'           => Event::resolveImageUrl($e->image),
             'status_key'      => $info['key'],
             'status'          => $info['label'],
             'categories'      => $categories->all(),
@@ -172,6 +179,7 @@ class AdminEventController extends Controller
         $account = $blank($e->bank_account);
         $host = [
             'id'               => $e->host_id,
+            'avatar'           => isset($e->host_avatar) ? (new User(['avatar' => $e->host_avatar]))->avatar_url : null,
             'initials'         => $this->initials($e->organization_name ?: $e->host_user),
             'org'              => $e->organization_name ?: $e->host_user,
             'pic'              => $blank($e->pic_name ?: $e->host_user),
@@ -224,12 +232,14 @@ class AdminEventController extends Controller
 
     private function baseQuery(string $q, string $status = 'semua')
     {
+        $hostAvatarSelect = Schema::hasColumn('users', 'avatar') ? ', u.avatar as host_avatar' : '';
+
         $query = DB::table('events as e')
             ->join('users as u', 'u.id', '=', 'e.organizer_id')
             ->leftJoin('organizer_profiles as op', 'op.user_id', '=', 'e.organizer_id')
             ->selectRaw("
                 e.id, e.title, e.image, e.start_at, e.end_at, e.status,
-                u.name as host_user, u.status as host_status, op.organization_name, op.verification_status,
+                u.name as host_user, u.status as host_status{$hostAvatarSelect}, op.organization_name, op.verification_status,
                 (select c.name from event_categories ec
                    join categories c on c.id = ec.category_id
                   where ec.event_id = e.id order by c.id limit 1) as category

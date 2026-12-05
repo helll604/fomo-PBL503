@@ -1,10 +1,15 @@
 @php
-    $user = Auth::user();
+    $user = $user ?? Auth::user();
     $nama = $user->name;
     $email = $user->email;
-    $fotoProfil = $fotoProfil ?? $user->avatar;
+    $fotoUrl = $fotoUrl ?? $user?->avatar_url;
 
-    $fotoUrl = $fotoProfil ? Storage::url($fotoProfil) : null;
+    $telepon = preg_replace('/\D/', '', (string) ($user->phone ?? ''));
+    if (str_starts_with($telepon, '62')) {
+        $telepon = substr($telepon, 2);
+    } elseif (str_starts_with($telepon, '0')) {
+        $telepon = substr($telepon, 1);
+    }
     $kata = preg_split('/\s+/', trim($nama));
     $inisial = mb_strtoupper(
         count($kata) >= 2
@@ -282,11 +287,12 @@
                                     <label for="phone" class="{{ $kelasLabel }}">Nomor Handphone</label>
                                     <div class="flex items-stretch gap-2">
                                         <span class="flex shrink-0 items-center justify-center rounded-xl border border-[#EBC7D0] bg-[#FFF0F2] px-3 text-xs font-bold text-[#75000F]">+62</span>
-                                        <input type="tel" id="phone" name="phone" value="{{ old('phone', $user->phone) }}"
+                                        <input type="tel" id="phone" name="phone" value="{{ old('phone', $telepon) }}"
                                                placeholder="81234567890" autocomplete="tel-national"
+                                               inputmode="numeric" minlength="9" maxlength="12" pattern="[0-9]{9,12}"
                                                class="{{ $kelasInput }}">
                                     </div>
-                                    <p class="mt-1.5 text-[10px] text-[#9B2C4A]">Gunakan nomor WhatsApp yang aktif.</p>
+                                    <p class="mt-1.5 text-[10px] text-[#9B2C4A]">Gunakan nomor WhatsApp yang aktif (9–12 angka setelah +62).</p>
                                 </div>
 
                                 <div class="min-w-0">
@@ -458,6 +464,7 @@
             const logoutModal = $('logoutModal');
             const password = $('password');
             const confirmation = $('password_confirmation');
+            const phone = $('phone');
             const passwordButtons = $$('[data-toggle-password]');
 
             const fotoAwal = @json($fotoUrl);
@@ -519,6 +526,10 @@
             const pulihFoto = () =>
                 tampilFoto(hapusFoto.value === '1' ? null : fotoAwal);
 
+            avatarFoto.addEventListener('error', () => {
+                if (avatarFoto.getAttribute('src')) tampilFoto(null);
+            });
+
             $('btnPilihGaleri').addEventListener('click', () => {
                 tutupModal();
                 inputFoto.click();
@@ -567,6 +578,19 @@
                 )
             );
 
+            function validatePhone() {
+                const clean = phone.value.replace(/\D/g, '').slice(0, 12);
+                if (phone.value !== clean) phone.value = clean;
+
+                phone.setCustomValidity(
+                    clean !== '' && clean.length < 9
+                        ? 'Nomor handphone minimal 9 angka setelah +62.'
+                        : ''
+                );
+            }
+
+            phone.addEventListener('input', validatePhone);
+
             function validatePassword() {
                 confirmation.setCustomValidity(
                     password.value !== confirmation.value ? 'Konfirmasi kata sandi tidak sesuai.' : ''
@@ -576,6 +600,7 @@
             [password, confirmation].forEach(el => el.addEventListener('input', validatePassword));
 
             form.addEventListener('submit', e => {
+                validatePhone();
                 validatePassword();
 
                 if (!form.checkValidity()) {
@@ -592,6 +617,7 @@
                     hapusPreview();
                     pulihFoto();
                     passwordButtons.forEach(b => setPasswordVisibility(b, false));
+                    phone.setCustomValidity('');
                     confirmation.setCustomValidity('');
                 });
             });

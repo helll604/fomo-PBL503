@@ -12,9 +12,14 @@ use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('pages.pengaturan-akun');
+        $user = $request->user();
+
+        return view('pages.pengaturan-akun', [
+            'user'    => $user,
+            'fotoUrl' => $user?->avatar_url,
+        ]);
     }
 
     public function update(Request $request): RedirectResponse
@@ -24,10 +29,11 @@ class ProfileController extends Controller
 
         // 1. Siapkan aturan validasi dasar
         $rules = [
-            'name'     => 'required|string|max:100',
-            'phone'    => 'nullable|string|max:30',
-            'address'  => 'nullable|string|max:100',
-            'avatar'   => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
+            'name'       => 'required|string|max:100',
+            'phone'      => ['nullable', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:12'],
+            'address'    => 'nullable|string|max:100',
+            'avatar'     => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
+            'hapus_foto' => 'nullable|in:0,1',
         ];
 
         // 2. Tambahkan aturan password HANYA JIKA diisi
@@ -42,6 +48,9 @@ class ProfileController extends Controller
 
         // 3. Jalankan validasi dengan pesan kustom
         $request->validate($rules, [
+            'phone.regex' => 'Nomor handphone hanya boleh berisi angka.',
+            'phone.min' => 'Nomor handphone minimal 9 angka setelah +62.',
+            'phone.max' => 'Nomor handphone maksimal 12 angka setelah +62.',
             'password.required' => 'Password wajib diisi.',
             'password.min' => 'Password minimal 8 karakter.',
             'password.regex' => 'Password harus mengandung huruf besar, huruf kecil, angka, dan simbol.',
@@ -54,19 +63,12 @@ class ProfileController extends Controller
         $user->address = $request->address;
 
         // ============ LOGIKA FOTO ============
-        if ($request->input('hapus_foto') === '1') {
-            if ($user->avatar && Storage::disk('public')->exists('avatars/' . $user->avatar)) {
-                Storage::disk('public')->delete('avatars/' . $user->avatar);
-            }
+        if ($request->hasFile('avatar')) {
+            $this->deleteOldAvatar($user);
+            $user->avatar = $request->file('avatar')->store('avatars', 'public');
+        } elseif ($request->input('hapus_foto') === '1') {
+            $this->deleteOldAvatar($user);
             $user->avatar = null;
-        } elseif ($request->hasFile('avatar')) {
-            if ($user->avatar && Storage::disk('public')->exists('avatars/' . $user->avatar)) {
-                Storage::disk('public')->delete('avatars/' . $user->avatar);
-            }
-            $file     = $request->file('avatar');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->storeAs('avatars', $filename, 'public');
-            $user->avatar = $filename;
         }
         // =====================================
 
@@ -77,7 +79,21 @@ class ProfileController extends Controller
 
         $user->save();
 
+        if ($request->session()->has('user')) {
+            $request->session()->put('user.nama', $user->name);
+            $request->session()->put('user.avatar', $user->avatar);
+        }
+
         return Redirect::route('akun')->with('sukses', 'Profil berhasil diperbarui!');
+    }
+
+    private function deleteOldAvatar(\App\Models\User $user): void
+    {
+        $oldPath = $user->avatarStoragePath();
+
+        if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+            Storage::disk('public')->delete($oldPath);
+        }
     }
 
     public function destroy(Request $request): RedirectResponse

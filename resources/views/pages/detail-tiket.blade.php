@@ -1,14 +1,6 @@
 @php
     $event = $tiket->event;
-    $gambarAcara = $event->image;
-
-    if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
-        $gambarAcara = Storage::url(
-            str_contains($gambarAcara, '/')
-                ? $gambarAcara
-                : 'events/' . $gambarAcara
-        );
-    }
+    $gambarAcara = $event->gambar_url;
     $gratis = $event->ticket_type === 'gratis';
     $lokasi = $event->location_detail ?? 'Lokasi belum tersedia';
     $linkMaps = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($event->location_detail ?? '');
@@ -95,13 +87,15 @@
 
                 {{-- POSTER & JUDUL --}}
                 <div class="min-w-0 p-3.5 pb-5 md:p-[22px] lg:col-start-1 lg:row-start-1 lg:px-7 lg:pb-5 lg:pt-7">
-                <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"                         class="aspect-[16/9] w-full rounded-[11px] bg-[#FBD5DD] object-cover md:aspect-[16/8] md:rounded-[15px]"
-                         onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"
+                         alt="{{ $event->title }}"
+                         class="aspect-[16/9] w-full rounded-[11px] bg-[#FBD5DD] object-cover md:aspect-[16/8] md:rounded-[15px]"
+                         onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';this.classList.remove('object-cover');this.classList.add('object-contain','p-6');">
 
                     <div class="mt-4 flex flex-wrap items-center gap-2">
                         <span class="{{ $pill }} px-3 py-1.5 text-[10px] font-semibold">{{ $event->categories->first()->name ?? 'Umum' }}</span>
-                        <span class="{{ $pill }} inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold">
-                            {!! $icon('ticket', 'h-3 w-3') !!} E-Tiket
+                        <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-semibold {{ $tiket->status === 'waitinglist' ? 'bg-amber-100 text-amber-800' : $pill }}">
+                            {!! $icon('ticket', 'h-3 w-3') !!} {{ $tiket->status === 'waitinglist' ? 'Waiting List' : 'E-Tiket' }}
                         </span>
                     </div>
 
@@ -109,11 +103,23 @@
                         {{ $event->title }}
                     </h2>
 
+                    @php
+                        $orgName = $event->organizer?->organizerProfile?->organization_name ?? $event->organizer?->name ?? 'Organizer FOMO';
+                        $orgInit = mb_strtoupper(mb_substr($orgName, 0, 2));
+                    @endphp
                     <div class="mt-4 flex items-center gap-3">
-                        <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#75000F] to-[#BF5270] text-[11px] font-bold text-white">OR</span>
+                        <span class="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#75000F] to-[#BF5270] text-[11px] font-bold text-white">
+                            {{ $orgInit }}
+                            @if ($event->organizer?->avatar_url)
+                                <img src="{{ $event->organizer->avatar_url }}"
+                                     alt="{{ $orgName }}"
+                                     class="absolute inset-0 size-full object-cover"
+                                     onerror="this.remove()">
+                            @endif
+                        </span>
                         <div class="min-w-0">
                             <p class="text-[10px] text-[#9B2C4A]">Diselenggarakan oleh</p>
-                            <p class="mt-0.5 text-xs font-bold text-[#4A0510]">Organizer FOMO</p>
+                            <p class="mt-0.5 text-xs font-bold text-[#4A0510]">{{ $orgName }}</p>
                         </div>
                     </div>
                 </div>

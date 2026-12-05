@@ -4,7 +4,7 @@
     $user = Auth::user();
     $namaUser = $user->name ?? 'Peserta';
 
-    $belumDibaca = $notifications->where('status', 'unread')->count();
+    $belumDibaca = $notifications->where('status', 'queued')->count();
     $notifikasiTampil = $filter === 'semua' ? $notifications : $notifications->where('type', $filter);
 
     // Satu sumber data untuk tab, kategori, judul, pesan, dan ikon
@@ -23,7 +23,7 @@
         ],
     ];
 
-    $tab = ['semua' => 'Semua'] + collect($jenis)->pluck('label')->all();
+    $tab = ['semua' => 'Semua'] + collect($jenis)->map(fn ($item) => $item['label'])->all();
     $hitung = $notifications->countBy('type')->put('semua', $notifications->count());
 
     /* ================= PUSAT BANTUAN ================= */
@@ -259,7 +259,21 @@
                         @php
                             $konfirmasi = $n->type === 'konfirmasi';
                             $j = $konfirmasi ? $jenis['konfirmasi'] : $jenis['pengingat'];
-                            $dibaca = $n->status !== 'unread';
+                            $dibaca = $n->status !== 'queued';
+                            $reg = $n->registration;
+                            $ev = $reg?->event;
+                            $judulNotif = $j['judul'] . ($ev ? ' — ' . $ev->title : '');
+                            if ($konfirmasi && $ev) {
+                                $pesanNotif = ($reg->status === 'waitinglist'
+                                    ? 'Kamu masuk dalam antrean Waiting List untuk ' . $ev->title . '.'
+                                    : 'Pendaftaran untuk ' . $ev->title . ' telah dikonfirmasi (Kode: ' . $reg->registration_code . ').')
+                                    . ' Notifikasi e-tiket juga dikirim ke emailmu.';
+                            } elseif (!$konfirmasi && $ev) {
+                                $waktuAcara = $ev->start_at ? $ev->start_at->translatedFormat('d M Y, H:i') . ' WIB' : '';
+                                $pesanNotif = 'Pengingat dari penyelenggara untuk ' . $ev->title . ($waktuAcara ? ' pada ' . $waktuAcara : '') . '. Siapkan kode tiket ' . ($reg->registration_code ?? '') . '.';
+                            } else {
+                                $pesanNotif = $j['pesan'];
+                            }
                             $waktu = $n->sent_at
                                 ? \Carbon\Carbon::parse($n->sent_at)->locale('id')->diffForHumans()
                                 : 'Baru saja';
@@ -279,10 +293,15 @@
                                     @endunless
                                 </div>
 
-                                <h2 class="notification-title">{{ $j['judul'] }}</h2>
-                                <p class="notification-message">{{ $j['pesan'] }}</p>
+                                <h2 class="notification-title">{{ $judulNotif }}</h2>
+                                <p class="notification-message">{{ $pesanNotif }}</p>
 
-                                @if ($konfirmasi)
+                                @if ($reg)
+                                    <a href="{{ route('tiket.detail', $reg->registration_code) }}" class="notification-action">
+                                        Lihat E-Tiket
+                                        {!! $ikon('arrow', 'h-3.5 w-3.5') !!}
+                                    </a>
+                                @elseif ($konfirmasi)
                                     <a href="{{ route('tiket.saya') }}" class="notification-action">
                                         Lihat E-Tiket
                                         {!! $ikon('arrow', 'h-3.5 w-3.5') !!}

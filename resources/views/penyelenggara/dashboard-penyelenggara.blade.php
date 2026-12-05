@@ -7,8 +7,14 @@
 
     // Hitung total peserta terdaftar di semua event penyelenggara ini
     $eventIds = (clone $eventQuery)->pluck('id');
-    $totalPeserta = \App\Models\Registration::whereIn('event_id', $eventIds)->count();
-
+    $totalPeserta = \App\Models\Registration::whereIn('event_id', $eventIds)
+        ->whereIn('status', ['terdaftar', 'hadir', 'menunggu_pembayaran'])
+        ->count();
+    $totalHadir = \App\Models\Registration::whereIn('event_id', $eventIds)
+        ->where('status', 'hadir')
+        ->count();
+    $totalHariIni = (clone $eventQuery)->whereDate('start_at', \Carbon\Carbon::today())->count();
+    
     // Pendapatan bruto pembayaran berhasil; query baca saja.
     // Skema mengacu pada migration payments di arsip project FOMO.
     $incomeAvailable = \Illuminate\Support\Facades\Schema::hasTable('payments')
@@ -59,23 +65,34 @@
         'aktif'      => $totalEventAktif,
         'peserta'    => $totalPeserta,
         'pendapatan' => $totalPendapatan,
-        'hari_ini'   => 0,
+        'hari_ini'   => $totalHariIni,
         'baru'       => 0,
-        'hadir'      => 0,
+        'hadir'      => $totalHadir,
     ];
 
     // 3. Ambil Event Hari Ini (Opsional)
     $eventHariIni = (clone $eventQuery)->whereDate('start_at', \Carbon\Carbon::today())->first();
+    $terisiHariIni = $eventHariIni
+        ? \App\Models\Registration::where('event_id', $eventHariIni->id)
+            ->whereIn('status', ['terdaftar', 'hadir', 'menunggu_pembayaran'])
+            ->count()
+        : 0;
+    $checkinHariIni = $eventHariIni
+        ? \App\Models\Registration::where('event_id', $eventHariIni->id)
+            ->where('status', 'hadir')
+            ->count()
+        : 0;
     $todayEvent = $eventHariIni ? [
+        'slug'     => $eventHariIni->share_slug,
         'title'    => $eventHariIni->title,
         'date'     => $eventHariIni->start_at->translatedFormat('l, d F Y') . ' • ' . $eventHariIni->start_at->format('H:i') . ' WIB',
         'location' => $eventHariIni->location_detail,
         'badge'    => 'Lokasi',
-        'image'    => asset('storage/' . $eventHariIni->image),
-        'terisi'   => \App\Models\Registration::where('event_id', $eventHariIni->id)->count(),
+        'image'    => $eventHariIni->gambar_url ?: asset('images/logo-fomo.png'),
+        'terisi'   => $terisiHariIni,
         'kuota'    => $eventHariIni->quota,
-        'checkin'  => 0,
-    ] : null;
+        'checkin'  => $checkinHariIni,
+    ] : null; // Kalau nggak ada event hari ini, set null
 
     // 4. Ambil 2 Event Terbaru untuk "Kegiatan Kamu"
     $events = (clone $eventQuery)->orderBy('created_at', 'desc')->take(2)->get()->map(function ($e) {
@@ -98,7 +115,7 @@
             'title'    => $e->title,
             'terisi'   => $pendaftar->count(),
             'kuota'    => $e->quota,
-            'image'    => empty($e->image) ? asset('images/logo-fomo.png') : (preg_match('~^https?://~i', $e->image) ? $e->image : asset('storage/' . preg_replace('~^/?storage/~', '', ltrim($e->image, '/')))),
+            'image'    => $e->gambar_url ?: asset('images/logo-fomo.png'),
             'avatars'  => $avatarList,
             'lainnya'  => $lainnya,
         ];
@@ -106,9 +123,9 @@
 
     // 5. Alat Host
     $tools = [
-        ['ikon' => 'baru',    'title' => 'Buat Kegiatan Baru',           'desc' => 'Siapkan informasi acara, jadwal, dan tiket kegiatanmu.', 'cta' => 'Mulai Buat Kegiatan', 'href' => route('penyelenggara.kegiatan-baru')],
-        ['ikon' => 'qr',      'title' => 'Presensi Tiket',               'desc' => 'Akses pengelolaan presensi dan validasi tiket peserta.', 'cta' => 'Buka Absen Web',      'href' => route('penyelenggara.peserta')],
-        ['ikon' => 'peserta', 'title' => 'Kelola Peserta & Export Data', 'desc' => 'Lihat daftar peserta dan akses fitur ekspor data.', 'cta' => 'Buka Daftar Peserta', 'href' => route('penyelenggara.peserta')],
+        ['ikon' => 'baru',     'title' => 'Buat Kegiatan Baru',               'desc' => 'Siapkan informasi acara, jadwal, batas daftar, dan kuota kegiatanmu.', 'cta' => 'Mulai Buat Kegiatan',   'href' => route('penyelenggara.kegiatan-baru')],
+        ['ikon' => 'kalender', 'title' => 'Kegiatan Saya',                    'desc' => 'Pantau status acara aktif atau selesai, edit detail, dan atur tautan.', 'cta' => 'Buka Kegiatan Saya',    'href' => route('penyelenggara.kegiatan')],
+        ['ikon' => 'peserta',  'title' => 'Kelola Peserta & Rekap Presensi',  'desc' => 'Cek daftar peserta, catat presensi cepat, lihat rekap, dan ekspor CSV.', 'cta' => 'Buka Kelola Peserta',   'href' => route('penyelenggara.peserta')],
     ];
 
     $persen = fn ($a, $b) => $b > 0 ? round($a / $b * 100) : 0;
@@ -1419,12 +1436,10 @@
                     </ul>
 
                     <button type="button" disabled class="fomo-plan-btn fomo-plan-btn-pro">
-                        Upgrade ke Pro (belum tersedia)
+                        Upgrade ke Pro 
                     </button>
                 </div>
             </div>
-        </section>
-    </main>
 
     {{-- POPUP PENDAPATAN TIKET --}}
     <dialog id="revenueModal" class="revenue-dialog" aria-labelledby="revenueModalTitle">
@@ -1501,108 +1516,60 @@
                 <button type="button" id="tutupCheckin" aria-label="Tutup pop-up"
                         class="btn-press absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[#FFDEE2] text-[#75000F] transition hover:bg-[#FFC9CE] sm:right-5 sm:top-5">✕</button>
 
-                <div class="mb-6 pr-10">
-                    <span class="inline-flex rounded-full bg-[#FFDEE2] px-3 py-1 text-[10px] font-bold text-[#75000F]">KEGIATAN HARI INI</span>
-                    <h2 class="mt-3 text-xl font-extrabold text-[#75000F]">Kelola Absen &amp; Check-in</h2>
-                    <p class="mt-1 text-xs text-[#79545C]">Data check-in belum terhubung pada dashboard. Buka Kelola Peserta untuk pengelolaan lebih lanjut.</p>
-                </div>
+            <div class="mb-6 pr-10">
+                <span class="inline-flex rounded-full bg-[#FFDEE2] px-3 py-1 text-[10px] font-bold text-[#75000F]">KEGIATAN HARI INI</span>
+                <h2 class="mt-3 text-xl font-extrabold text-[#75000F]">Kelola Absen &amp; Check-in</h2>
+                <p class="mt-1 text-xs text-[#75000F]/60">Data kehadiran tersinkron langsung dengan rekap presensi kegiatan.</p>
+            </div>
 
-                <div class="rounded-xl border border-[#F1DFE3] bg-[#FFF5F5] p-4">
-                    <h3 class="text-sm font-bold text-[#75000F]">{{ $todayEvent['title'] }}</h3>
-                    <p class="mt-2 text-xs text-[#9B2C4A]">{{ $todayEvent['date'] }}</p>
-                    <p class="mt-1 text-xs text-[#9B2C4A]">{{ $todayEvent['location'] }}</p>
-                </div>
+            <div class="rounded-xl bg-[#FFF5F5] p-4">
+                <h3 class="text-sm font-bold text-[#75000F]">{{ $todayEvent['title'] }}</h3>
+                <p class="mt-2 text-xs text-[#75000F]/70">{{ $todayEvent['date'] }}</p>
+                <p class="mt-1 text-xs text-[#75000F]/70">{{ $todayEvent['location'] }}</p>
+            </div>
 
-                <div class="mt-5 grid grid-cols-2 gap-3">
-                    <div class="rounded-xl border border-[#EBC7D0] bg-white p-4">
-                        <p class="text-[11px] font-medium text-[#79545C]">Total Terdaftar</p>
-                        <p class="mt-2 text-2xl font-extrabold text-[#75000F]">{{ $todayEvent['terisi'] }}</p>
-                        <p class="text-[10px] text-[#79545C]">Peserta</p>
-                    </div>
-                    <div class="rounded-xl border border-[#EBC7D0] bg-white p-4">
-                        <p class="text-[11px] font-medium text-[#79545C]">Sudah Check-in</p>
-                        <p class="mt-2 text-2xl font-extrabold text-emerald-700">—</p>
-                        <p class="text-[10px] text-[#79545C]">Peserta</p>
-                    </div>
-                </div>
+            @php
+                $persenCheckin = $todayEvent['terisi'] > 0
+                    ? min(100, (int) round(($todayEvent['checkin'] / $todayEvent['terisi']) * 100))
+                    : 0;
+            @endphp
 
-                <div class="mt-5">
-                    <div class="mb-2 flex justify-between text-xs font-semibold text-[#75000F]">
-                        <span>Progres Kehadiran</span>
-                        <span>Belum tersedia</span>
-                    </div>
-                    <div class="h-2.5 overflow-hidden rounded-full bg-[#FFDEE2]">
-                        <div class="progress-fill h-full rounded-full bg-[#75000F]" style="width: 0%"></div>
-                    </div>
+            <div class="mt-5 grid grid-cols-2 gap-3">
+                <div class="rounded-xl border border-[#FFDEE2] p-4">
+                    <p class="text-[11px] text-[#75000F]/60">Total Terdaftar</p>
+                    <p class="mt-2 text-2xl font-extrabold text-[#75000F]">{{ $todayEvent['terisi'] }}</p>
+                    <p class="text-[10px] text-[#75000F]/60">Peserta</p>
                 </div>
+                <div class="rounded-xl border border-[#FFDEE2] p-4">
+                    <p class="text-[11px] text-[#75000F]/60">Sudah Check-in</p>
+                    <p class="mt-2 text-2xl font-extrabold text-green-700">{{ $todayEvent['checkin'] }}</p>
+                    <p class="text-[10px] text-[#75000F]/60">Peserta</p>
+                </div>
+            </div>
 
-                <div class="mt-7 flex flex-wrap items-center justify-end gap-3">
-                    <a href="{{ route('penyelenggara.peserta') }}" class="host-small-button">Buka Kelola Peserta →</a>
-                    <button type="button" id="tombolSelesaiCheckin"
-                            class="btn-press rounded-full bg-[#75000F] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#52000A]">
-                        Selesai
-                    </button>
+            <div class="mt-5">
+                <div class="mb-2 flex justify-between text-xs font-semibold text-[#75000F]">
+                    <span>Progres Kehadiran</span>
+                    <span>{{ $persenCheckin }}%</span>
                 </div>
+                <div class="h-2.5 overflow-hidden rounded-full bg-[#FFDEE2]">
+                    <div class="progress-fill h-full rounded-full bg-[#75000F]"
+                         style="width: {{ $persenCheckin }}%"></div>
+                </div>
+            </div>
+
+            <div class="mt-7 flex flex-wrap items-center justify-end gap-3">
+                <a href="{{ route('penyelenggara.kegiatan.peserta', $todayEvent['slug']) }}" class="host-small-button">Buka Kelola Peserta &amp; Presensi →</a>
+                <button type="button" id="tombolSelesaiCheckin"
+                        class="btn-press rounded-full bg-[#75000F] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#52000A]">
+                    Selesai
+                </button>
             </div>
         </div>
     @endif
 
     {{-- FOOTER --}}
-    <footer id="footerFomo" class="mt-8 border-t border-[#EBC7D0] bg-[#FFF5F5]">
-        <div class="mx-auto max-w-[1800px] px-5 py-7 md:px-[7.5%] lg:py-10">
-            <div class="grid grid-cols-2 gap-x-5 gap-y-6 lg:grid-cols-[2fr_1fr_1fr] lg:gap-12">
-                <div class="col-span-2 lg:col-span-1">
-                    <a href="{{ route('penyelenggara.dashboard') }}">
-                        <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-8 w-auto">
-                    </a>
-
-                    <p class="mt-3 text-xs font-bold text-[#75000F]">Explore. Connect. Experience.</p>
-
-                    <p class="mt-2 max-w-[320px] text-xs leading-relaxed text-[#9B2C4A]">
-                        Temukan pengalaman baru dan terhubung
-                        dengan komunitas favoritmu bersama FOMO.
-                    </p>
-
-                    <div class="mt-4 flex items-center gap-4 text-[#75000F]">
-                        @foreach ($footerSocials as $name => $path)
-                            <span title="{{ $name }}" aria-label="{{ $name }}">
-                                <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor"
-                                     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="{{ $path }}"/>
-                                </svg>
-                            </span>
-                        @endforeach
-                    </div>
-                </div>
-
-                <div>
-                    <h3 class="footer-title">Navigasi</h3>
-                    <ul class="footer-links">
-                        <li><a href="{{ route('penyelenggara.dashboard') }}">Beranda</a></li>
-                        <li><a href="{{ route('penyelenggara.kegiatan') }}">Kegiatan Saya</a></li>
-                        <li><a href="{{ route('penyelenggara.peserta') }}">Kelola Peserta</a></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h3 class="footer-title">Informasi</h3>
-                    <ul class="footer-links">
-                        <li><span>Bantuan</span></li>
-                        <li><a href="#section-membership">Membership Penyelenggara</a></li>
-                        <li><span>Kebijakan Privasi</span></li>
-                        <li><span>Syarat &amp; Ketentuan</span></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-[#75000F]">
-            <div class="mx-auto flex max-w-[1800px] flex-col items-center justify-between gap-1.5 px-5 py-3 text-center md:flex-row md:px-[7.5%]">
-                <p class="text-[10px] text-[#FFF5F5]">&copy; {{ date('Y') }} FOMO. All rights reserved.</p>
-                <p class="text-[10px] text-[#FFF5F5]">Made with ♡ by FOMO Team</p>
-            </div>
-        </div>
-    </footer>
+    @include('penyelenggara.partials.footer-penyelenggara')
 
     <script>
         const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];

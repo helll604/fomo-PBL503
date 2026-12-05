@@ -20,13 +20,13 @@ class AdminProfileController extends Controller
         $has  = fn ($c) => in_array($c, $cols, true);
         $row  = DB::table('users')->where('id', auth()->id())->first();
 
-        $avatar = $has('avatar') ? $row->avatar : null;
+        $userModel = auth()->user();
 
         return view('admin.profile', [
             'name'         => $row->name,
             'email'        => $row->email,
             'phone'        => $this->phoneForForm($has('phone') ? $row->phone : null),
-            'avatarUrl'    => $avatar ? asset('storage/' . $avatar) : null,
+            'avatarUrl'    => $has('avatar') ? $userModel?->avatar_url : null,
             'initials'     => $this->initials($row->name),
             'hasPhoneCol'  => $has('phone'),
             'hasAvatarCol' => $has('avatar'),
@@ -109,14 +109,15 @@ class AdminProfileController extends Controller
             'photo.uploaded' => 'Foto gagal diunggah. Pastikan ukurannya maksimal 5 MB.',
         ]);
 
-        $user = DB::table('users')->where('id', auth()->id())->first();
-        $path = $request->file('photo')->store('avatars', 'public');
+        $userModel = auth()->user();
+        $oldPath   = $userModel?->avatarStoragePath();
+        $path      = $request->file('photo')->store('avatars', 'public');
 
-        if ($user->avatar) {
-            Storage::disk('public')->delete($user->avatar);
+        if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+            Storage::disk('public')->delete($oldPath);
         }
 
-        DB::table('users')->where('id', $user->id)->update(['avatar' => $path, 'updated_at' => now()]);
+        DB::table('users')->where('id', auth()->id())->update(['avatar' => $path, 'updated_at' => now()]);
 
         return redirect()->route('admin.profile')->with('status', 'Foto profil berhasil diganti.');
     }
@@ -130,13 +131,14 @@ class AdminProfileController extends Controller
             return back()->with('error', 'Kolom foto profil belum ada. Jalankan php artisan migrate terlebih dahulu.');
         }
 
-        $user = DB::table('users')->where('id', auth()->id())->first();
+        $userModel = auth()->user();
+        $oldPath   = $userModel?->avatarStoragePath();
 
-        if ($user->avatar) {
-            Storage::disk('public')->delete($user->avatar);
+        if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+            Storage::disk('public')->delete($oldPath);
         }
 
-        DB::table('users')->where('id', $user->id)->update(['avatar' => null, 'updated_at' => now()]);
+        DB::table('users')->where('id', auth()->id())->update(['avatar' => null, 'updated_at' => now()]);
 
         return redirect()->route('admin.profile')->with('status', 'Foto profil dihapus.');
     }

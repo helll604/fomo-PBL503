@@ -12,7 +12,9 @@
     $formatTersimpan = $nilai('format_kegiatan', $k['format'] ?? 'offline');
     $visibilitasTersimpan = $nilai('visibilitas', 'publik');
     $biayaTersimpan = $nilai('biaya', $hargaTersimpan > 0 ? 'berbayar' : 'gratis');
-    $bannerLama = ! empty($k['gambar']) ? asset($k['gambar']) : '';
+    $bannerLama = ! empty($k['gambar'])
+        ? (preg_match('~^https?://~i', $k['gambar']) ? $k['gambar'] : asset($k['gambar']))
+        : '';
 
     $kelasLabel = 'mb-1.5 block text-[13px] font-semibold text-[#720011]';
     $kelasSub = 'mb-1 block text-[10px] text-[#720011]/80';
@@ -73,13 +75,13 @@
 
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'kegiatan'])
 
-    <main class="mx-auto w-full max-w-[832px] flex-1 px-4 py-8 sm:px-6">
+    <main class="mx-auto w-full max-w-[832px] flex-1 px-4 py-5 sm:px-6 sm:py-8">
 
         <a href="{{ route('penyelenggara.kegiatan') }}" class="inline-flex items-center gap-2 text-xs font-semibold transition hover:underline">
             {!! $ikon('kembali', 'h-3.5 w-3.5', '2') !!} Kembali
         </a>
 
-        <h1 class="mt-5 text-[32px] font-extrabold leading-tight tracking-tight">Edit Kegiatan</h1>
+        <h1 class="mt-4 text-xl font-extrabold leading-tight tracking-tight sm:mt-5 sm:text-2xl md:text-[32px]">Edit Kegiatan</h1>
         <p class="mt-1.5 max-w-xl text-xs leading-relaxed text-[#720011]/80">
             Lengkapi detail informasi acara, kuota peserta, dan tiket untuk mulai mengundang komunitasmu.
         </p>
@@ -95,11 +97,18 @@
         @endif
 
         <form action="{{ route('penyelenggara.kegiatan.update', $k['slug'] ?? '') }}" method="POST" enctype="multipart/form-data" id="formKegiatan"
-              class="mt-6 rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(114,0,17,0.06)] sm:p-10">
+              class="mt-5 rounded-2xl bg-white p-4 shadow-[0_10px_30px_rgba(114,0,17,0.06)] sm:mt-6 sm:rounded-3xl sm:p-8">
             @csrf
             @method('PUT')
 
             <div class="space-y-7">
+                <div class="border-b border-[#FFE3E3] pb-4">
+                    <span class="inline-flex items-center rounded-full bg-[#720011] px-3 py-1 text-[10px] font-extrabold tracking-wider text-white">
+                        INFORMASI WAJIB (*)
+                    </span>
+                    <p class="mt-1.5 text-[11px] text-[#720011]/80">Perbarui informasi utama kegiatan di bawah ini.</p>
+                </div>
+
                 {{-- 1. Judul --}}
                 <div>
                     <div class="flex items-end justify-between gap-3">
@@ -123,7 +132,7 @@
                 {{-- 3. Banner --}}
                 <div>
                     <label class="{{ $kelasLabel }}">Foto Banner Kegiatan <span>*</span></label>
-                    <div id="dropzone" class="flex min-h-[220px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-transparent bg-[#FFEDEE] px-6 py-8 text-center transition">
+                    <div id="dropzone" class="flex min-h-[220px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-transparent bg-[#FFEDEE] px-6 py-8 text-center transition hover:border-[#720011]/30">
                         <img id="bannerPratinjau" src="{{ $bannerLama }}" alt="Pratinjau banner" class="mb-4 {{ $bannerLama ? '' : 'hidden' }} max-h-[200px] w-full max-w-md rounded-xl object-cover">
                         <span id="bannerIkon" class="{{ $bannerLama ? 'hidden' : 'flex' }} h-12 w-12 items-center justify-center rounded-full bg-[#FFD6DB]">
                             {!! $ikon('kamera', 'h-6 w-6') !!}
@@ -171,32 +180,45 @@
                     @error('format_kegiatan') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                 </div>
 
-                {{-- 5. Lokasi --}}
+                {{-- 5. Lokasi + detail patokan --}}
                 <div>
                     <label for="lokasi" id="labelLokasi" class="{{ $kelasLabel }}">Alamat Lokasi &amp; Nama Tempat <span>*</span></label>
                     <div class="relative">
                         <span id="ikonLokasi" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011]">{!! $ikon('pin', 'h-4 w-4') !!}</span>
-                        <input type="text" id="lokasi" name="lokasi" required value="{{ $nilai('lokasi') }}" placeholder="Kroma Creative Hub, Jl. Panglima Polim No. 12, Melawai, Kebayoran Baru, Batam" class="{{ $kelasInput }} pl-11">
+                        <input type="text" id="lokasi" name="lokasi" required autocomplete="off" value="{{ $nilai('lokasi') }}" placeholder="Ketik nama tempat atau jalan (bisa diisi manual jika tidak muncul di peta)" class="{{ $kelasInput }} pl-11">
+                        <div id="saran-lokasi" class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-72 overflow-y-auto rounded-2xl border border-[#F5C6D0] bg-white py-2 shadow-xl"></div>
                     </div>
                     @error('lokasi') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
+
+                    <div class="mt-3">
+                        <label for="detail_lokasi" id="labelDetailLokasi" class="{{ $kelasSub }}">Detail Alamat / Patokan (Opsional)</label>
+                        <input type="text" id="detail_lokasi" name="detail_lokasi" maxlength="255"
+                               value="{{ $nilai('detail_lokasi') }}"
+                               placeholder="Contoh: Lantai 2 Ruang Aula B, dekat pintu masuk utama"
+                               class="{{ $kelasInput }}">
+                        @error('detail_lokasi') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
+                    </div>
                 </div>
 
-                {{-- 6. Jadwal (Custom Kalender) --}}
+                {{-- 6. Jadwal (Custom Kalender) & Batas Pendaftaran --}}
                 <div>
                     <label class="{{ $kelasLabel }}">Jadwal Pelaksanaan <span>*</span></label>
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
                             <span class="{{ $kelasSub }}">Tanggal Kegiatan</span>
-                            <div class="relative">
+                            @php
+                                $tanggalAktif = old('tanggal', $k['tanggal_iso'] ?? '');
+                            @endphp
+                            <div class="relative" id="datePickerWrapper">
                                 <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011] z-20">{!! $ikon('kalender', 'h-4 w-4') !!}</span>
-                                <input type="date" id="inputTanggal" name="tanggal" required value="{{ old('tanggal', $k['tanggal_iso'] ?? '') }}" aria-label="Tanggal kegiatan" class="{{ $kelasInput }} relative z-10 cursor-pointer pl-11 text-transparent">
-                                <div id="tampilanTanggal" class="pointer-events-none absolute left-11 top-1/2 z-20 -translate-y-1/2 text-xs text-[#4A0510]">{{ $k['tanggal_iso'] ? \Carbon\Carbon::parse($k['tanggal_iso'])->format('d/m/Y') : '10/04/2025' }}</div>
+                                <input type="date" id="inputTanggal" name="tanggal" required value="{{ $tanggalAktif }}" aria-label="Tanggal kegiatan" class="{{ $kelasInput }} relative z-10 cursor-pointer pl-11 text-transparent [&::-webkit-calendar-picker-indicator]:hidden">
+                                <div id="tampilanTanggal" class="pointer-events-none absolute left-11 top-1/2 z-20 -translate-y-1/2 text-xs text-[#4A0510]">{{ $tanggalAktif ? \Carbon\Carbon::parse($tanggalAktif)->format('d/m/Y') : 'Pilih tanggal' }}</div>
                                 
                                 <div id="panelKalender" class="anim-slide-down absolute left-0 top-[52px] z-50 hidden w-[264px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[#720011]/10 bg-white p-4 shadow-xl">
                                     <div class="flex items-center justify-between">
-                                        <button type="button" id="bulanPrev" class="btn-press flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none hover:bg-[#FFE3E3]">‹</button>
+                                        <button type="button" id="bulanPrev" aria-label="Bulan sebelumnya" class="btn-press flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none hover:bg-[#FFE3E3]">‹</button>
                                         <p id="judulBulan" class="text-xs font-bold"></p>
-                                        <button type="button" id="bulanNext" class="btn-press flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none hover:bg-[#FFE3E3]">›</button>
+                                        <button type="button" id="bulanNext" aria-label="Bulan berikutnya" class="btn-press flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none hover:bg-[#FFE3E3]">›</button>
                                     </div>
                                     <div class="mt-3 grid grid-cols-7 text-center text-[10px] font-semibold text-[#720011]/60">
                                         <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
@@ -219,6 +241,16 @@
                             @error('waktu_mulai') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                             @error('waktu_selesai') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                         </div>
+                    </div>
+
+                    {{-- Batas pendaftaran tepat di bawah jadwal pelaksanaan --}}
+                    <div class="mt-4 rounded-2xl border border-[#F5C6D0] bg-[#FFF8F9] p-4">
+                        <label for="inputTutup" class="{{ $kelasLabel }} !mb-1">Batas Pendaftaran <span>*</span></label>
+                        <span class="{{ $kelasSub }}">Tanggal Penutupan Pendaftaran</span>
+                        <input type="date" id="inputTutup" name="tutup" required value="{{ old('tutup', $k['tutup'] ?? ($k['tanggal_iso'] ?? '')) }}" aria-label="Tanggal penutupan pendaftaran"
+                               class="{{ $kelasInput }} bg-white">
+                        <p class="mt-2 text-[10px] text-[#720011]/80">Setelah tanggal ini berakhir, peserta tidak dapat mendaftar lagi. Maksimal sama dengan tanggal jadwal pelaksanaan.</p>
+                        @error('tutup') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
@@ -295,7 +327,7 @@
 
                 {{-- 10. Kategori --}}
                 <div>
-                    <label class="{{ $kelasLabel }}">Kategori Kegiatan</label>
+                    <label class="{{ $kelasLabel }}">Kategori Kegiatan <span>*</span></label>
                     <span class="{{ $kelasSub }}">Kategori</span>
                     <div class="relative">
                         <select name="kategori" required class="{{ $kelasInput }} appearance-none pr-10">
@@ -311,87 +343,21 @@
                     @error('kategori') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                 </div>
 
-                {{-- 11. Rundown Agenda --}}
-                <div>
-                    <label class="{{ $kelasLabel }}">Rundown Agenda</label>
-                    <div id="daftarAgenda" class="space-y-3">
-                        @if(!empty($k['agenda']))
-                            @foreach($k['agenda'] as $i => $ag)
-                                <div class="rounded-xl border border-[#FFE3E3] bg-[#FFF0F1] p-3" id="agenda-lama-{{ $i }}">
-                                    <div class="flex justify-between items-center mb-2">
-                                        <span class="text-[10px] font-bold text-[#720011]">Agenda #{{ $i + 1 }}</span>
-                                        <button type="button" onclick="document.getElementById('agenda-lama-{{ $i }}').remove()" class="text-[10px] font-bold text-[#B4002B] hover:underline">Hapus</button>
-                                    </div>
-                                    <input type="text" name="agenda[{{ $i }}][jam]" value="{{ $ag['jam'] ?? '' }}" placeholder="15:00 - 15:30" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs mb-2 outline-none focus:ring-1 focus:ring-[#720011]">
-                                    <input type="text" name="agenda[{{ $i }}][judul]" value="{{ $ag['judul'] ?? '' }}" placeholder="Judul Agenda" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs mb-2 outline-none focus:ring-1 focus:ring-[#720011]">
-                                    <input type="text" name="agenda[{{ $i }}][deskripsi]" value="{{ $ag['deskripsi'] ?? '' }}" placeholder="Deskripsi singkat..." class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
-                                </div>
-                            @endforeach
-                        @endif
-                    </div>
-                    <button type="button" id="tambahAgenda" class="mt-3 w-full rounded-xl bg-[#FFE3E3] py-3 text-[11px] font-semibold transition hover:bg-[#ffd3d3]">+ Tambah Agenda</button>
-                </div>
-
-                                {{-- 12. Pembicara --}}
-                <div>
-                    <label class="{{ $kelasLabel }}">Pembicara &amp; Mentor</label>
-                    <div id="daftarPembicara" class="space-y-3">
-                        @if(!empty($k['speakers']))
-                            @foreach($k['speakers'] as $i => $sp)
-                                <div class="rounded-xl border border-[#FFE3E3] bg-[#FFF0F1] p-4" id="pembicara-lama-{{ $i }}">
-                                    <div class="flex justify-between items-center mb-3">
-                                        <span class="text-[11px] font-bold text-[#720011]">Pembicara #{{ $i + 1 }}</span>
-                                        <button type="button" onclick="document.getElementById('pembicara-lama-{{ $i }}').remove()" class="text-[10px] font-bold text-[#B4002B] hover:underline">Hapus</button>
-                                    </div>
-                                    
-                                    {{-- Preview Foto Pembicara Lama --}}
-                                    <div class="mb-3">
-                                        @if(!empty($sp['foto']))
-                                            <img src="{{ asset('storage/' . $sp['foto']) }}" alt="Foto {{ $sp['nama'] }}" class="h-16 w-16 object-cover rounded-full border border-[#FBD5DD]">
-                                        @else
-                                            <div class="flex h-16 w-16 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F] font-bold text-lg">
-                                                {{ strtoupper(substr($sp['nama'] ?? 'P', 0, 2)) }}
-                                            </div>
-                                        @endif
-                                    </div>
-
-                                    <div class="grid gap-3 sm:grid-cols-2 mb-3">
-                                        <input type="text" name="pembicara[{{ $i }}][nama]" value="{{ $sp['nama'] ?? '' }}" placeholder="Nama Pembicara" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
-                                        <input type="text" name="pembicara[{{ $i }}][jabatan]" value="{{ $sp['jabatan'] ?? '' }}" placeholder="Jabatan / Spesialisasi" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
-                                    </div>
-                                    <input type="text" name="pembicara[{{ $i }}][bio]" value="{{ $sp['bio'] ?? '' }}" placeholder="Bio singkat" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs mb-3 outline-none focus:ring-1 focus:ring-[#720011]">
-                                    
-                                    {{-- Input Ganti Foto --}}
-                                    <div>
-                                        <label class="text-[10px] text-[#720011]/70 block mb-1">Ganti Foto Pembicara (Opsional)</label>
-                                        <input type="file" name="pembicara[{{ $i }}][foto]" accept="image/png,image/jpeg,image/webp" class="w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-[#FFE3E3] file:px-3 file:py-1.5 file:text-[10px] file:font-semibold file:text-[#720011] hover:file:bg-[#ffd3d3]">
-                                    </div>
-                                </div>
-                            @endforeach
-                        @endif
-                    </div>
-                    <button type="button" id="tambahPembicara" class="mt-3 w-full rounded-xl bg-[#FFE3E3] py-3 text-[11px] font-semibold transition hover:bg-[#ffd3d3]">+ Tambah Pembicara</button>
-                </div>
-
-                {{-- 13. Perlengkapan --}}
-                <div>
-                    <label class="{{ $kelasLabel }}">Hal yang Perlu Disiapkan</label>
-                    <div id="daftarPerlengkapan" class="space-y-3">
-                        @if(!empty($k['requirements']))
-                            @foreach($k['requirements'] as $i => $req)
-                                <div class="rounded-xl border border-[#FFE3E3] bg-[#FFF0F1] p-3" id="perlengkapan-lama-{{ $i }}">
-                                    <div class="flex justify-between items-center mb-2">
-                                        <span class="text-[10px] font-bold text-[#720011]">Perlengkapan #{{ $i + 1 }}</span>
-                                        <button type="button" onclick="document.getElementById('perlengkapan-lama-{{ $i }}').remove()" class="text-[10px] font-bold text-[#B4002B] hover:underline">Hapus</button>
-                                    </div>
-                                    {{-- PERBAIKAN: $req diubah jadi String jika bentuknya Array --}}
-                                    <input type="text" name="perlengkapan[{{ $i }}]" value="{{ is_array($req) ? implode(', ', $req) : $req }}" placeholder="Contoh: Laptop & Alat Tulis" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
-                                </div>
-                            @endforeach
-                        @endif
-                    </div>
-                    <button type="button" id="tambahPerlengkapan" class="mt-3 w-full rounded-xl bg-[#FFE3E3] py-3 text-[11px] font-semibold transition hover:bg-[#ffd3d3]">+ Tambah Perlengkapan</button>
-                </div>
+                {{-- Bagian B: Detail Tambahan Opsional --}}
+                @php
+                    $speakersForForm = collect(old('pembicara', $k['speakers'] ?? []))->map(function ($sp) {
+                        $sp['foto_url'] = !empty($sp['foto'])
+                            ? (\App\Models\Event::resolveSpeakerPhotoUrl($sp['foto']) ?? '')
+                            : '';
+                        return $sp;
+                    })->values()->all();
+                @endphp
+                @include('penyelenggara.partials.form-opsional-kegiatan', [
+                    'initAgenda' => old('agenda', $k['agenda'] ?? []),
+                    'initPembicara' => $speakersForForm,
+                    'initPerlengkapan' => old('perlengkapan', $k['requirements'] ?? []),
+                    'initLabels' => $k['section_labels'] ?? [],
+                ])
 
                 <div class="border-t border-[#FFE3E3] pt-6">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
@@ -403,8 +369,273 @@
         </form>
     </main>
 
+    {{-- FOOTER --}}
+    @include('penyelenggara.partials.footer-penyelenggara')
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // ===== Hitung karakter judul =====
+            const judul = document.getElementById('judul');
+            const hitungJudul = document.getElementById('hitungJudul');
+            if (judul && hitungJudul) {
+                const perbaruiHitung = () => { hitungJudul.textContent = judul.value.length; };
+                judul.addEventListener('input', perbaruiHitung);
+                perbaruiHitung();
+            }
+
+            // ===== Banner: pilih berkas, klik area dropzone, seret-lepas, pratinjau =====
+            const inputBanner = document.getElementById('inputBanner');
+            const dropzone = document.getElementById('dropzone');
+            const pratinjau = document.getElementById('bannerPratinjau');
+            const bannerIkon = document.getElementById('bannerIkon');
+            const bannerJudul = document.getElementById('bannerJudul');
+            const bannerKet = document.getElementById('bannerKet');
+            const btnBanner = document.getElementById('btnBanner');
+            const btnBannerTeks = document.getElementById('btnBannerTeks');
+            const pesanBanner = document.getElementById('pesanBanner');
+            const bannerAwal = @json($bannerLama);
+            const tipeBoleh = ['image/png', 'image/jpeg', 'image/webp'];
+            const batasUkuran = 5 * 1024 * 1024;
+            let bannerObjectUrl = null;
+
+            function tampilkanPesanBanner(teks) {
+                if (!pesanBanner) return;
+                pesanBanner.textContent = teks;
+                pesanBanner.classList.toggle('hidden', teks === '');
+            }
+
+            function resetBanner() {
+                if (bannerObjectUrl) {
+                    URL.revokeObjectURL(bannerObjectUrl);
+                    bannerObjectUrl = null;
+                }
+                inputBanner.value = '';
+                if (bannerAwal) {
+                    pratinjau.src = bannerAwal;
+                    pratinjau.classList.remove('hidden');
+                    bannerIkon.classList.add('hidden');
+                    bannerJudul.textContent = 'Banner saat ini';
+                    bannerKet.textContent = 'Kosongkan jika tidak ingin mengganti banner';
+                    btnBannerTeks.textContent = 'Ganti Berkas';
+                } else {
+                    pratinjau.classList.add('hidden');
+                    pratinjau.removeAttribute('src');
+                    bannerIkon.classList.remove('hidden');
+                    bannerJudul.textContent = 'Unggah Foto Kegiatan';
+                    bannerKet.textContent = 'Format PNG, JPG atau WEBP (Maksimal 5MB, rasio rekomendasi 16:9)';
+                    btnBannerTeks.textContent = 'Pilih Berkas';
+                }
+            }
+
+            function pakaiBanner(berkas) {
+                if (!berkas) return;
+
+                if (!tipeBoleh.includes(berkas.type)) {
+                    resetBanner();
+                    tampilkanPesanBanner('Format file harus PNG, JPG, atau WEBP.');
+                    return;
+                }
+
+                if (berkas.size > batasUkuran) {
+                    resetBanner();
+                    tampilkanPesanBanner('Ukuran file maksimal 5MB.');
+                    return;
+                }
+
+                if (bannerObjectUrl) {
+                    URL.revokeObjectURL(bannerObjectUrl);
+                }
+                bannerObjectUrl = URL.createObjectURL(berkas);
+
+                tampilkanPesanBanner('');
+                pratinjau.src = bannerObjectUrl;
+                pratinjau.classList.remove('hidden');
+                bannerIkon.classList.add('hidden');
+                bannerJudul.textContent = berkas.name;
+                bannerKet.textContent = (berkas.size / 1024 / 1024).toFixed(2) + ' MB';
+                btnBannerTeks.textContent = 'Ganti Berkas';
+            }
+
+            if (btnBanner && inputBanner) {
+                btnBanner.addEventListener('click', e => {
+                    e.stopPropagation();
+                    inputBanner.click();
+                });
+            }
+
+            if (dropzone && inputBanner) {
+                dropzone.addEventListener('click', e => {
+                    if (e.target !== inputBanner) {
+                        inputBanner.click();
+                    }
+                });
+
+                ['dragenter', 'dragover'].forEach(n => dropzone.addEventListener(n, e => {
+                    e.preventDefault();
+                    dropzone.classList.add('border-[#720011]/50');
+                }));
+                ['dragleave', 'drop'].forEach(n => dropzone.addEventListener(n, e => {
+                    e.preventDefault();
+                    dropzone.classList.remove('border-[#720011]/50');
+                }));
+                dropzone.addEventListener('drop', e => {
+                    const berkas = e.dataTransfer.files[0];
+                    if (!berkas) return;
+                    const dt = new DataTransfer();
+                    dt.items.add(berkas);
+                    inputBanner.files = dt.files;
+                    pakaiBanner(berkas);
+                });
+            }
+
+            if (inputBanner) {
+                inputBanner.addEventListener('change', () => pakaiBanner(inputBanner.files[0]));
+            }
+
+            // ===== Preview foto pembicara saat mengganti file =====
+            const daftarPembicara = document.getElementById('daftarPembicara');
+            if (daftarPembicara) {
+                daftarPembicara.addEventListener('change', e => {
+                    const input = e.target;
+                    if (!input.matches('input[type="file"]')) return;
+                    const file = input.files?.[0];
+                    const card = input.closest('[id^="pembicara-"]');
+                    const preview = card?.querySelector('[data-speaker-preview]');
+                    const initials = card?.querySelector('[data-speaker-initials]');
+                    if (!file || !preview) return;
+                    preview.src = URL.createObjectURL(file);
+                    preview.classList.remove('hidden', 'object-contain', 'p-2');
+                    preview.classList.add('object-cover');
+                    if (initials) initials.classList.add('hidden');
+                });
+            }
+
+            // ===== Custom Kalender Tanggal Kegiatan =====
+            const dateWrapper = document.getElementById('datePickerWrapper');
+            const inputTanggal = document.getElementById('inputTanggal');
+            const tampilanTanggal = document.getElementById('tampilanTanggal');
+            const panelKalender = document.getElementById('panelKalender');
+            const judulBulan = document.getElementById('judulBulan');
+            const gridTanggal = document.getElementById('gridTanggal');
+            const bulanPrev = document.getElementById('bulanPrev');
+            const bulanNext = document.getElementById('bulanNext');
+
+            if (inputTanggal && tampilanTanggal && panelKalender && judulBulan && gridTanggal) {
+                const namaBulan = [
+                    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+                ];
+
+                const parseIso = (iso) => {
+                    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+                    const [y, m, d] = iso.split('-').map(Number);
+                    return new Date(y, m - 1, d);
+                };
+
+                const formatIso = (y, m, d) =>
+                    `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+                const formatDisplay = (iso) => {
+                    const dt = parseIso(iso);
+                    if (!dt) return 'Pilih tanggal';
+                    return `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
+                };
+
+                const awal = parseIso(inputTanggal.value) || new Date();
+                let viewYear = awal.getFullYear();
+                let viewMonth = awal.getMonth();
+
+                function renderKalender() {
+                    judulBulan.textContent = `${namaBulan[viewMonth]} ${viewYear}`;
+                    gridTanggal.replaceChildren();
+
+                    const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+                    const offset = (firstDay + 6) % 7; // Senin = 0 .. Minggu = 6
+                    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+                    const selectedIso = inputTanggal.value;
+
+                    for (let i = 0; i < offset; i++) {
+                        const empty = document.createElement('span');
+                        empty.className = 'h-7 w-7';
+                        gridTanggal.appendChild(empty);
+                    }
+
+                    for (let day = 1; day <= daysInMonth; day++) {
+                        const iso = formatIso(viewYear, viewMonth, day);
+                        const isSelected = iso === selectedIso;
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.textContent = String(day);
+                        btn.dataset.date = iso;
+                        btn.className = isSelected
+                            ? 'flex h-7 w-7 items-center justify-center rounded-full bg-[#720011] font-bold text-white'
+                            : 'flex h-7 w-7 items-center justify-center rounded-full text-[#4A0510] transition hover:bg-[#FFE3E3]';
+                        btn.addEventListener('click', e => {
+                            e.stopPropagation();
+                            inputTanggal.value = iso;
+                            tampilanTanggal.textContent = formatDisplay(iso);
+                            panelKalender.classList.add('hidden');
+                        });
+                        gridTanggal.appendChild(btn);
+                    }
+                }
+
+                inputTanggal.addEventListener('click', e => {
+                    e.preventDefault();
+                    const current = parseIso(inputTanggal.value);
+                    if (current) {
+                        viewYear = current.getFullYear();
+                        viewMonth = current.getMonth();
+                    }
+                    renderKalender();
+                    panelKalender.classList.toggle('hidden');
+                });
+
+                inputTanggal.addEventListener('change', () => {
+                    tampilanTanggal.textContent = formatDisplay(inputTanggal.value);
+                    const current = parseIso(inputTanggal.value);
+                    if (current) {
+                        viewYear = current.getFullYear();
+                        viewMonth = current.getMonth();
+                        renderKalender();
+                    }
+                });
+
+                bulanPrev?.addEventListener('click', e => {
+                    e.stopPropagation();
+                    viewMonth--;
+                    if (viewMonth < 0) {
+                        viewMonth = 11;
+                        viewYear--;
+                    }
+                    renderKalender();
+                });
+
+                bulanNext?.addEventListener('click', e => {
+                    e.stopPropagation();
+                    viewMonth++;
+                    if (viewMonth > 11) {
+                        viewMonth = 0;
+                        viewYear++;
+                    }
+                    renderKalender();
+                });
+
+                document.addEventListener('click', e => {
+                    if (dateWrapper && !dateWrapper.contains(e.target)) {
+                        panelKalender.classList.add('hidden');
+                    }
+                });
+
+                document.addEventListener('keydown', e => {
+                    if (e.key === 'Escape') {
+                        panelKalender.classList.add('hidden');
+                    }
+                });
+
+                renderKalender();
+            }
+
             const radiosBiaya = document.querySelectorAll('input[name="biaya"]');
             const blokHarga = document.getElementById('blokHarga');
             
@@ -419,58 +650,7 @@
             radiosBiaya.forEach(r => r.addEventListener('change', toggleHarga));
             toggleHarga();
         });
-
-        let countAgenda = {{ count($k['agenda'] ?? []) }};
-        document.getElementById('tambahAgenda').addEventListener('click', () => {
-            const html = `
-                <div class="rounded-xl border border-[#FFE3E3] bg-[#FFF0F1] p-3" id="agenda-${countAgenda}">
-                    <div class="flex justify-between items-center mb-2">
-                        <span class="text-[10px] font-bold text-[#720011]">Agenda #${countAgenda + 1}</span>
-                        <button type="button" onclick="document.getElementById('agenda-${countAgenda}').remove()" class="text-[10px] font-bold text-[#B4002B] hover:underline">Hapus</button>
-                    </div>
-                    <input type="text" name="agenda[${countAgenda}][jam]" placeholder="15:00 - 15:30" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs mb-2 outline-none focus:ring-1 focus:ring-[#720011]">
-                    <input type="text" name="agenda[${countAgenda}][judul]" placeholder="Judul Agenda" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs mb-2 outline-none focus:ring-1 focus:ring-[#720011]">
-                    <input type="text" name="agenda[${countAgenda}][deskripsi]" placeholder="Deskripsi singkat..." class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
-                </div>`;
-            document.getElementById('daftarAgenda').insertAdjacentHTML('beforeend', html);
-            countAgenda++;
-        });
-
-                let countPembicara = {{ count($k['speakers'] ?? []) }};
-        document.getElementById('tambahPembicara').addEventListener('click', () => {
-            const html = `
-                <div class="rounded-xl border border-[#FFE3E3] bg-[#FFF0F1] p-4" id="pembicara-${countPembicara}">
-                    <div class="flex justify-between items-center mb-3">
-                        <span class="text-[11px] font-bold text-[#720011]">Pembicara #${countPembicara + 1}</span>
-                        <button type="button" onclick="document.getElementById('pembicara-${countPembicara}').remove()" class="text-[10px] font-bold text-[#B4002B] hover:underline">Hapus</button>
-                    </div>
-                    <div class="grid gap-3 sm:grid-cols-2 mb-3">
-                        <input type="text" name="pembicara[${countPembicara}][nama]" placeholder="Nama Pembicara" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
-                        <input type="text" name="pembicara[${countPembicara}][jabatan]" placeholder="Jabatan / Spesialisasi" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
-                    </div>
-                    <input type="text" name="pembicara[${countPembicara}][bio]" placeholder="Bio singkat" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs mb-3 outline-none focus:ring-1 focus:ring-[#720011]">
-                    <div>
-                        <label class="text-[10px] text-[#720011]/70 block mb-1">Upload Foto Pembicara</label>
-                        <input type="file" name="pembicara[${countPembicara}][foto]" accept="image/png,image/jpeg,image/webp" class="w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-[#FFE3E3] file:px-3 file:py-1.5 file:text-[10px] file:font-semibold file:text-[#720011] hover:file:bg-[#ffd3d3]">
-                    </div>
-                </div>`;
-            document.getElementById('daftarPembicara').insertAdjacentHTML('beforeend', html);
-            countPembicara++;
-        });
-        
-        let countPerlengkapan = {{ count($k['requirements'] ?? []) }};
-        document.getElementById('tambahPerlengkapan').addEventListener('click', () => {
-            const html = `
-                <div class="rounded-xl border border-[#FFE3E3] bg-[#FFF0F1] p-3" id="perlengkapan-${countPerlengkapan}">
-                    <div class="flex justify-between items-center mb-2">
-                        <span class="text-[10px] font-bold text-[#720011]">Perlengkapan #${countPerlengkapan + 1}</span>
-                        <button type="button" onclick="document.getElementById('perlengkapan-${countPerlengkapan}').remove()" class="text-[10px] font-bold text-[#B4002B] hover:underline">Hapus</button>
-                    </div>
-                    <input type="text" name="perlengkapan[${countPerlengkapan}]" placeholder="Contoh: Laptop & Alat Tulis" class="w-full rounded-lg border-transparent bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-[#720011]">
-                </div>`;
-            document.getElementById('daftarPerlengkapan').insertAdjacentHTML('beforeend', html);
-            countPerlengkapan++;
-        });
     </script>
+    @include('penyelenggara.partials.script-lokasi-kegiatan')
 </body>
 </html>

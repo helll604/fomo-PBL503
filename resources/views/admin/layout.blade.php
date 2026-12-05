@@ -12,7 +12,7 @@
 <body>
 
 @php
-  $avatarUrl = (auth()->user()->avatar ?? null) ? asset('storage/' . auth()->user()->avatar) : null;
+  $avatarUrl = auth()->user()?->avatar_url;
 
   // Periksa halaman asal sebelum membuka detail berkas.
   $backUrl = request()->query('back');

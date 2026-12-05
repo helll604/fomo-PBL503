@@ -164,11 +164,20 @@
 
                 {{-- POSTER --}}
                 <div class="relative overflow-hidden">
-                    <img src="{{ Storage::url(str_contains($e->image ?? '', '/') ? $e->image : 'events/' . $e->image) }}"                         alt="{{ $e->title }}"
+                    <img src="{{ $e->gambar_url ?: asset('images/logo-fomo.png') }}"
+                         alt="{{ $e->title }}"
                          class="aspect-[16/9] w-full bg-[#FBD5DD] object-cover transition duration-300 hover:scale-105"
-                         onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                         onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';this.classList.remove('object-cover');this.classList.add('object-contain','p-6');">
 
-                    <span class="absolute left-[7px] top-[7px] max-w-[calc(100%-14px)] truncate rounded-full bg-[#FFF5F5]/95 px-[7px] py-1 text-[8px] font-semibold text-[#75000F] md:left-3 md:top-3 md:max-w-none md:px-3 md:py-1.5 md:text-xs">
+                    @if ($e->isEnded())
+                        <div class="absolute inset-0 z-10 flex items-center justify-center bg-black/45">
+                            <span class="rounded-full bg-[#FFF7EC] px-4 py-1.5 text-xs font-bold text-[#4A0510] shadow-md">
+                                Event Berakhir
+                            </span>
+                        </div>
+                    @endif
+
+                    <span class="absolute left-[7px] top-[7px] z-20 max-w-[calc(100%-14px)] truncate rounded-full bg-[#FFF5F5]/95 px-[7px] py-1 text-[8px] font-semibold text-[#75000F] md:left-3 md:top-3 md:max-w-none md:px-3 md:py-1.5 md:text-xs">
                         {{ $badgeE }}
                     </span>
                 </div>
@@ -275,15 +284,23 @@
 
                     <article class="min-w-0 overflow-hidden rounded-xl bg-white shadow-[0_3px_12px_rgba(117,0,15,.08)] transition md:rounded-2xl md:shadow-lg md:shadow-[#75000F]/5 md:hover:shadow-xl md:hover:shadow-[#75000F]/10">
                         <div class="relative">
-                            <img src="{{ Storage::url(str_contains($r->image ?? '', '/') ? $r->image : 'events/' . $r->image) }}" alt="{{ $r->title }}"
+                            <img src="{{ $r->gambar_url ?: asset('images/logo-fomo.png') }}" alt="{{ $r->title }}"
                                  class="aspect-[16/10] w-full bg-[#FBD5DD] object-cover"
-                                 onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                                 onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';this.classList.remove('object-cover');this.classList.add('object-contain','p-6');">
 
-                            <span class="absolute left-1.5 top-1.5 max-w-[calc(100%-12px)] truncate rounded-full bg-white/95 px-1.5 py-1 text-[8px] font-bold text-[#75000F] shadow-sm md:left-3 md:top-3 md:max-w-none md:px-3 md:text-[10px]">
+                            @if ($r->isEnded())
+                                <div class="absolute inset-0 z-10 flex items-center justify-center bg-black/45">
+                                    <span class="rounded-full bg-[#FFF7EC] px-4 py-1.5 text-xs font-bold text-[#4A0510] shadow-md">
+                                        Event Berakhir
+                                    </span>
+                                </div>
+                            @endif
+
+                            <span class="absolute left-1.5 top-1.5 z-20 max-w-[calc(100%-12px)] truncate rounded-full bg-white/95 px-1.5 py-1 text-[8px] font-bold text-[#75000F] shadow-sm md:left-3 md:top-3 md:max-w-none md:px-3 md:text-[10px]">
                                 {{ $badge }}
                             </span>
 
-                            <span class="absolute bottom-1.5 right-1.5 rounded-full bg-[#75000F] px-[7px] py-1 text-[9px] font-bold text-white shadow-sm md:bottom-3 md:right-3 md:px-3 md:py-1.5 md:text-[10px]">
+                            <span class="absolute bottom-1.5 right-1.5 z-20 rounded-full bg-[#75000F] px-[7px] py-1 text-[9px] font-bold text-white shadow-sm md:bottom-3 md:right-3 md:px-3 md:py-1.5 md:text-[10px]">
                                 {{ $r->ticket_type === 'gratis' ? 'Gratis' : 'Rp ' . number_format($r->price, 0, ',', '.') }}
                             </span>
                         </div>

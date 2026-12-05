@@ -41,12 +41,25 @@
     $notifAktif  = $menuAktif === 'notifikasi' || request()->routeIs('notifikasi');
 
     /* ================= AVATAR ================= */
-    $avatar = fn ($ukuran, $teks) => $user && $user->avatar
-        ? '<img src="' . e(asset('storage/avatars/' . $user->avatar)) . '" alt="Foto profil" class="' . $ukuran . ' shrink-0 rounded-full object-cover">'
-        : '<span class="' . $ukuran . ' flex shrink-0 items-center justify-center rounded-full bg-[#75000F] font-bold text-white ' . $teks . '">'
-            . e($inisial ?: 'P') . '</span>';
+    $avatarUrl = $user?->avatar_url;
+    $avatar = fn ($ukuran, $teks) =>
+        '<span class="relative flex ' . $ukuran . ' shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#75000F] font-bold text-white ' . $teks . '">'
+        . e($inisial ?: 'P')
+        . ($avatarUrl
+            ? '<img src="' . e($avatarUrl) . '" alt="Foto profil" class="absolute inset-0 h-full w-full object-cover" onerror="this.remove()">'
+            : '')
+        . '</span>';
 
     /* ================= NOTIFIKASI ================= */
+    $adaNotifBaru = $adaNotifBaru ?? (
+        Auth::check() && \Illuminate\Support\Facades\Schema::hasTable('notifications')
+            ? \App\Models\Notification::where('user_id', Auth::id())
+                ->where('channel', 'app')
+                ->where('status', 'queued')
+                ->exists()
+            : false
+    );
+
     $notif = fn ($kelas, $ikon, $titik) =>
         '<a href="' . route('notifikasi') . '" aria-label="Notifikasi" class="relative text-[#75000F] ' . $kelas . ($notifAktif ? ' bg-[#FFDEE2]' : '') . '">'
         . $navIcon('bell', $ikon)

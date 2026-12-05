@@ -1,22 +1,25 @@
 @php
-    $gambarAcara = $event->image;
-
-    if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
-        $gambarAcara = Storage::url(
-            str_contains($gambarAcara, '/')
-                ? $gambarAcara
-                : 'events/' . $gambarAcara
-        );
-    }
+    $gambarAcara = $event->gambar_url;
     $gratis = $event->ticket_type === 'gratis';
     $hargaTeks = $gratis ? 'Gratis' : 'Rp ' . number_format($event->price, 0, ',', '.');
     $isPeserta = session('user.role') === 'peserta';
+    $isEnded = $isEnded ?? $event->isEnded();
+    $isDeadlinePassed = $isDeadlinePassed ?? $event->isDeadlinePassed();
+    $isFull = $isFull ?? $event->isQuotaFull();
+    $waitinglistCount = $waitinglistCount ?? $event->waitinglistCount();
+    $statusPendaftaran = $statusPendaftaran ?? null;
     $sudahDaftar = $isPeserta && ($sudahDaftar ?? false);
     $daftarUrl = $isPeserta ? route('event.daftar', ['slug' => $slug]) : route('login');
     $mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($event->location_detail ?? '');
     $shareUrl = url()->current();
     $waUrl = 'https://wa.me/?text=' . urlencode('Yuk hadiri ' . $event->title . ' di FOMO! ' . $shareUrl);
-    $bantuan = $isPeserta ? 'E-tiket tersedia setelah pendaftaran berhasil.' : 'Masuk ke akun FOMO untuk mengikuti kegiatan ini.';
+    $bantuan = match (true) {
+        $isEnded => 'Kegiatan ini telah berakhir.',
+        $isDeadlinePassed => 'Batas waktu pendaftaran telah berakhir.',
+        $isFull => 'Kuota penuh. Kamu tetap dapat mendaftar melalui Waiting List.',
+        $isPeserta => 'E-tiket tersedia setelah pendaftaran berhasil.',
+        default => 'Masuk ke akun FOMO untuk mengikuti kegiatan ini.',
+    };
 
     // ---------- Kelas yang dipakai berulang ----------
     $card  = 'rounded-[15px] border border-[#F4E3E6] bg-white shadow-[0_5px_25px_rgba(117,0,15,.045)] md:rounded-[20px]';
@@ -27,6 +30,10 @@
     $kecil = 'flex items-center justify-center gap-2 rounded-xl bg-[#FFF0F2] px-2 py-3 text-xs font-semibold text-[#75000F]';
 
     // ---------- Data statis (idealnya dipindah ke controller / database) ----------
+    $judulAgenda = $event->sectionLabel('agenda', 'Rundown Acara');
+    $judulPembicara = $event->sectionLabel('speakers', 'Pembicara & Mentor');
+    $judulPersiapan = $event->sectionLabel('requirements', 'Hal yang Perlu Disiapkan');
+
     $agenda = collect($event->agenda ?? [])->map(fn ($a) => [
         $a['waktu'] ?? $a['jam'] ?? '-',
         $a['judul'] ?? '',
@@ -38,20 +45,33 @@
         $s['foto'] ?? null,
         $s['jabatan'] ?? '',
         $s['bio'] ?? '',
+        $s['peran'] ?? '',
     ])->all();
-    $persiapan = [
-        ['laptop', 'Laptop / Portofolio Fisik', 'Bawa karya terbaikmu, digital atau cetak, untuk direview bersama.'],
-        ['mail', 'Konfirmasi E-Tiket', 'Tunjukkan e-tiket saat registrasi atau check-in acara.'],
-    ];
+    $persiapan = collect($event->requirements ?? [])
+        ->map(function ($item) {
+            $nama = is_array($item) ? ($item['nama'] ?? '') : (string) $item;
+            $ket = is_array($item) ? ($item['ket'] ?? '') : '';
+            return $nama !== '' ? ['laptop', $nama, $ket] : null;
+        })
+        ->filter()
+        ->values()
+        ->all();
+
+    $batasDaftarText = $event->registration_deadline
+        ? $event->registration_deadline->translatedFormat('l, d F Y')
+        : $event->start_at->translatedFormat('l, d F Y');
+
     $informasi = [
         ['calendar', 'Tanggal & Waktu', $event->start_at->translatedFormat('l, d F Y'), $event->start_at->format('H:i') . ' WIB'],
-        ['pin', 'Lokasi Acara', $event->location_detail, 'Lokasi pertemuan'],
-        ['ticket', 'Jenis Tiket', $gratis ? 'Tiket Gratis' : 'Tiket Berbayar', 'Terbuka untuk umum'],
+        ['clock', 'Batas Pendaftaran', $batasDaftarText, $event->isDeadlinePassed() ? 'Pendaftaran telah ditutup' : 'Daftar sebelum pukul 23:59 WIB'],
+        ['pin', 'Lokasi Acara', $event->location_detail, $event->location_type === 'online' ? 'Acara Online' : 'Lokasi pertemuan'],
+        ['ticket', 'Jenis Tiket', $gratis ? 'Tiket Gratis' : 'Tiket Berbayar', $gratis ? 'Gratis untuk peserta' : 'Rp ' . number_format((int) $event->price, 0, ',', '.')],
     ];
 
     // ---------- Ikon & komponen kecil ----------
     $paths = [
         'calendar' => 'M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',
+        'clock' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
         'pin' => 'M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1116 0zM14.5 10a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z',
         'ticket' => 'M4 5h16v4a3 3 0 000 6v4H4v-4a3 3 0 000-6V5zM13 5v3m0 3v2m0 3v3',
         'users' => 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M13 7a4 4 0 11-8 0 4 4 0 018 0M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',
@@ -70,8 +90,10 @@
 
     // Tombol daftar (dipakai di card mobile & desktop)
     $tombol = fn ($ikon = false) => match (true) {
+        $isEnded => '<button type="button" disabled class="' . $btn . '">Event Berakhir</button>',
         $sudahDaftar => '<a href="' . route('tiket.saya') . '" class="' . $btn . '">' . ($ikon ? $icon('ticket', 'h-4 w-4') : '') . 'Lihat Tiket Saya</a>',
-        (int) $sisa_slot <= 0 => '<button type="button" disabled class="' . $btn . '">Kuota Penuh</button>',
+        $isDeadlinePassed => '<button type="button" disabled class="' . $btn . '">Pendaftaran Ditutup</button>',
+        $isFull => '<a href="' . e($daftarUrl) . '" class="' . $btn . '">Daftar Waiting List ' . $icon('arrow', 'h-4 w-4') . '</a>',
         default => '<a href="' . e($daftarUrl) . '" class="' . $btn . '">Daftar Sekarang ' . $icon('arrow', 'h-4 w-4') . '</a>',
     };
 @endphp
@@ -107,6 +129,17 @@
             </a>
         </div>
 
+        @if (session('error'))
+            <div role="alert" class="mb-5 rounded-xl border border-[#F5CDD4] bg-[#FFF0F2] px-4 py-3 text-xs font-semibold text-[#B42335] md:text-sm">
+                {{ session('error') }}
+            </div>
+        @endif
+        @if (session('info'))
+            <div role="status" class="mb-5 rounded-xl border border-[#EBC7D0] bg-white px-4 py-3 text-xs font-semibold text-[#75000F] md:text-sm">
+                {{ session('info') }}
+            </div>
+        @endif
+
         <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
 
             {{-- ================= KOLOM KIRI ================= --}}
@@ -115,10 +148,20 @@
                 {{-- POSTER & INFO UTAMA --}}
                 <section class="{{ $card }} overflow-hidden">
                     <div class="relative overflow-hidden bg-[#FBD5DD]">
-                        <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"                             class="aspect-[16/9] w-full object-cover"
-                             onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                        <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"
+                             alt="{{ $event->title }}"
+                             class="aspect-[16/9] w-full object-cover"
+                             onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';this.classList.remove('object-cover');this.classList.add('object-contain','p-8');">
 
-                        <div class="absolute left-3 top-3 flex flex-wrap gap-2 sm:left-5 sm:top-5">
+                        @if ($isEnded)
+                            <div class="absolute inset-0 z-10 flex items-center justify-center bg-black/45">
+                                <span class="rounded-full bg-[#FFF7EC] px-5 py-2 text-xs font-bold text-[#4A0510] shadow-md sm:text-sm">
+                                    Event Berakhir
+                                </span>
+                            </div>
+                        @endif
+
+                        <div class="absolute left-3 top-3 z-20 flex flex-wrap gap-2 sm:left-5 sm:top-5">
                             <span class="rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-bold text-[#75000F] shadow-sm sm:text-xs">
                                 {{ $event->categories->first()->name ?? 'Lainnya' }}
                             </span>
@@ -136,19 +179,23 @@
                         </h1>
 
                         <div class="mt-5 flex items-center gap-3 border-b border-[#F3E2E6] pb-5">
-                            @if ($event->organizer?->avatar)
-                                <img src="{{ asset('storage/' . $event->organizer->avatar) }}"
-                                    alt="Penyelenggara"
-                                    class="size-11 shrink-0 rounded-full object-cover">
-                            @else
-                                <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#75000F] to-[#D45378] text-xs font-bold text-white">
-                                    {{ mb_strtoupper(mb_substr($event->organizer?->organizerProfile?->organization_name ?? $event->organizer?->name ?? 'OR', 0, 2)) }}
-                                </span>
-                            @endif
+                            @php
+                                $orgName = $event->organizer?->organizerProfile?->organization_name ?? $event->organizer?->name ?? 'Organizer FOMO';
+                                $orgInit = mb_strtoupper(mb_substr($orgName, 0, 2));
+                            @endphp
+                            <span class="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#75000F] to-[#D45378] text-xs font-bold text-white">
+                                {{ $orgInit }}
+                                @if ($event->organizer?->avatar_url)
+                                    <img src="{{ $event->organizer->avatar_url }}"
+                                        alt="{{ $orgName }}"
+                                        class="absolute inset-0 size-full object-cover"
+                                        onerror="this.remove()">
+                                @endif
+                            </span>
                             <div class="min-w-0">
                                 <p class="text-[10px] text-[#9B2C4A]">Diselenggarakan oleh</p>
                                 <p class="text-sm font-bold">
-                                    {{ $event->organizer?->organizerProfile?->organization_name ?? $event->organizer?->name ?? 'Organizer FOMO' }}
+                                    {{ $orgName }}
                                 </p>
                             </div>
                         </div>
@@ -176,7 +223,15 @@
                             <p class="mt-1 text-2xl font-extrabold text-[#75000F]">{{ $hargaTeks }}</p>
                         </div>
                         <span class="rounded-full bg-[#FFF0F2] px-3 py-2 text-[10px] font-semibold text-[#75000F]">
-                            {{ $sisa_slot > 0 ? 'Tersisa ' . $sisa_slot . ' slot' : 'Kuota Penuh' }}
+                            @if ($isEnded)
+                                Event Berakhir
+                            @elseif ($isDeadlinePassed)
+                                Pendaftaran Ditutup
+                            @elseif ($isFull)
+                                Kuota Penuh
+                            @else
+                                Tersisa {{ $sisa_slot }} slot
+                            @endif
                         </span>
                     </div>
 
@@ -191,7 +246,11 @@
                     {!! $tombol(true) !!}
 
                     <p class="mt-3 text-center text-[10px] leading-relaxed text-[#9B2C4A]">
-                        {{ $sudahDaftar ? 'Kamu sudah terdaftar di acara ini.' : $bantuan }}
+                        @if ($sudahDaftar)
+                            {{ $statusPendaftaran === 'waitinglist' ? 'Kamu sudah terdaftar di Waiting List acara ini.' : 'Kamu sudah terdaftar di acara ini.' }}
+                        @else
+                            {{ $bantuan }}
+                        @endif
                     </p>
                 </section>
 
@@ -201,53 +260,75 @@
                     <p class="whitespace-pre-line break-words text-[13px] leading-[1.9] text-[#67434C] md:text-sm">{{ $event->description }}</p>
                 </section>
 
-                {{-- RUNDOWN --}}
-                <section class="{{ $sec }}">
-                    <h2 class="{{ $jdl }}">Rundown Acara</h2>
-                    <div class="mt-6">
-                        @foreach ($agenda as [$jam, $topik, $ket])
-                            <div class="relative ml-[7px] border-l border-[#EBC7D0] pb-[25px] pl-[23px] before:absolute before:-left-1.5 before:top-[3px] before:size-[11px] before:rounded-full before:bg-[#75000F] before:shadow-[0_0_0_4px_#FFF0F2] last:border-l-transparent last:pb-0">
-                                <p class="text-[11px] font-bold tracking-wide text-[#9B2C4A]">{{ $jam }}</p>
-                                <h3 class="mt-1 text-sm font-bold text-[#4A0510]">{{ $topik }}</h3>
-                                <p class="mt-1.5 text-xs leading-relaxed text-[#9B2C4A]">{{ $ket }}</p>
-                            </div>
-                        @endforeach
-                    </div>
-                </section>
-
-                {{-- PEMBICARA --}}
-                <section class="{{ $sec }}">
-                    <h2 class="{{ $jdl }}">Pembicara & Mentor</h2>
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        @foreach ($pembicara as [$nama, $foto, $peran, $ket])
-                            <div class="flex items-center gap-4 rounded-2xl border border-[#F3DFE4] bg-[#FFF8F9] p-4 sm:flex-col sm:text-center">
-                                <img src="{{ $foto ? asset('storage/' . $foto) : asset('images/logo-fomo.png') }}"                                     class="size-16 shrink-0 rounded-full object-cover sm:size-20"
-                                     onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
-                                <div class="min-w-0">
-                                    <h3 class="text-xs font-bold text-[#4A0510] sm:text-sm">{{ $nama }}</h3>
-                                    <p class="mt-1 text-[11px] font-semibold text-[#9B2C4A]">{{ $peran }}</p>
-                                    <p class="mt-2 text-[11px] leading-relaxed text-[#9B2C4A]">{{ $ket }}</p>
+                {{-- RUNDOWN (hanya tampil jika diisi penyelenggara) --}}
+                @if (count($agenda) > 0)
+                    <section class="{{ $sec }}">
+                        <h2 class="{{ $jdl }}">{{ $judulAgenda }}</h2>
+                        <div class="mt-6">
+                            @foreach ($agenda as [$jam, $topik, $ket])
+                                <div class="relative ml-[7px] border-l border-[#EBC7D0] pb-[25px] pl-[23px] before:absolute before:-left-1.5 before:top-[3px] before:size-[11px] before:rounded-full before:bg-[#75000F] before:shadow-[0_0_0_4px_#FFF0F2] last:border-l-transparent last:pb-0">
+                                    <p class="text-[11px] font-bold tracking-wide text-[#9B2C4A]">{{ $jam }}</p>
+                                    <h3 class="mt-1 text-sm font-bold text-[#4A0510]">{{ $topik }}</h3>
+                                    @if ($ket !== '')
+                                        <p class="mt-1.5 text-xs leading-relaxed text-[#9B2C4A]">{{ $ket }}</p>
+                                    @endif
                                 </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </section>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
 
-                {{-- PERSIAPAN --}}
-                <section class="{{ $sec }}">
-                    <h2 class="{{ $jdl }}">Hal yang Perlu Disiapkan</h2>
-                    <div class="grid gap-3 sm:grid-cols-2">
-                        @foreach ($persiapan as [$ic, $topik, $ket])
-                            <div class="flex items-start gap-3 rounded-xl bg-[#FFF5F5] p-4">
-                                <span class="{{ $ico }}">{!! $icon($ic) !!}</span>
-                                <div>
-                                    <h3 class="text-xs font-bold">{{ $topik }}</h3>
-                                    <p class="mt-1.5 text-[11px] leading-relaxed text-[#9B2C4A]">{{ $ket }}</p>
+                {{-- PEMBICARA / GUEST STAR (hanya tampil jika diisi penyelenggara) --}}
+                @if (count($pembicara) > 0)
+                    <section class="{{ $sec }}">
+                        <h2 class="{{ $jdl }}">{{ $judulPembicara }}</h2>
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                            @foreach ($pembicara as [$nama, $foto, $jabatan, $ket, $peranItem])
+                                @php
+                                    $fotoPembicara = \App\Models\Event::resolveSpeakerPhotoUrl($foto);
+                                @endphp
+                                <div class="flex items-center gap-4 rounded-2xl border border-[#F3DFE4] bg-[#FFF8F9] p-4 sm:flex-col sm:text-center">
+                                    <img src="{{ $fotoPembicara ?: asset('images/logo-fomo.png') }}"
+                                         alt="{{ $nama }}"
+                                         class="size-16 shrink-0 rounded-full object-cover sm:size-20"
+                                         onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';this.classList.remove('object-cover');this.classList.add('object-contain','p-2');">
+                                    <div class="min-w-0">
+                                        @if ($peranItem !== '')
+                                            <span class="mb-1 inline-block rounded-full bg-[#FFE4E6] px-2.5 py-0.5 text-[10px] font-bold text-[#75000F]">{{ $peranItem }}</span>
+                                        @endif
+                                        <h3 class="text-xs font-bold text-[#4A0510] sm:text-sm">{{ $nama }}</h3>
+                                        @if ($jabatan !== '')
+                                            <p class="mt-1 text-[11px] font-semibold text-[#9B2C4A]">{{ $jabatan }}</p>
+                                        @endif
+                                        @if ($ket !== '')
+                                            <p class="mt-2 text-[11px] leading-relaxed text-[#9B2C4A]">{{ $ket }}</p>
+                                        @endif
+                                    </div>
                                 </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </section>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+
+                {{-- PERSIAPAN (hanya tampil jika diisi penyelenggara) --}}
+                @if (count($persiapan) > 0)
+                    <section class="{{ $sec }}">
+                        <h2 class="{{ $jdl }}">{{ $judulPersiapan }}</h2>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            @foreach ($persiapan as [$ic, $topik, $ket])
+                                <div class="flex items-start gap-3 rounded-xl bg-[#FFF5F5] p-4">
+                                    <span class="{{ $ico }}">{!! $icon($ic) !!}</span>
+                                    <div>
+                                        <h3 class="text-xs font-bold">{{ $topik }}</h3>
+                                        @if ($ket !== '')
+                                            <p class="mt-1.5 text-[11px] leading-relaxed text-[#9B2C4A]">{{ $ket }}</p>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
 
                 {{-- PESERTA --}}
                 <section class="{{ $sec }}">
@@ -280,23 +361,30 @@
                     <div class="my-5 border-t border-[#F2DEE3]"></div>
 
                     <div class="rounded-xl bg-[#FFF5F5] p-4">
-                        <div class="flex items-center gap-2 text-xs font-bold text-[#75000F]">
-                            {!! $icon('users', 'h-4 w-4') !!} Ketersediaan Tiket
+                        <div class="flex items-center justify-between gap-2 text-xs font-bold text-[#75000F]">
+                            <span class="flex items-center gap-2">{!! $icon('users', 'h-4 w-4') !!} Ketersediaan Tiket</span>
+                            @if ($isFull && !$isEnded)
+                                <span class="rounded-full bg-[#FFE4E6] px-2.5 py-0.5 text-[10px] font-bold text-[#B42335]">Kuota Penuh</span>
+                            @endif
                         </div>
                         <p class="mt-3 text-xl font-extrabold text-[#75000F]">
-                            {{ $sisa_slot }} <span class="text-xs font-medium text-[#9B2C4A]">/ {{ $kuota }} slot</span>
+                            @if ($isFull)
+                                Kuota Penuh <span class="text-xs font-medium text-[#9B2C4A]">({{ $kuota }}/{{ $kuota }} terisi)</span>
+                            @else
+                                {{ $sisa_slot }} <span class="text-xs font-medium text-[#9B2C4A]">/ {{ $kuota }} slot</span>
+                            @endif
                         </p>
                         {!! $bar('mt-3 bg-[#F3DCE1]') !!}
                         <div class="mt-2 flex justify-between gap-2 text-[10px] text-[#9B2C4A]">
                             <span>{{ $terdaftar }} terdaftar</span>
-                            <span>{{ $persentase }}% terisi</span>
+                            <span>{{ $isFull && $waitinglistCount > 0 ? $waitinglistCount . ' waiting list' : $persentase . '% terisi' }}</span>
                         </div>
                     </div>
 
                     <div class="mt-5">
                         @if ($sudahDaftar)
                             <div class="mb-3 flex items-center gap-2 rounded-xl bg-[#F1FBF4] p-3 text-xs font-semibold text-[#237744]">
-                                {!! $icon('check', 'h-4 w-4') !!} Kamu sudah terdaftar
+                                {!! $icon('check', 'h-4 w-4') !!} {{ $statusPendaftaran === 'waitinglist' ? 'Kamu terdaftar di Waiting List' : 'Kamu sudah terdaftar' }}
                             </div>
                         @endif
                         {!! $tombol() !!}

@@ -67,7 +67,7 @@
         </header>
 
         <div class="dt-profile">
-          <span class="dt-avatar">{{ $host['initials'] }}</span>
+          <span class="dt-avatar" style="position:relative;overflow:hidden">{{ $host['initials'] }}@if (!empty($host['avatar']))<img src="{{ $host['avatar'] }}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">@endif</span>
           <div>
             <strong>{{ $host['org'] }}</strong>
             <span>Terdaftar sejak {{ $host['joined'] }}</span>

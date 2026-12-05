@@ -466,15 +466,7 @@
                                 $kategori = $event->categories->first()?->name ?? 'Lainnya';
                                 $harga    = $event->ticket_type === 'gratis' ? 'Gratis' : $rp($event->price);
 
-                                $gambarAcara = $event->image;
-
-                                if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
-                                    $gambarAcara = Storage::url(
-                                        str_contains($gambarAcara, '/')
-                                            ? $gambarAcara
-                                            : 'events/' . $gambarAcara
-                                    );
-                                }
+                                $gambarAcara = $event->gambar_url;
                             @endphp
 
                             <article class="ticket-card">
@@ -486,15 +478,32 @@
                                 <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"
                                     alt="{{ $event->title }}"
                                     loading="lazy"
-                                    onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                                    onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';this.style.objectFit='contain';this.style.padding='12px';">
+                                    @if ($event->isEnded())
+                                        <div class="absolute inset-0 z-10 flex items-center justify-center bg-black/45">
+                                            <span class="rounded-full bg-[#FFF7EC] px-3 py-1 text-[10px] font-bold text-[#4A0510] shadow-md">
+                                                Event Berakhir
+                                            </span>
+                                        </div>
+                                    @endif
                                     <span class="ticket-category">{{ $kategori }}</span>
                                 </a>
 
                                 {{-- INFORMASI --}}
                                 <div class="ticket-info">
-                                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] font-bold md:text-[11px] {{ $t['badgeClass'] }}">
+                                    @php
+                                        $isWaitlistTiket = $tiket->status === 'waitinglist';
+                                        $isHadirAktif = $tiket->status === 'hadir' && !$event->isEnded();
+                                        $badgeText = $isWaitlistTiket
+                                            ? 'Waiting List'
+                                            : ($isHadirAktif ? 'Sudah Hadir' : $t['badge']);
+                                        $badgeStyle = $isWaitlistTiket
+                                            ? 'bg-amber-100 text-amber-800'
+                                            : ($isHadirAktif ? 'bg-green-100 text-green-700' : $t['badgeClass']);
+                                    @endphp
+                                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] font-bold md:text-[11px] {{ $badgeStyle }}">
                                         {!! $ticketIcon('check', 'h-3 w-3') !!}
-                                        {{ $t['badge'] }}
+                                        {{ $badgeText }}
                                     </span>
 
                                     <h2 class="ticket-title">

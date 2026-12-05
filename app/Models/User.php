@@ -34,4 +34,43 @@ class User extends Authenticatable
     {
         return $this->hasOne(\App\Models\OrganizerProfile::class, 'user_id');
     }
+
+    /**
+     * Resolve the relative path on the public disk for the user's avatar.
+     */
+    public function avatarStoragePath(): ?string
+    {
+        if (blank($this->avatar)) {
+            return null;
+        }
+
+        if (str_starts_with($this->avatar, 'http://') || str_starts_with($this->avatar, 'https://')) {
+            return null;
+        }
+
+        $path = ltrim($this->avatar, '/');
+        if (str_starts_with($path, 'storage/')) {
+            $path = substr($path, 8);
+        }
+
+        return str_starts_with($path, 'avatars/') ? $path : 'avatars/' . $path;
+    }
+
+    /**
+     * Resolve the public URL for the user's avatar across all pages and navbars.
+     */
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if (blank($this->avatar)) {
+            return null;
+        }
+
+        if (str_starts_with($this->avatar, 'http://') || str_starts_with($this->avatar, 'https://')) {
+            return $this->avatar;
+        }
+
+        $path = $this->avatarStoragePath();
+
+        return $path ? asset('storage/' . $path) : null;
+    }
 }

@@ -1,22 +1,21 @@
 @php
+    \App\Models\Event::syncExpiredEvents();
+
     // 1. Ambil data asli dari database (hanya milik penyelenggara yang login)
-    $events = \App\Models\Event::where('organizer_id', auth()->id())
+    $events = \App\Models\Event::with(['categories', 'registrations.user'])
+                ->where('organizer_id', auth()->id())
                 ->orderBy('created_at', 'desc')
                 ->get();
 
-        // 2. Pisahkan event aktif dan selesai berdasarkan status di database
-        $aktif = $events->where('status', 'published')->map(function ($event) {
-        
-        $pendaftar = \App\Models\Registration::with('user')
-            ->where('event_id', $event->id)
-            ->whereIn('status', ['terdaftar', 'hadir'])
-            ->get();
+    $mapEvent = function ($event) {
+        $pendaftar = $event->registrations->whereIn('status', ['terdaftar', 'hadir', 'menunggu_pembayaran']);
+        $waitinglist = $event->registrations->where('status', 'waitinglist');
 
-        $avatarList = $pendaftar->take(3)->map(function($reg) {
+        $avatarList = $pendaftar->take(3)->map(function ($reg) {
             $nama = $reg->user->name ?? 'P';
             $kata = explode(' ', trim($nama));
             return strtoupper(substr($kata[0], 0, 1) . (isset($kata[1]) ? substr($kata[1], 0, 1) : ''));
-        })->toArray();
+        })->values()->toArray();
 
         $lainnya = max(0, $pendaftar->count() - 3);
 
@@ -31,47 +30,18 @@
             'jam' => $event->start_at->format('H:i') . ' WIB',
             'lokasi' => $event->location_detail,
             'terdaftar' => $pendaftar->count(),
+            'waitinglist' => $waitinglist->count(),
             'kuota' => $event->quota,
-            'hadir' => \App\Models\Registration::where('event_id', $event->id)->where('status', 'hadir')->count(),
-            'avatar' => $avatarList,   // <-- UBAH INI
-            'lainnya' => $lainnya,     // <-- UBAH INI
-            'gambar' => 'storage/' . $event->image, 
-        ];
-    })->toArray();
-
-           $selesai = $events->where('status', 'selesai')->map(function ($event) {
-        
-        $pendaftar = \App\Models\Registration::with('user')
-            ->where('event_id', $event->id)
-            ->whereIn('status', ['terdaftar', 'hadir'])
-            ->get();
-
-        $avatarList = $pendaftar->take(3)->map(function($reg) {
-            $nama = $reg->user->name ?? 'P';
-            $kata = explode(' ', trim($nama));
-            return strtoupper(substr($kata[0], 0, 1) . (isset($kata[1]) ? substr($kata[1], 0, 1) : ''));
-        })->toArray();
-
-        $lainnya = max(0, $pendaftar->count() - 3);
-
-        return [
-            'slug' => $event->share_slug,
-            'judul' => $event->title,
-            'kategori' => $event->categories->first()->name ?? 'Lainnya',
-            'harga_teks' => $event->ticket_type === 'gratis' ? 'Gratis' : 'Rp ' . number_format($event->price, 0, ',', '.'),
-            'harga' => $event->price,
-            'tanggal_iso' => $event->start_at->format('Y-m-d'),
-            'tanggal' => $event->start_at->translatedFormat('l, d F Y'),
-            'jam' => $event->start_at->format('H:i') . ' WIB',
-            'lokasi' => $event->location_detail,
-            'terdaftar' => $pendaftar->count(),
-            'kuota' => $event->quota,
-            'hadir' => \App\Models\Registration::where('event_id', $event->id)->where('status', 'hadir')->count(),
+            'hadir' => $event->registrations->where('status', 'hadir')->count(),
             'avatar' => $avatarList,
             'lainnya' => $lainnya,
-            'gambar' => 'storage/' . $event->image,
+            'gambar' => $event->gambar_url ?: asset('images/logo-fomo.png'),
         ];
-    })->toArray();
+    };
+
+    // 2. Pisahkan event aktif dan selesai berdasarkan status di database
+    $aktif = $events->where('status', 'published')->map($mapEvent)->values()->toArray();
+    $selesai = $events->where('status', 'selesai')->map($mapEvent)->values()->toArray();
 
     $daftarTab = ['aktif' => $aktif, 'selesai' => $selesai];
 
@@ -79,8 +49,8 @@
     $rp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
     $persen = fn ($a, $b) => $b > 0 ? min(100, round($a / $b * 100)) : 0;
 
-    $urlGambar = fn ($path) => str_starts_with($path ?? '', 'storage/') 
-        ? asset($path) 
+    $urlGambar = fn ($path) => preg_match('~^https?://~i', $path ?? '')
+        ? $path
         : asset($path ?? 'images/logo-fomo.png');
 
         // 4. Ikon
@@ -138,7 +108,7 @@
 
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'kegiatan'])
 
-    <main class="mx-auto w-full max-w-[1280px] flex-1 px-6 py-8 sm:px-8 lg:px-12">
+    <main class="mx-auto w-full max-w-[1280px] flex-1 px-4 py-5 sm:px-8 sm:py-8 lg:px-12">
 
         @if (session('sukses'))
             <div class="mb-6 rounded-xl bg-[#D9F7E6] px-4 py-3 text-xs font-semibold text-[#1E7A4C]">
@@ -149,7 +119,7 @@
         {{-- Judul halaman --}}
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-                <h1 class="text-[32px] font-extrabold leading-tight tracking-tight">Kegiatan Saya</h1>
+                <h1 class="text-xl font-extrabold leading-tight tracking-tight sm:text-2xl md:text-[32px]">Kegiatan Saya</h1>
                 <p class="mt-1.5 max-w-lg text-xs leading-relaxed text-[#720011]/70">
                     Kelola jadwal, penjualan tiket, kuota peserta, dan laporan analitik komunitasmu dalam satu dasbor terpadu.
                 </p>
@@ -274,6 +244,11 @@
                                         <span class="text-right text-[#720011]/70">
                                             @if ($kunciTab === 'selesai')
                                                 {{ $e['hadir'] }} hadir (Total {{ $e['kuota'] }})
+                                            @elseif ($sisa <= 0)
+                                                <span class="font-bold text-[#720011]">Kuota Penuh</span>
+                                                @if (($e['waitinglist'] ?? 0) > 0)
+                                                    ({{ $e['waitinglist'] }} waiting list)
+                                                @endif
                                             @elseif ($hampirPenuh)
                                                 {{ $sisa }} slot tersisa (Hampir Penuh!)
                                             @else
@@ -324,22 +299,15 @@
                                         {{-- Tombol khusus kegiatan selesai --}}
                                         <div class="flex shrink-0 items-center gap-2">
 
-                                            {{-- Tombol Rekap Presensi --}}
-                                            <a href="#"
-                                                data-aksi="rekap"
-                                                data-slug="{{ $e['slug'] }}"
-                                                data-judul="{{ $e['judul'] }}"
+                                            {{-- Tombol Kelola & Rekap Peserta --}}
+                                            <a href="{{ route('penyelenggara.kegiatan.peserta', $e['slug']) }}"
                                                 class="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-[#FFE3E3] px-3 py-2 text-[11px] font-semibold text-[#720011] transition hover:bg-[#FFD3D3]">
-                                                Rekap Presensi
+                                                Kelola &amp; Rekap Peserta
                                             </a>
 
                                             {{-- Tombol Pencairan hanya untuk event berbayar --}}
                                             @if ($e['harga'] > 0)
-                                                <a href="#"
-                                                    data-aksi="pencairan"
-                                                    data-slug="{{ $e['slug'] }}"
-                                                    data-judul="{{ $e['judul'] }}"
-                                                    data-penjualan="{{ $rp($e['terdaftar'] * $e['harga']) }}"
+                                                <a href="{{ route('penyelenggara.pendapatan') }}"
                                                     class="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-[#720011] px-3 py-2 text-[10px] font-semibold text-white transition hover:bg-[#5a000d]">
                                                     Pencairan
                                                 </a>
@@ -361,29 +329,7 @@
     </main>
 
     {{-- Footer --}}
-    <footer class="bg-[#720011] text-white">
-        <div class="mx-auto flex max-w-[1280px] flex-wrap items-start justify-between gap-6 px-6 py-10 sm:px-8 lg:px-12">
-            <div>
-                <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO"
-                    class="h-6 w-auto brightness-0 invert">
-                <p class="mt-2 text-[10px] text-white/70">Platform Kegiatan Komunitas</p>
-            </div>
-
-            <nav class="flex flex-wrap gap-5 text-[11px] text-white/80">
-                <a href="#" class="hover:text-white">Perusahaan</a>
-                <a href="#" class="hover:text-white">Syarat &amp; Ketentuan</a>
-                <a href="#" class="hover:text-white">Kebijakan Privasi</a>
-            </nav>
-        </div>
-
-        <div class="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-3 px-6 pb-6 text-[10px] text-white/60 sm:px-8 lg:px-12">
-            <p>© {{ date('Y') }} FOMO Inc. Hak cipta dilindungi.</p>
-            <p class="inline-flex items-center gap-1.5">
-                <span class="h-1.5 w-1.5 rounded-full bg-[#FFB3C6]"></span>
-                Host Portal Terverifikasi
-            </p>
-        </div>
-    </footer>
+    @include('penyelenggara.partials.footer-penyelenggara')
 
     {{-- Modal Kelola Kegiatan --}}
     <div id="modalKelola"
@@ -834,21 +780,6 @@
         document.getElementById('btnYaSelesai').addEventListener('click', () => {
             tutupModal(modalSelesai);
             tampilToast('Simulasi selesai: belum tersambung database');
-        });
-
-        // Aksi tombol Rekap Presensi dan Pencairan masih placeholder.
-        document.querySelectorAll('[data-aksi]').forEach(btn => {
-            btn.addEventListener('click', event => {
-                event.preventDefault();
-
-                const aksi = btn.dataset.aksi;
-
-                if (aksi === 'rekap') {
-                    tampilToast('Halaman rekap presensi belum disambungkan');
-                } else if (aksi === 'pencairan') {
-                    tampilToast('Halaman pencairan belum disambungkan');
-                }
-            });
         });
 
         // Tutup modal dengan tombol Escape

@@ -172,7 +172,7 @@
                 <article data-event data-kategori="{{ $e->ticket_type }}" data-harga="{{ $e->price }}"
                          class="overflow-hidden rounded-2xl bg-white shadow-lg shadow-[#75000F]/10">
                     <div class="relative">
-                        <img src="{{ asset('images/events/' . $e->image) }}" alt="{{ $e->title }}"
+                        <img src="{{ $e->gambar_url ?: asset('images/logo-fomo.png') }}" alt="{{ $e->title }}"
                              class="aspect-[16/9] w-full bg-[#FBD5DD] object-cover">
                         <span class="absolute left-3 top-3 rounded-full bg-[#FFF5F5]/95 px-4 py-1.5 text-xs font-semibold text-[#75000F]">
                             {{ $e->location_detail }}
@@ -273,7 +273,7 @@
                 <article class="group overflow-hidden rounded-2xl bg-white shadow-lg shadow-[#75000F]/5 transition hover:shadow-xl hover:shadow-[#75000F]/10">
                     {{-- Gambar --}}
                     <div class="relative">
-                        <img src="{{ asset('images/events/' . $r->image) }}" alt="{{ $r->title }}"
+                        <img src="{{ $r->gambar_url ?: asset('images/logo-fomo.png') }}" alt="{{ $r->title }}"
                              class="aspect-[16/10] w-full bg-[#FBD5DD] object-cover">
 
                         {{-- Badge Kategori di kiri atas --}}

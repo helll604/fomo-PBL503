@@ -2,19 +2,6 @@
 @php
     $namaPeserta = Auth::user()->name ?? 'Peserta';
 
-    /* ================= BANNER ================= */
-
-    $banners = collect([
-        'benner1.png',
-        'benner2.png',
-        'benner3.png'
-    ])->map(fn ($b) =>
-        file_exists(public_path('images/benners/' . $b))
-            ? $b : 'benner1.png'
-    )->all();
-
-    $slides = [end($banners), ...$banners, reset($banners)];
-
     /* ================= KATEGORI ================= */
 
     $categories = [
@@ -64,7 +51,8 @@
         ->filter(fn ($ticket) =>
             $ticket->event
             && $ticket->event->start_at
-            && \Carbon\Carbon::parse($ticket->event->start_at)->isFuture()
+            && in_array($ticket->status, ['terdaftar', 'waitinglist', 'hadir'], true)
+            && !$ticket->event->isEnded()
         )
         ->sortBy(fn ($ticket) => $ticket->event->start_at)
         ->take(2);
@@ -110,10 +98,10 @@
     /* ================= PREMIUM ================= */
 
     $benefits = [
-        'Akses kegiatan eksklusif',
-        'Prioritas informasi event terbaru',
-        'Penawaran khusus member',
-        'Kesempatan memperluas koneksi',
+        'Diskon Khusus Event',
+        'Gratis Biaya Admin',
+        'Priority Waitlist',
+        'Notifikasi Personalisasi',
     ];
 
     /* ================= FOOTER ================= */
@@ -136,7 +124,7 @@
 
     <title>Beranda - FOMO</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Instrument+Serif:ital@1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -173,36 +161,6 @@
             color: #9B2C4A;
             font-size: 14px;
             line-height: 1.8;
-        }
-
-        /* ================= BANNER ================= */
-
-        .banner-slide {
-            width: 84vw;
-            aspect-ratio: 10 / 3;
-            flex-shrink: 0;
-            overflow: hidden;
-            border-radius: 18px;
-        }
-
-        .banner-slide img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .banner-dot {
-            width: 9px;
-            height: 9px;
-            border-radius: 20px;
-            background: #D6A5AE;
-            transition: all .3s ease;
-        }
-
-        .banner-dot.active {
-            width: 26px;
-            background: #75000F;
         }
 
         /* ================= KATEGORI ================= */
@@ -777,6 +735,26 @@
             line-height: 1.85;
         }
 
+        .premium-price {
+            display: flex;
+            align-items: baseline;
+            gap: 7px;
+            margin-top: 20px;
+            color: #FFFFFF;
+        }
+
+        .premium-price strong {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -.04em;
+        }
+
+        .premium-price span {
+            color: #FFDEE2;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
         .premium-benefits {
             display: grid;
             gap: 12px;
@@ -1172,22 +1150,6 @@
             .welcome-description {
                 margin-top: 6px;
                 font-size: 11px;
-            }
-
-            /* BANNER */
-
-            .banner-slide {
-                width: 92vw;
-                border-radius: 12px;
-            }
-
-            #fomoCarousel .banner-dot {
-                width: 6px;
-                height: 6px;
-            }
-
-            #fomoCarousel .banner-dot.active {
-                width: 18px;
             }
 
             /* KATEGORI */
@@ -1632,7 +1594,6 @@
         @media (prefers-reduced-motion: reduce) {
 
             .category-card,
-            .banner-dot,
             .featured-card,
             .featured-poster img,
             .featured-view-all,
@@ -1670,48 +1631,7 @@
     </section>
 
     {{-- ================= BANNER CAROUSEL ================= --}}
-
-    <section id="fomoCarousel"
-             aria-label="Banner promosi FOMO"
-             class="overflow-hidden">
-
-        <div id="bannerTrack"
-             class="flex gap-[3vw] transition-transform duration-700 ease-in-out">
-
-            @foreach ($slides as $banner)
-
-                <div class="banner-slide"
-                     @if ($loop->first || $loop->last)
-                         aria-hidden="true"
-                     @endif>
-
-                    <img src="{{ asset('images/benners/' . $banner) }}"
-                         alt="Banner promosi FOMO"
-                         width="1200"
-                         height="360">
-
-                </div>
-
-            @endforeach
-
-        </div>
-
-        {{-- INDIKATOR BANNER --}}
-
-        <div class="mt-4 flex items-center justify-center gap-4 md:mt-6">
-
-            @foreach ($banners as $index => $banner)
-
-                <button type="button"
-                        aria-label="Tampilkan banner {{ $index + 1 }}"
-                        class="banner-dot {{ $loop->first ? 'active' : '' }}">
-                </button>
-
-            @endforeach
-
-        </div>
-
-    </section>
+    @include('partials.banner-fomo', ['topClass' => 'pt-2'])
 
     {{-- ================= KATEGORI KEGIATAN ================= --}}
 
@@ -1794,12 +1714,20 @@
 
                         {{-- POSTER EVENT --}}
 
-                        <div class="upcoming-poster">
+                        <div class="upcoming-poster relative">
 
-                            <img src="{{ asset('images/events/' . $upcomingEvent->image) }}"
+                            <img src="{{ $upcomingEvent->gambar_url ?: asset('images/logo-fomo.png') }}"
                                  alt="{{ $upcomingEvent->title }}"
                                  loading="lazy"
-                                 onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                                 onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';this.style.objectFit='contain';this.style.padding='12px';">
+
+                            @if ($upcomingEvent->isEnded())
+                                <div class="absolute inset-0 z-10 flex items-center justify-center bg-black/45">
+                                    <span class="rounded-full bg-[#FFF7EC] px-3 py-1 text-[10px] font-bold text-[#4A0510] shadow-md">
+                                        Event Berakhir
+                                    </span>
+                                </div>
+                            @endif
 
                         </div>
 
@@ -1980,12 +1908,20 @@
                             <a href="{{ $detailUrl }}"
                                class="featured-poster">
 
-                                <img src="{{ asset('images/events/' . $event->image) }}"
+                                <img src="{{ $event->gambar_url ?: asset('images/logo-fomo.png') }}"
                                      alt="{{ $event->title }}"
                                      loading="lazy"
-                                     onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                                     onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';this.style.objectFit='contain';this.style.padding='24px';">
 
-                                <span class="featured-category">
+                                @if ($event->isEnded())
+                                    <div class="absolute inset-0 z-10 flex items-center justify-center bg-black/45">
+                                        <span class="rounded-full bg-[#FFF7EC] px-4 py-1.5 text-xs font-bold text-[#4A0510] shadow-md">
+                                            Event Berakhir
+                                        </span>
+                                    </div>
+                                @endif
+
+                                <span class="featured-category z-20">
 
                                     {{ $kategoriEvent }}
 
@@ -2163,16 +2099,18 @@
 
                     </p>
 
+                    <div class="premium-price">
+                        <strong>Rp19.000</strong>
+                        <span>/bulan</span>
+                    </div>
+
                     <div class="premium-benefits">
 
                         @foreach ($benefits as $benefit)
 
                             <div class="premium-benefit">
-
                                 {!! $landingIcon('check') !!}
-
                                 <span>{{ $benefit }}</span>
-
                             </div>
 
                         @endforeach
@@ -2430,162 +2368,6 @@
     </footer>
 
     {{-- ================= JAVASCRIPT BANNER ================= --}}
-
-    <script>
-        (() => {
-
-            const reduced = matchMedia(
-                '(prefers-reduced-motion: reduce)'
-            );
-
-            const carousel =
-                document.getElementById('fomoCarousel');
-
-            const track =
-                document.getElementById('bannerTrack');
-
-            const dots =
-                carousel.querySelectorAll('.banner-dot');
-
-            const total = dots.length;
-
-            let current = 1;
-            let moving = false;
-            let timer, transitionTimer;
-
-            function render(animate = true) {
-
-                track.style.transitionDuration =
-                    animate && !reduced.matches
-                        ? '700ms'
-                        : '0ms';
-
-                const width =
-                    track.children[0]
-                        .getBoundingClientRect().width;
-
-                const gap =
-                    parseFloat(
-                        getComputedStyle(track).columnGap
-                    ) || 0;
-
-                const offset =
-                    (carousel.clientWidth - width) / 2
-                    - current * (width + gap);
-
-                track.style.transform =
-                    `translateX(${offset}px)`;
-
-                dots.forEach((dot, i) => {
-
-                    const active =
-                        i === (current - 1 + total) % total;
-
-                    dot.classList.toggle('active', active);
-
-                    dot.setAttribute(
-                        'aria-pressed',
-                        String(active)
-                    );
-
-                });
-            }
-
-            function finish() {
-
-                clearTimeout(transitionTimer);
-
-                if (current > total) {
-                    current = 1;
-                }
-
-                render(false);
-
-                moving = false;
-            }
-
-            function move(index) {
-
-                if (moving || current === index) return;
-
-                moving = true;
-
-                current = index;
-
-                render();
-
-                if (reduced.matches) {
-
-                    finish();
-
-                } else {
-
-                    transitionTimer =
-                        setTimeout(finish, 750);
-
-                }
-            }
-
-            function autoplay() {
-
-                clearInterval(timer);
-
-                if (!reduced.matches
-                    && !document.hidden
-                    && !carousel.matches(':hover')
-                    && !carousel.contains(document.activeElement)) {
-
-                    timer = setInterval(() => {
-
-                        move(current + 1);
-
-                    }, 5000);
-                }
-            }
-
-            dots.forEach((dot, i) => {
-
-                dot.addEventListener('click', () => {
-
-                    move(i + 1);
-
-                    autoplay();
-
-                });
-
-            });
-
-            ['mouseenter', 'mouseleave', 'focusin']
-                .forEach(evt => {
-
-                    carousel.addEventListener(
-                        evt,
-                        autoplay
-                    );
-
-                });
-
-            carousel.addEventListener('focusout', () => {
-
-                setTimeout(autoplay, 0);
-
-            });
-
-            document.addEventListener(
-                'visibilitychange',
-                autoplay
-            );
-
-            window.addEventListener('resize', finish);
-
-            reduced.addEventListener('change', autoplay);
-
-            render(false);
-
-            autoplay();
-
-        })();
-    </script>
 
 </body>
 </html>

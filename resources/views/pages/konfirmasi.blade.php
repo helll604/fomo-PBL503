@@ -1,13 +1,6 @@
 @php
-    $gambarAcara = $event->image;
-
-    if ($gambarAcara && !preg_match('/^https?:\/\//i', $gambarAcara)) {
-        $gambarAcara = Storage::url(
-            str_contains($gambarAcara, '/')
-                ? $gambarAcara
-                : 'events/' . $gambarAcara
-        );
-    }
+    $gambarAcara = $event->gambar_url;
+    $isWaitlist = $isWaitlist ?? $event->isQuotaFull();
     $mulai   = \Carbon\Carbon::parse($event->start_at);
     $tanggal = $mulai->translatedFormat('l, d M Y');
     $jam     = $mulai->format('H:i') . ' WIB';
@@ -67,7 +60,7 @@
     <title>Konfirmasi Pendaftaran - FOMO</title>
 
     {{-- MIDTRANS --}}
-    @unless ($gratis)
+    @unless ($gratis || $isWaitlist)
         <script src="https://app.sandbox.midtrans.com/snap/snap.js"
                 data-client-key="{{ env('MIDTRANS_CLIENT_KEY') }}"></script>
     @endunless
@@ -197,7 +190,7 @@
                         <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"
                             alt="{{ $event->title }}"
                             class="event-poster"
-                            onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';">
+                            onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';this.style.objectFit='contain';this.style.padding='12px';">
 
                         <div class="min-w-0 flex-1">
 
@@ -270,7 +263,21 @@
                 {{-- INFORMASI PENDAFTARAN / PEMBAYARAN --}}
                 <section class="checkout-card">
 
-                    @if ($gratis)
+                    @if ($isWaitlist)
+
+                        <div class="flex items-start gap-3">
+                            <span class="checkout-icon">{!! $icon('clock') !!}</span>
+
+                            <div>
+                                <h2 class="text-sm font-bold text-[#75000F]">Kuota Penuh · Pendaftaran Waiting List</h2>
+
+                                <p class="mt-1.5 text-xs leading-relaxed text-[#9B2C4A]">
+                                    Slot reguler event ini sudah penuh. Kamu akan masuk ke daftar tunggu (Waiting List) tanpa biaya terlebih dahulu dan akan diinformasikan jika slot tersedia.
+                                </p>
+                            </div>
+                        </div>
+
+                    @elseif ($gratis)
 
                         <div class="flex items-start gap-3">
                             <span class="checkout-icon">{!! $icon('check') !!}</span>
@@ -358,7 +365,7 @@
 
                     <div class="mt-5">
 
-                        @if ($gratis)
+                        @if ($gratis || $isWaitlist)
 
                             <form id="formGratis"
                                   action="{{ route('event.daftar.proses', ['slug' => $event->share_slug]) }}"
@@ -366,7 +373,7 @@
                                 @csrf
 
                                 <button type="submit" id="btnKonfirmasi" class="checkout-button">
-                                    Konfirmasi Pendaftaran
+                                    {{ $isWaitlist ? 'Daftar Waiting List' : 'Konfirmasi Pendaftaran' }}
                                     {!! $icon('arrow', 'h-4 w-4') !!}
                                 </button>
                             </form>

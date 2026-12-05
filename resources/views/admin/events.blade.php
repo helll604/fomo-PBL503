@@ -70,7 +70,7 @@
           </div>
 
           <div class="t-host">
-            <span class="host-avatar">{{ $e['host_ini'] }}</span>
+            <span class="host-avatar" style="position:relative;overflow:hidden">{{ $e['host_ini'] }}@if (!empty($e['host_avatar']))<img src="{{ $e['host_avatar'] }}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">@endif</span>
             <div class="t-stack">
               <strong>{{ $e['host'] }}</strong>
               <small>{{ $e['host_sub'] }}</small>

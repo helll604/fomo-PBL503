@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -20,6 +21,8 @@ class RegistrationController extends Controller
             return redirect()->route('login');
         }
 
+        Event::syncExpiredEvents();
+
         // 2. Cari user di database
         $user = User::where('email', $userSession['email'])->first();
 
@@ -32,9 +35,18 @@ class RegistrationController extends Controller
                 ->get();
         }
 
-        // 4. Pisahkan tiket
-        $tiketAkanDatang = $tickets->where('status', 'terdaftar');
-        $tiketRiwayat = $tickets->whereIn('status', ['hadir', 'batal']);
+        // 4. Pisahkan tiket: selama event belum berakhir (dan tidak dibatalkan), tetap di Akan Datang
+        $tiketAkanDatang = $tickets->filter(function ($ticket) {
+            return in_array($ticket->status, ['terdaftar', 'waitinglist', 'hadir'], true)
+                && $ticket->event
+                && !$ticket->event->isEnded();
+        })->values();
+
+        $tiketRiwayat = $tickets->filter(function ($ticket) {
+            return in_array($ticket->status, ['batal', 'dibatalkan'], true)
+                || !$ticket->event
+                || $ticket->event->isEnded();
+        })->values();
 
         // 5. Kirim ke view
         return view('pages.tiket-saya', compact('tiketAkanDatang', 'tiketRiwayat', 'userSession'));

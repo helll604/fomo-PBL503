@@ -13,21 +13,23 @@ class NotificationController extends Controller
         $user = Auth::user();
         $filter = $request->query('filter', 'semua');
 
-        // Ambil notifikasi milik user, urutkan dari yang terbaru
-       $query = Notification::where('user_id', $user->id)->orderBy('id', 'desc');
+        // Ambil notifikasi website milik user, urutkan dari yang terbaru
+        $notifications = Notification::with(['registration.event'])
+            ->where('user_id', $user->id)
+            ->where('channel', 'app')
+            ->orderBy('id', 'desc')
+            ->get();
 
-        // Filter berdasarkan tipe (sesuaikan dengan isi kolom 'type' di database)
-        if ($filter !== 'semua') {
-            $query->where('type', $filter);
-        }
+        return view('pages.notifikasi', compact('notifications', 'filter'));
+    }
 
-        $notifications = $query->get();
-
-        // Tandai semua notifikasi yang belum dibaca menjadi 'read'
-        Notification::where('user_id', $user->id)
+    public function tandaiSemua(Request $request)
+    {
+        Notification::where('user_id', Auth::id())
+            ->where('channel', 'app')
             ->where('status', 'queued')
             ->update(['status' => 'sent']);
 
-        return view('pages.notifikasi', compact('notifications', 'filter'));
+        return redirect()->route('notifikasi', ['filter' => $request->input('filter', 'semua')]);
     }
 }

@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\EarlyAccessController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\OrganizerRegisterController;
 use App\Http\Controllers\AdminDashboardController;
@@ -37,6 +38,9 @@ Route::get('/', function () {
 })->name('home');
 Route::get('/jelajah', [EventController::class, 'index'])->name('jelajah');
 Route::get('/jelajah/{slug}', [EventController::class, 'show'])->name('event.detail');
+Route::post('/early-access', [EarlyAccessController::class, 'store'])
+    ->middleware('throttle:15,1')
+    ->name('early-access.store');
 
 // Autentikasi
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -111,9 +115,7 @@ Route::get('/tiket-saya/{kode}', [RegistrationController::class, 'show'])->name(
 // Notifikasi & Akun
 Route::middleware('auth')->group(function () {
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifikasi');
-    Route::post('/notifikasi/tandai-semua', function (Request $request) {
-        return redirect()->route('notifikasi', ['filter' => $request->input('filter', 'semua')]);
-    })->name('notifikasi.tandai-semua');
+    Route::post('/notifikasi/tandai-semua', [NotificationController::class, 'tandaiSemua'])->name('notifikasi.tandai-semua');
 
     Route::get('/akun', [ProfileController::class, 'index'])->name('akun');
     Route::post('/akun', [ProfileController::class, 'update'])->name('akun.update');
@@ -172,12 +174,14 @@ Route::middleware('auth')
         // Dashboard
         Route::get('/dashboard', function () use ($hanyaHost) {
             abort_unless($hanyaHost(), 403);
+            \App\Models\Event::syncExpiredEvents();
             return view('penyelenggara.dashboard-penyelenggara');
         })->name('dashboard');
 
         // Kegiatan Saya
         Route::get('/kegiatan', function () use ($hanyaHost) {
             abort_unless($hanyaHost(), 403);
+            \App\Models\Event::syncExpiredEvents();
 
             // Ambil event milik penyelenggara yang login
             $events = \App\Models\Event::where('organizer_id', auth()->id())
@@ -204,12 +208,15 @@ Route::middleware('auth')
         // Proses Publish Kegiatan (pakai Controller BE)
         Route::post('/kegiatan-baru', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'store'])->name('kegiatan.simpan');
 
-        // ===== PESERTA PER KEGIATAN =====
+        // ===== PESERTA PER KEGIATAN & REKAP ABSENSI =====
         Route::get('/kegiatan/{slug}/peserta', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'peserta'])->name('kegiatan.peserta');
+        Route::get('/kegiatan/{slug}/rekap', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'rekap'])->name('kegiatan.rekap');
+        Route::get('/kegiatan/{slug}/rekap/ekspor', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'eksporRekap'])->name('kegiatan.rekap.ekspor');
 
         // DETAIL KEGIATAN PENYELENGGARA
         Route::get('/kegiatan/{slug}', function ($slug) use ($hanyaHost) {
             abort_unless($hanyaHost(), 403);
+            \App\Models\Event::syncExpiredEvents();
             $event = \App\Models\Event::where('share_slug', $slug)->firstOrFail();
             return view('penyelenggara.detail-penyelenggara', [
                 'kegiatan' => $event,
@@ -227,6 +234,13 @@ Route::middleware('auth')
 
         // Tambahkan Route untuk tombol "Batalkan Absen" (AJAX)
         Route::post('/kegiatan/batal-absen/{id}', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'batalkanAbsen'])->name('kegiatan.batal-absen');
+
+        // Kirim Pengingat Acara ke Peserta (Website & Email)
+        Route::post('/kegiatan/{slug}/ingatkan', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'ingatkanPeserta'])->name('kegiatan.ingatkan');
+
+        // Halaman Pendapatan & Penarikan Dana
+        Route::get('/pendapatan', [\App\Http\Controllers\Penyelenggara\PendapatanController::class, 'index'])->name('pendapatan');
+        Route::post('/pendapatan/tarik', [\App\Http\Controllers\Penyelenggara\PendapatanController::class, 'tarikDana'])->name('pendapatan.tarik');
         // Akun Penyelenggara
         Route::get('/akun', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'akun'])->name('akun');
         Route::post('/akun', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'updateProfil'])->name('akun.update');
