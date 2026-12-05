@@ -59,8 +59,8 @@
     </header>
 
     {{-- KONTEN --}}
-    <main class="flex-1 px-4 py-10">
-        <div class="relative mx-auto w-full max-w-[768px] animate-[naikPelan_0.5s_ease-out] overflow-hidden rounded-3xl bg-[#FFF8F7] px-6 pb-8 pt-14 shadow-[0_12px_40px_rgba(112,2,15,0.06)]">
+    <main class="flex-1 px-4 pb-10 pt-24 lg:pt-28">
+        <div class="relative mx-auto w-full max-w-[768px] animate-[naikPelan_0.5s_ease-out] overflow-hidden rounded-3xl bg-[#FFF8F7] px-4 pb-8 pt-10 shadow-[0_12px_40px_rgba(112,2,15,0.06)] sm:px-6 sm:pt-14">
 
             {{-- Hiasan latar --}}
             <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#FFE4E6]/70 blur-3xl"></div>
@@ -77,11 +77,11 @@
                     </span>
                 </span>
 
-                <h1 class="mt-5 text-center text-4xl font-extrabold tracking-tight text-[#75000F]">
+                <h1 class="mt-5 text-center text-2xl font-extrabold tracking-tight text-[#75000F] sm:text-4xl">
                     Pendaftaran Berhasil!
                 </h1>
 
-                <p class="mx-auto mt-2 max-w-xl text-center text-[15px] leading-relaxed text-[#9B2C4A]">
+                <p class="mx-auto mt-2 max-w-xl text-center text-xs leading-relaxed text-[#9B2C4A] sm:text-[15px]">
                     Kode registrasi dan e-tiket resmi telah dikirim ke
                     <span class="font-bold text-[#4A0510]">{{ $email }}</span>.
                     Simpan bukti ini untuk kelancaran saat registrasi ulang.
@@ -90,7 +90,7 @@
                 {{-- Kartu tiket --}}
                 <section class="mt-5 rounded-2xl bg-[#F2D4D8] p-4">
 
-                    <div class="flex items-start justify-between gap-3">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#75000F]">
                                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -99,8 +99,8 @@
                                 KODE REGISTRASI TIKET
                             </p>
 
-                            <div class="mt-1 flex flex-wrap items-center gap-3">
-                                <p id="kodeTiket" class="font-mono text-[28px] font-bold leading-none tracking-wide text-[#75000F]">
+                            <div class="mt-1 flex flex-wrap items-center gap-2.5 sm:gap-3">
+                                <p id="kodeTiket" class="break-all font-mono text-xl font-bold leading-none tracking-wide text-[#75000F] sm:text-[28px]">
                                     {{ $kodeTampil }}
                                 </p>
 
@@ -189,28 +189,7 @@
     </main>
 
     {{-- FOOTER --}}
-    <footer class="bg-[#75000F] text-white">
-        <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-8 px-6 pt-10 md:flex-row md:justify-between md:px-[6%]">
-            <div>
-                <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-6 w-auto brightness-0 invert">
-                <p class="mt-2 text-xs text-[#FBD5DD]">Platform Kegiatan Komunitas</p>
-            </div>
-            <div class="text-xs text-[#FBD5DD] md:text-right">
-                <ul class="flex flex-wrap items-center gap-x-6 gap-y-1 md:justify-end">
-                    <li><a href="#" class="hover:text-white">Perusahaan</a></li>
-                    <li><a href="#" class="hover:text-white">Syarat &amp; Ketentuan</a></li>
-                    <li><a href="#" class="hover:text-white">Kebijakan Privasi</a></li>
-                </ul>
-            </div>
-        </div>
-        <p class="mx-auto w-full max-w-[1800px] px-6 py-8 text-xs text-[#FBD5DD] md:px-[6%]">
-            @if ($gratis)
-                E-tiket dan kode registrasi akan langsung dikirimkan ke emailmu setelah konfirmasi.
-            @else
-                © 2026 FOMO Inc. Hak cipta dilindungi.
-            @endif
-        </p>
-    </footer>
+    @include('partials.footer-tamu')
 
     {{-- SCRIPT SALIN KODE --}}
     <script>

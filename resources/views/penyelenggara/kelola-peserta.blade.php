@@ -39,7 +39,7 @@
 
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'kelola-peserta'])
 
-    <main class="mx-auto w-full max-w-[1200px] px-4 pb-8 pt-5 sm:px-6 sm:pb-12 sm:pt-8 lg:px-0">
+    <main class="mx-auto w-full max-w-[1200px] px-4 pb-8 pt-5 sm:px-6 sm:pb-12 sm:pt-8 xl:px-0">
         {{-- JUDUL + PEMILIH KEGIATAN + EKSPOR --}}
         <section class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div class="max-w-xl">
@@ -207,7 +207,7 @@
                                         </div>
                                     @else
                                         {{-- belum hadir --}}
-                                        <div class="flex items-center justify-between gap-3 group-data-[hadir=1]:hidden sm:justify-end">
+                                        <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3 group-data-[hadir=1]:hidden sm:justify-end">
                                             <span class="text-[11px] text-[#9B2C4A]">Belum Hadir</span>
                                             <button type="button" data-tandai
                                                     class="inline-flex items-center gap-1.5 rounded-full border border-[#75000F] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#75000F] transition hover:bg-[#FFE4E6]">
@@ -215,7 +215,7 @@
                                             </button>
                                         </div>
                                         {{-- sudah hadir --}}
-                                        <div class="hidden items-center justify-between gap-3 group-data-[hadir=1]:flex sm:justify-end">
+                                        <div class="hidden flex-wrap items-center justify-between gap-2 sm:gap-3 group-data-[hadir=1]:flex sm:justify-end">
                                             <span class="text-[11px] text-[#4A0510]">Hadir: <span data-jam>{{ $p['hadir'] }}</span> WIB</span>
                                             <div class="flex items-center gap-2">
                                                 {{-- Tombol Batal Absen --}}

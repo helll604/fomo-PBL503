@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=MuseoModerno:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{{ asset('css/admin-dashboard.css') }}" />
 </head>
-<body>
+<body class="admin-has-mobile-bar">
 
 @php
   $avatarUrl = auth()->user()?->avatar_url;
@@ -83,6 +83,27 @@
   </defs>
 </svg>
 
+{{-- Mobile Top Bar --}}
+<header class="admin-mobile-bar">
+  <a href="{{ route('admin.dashboard') }}" class="admin-mobile-brand">
+    <span class="brand-logo">FOMO</span>
+    <span class="brand-sub">ADMIN</span>
+  </a>
+
+  <div class="admin-mobile-actions">
+    <a href="{{ \Illuminate\Support\Facades\Route::has('admin.profile') ? route('admin.profile') : '#' }}"
+       class="admin-mobile-profile {{ request()->routeIs('admin.profile*') ? 'is-active' : '' }}"
+       aria-label="Profil Admin">
+      <span class="user-avatar">
+        @if ($avatarUrl)<img src="{{ $avatarUrl }}" alt="">@else<svg class="ico"><use href="#i-person"/></svg>@endif
+      </span>
+    </a>
+    <button class="admin-mobile-logout" type="button" aria-label="Keluar" data-logout-open>
+      <svg class="ico"><use href="#i-logout"/></svg>
+    </button>
+  </div>
+</header>
+
 {{-- Sidebar --}}
 <aside class="sidebar">
   <div class="brand">
@@ -120,6 +141,21 @@
 @yield('content')
   </div>
 </div>
+
+{{-- Mobile Bottom Navigation --}}
+<nav class="admin-bottom-nav" aria-label="Navigasi mobile admin">
+  @foreach ($nav as $item)
+    <a href="{{ $item['href'] }}"
+       class="admin-bnav-item {{ !empty($item['active']) ? 'is-active' : '' }}"
+       @if (!empty($item['active'])) aria-current="page" @endif>
+      <span class="admin-bnav-ico">
+        <svg class="ico"><use href="#i-{{ $item['icon'] }}"/></svg>
+        @if (!empty($item['badge']))<span class="admin-bnav-badge">{{ $item['badge'] > 99 ? '99+' : $item['badge'] }}</span>@endif
+      </span>
+      <span>{{ $item['label'] }}</span>
+    </a>
+  @endforeach
+</nav>
 
 {{-- Dialog konfirmasi keluar --}}
 <dialog id="logout-dialog" class="lg-dialog" aria-labelledby="lg-title" aria-describedby="lg-desc">

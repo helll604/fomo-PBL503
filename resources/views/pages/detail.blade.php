@@ -112,7 +112,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
+<body class="overflow-x-clip bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
     @if ($isPeserta)
         @include('partials.navbar-peserta', ['menuAktif' => request()->query('sumber') === 'notifikasi' ? 'notifikasi' : 'jelajah'])
@@ -427,34 +427,7 @@
     </main>
 
     {{-- FOOTER --}}
-    <footer class="bg-[#75000F] text-white">
-        <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-8 px-6 pt-10 md:flex-row md:justify-between md:px-[6%]">
-            <div>
-                <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-7 w-auto brightness-0 invert">
-                <p class="mt-3 text-xs text-[#FBD5DD]">Platform Event Komunitas</p>
-            </div>
-
-            <div class="flex flex-wrap gap-10 text-xs sm:gap-16">
-                <div>
-                    <p class="font-bold tracking-widest">NAVIGASI</p>
-                    <ul class="mt-3 space-y-2 text-[#FBD5DD]">
-                        <li><a href="{{ route('home') }}" class="hover:text-white">Beranda</a></li>
-                        <li><a href="{{ route('jelajah') }}" class="hover:text-white">Jelajah Acara</a></li>
-                        <li><a href="#" class="hover:text-white">Tentang Kami</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <p class="font-bold tracking-widest">LEGAL</p>
-                    <ul class="mt-3 space-y-2 text-[#FBD5DD]">
-                        <li><a href="#" class="hover:text-white">Syarat &amp; Ketentuan</a></li>
-                        <li><a href="#" class="hover:text-white">Kebijakan Privasi</a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <p class="mx-auto w-full max-w-[1800px] px-6 py-8 text-xs text-[#FBD5DD] md:px-[6%]">© {{ date('Y') }} FOMO. Hak cipta dilindungi.</p>
-    </footer>
+    @include('partials.footer-tamu')
 
     <script>
         (() => {
@@ -469,13 +442,14 @@
 
             document.getElementById('salin').onclick = () => copy(document.getElementById('salinTeks'));
 
-            document.getElementById('shareEvent')?.addEventListener('click', async () => {                try {
+            document.getElementById('shareEvent')?.addEventListener('click', async () => {
+                try {
                     if (!navigator.share) throw 0;
                     await navigator.share({ title, url });
                 } catch (e) {
                     if (e?.name !== 'AbortError') copy(document.getElementById('shareText'));
                 }
-            };
+            });
         })();
     </script>
 

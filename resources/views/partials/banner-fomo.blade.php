@@ -1,5 +1,6 @@
 @php
     $topClass = $topClass ?? '';
+    $mobileCompact = $mobileCompact ?? false;
     $hasIgImage = file_exists(public_path('images/ig-fomo.jpeg'));
 
     // Urutan track infinite loop: [clone akhir, slide 1, slide 2, slide 3, clone awal]
@@ -39,6 +40,85 @@
         touch-action: pan-y;
         -webkit-user-select: none;
         user-select: none;
+    }
+
+    #fomoCarousel {
+        position: relative;
+        overscroll-behavior-x: contain;
+    }
+
+    #bannerTrack {
+        cursor: grab;
+        will-change: transform;
+    }
+
+    #bannerTrack.is-dragging {
+        cursor: grabbing;
+    }
+
+    #bannerTrack.is-dragging .sl {
+        cursor: grabbing;
+    }
+
+    #fomoCarousel .banner-controls {
+        position: relative;
+        z-index: 5;
+    }
+
+    #fomoCarousel .banner-arrow {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        border: 1px solid rgba(117, 0, 15, .18);
+        background: rgba(255, 255, 255, .92);
+        color: #75000F;
+        box-shadow: 0 6px 18px rgba(117, 0, 15, .14);
+        backdrop-filter: blur(8px);
+        cursor: pointer;
+        transition: transform .2s ease, background-color .2s ease, color .2s ease, opacity .2s ease;
+    }
+
+    #fomoCarousel .banner-arrow:hover {
+        background: #75000F;
+        color: #fff;
+        transform: scale(1.06);
+    }
+
+    #fomoCarousel .banner-arrow svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    @media (min-width: 768px) {
+        #fomoCarousel .banner-arrow-edge {
+            position: absolute;
+            top: 45%;
+            z-index: 10;
+            transform: translateY(-50%);
+            width: 42px;
+            height: 42px;
+        }
+        #fomoCarousel .banner-arrow-edge:hover {
+            transform: translateY(-50%) scale(1.06);
+        }
+        #fomoCarousel .banner-arrow-edge.prev { left: max(12px, calc(8vw - 22px)); }
+        #fomoCarousel .banner-arrow-edge.next { right: max(12px, calc(8vw - 22px)); }
+        #fomoCarousel .banner-arrow-inline { display: none; }
+    }
+
+    @media (max-width: 767px) {
+        #fomoCarousel .banner-arrow-edge { display: none; }
+        #fomoCarousel .banner-arrow-inline {
+            width: 28px;
+            height: 28px;
+        }
+        #fomoCarousel .banner-arrow-inline svg {
+            width: 14px;
+            height: 14px;
+        }
     }
 
     #fomoCarousel .banner-dot {
@@ -591,18 +671,61 @@
             justify-content: flex-start;
             align-items: center;
             text-align: center;
-            padding: calc(var(--u) * 4.2) calc(var(--u) * 2.5) calc(var(--u) * 1.2);
+            padding: calc(var(--u) * 3.4) calc(var(--u) * 2.5) calc(var(--u) * 1.0);
         }
-        #fomoCarousel .sl.ig-slide .h { font-size: calc(var(--u) * 3.15); max-width: 96%; }
-        #fomoCarousel .sl.ig-slide .sb { font-size: max(10px, calc(var(--u) * 1.45)); max-width: 92%; margin-top: calc(var(--u) * .6); }
-        #fomoCarousel .sl.ig-slide .cta { margin-top: calc(var(--u) * .85); padding: calc(var(--u) * .6) calc(var(--u) * 1.4); }
-        #fomoCarousel .mockup-wrap { left: calc((100% - var(--sw)) / 2); top: 69%; height: 42%; aspect-ratio: 1 / 1.85; }
+        #fomoCarousel .sl.ig-slide .h { font-size: calc(var(--u) * 3.0); max-width: 96%; }
+        #fomoCarousel .sl.ig-slide .sb { font-size: max(10px, calc(var(--u) * 1.4)); max-width: 92%; margin-top: calc(var(--u) * .45); }
+        #fomoCarousel .sl.ig-slide .cta { margin-top: calc(var(--u) * .65); padding: calc(var(--u) * .55) calc(var(--u) * 1.35); }
+        #fomoCarousel .mockup-wrap { left: calc((100% - var(--sw)) / 2); top: 72%; height: 37%; aspect-ratio: 1 / 1.85; }
+
+        /* Varian mobile ringkas (persegi panjang kecil, proporsi tiket) */
+        #fomoCarousel.is-mobile-compact .banner-slide.vp {
+            --sw: 11%;
+            --u: 1.15cqw;
+            width: 92vw;
+            aspect-ratio: 12 / 5;
+            border-radius: 12px;
+            -webkit-mask-image:
+                radial-gradient(circle at 0 50%, #0000 12px, #000 13px),
+                radial-gradient(circle at calc(100% - var(--sw)) 0, #0000 8px, #000 9px),
+                radial-gradient(circle at calc(100% - var(--sw)) 100%, #0000 8px, #000 9px);
+            mask-image:
+                radial-gradient(circle at 0 50%, #0000 12px, #000 13px),
+                radial-gradient(circle at calc(100% - var(--sw)) 0, #0000 8px, #000 9px),
+                radial-gradient(circle at calc(100% - var(--sw)) 100%, #0000 8px, #000 9px);
+        }
+        #fomoCarousel.is-mobile-compact .stub { padding: calc(var(--u) * 2.0) 0; }
+        #fomoCarousel.is-mobile-compact .stub .tx { font-size: 7.5px; letter-spacing: .24em; }
+        #fomoCarousel.is-mobile-compact .stub .brc { width: 52%; height: calc(var(--u) * 9.5); }
+        #fomoCarousel.is-mobile-compact .bt { inset: 0 var(--sw) 0 0; padding: calc(var(--u) * 1.8) calc(var(--u) * 3.0) calc(var(--u) * 5.0); }
+        #fomoCarousel.is-mobile-compact .host-badge { font-size: 7px; padding: 2px 7px; margin-bottom: calc(var(--u) * .7); }
+        #fomoCarousel.is-mobile-compact .h { font-size: max(10.5px, calc(var(--u) * 3.0)); max-width: 96%; }
+        #fomoCarousel.is-mobile-compact .sl.hero .h { font-size: max(10px, calc(var(--u) * 2.55)); }
+        #fomoCarousel.is-mobile-compact .hs { font-size: max(8.5px, calc(var(--u) * 1.8)); margin-top: calc(var(--u) * .2); }
+        #fomoCarousel.is-mobile-compact .fw { margin: calc(var(--u) * .6) 0; }
+        #fomoCarousel.is-mobile-compact .fm { font-size: calc(var(--u) * 8.6); }
+        #fomoCarousel.is-mobile-compact .sb { font-size: max(7.5px, calc(var(--u) * 1.35)); line-height: 1.35; max-width: 92%; margin-top: calc(var(--u) * .5); }
+        #fomoCarousel.is-mobile-compact .bnd { height: calc(var(--u) * 3.2); bottom: calc(var(--u) * 1.0); }
+        #fomoCarousel.is-mobile-compact .tk { font-size: max(7px, calc(var(--u) * 1.1)); }
+
+        #fomoCarousel.is-mobile-compact .sl.ig-slide .bt {
+            inset: 0 var(--sw) calc(var(--u) * 4.2) 0;
+            justify-content: center;
+            align-items: flex-start;
+            text-align: left;
+            padding: calc(var(--u) * 1.8) calc(var(--u) * 28) calc(var(--u) * .8) calc(var(--u) * 5.2);
+        }
+        #fomoCarousel.is-mobile-compact .sl.ig-slide .h { font-size: max(10px, calc(var(--u) * 2.55)); max-width: 100%; }
+        #fomoCarousel.is-mobile-compact .sl.ig-slide .sb { font-size: max(7.5px, calc(var(--u) * 1.3)); max-width: 100%; margin-top: calc(var(--u) * .45); }
+        #fomoCarousel.is-mobile-compact .sl.ig-slide .cta { margin-top: calc(var(--u) * .7); padding: 4px 10px; font-size: 8px; }
+        #fomoCarousel.is-mobile-compact .mockup-wrap { left: 71%; top: 50%; height: 78%; aspect-ratio: 1 / 1.85; }
+        #fomoCarousel.is-mobile-compact .banner-controls { margin-top: 10px; }
     }
 </style>
 
 <section id="fomoCarousel"
          aria-label="Banner promosi FOMO"
-         class="overflow-hidden {{ $topClass }}">
+         class="overflow-hidden {{ $mobileCompact ? 'is-mobile-compact ' : '' }}{{ $topClass }}">
 
     <div id="bannerTrack" class="flex gap-[3vw] transition-transform duration-700 ease-in-out">
         @foreach ($trackSlides as $slideItem)
@@ -611,7 +734,7 @@
                  @if ($slideItem['clone']) aria-hidden="true" @endif>
 
                 @if ($slideItem['key'] === 'goers')
-                    <a class="sl hero" href="#" data-fg="#FFF8F0" data-ink="#70020F"
+                    <a class="sl hero" href="#" draggable="false" data-fg="#FFF8F0" data-ink="#70020F"
                        style="--fg:#FFF8F0;--ac:#FFE0B0;--wf:#E01A33;--ws:#FFF8F0;--hs:#2A0006;--c1:#FFE0B0;--c2:#E01A33;--bb:#FFF8F0;--bc:#70020F;--stb:#5C0210;--br:-1.4deg;background:radial-gradient(circle at 50% 52%,#A8102A 0,#70020F 48%,#2A0006 100%)">
                         <div class="bt">
                             <h2 class="h">Jangan cuma *nonton* story.</h2>
@@ -622,7 +745,7 @@
                         <div class="bnd" data-t="WORKSHOP • KOMUNITAS • SEMINAR • FESTIVAL • "></div>
                     </a>
                 @elseif ($slideItem['key'] === 'host')
-                    <a class="sl" href="#" data-fg="#70020F" data-ink="#fff"
+                    <a class="sl" href="#" draggable="false" data-fg="#70020F" data-ink="#fff"
                        style="--fg:#70020F;--ac:#D1122B;--wf:#fff;--ws:#D1122B;--hs:#70020F;--c1:#D1122B;--c2:#70020F;--bb:#70020F;--bc:#fff;--stb:#EFEFEF;--br:1.4deg;background:radial-gradient(circle at 50% 52%,#fff 0,#F2F2F2 100%);box-shadow:inset 0 0 0 1px #E4E4E4">
                         <div class="bt">
                             <span class="host-badge">Solusi Event Kamu</span>
@@ -632,7 +755,7 @@
                         <div class="bnd" data-t="PENDAFTARAN • KELOLA PESERTA • PANTAU PENJUALAN • "></div>
                     </a>
                 @else
-                    <a class="sl ig-slide" href="https://instagram.com/fomo.event_" target="_blank" rel="noopener" data-fg="#fff" data-ink="#C8102E"
+                    <a class="sl ig-slide" href="https://instagram.com/fomo.event_" draggable="false" target="_blank" rel="noopener" data-fg="#fff" data-ink="#C8102E"
                        style="--fg:#fff;--ac:#FFE0B0;--wf:#FFF8F0;--ws:#70020F;--hs:#2A0006;--c1:#FFE0B0;--c2:#fff;--bb:#70020F;--bc:#fff;--stb:#B30D27;--br:-1.4deg;background:radial-gradient(circle at 50% 52%,#E0182F 0,#C8102E 50%,#8E0A1F 100%)">
                         <div class="bt">
                             <h2 class="h">Jangan sampai *ketinggalan* info seru!</h2>
@@ -687,12 +810,49 @@
         @endforeach
     </div>
 
-    <div class="mt-4 flex items-center justify-center gap-4 md:mt-6">
-        @for ($idx = 0; $idx < 3; $idx++)
-            <button type="button"
-                    aria-label="Tampilkan banner {{ $idx + 1 }}"
-                    class="banner-dot {{ $idx === 0 ? 'active' : '' }}"></button>
-        @endfor
+    <button type="button"
+            class="banner-arrow banner-arrow-edge prev"
+            data-banner-prev
+            aria-label="Banner sebelumnya">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
+        </svg>
+    </button>
+    <button type="button"
+            class="banner-arrow banner-arrow-edge next"
+            data-banner-next
+            aria-label="Banner berikutnya">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/>
+        </svg>
+    </button>
+
+    <div class="banner-controls mt-4 flex items-center justify-center gap-3 md:mt-6 md:gap-4">
+        <button type="button"
+                class="banner-arrow banner-arrow-inline prev"
+                data-banner-prev
+                aria-label="Banner sebelumnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
+            </svg>
+        </button>
+
+        <div class="flex items-center justify-center gap-3 md:gap-4">
+            @for ($idx = 0; $idx < 3; $idx++)
+                <button type="button"
+                        aria-label="Tampilkan banner {{ $idx + 1 }}"
+                        class="banner-dot {{ $idx === 0 ? 'active' : '' }}"></button>
+            @endfor
+        </div>
+
+        <button type="button"
+                class="banner-arrow banner-arrow-inline next"
+                data-banner-next
+                aria-label="Banner berikutnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/>
+            </svg>
+        </button>
     </div>
 
 </section>
@@ -796,13 +956,15 @@
         let timer, transitionTimer;
         let dragMoved = false;
 
-        function render(animate = true) {
-            track.style.transitionDuration = animate && !reduced.matches ? '700ms' : '0ms';
-
+        function getBaseOffset(index = current) {
             const width = track.children[0].getBoundingClientRect().width;
             const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-            const offset = (carousel.clientWidth - width) / 2 - current * (width + gap);
+            return (carousel.clientWidth - width) / 2 - index * (width + gap);
+        }
 
+        function render(animate = true, extraDelta = 0) {
+            track.style.transitionDuration = animate && !reduced.matches ? '700ms' : '0ms';
+            const offset = getBaseOffset(current) + extraDelta;
             track.style.transform = `translateX(${offset}px)`;
 
             slideCards.forEach((card, i) => {
@@ -850,23 +1012,127 @@
             autoplay();
         }));
 
-        // Dukungan geser / swipe ke samping (HP maupun trackpad/mouse drag)
-        let startX = null;
-        track.addEventListener('pointerdown', e => {
-            if (e.target.closest('button')) return;
-            startX = e.clientX;
-            dragMoved = false;
-        });
-        track.addEventListener('pointerup', e => {
-            if (startX !== null && Math.abs(e.clientX - startX) > 45) {
-                dragMoved = true;
-                move(e.clientX < startX ? current + 1 : current - 1);
+        carousel.querySelectorAll('[data-banner-prev]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                move(current - 1);
                 autoplay();
-                setTimeout(() => { dragMoved = false; }, 100);
-            }
-            startX = null;
+            });
         });
-        track.addEventListener('pointercancel', () => { startX = null; });
+
+        carousel.querySelectorAll('[data-banner-next]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                move(current + 1);
+                autoplay();
+            });
+        });
+
+        // Cegah browser menarik <a> saat drag mouse di desktop
+        track.addEventListener('dragstart', e => e.preventDefault());
+
+        // Dukungan geser / swipe ke samping (sentuhan HP, mouse drag, & trackpad)
+        let activePointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let dragDelta = 0;
+        let dragTime = 0;
+        let dragAxis = null; // 'x' | 'y' | null
+
+        function endDrag(clientX) {
+            if (activePointerId === null) return;
+            const dx = typeof clientX === 'number' ? (clientX - startX) : dragDelta;
+            const elapsed = Date.now() - dragTime;
+            const isHorizontal = dragAxis === 'x' || Math.abs(dx) > 36;
+
+            track.classList.remove('is-dragging');
+            activePointerId = null;
+            dragAxis = null;
+            dragDelta = 0;
+
+            if (isHorizontal && (Math.abs(dx) > 40 || (Math.abs(dx) > 18 && elapsed < 260))) {
+                dragMoved = true;
+                move(dx < 0 ? current + 1 : current - 1);
+                autoplay();
+                setTimeout(() => { dragMoved = false; }, 120);
+            } else {
+                render(true, 0);
+                setTimeout(() => { dragMoved = false; }, 60);
+            }
+        }
+
+        track.addEventListener('pointerdown', e => {
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+            if (e.target.closest('button')) return;
+            if (moving) return;
+            activePointerId = e.pointerId;
+            startX = e.clientX;
+            startY = e.clientY;
+            dragDelta = 0;
+            dragTime = Date.now();
+            dragAxis = null;
+            dragMoved = false;
+            clearInterval(timer);
+        });
+
+        window.addEventListener('pointermove', e => {
+            if (activePointerId === null || e.pointerId !== activePointerId) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+
+            if (!dragAxis) {
+                if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+                dragAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+                if (dragAxis === 'y') {
+                    activePointerId = null;
+                    dragAxis = null;
+                    autoplay();
+                    return;
+                }
+                track.classList.add('is-dragging');
+            }
+
+            if (dragAxis === 'x') {
+                dragMoved = true;
+                dragDelta = dx;
+                render(false, dx);
+            }
+        });
+
+        window.addEventListener('pointerup', e => {
+            if (activePointerId === null || e.pointerId !== activePointerId) return;
+            endDrag(e.clientX);
+        });
+
+        window.addEventListener('pointercancel', e => {
+            if (activePointerId === null || e.pointerId !== activePointerId) return;
+            endDrag(e.clientX);
+        });
+
+        // Scroll menyamping lewat trackpad (two-finger swipe) atau Shift + scroll roda mouse
+        let wheelAccum = 0;
+        let wheelCooldown = false;
+        let wheelResetTimer;
+        carousel.addEventListener('wheel', e => {
+            const absX = Math.abs(e.deltaX);
+            const absY = Math.abs(e.deltaY);
+            const delta = (absX > absY && absX > 2) ? e.deltaX : (e.shiftKey && absY > 2 ? e.deltaY : 0);
+            if (!delta) return;
+
+            e.preventDefault();
+            if (wheelCooldown || moving) return;
+
+            wheelAccum += delta;
+            clearTimeout(wheelResetTimer);
+            wheelResetTimer = setTimeout(() => { wheelAccum = 0; }, 160);
+
+            if (Math.abs(wheelAccum) >= 32) {
+                const dir = wheelAccum > 0 ? 1 : -1;
+                wheelAccum = 0;
+                wheelCooldown = true;
+                move(current + dir);
+                autoplay();
+                setTimeout(() => { wheelCooldown = false; }, 550);
+            }
+        }, { passive: false });
 
         carousel.setAttribute('tabindex', '0');
         carousel.addEventListener('keydown', e => {

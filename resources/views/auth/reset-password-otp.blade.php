@@ -25,7 +25,7 @@
         @csrf
         <input type="hidden" name="otp" id="otpCode">
 
-        <div id="otpBoxes" class="flex justify-between gap-2">
+        <div id="otpBoxes" class="grid grid-cols-6 gap-1.5 sm:gap-2">
             @for ($i = 0; $i < 6; $i++)
                 <input
                     type="text"
@@ -33,7 +33,7 @@
                     maxlength="1"
                     placeholder=" "
                     aria-label="Digit OTP {{ $i + 1 }}"
-                    class="h-12 w-11 rounded-lg border-2 border-transparent bg-[#FFE4E6] text-center text-lg font-bold text-[#4A0510] outline-none placeholder-shown:bg-[#FFEDEE] focus:border-[#4A0510] focus:bg-white"
+                    class="h-11 w-full rounded-lg border-2 border-transparent bg-[#FFE4E6] text-center text-lg font-bold text-[#4A0510] outline-none placeholder-shown:bg-[#FFEDEE] focus:border-[#4A0510] focus:bg-white sm:h-12"
                 >
             @endfor
         </div>

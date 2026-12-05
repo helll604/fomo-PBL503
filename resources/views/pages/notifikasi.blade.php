@@ -368,48 +368,7 @@
     </main>
 
     {{-- ================= FOOTER ================= --}}
-    <footer class="border-t border-[#EBC7D0] bg-[#FFF5F5]">
-        <div class="mx-auto max-w-[1800px] px-5 py-7 md:px-[7.5%] lg:py-9">
-            <div class="grid grid-cols-2 gap-x-5 gap-y-6 lg:grid-cols-[2fr_1fr_1fr] lg:gap-12">
-
-                <div class="col-span-2 lg:col-span-1">
-                    <a href="{{ route('home') }}">
-                        <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-8 w-auto">
-                    </a>
-                    <p class="mt-3 text-xs font-bold text-[#75000F]">Explore. Connect. Experience.</p>
-                    <p class="mt-2 max-w-[320px] text-xs leading-relaxed text-[#9B2C4A]">
-                        Temukan pengalaman baru dan terhubung dengan komunitas favoritmu bersama FOMO.
-                    </p>
-                </div>
-
-                @foreach ($footer as $judulKolom => $menu)
-                    <div>
-                        <h3 class="mb-3 text-xs font-bold text-[#75000F] md:text-sm">{{ $judulKolom }}</h3>
-
-                        <ul class="space-y-2 text-[11px] text-[#9B2C4A] md:text-xs">
-                            @foreach ($menu as [$teks, $url])
-                                <li>
-                                    @if ($url)
-                                        <a href="{{ $url }}" class="hover:text-[#75000F] hover:underline">{{ $teks }}</a>
-                                    @else
-                                        <span>{{ $teks }}</span>
-                                    @endif
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endforeach
-
-            </div>
-        </div>
-
-        <div class="bg-[#75000F]">
-            <div class="mx-auto flex max-w-[1800px] flex-col items-center justify-between gap-1.5 px-5 py-3 text-center md:flex-row md:px-[7.5%]">
-                <p class="text-[10px] text-[#FFF5F5]">&copy; {{ date('Y') }} FOMO. All rights reserved.</p>
-                <p class="text-[10px] text-[#FFF5F5]">Made with ♡ by FOMO Team</p>
-            </div>
-        </div>
-    </footer>
+    @include('partials.footer-tamu')
 
 </body>
 </html>

@@ -12,7 +12,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 {{-- Mengubah overflow-hidden menjadi overflow-y-auto agar bisa di-scroll jika layar kecil --}}
-<body class="relative min-h-screen overflow-y-auto bg-gradient-to-br from-[#FFE4EA] via-[#FFD6DF] to-[#FFE9EE] font-['Plus_Jakarta_Sans'] antialiased">
+<body class="relative min-h-screen overflow-x-hidden overflow-y-auto bg-gradient-to-br from-[#FFE4EA] via-[#FFD6DF] to-[#FFE9EE] font-['Plus_Jakarta_Sans'] antialiased">
 
     {{-- Blob dekorasi kiri atas --}}
     <div class="pointer-events-none fixed -left-20 -top-16
@@ -46,7 +46,7 @@
 
         {{-- Card login / register --}}
         <div class="rounded-3xl border border-white/80
-                    bg-white/75 p-8
+                    bg-white/75 p-5 sm:p-8
                     shadow-[0_20px_60px_rgba(139,10,31,0.12)]
                     backdrop-blur-xl">
 

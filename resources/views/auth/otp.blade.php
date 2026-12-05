@@ -20,7 +20,7 @@
             <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             Kembali ke halaman Daftar
         </a>
-        <div class="rounded-[28px] bg-[#FFF8F7] p-8 shadow-[0_20px_50px_rgba(117,0,15,0.15)]">
+        <div class="rounded-[28px] bg-[#FFF8F7] p-5 sm:p-8 shadow-[0_20px_50px_rgba(117,0,15,0.15)]">
             <h1 class="text-2xl font-extrabold text-[#4A0510]">Masukkan kode OTP</h1>
             <p class="mt-2 text-sm leading-relaxed text-[#9B2C4A]">
                 Kode 6 digit sudah dikirim ke
@@ -33,7 +33,7 @@
             <form action="{{ route('register.otp.verify') }}" method="POST" class="mt-6">
                 @csrf
                 <input type="hidden" name="otp" id="otpCode">
-                <div id="otpBoxes" class="flex justify-between gap-2">
+                <div id="otpBoxes" class="grid grid-cols-6 gap-1.5 sm:gap-2">
                     @for ($i = 0; $i < 6; $i++)
                         <input
                             type="text"
@@ -41,7 +41,7 @@
                             maxlength="1"
                             placeholder=" "
                             aria-label="Digit OTP {{ $i + 1 }}"
-                            class="h-12 w-11 rounded-lg border-2 border-transparent bg-[#FFE4E6] text-center text-lg font-bold text-[#4A0510] outline-none placeholder-shown:bg-[#FFEDEE] focus:border-[#4A0510] focus:bg-white"
+                            class="h-11 w-full rounded-lg border-2 border-transparent bg-[#FFE4E6] text-center text-lg font-bold text-[#4A0510] outline-none placeholder-shown:bg-[#FFEDEE] focus:border-[#4A0510] focus:bg-white sm:h-12"
                         >
                     @endfor
                 </div>

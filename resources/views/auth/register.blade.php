@@ -11,7 +11,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#FFE4EA] via-[#FFD6DF] to-[#FFE9EE] px-4 py-10 font-['Plus_Jakarta_Sans'] antialiased">
+<body class="relative flex min-h-screen items-center justify-center overflow-x-hidden overflow-y-auto bg-gradient-to-br from-[#FFE4EA] via-[#FFD6DF] to-[#FFE9EE] px-4 py-8 sm:py-10 font-['Plus_Jakarta_Sans'] antialiased">
 
     {{-- Blob dekorasi kiri atas --}}
     <div class="pointer-events-none absolute -left-20 -top-16
@@ -29,7 +29,7 @@
     <div class="relative z-10 w-full max-w-[400px]
                 overflow-hidden rounded-[28px]
                 border border-white/80
-                bg-[#FFF8F7]/90 p-8
+                bg-[#FFF8F7]/90 p-5 sm:p-8
                 shadow-[0_20px_60px_rgba(139,10,31,0.15)]
                 backdrop-blur-xl">
 

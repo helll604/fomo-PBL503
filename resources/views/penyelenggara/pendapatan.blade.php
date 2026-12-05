@@ -21,7 +21,7 @@
 
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'pendapatan'])
 
-    <main class="mx-auto w-full max-w-[1200px] px-4 pb-10 pt-5 sm:px-6 sm:pb-14 sm:pt-8 lg:px-0">
+    <main class="mx-auto w-full max-w-[1200px] px-4 pb-10 pt-5 sm:px-6 sm:pb-14 sm:pt-8 xl:px-0">
 
         {{-- HEADER --}}
         <section class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -56,27 +56,27 @@
 
         {{-- 4 KARTU RINGKASAN --}}
         <section class="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 lg:grid-cols-4">
-            <div class="rounded-2xl bg-gradient-to-br from-[#75000F] to-[#9B2C4A] p-4 text-white shadow-md sm:p-5">
+            <div class="min-w-0 rounded-2xl bg-gradient-to-br from-[#75000F] to-[#9B2C4A] p-4 text-white shadow-md sm:p-5">
                 <p class="text-[10px] font-semibold text-[#FFDEE2] sm:text-[11px]">Saldo Dapat Ditarik</p>
-                <p class="mt-1.5 text-lg font-extrabold tracking-tight sm:mt-2 sm:text-2xl" id="saldoTersediaText">{{ $rp($saldo) }}</p>
+                <p class="mt-1.5 break-words text-base font-extrabold tracking-tight sm:mt-2 sm:text-2xl" id="saldoTersediaText">{{ $rp($saldo) }}</p>
                 <p class="mt-1 text-[9px] text-[#FFDEE2] sm:text-[10px]">Min. tarik Rp 10.000</p>
             </div>
 
-            <div class="rounded-2xl bg-white p-4 shadow-sm sm:p-5">
+            <div class="min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-5">
                 <p class="text-[10px] font-semibold text-[#9B2C4A] sm:text-[11px]">Total Pendapatan</p>
-                <p class="mt-1.5 text-lg font-extrabold text-[#75000F] sm:mt-2 sm:text-2xl">{{ $rp($totalPendapatan) }}</p>
+                <p class="mt-1.5 break-words text-base font-extrabold text-[#75000F] sm:mt-2 sm:text-2xl">{{ $rp($totalPendapatan) }}</p>
                 <p class="mt-1 text-[9px] text-[#9B2C4A] sm:text-[10px]">Penjualan terkonfirmasi</p>
             </div>
 
-            <div class="rounded-2xl bg-white p-4 shadow-sm sm:p-5">
+            <div class="min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-5">
                 <p class="text-[10px] font-semibold text-[#9B2C4A] sm:text-[11px]">Sudah Ditarik</p>
-                <p class="mt-1.5 text-lg font-extrabold text-[#4A0510] sm:mt-2 sm:text-2xl">{{ $rp($totalDitarik) }}</p>
+                <p class="mt-1.5 break-words text-base font-extrabold text-[#4A0510] sm:mt-2 sm:text-2xl">{{ $rp($totalDitarik) }}</p>
                 <p class="mt-1 text-[9px] text-[#9B2C4A] sm:text-[10px]">{{ $riwayatPenarikan->count() }}x pencairan</p>
             </div>
 
-            <div class="rounded-2xl bg-white p-4 shadow-sm sm:p-5">
+            <div class="min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-5">
                 <p class="text-[10px] font-semibold text-[#9B2C4A] sm:text-[11px]">Tiket Terjual</p>
-                <p class="mt-1.5 text-lg font-extrabold text-[#75000F] sm:mt-2 sm:text-2xl">{{ number_format($tiketTerjual, 0, ',', '.') }}</p>
+                <p class="mt-1.5 break-words text-base font-extrabold text-[#75000F] sm:mt-2 sm:text-2xl">{{ number_format($tiketTerjual, 0, ',', '.') }}</p>
                 <p class="mt-1 text-[9px] text-[#9B2C4A] sm:text-[10px]">Dari {{ $eventPendapatan->count() }} kegiatan</p>
             </div>
         </section>
@@ -118,8 +118,8 @@
                 </div>
             </div>
 
-            <div class="relative mt-5 rounded-2xl border border-[#FBD5DD] bg-[#FFF9FA] p-4">
-                <div id="chartTooltip" class="pointer-events-none absolute right-4 top-4 z-10 hidden rounded-xl bg-[#4A0510] px-3 py-2 text-[11px] text-white shadow-lg"></div>
+            <div class="relative mt-5 rounded-2xl border border-[#FBD5DD] bg-[#FFF9FA] p-3 sm:p-4">
+                <div id="chartTooltip" class="pointer-events-none absolute right-3 top-3 z-10 hidden max-w-[calc(100%-1.5rem)] rounded-xl bg-[#4A0510] px-3 py-2 text-[11px] text-white shadow-lg sm:right-4 sm:top-4"></div>
                 <svg id="salesChartSvg" viewBox="0 0 820 260" class="h-56 w-full overflow-visible sm:h-64" role="img" aria-label="Grafik penjualan event"></svg>
                 <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#9B2C4A]">
                     <span id="chartPeriodTotal">Total periode ini: Rp 0</span>

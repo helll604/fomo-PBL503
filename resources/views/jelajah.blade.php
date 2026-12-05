@@ -341,31 +341,7 @@
     </main>
 
     {{-- FOOTER --}}
-    <footer class="bg-[#75000F] text-white">
-        <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-8 px-6 pt-10 md:flex-row md:justify-between md:px-[6%]">
-            <div>
-                <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-6 w-auto brightness-0 invert">
-                <p class="mt-2 text-xs text-[#FBD5DD]">Platform Event Komunitas</p>
-            </div>
-            <div class="flex gap-16 text-xs">
-                <div>
-                    <p class="font-bold tracking-widest">NAVIGASI</p>
-                    <ul class="mt-3 space-y-2 text-[#FBD5DD]">
-                        <li><a href="{{ route('home') }}" class="hover:text-white">Beranda</a></li>
-                        <li><a href="#" class="hover:text-white">Tentang Kami</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <p class="font-bold tracking-widest">LEGAL</p>
-                    <ul class="mt-3 space-y-2 text-[#FBD5DD]">
-                        <li><a href="#" class="hover:text-white">Syarat &amp; Ketentuan</a></li>
-                        <li><a href="#" class="hover:text-white">Kebijakan Privasi</a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <p class="mx-auto w-full max-w-[1800px] px-6 py-8 text-xs text-[#FBD5DD] md:px-[6%]">© 2026 FOMO Inc. Hak cipta dilindungi.</p>
-    </footer>
+    @include('partials.footer-tamu')
 
     <script>
         const chips = document.querySelectorAll('[data-chip]');

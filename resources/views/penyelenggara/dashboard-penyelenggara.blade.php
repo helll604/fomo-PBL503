@@ -1064,7 +1064,7 @@
             .modern-stat:last-child { grid-column: 1 / -1; min-height: 110px; }
             .revenue-icon,
             .revenue-stat-primary #tombolKalender { width: 30px; height: 30px; }
-            .revenue-stat-primary #panelKalender { left: -55px; right: auto; }
+            .revenue-stat-primary #panelKalender { position: fixed; left: 50%; right: auto; top: 24%; transform: translateX(-50%); }
             .revenue-dialog-inner { padding: 18px; }
             .revenue-chart-wrap { height: 180px; }
             .revenue-modal-header h2 { font-size: 18px; }
@@ -1079,7 +1079,7 @@
     </style>
 </head>
 
-<body class="flex min-h-screen flex-col bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
+<body class="flex min-h-screen flex-col overflow-x-clip bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'beranda'])
 
     <main class="mx-auto w-full max-w-[1440px] flex-1 space-y-8 px-4 py-6 sm:space-y-10 sm:px-8 sm:py-8 lg:px-12">
@@ -1253,7 +1253,7 @@
 
         {{-- KEGIATAN KAMU --}}
         <section class="anim-fade-up stagger-4 relative z-0">
-            <div class="mb-4 flex items-end justify-between gap-4">
+            <div class="mb-4 flex flex-wrap items-end justify-between gap-2 sm:gap-4">
                 <div>
                     <h2 class="text-xl font-extrabold tracking-tight text-[#75000F] sm:text-2xl">Kegiatan Kamu</h2>
                     <p class="mt-0.5 text-xs text-[#79545C]">Pantau status publikasi dan kuota pendaftar terbaru.</p>
@@ -1293,7 +1293,7 @@
                                 </div>
                             </div>
 
-                            <div class="modern-event-footer">
+                            <div class="modern-event-footer flex-wrap">
                                 <div class="flex items-center">
                                     @if (count($event['avatars']) > 0)
                                         @foreach ($event['avatars'] as $i => $inisial)
@@ -1440,6 +1440,8 @@
                     </button>
                 </div>
             </div>
+        </section>
+    </main>
 
     {{-- POPUP PENDAPATAN TIKET --}}
     <dialog id="revenueModal" class="revenue-dialog" aria-labelledby="revenueModalTitle">
@@ -1564,6 +1566,7 @@
                         class="btn-press rounded-full bg-[#75000F] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#52000A]">
                     Selesai
                 </button>
+            </div>
             </div>
         </div>
     @endif

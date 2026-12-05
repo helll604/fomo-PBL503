@@ -40,7 +40,7 @@
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'notifikasi'])
 
     {{-- REVISI: Menyesuaikan lebar max-w, padding, dan jarak agar mirip dengan halaman Peserta Kegiatan --}}
-    <main class="mx-auto w-full max-w-[1200px] px-4 pb-8 pt-5 sm:px-6 sm:pb-12 sm:pt-8 lg:px-0">
+    <main class="mx-auto w-full max-w-[1200px] px-4 pb-8 pt-5 sm:px-6 sm:pb-12 sm:pt-8 xl:px-0">
 
         {{-- Judul + tombol tandai semua --}}
         <section class="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between sm:mb-8">
@@ -154,7 +154,7 @@
 
     {{-- Toast --}}
     <div id="toast"
-        class="pointer-events-none fixed bottom-6 left-1/2 z-[70] hidden -translate-x-1/2 rounded-full bg-[#720011] px-5 py-2.5 text-xs font-semibold text-white shadow-lg">
+        class="pointer-events-none fixed bottom-20 left-1/2 z-[110] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full bg-[#720011] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-lg lg:bottom-6">
     </div>
 
     <script>

@@ -146,13 +146,13 @@
                 </button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3">
-                <label class="relative block">
+            <div class="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+                <label class="relative block min-w-0 flex-1 sm:flex-none">
                     <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#720011]/50">
                         {!! $ikon('cari', 'h-3.5 w-3.5', '2') !!}
                     </span>
                     <input type="text" id="kolomCari" placeholder="Cari nama kegiatan..."
-                        class="w-[240px] max-w-full rounded-full border border-transparent bg-white py-2 pl-9 pr-4 text-[11px] text-[#720011] outline-none transition placeholder:text-[#720011]/50 focus:border-[#720011]/40">
+                        class="w-full rounded-full border border-transparent bg-white py-2 pl-9 pr-4 text-[11px] text-[#720011] outline-none transition placeholder:text-[#720011]/50 focus:border-[#720011]/40 sm:w-[240px]">
                 </label>
 
                 <label class="relative block">
@@ -238,7 +238,7 @@
 
                                 {{-- Progres kuota --}}
                                 <div class="mt-4">
-                                    <div class="flex items-center justify-between gap-3 text-[11px]">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3 text-[11px]">
                                         <span class="font-bold">{{ $e['terdaftar'] }} terdaftar</span>
 
                                         <span class="text-right text-[#720011]/70">

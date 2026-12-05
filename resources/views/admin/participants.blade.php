@@ -550,6 +550,15 @@
         .bn-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .bn-grid, .bn-meta { grid-template-columns: minmax(0, 1fr); }
       }
+      @media (max-width: 640px) {
+        .pt-drop-body { padding: 14px; }
+        .bn-top { padding: 12px 14px; }
+        .bn-spent { width: 100%; }
+        .bn-kpi { padding: 12px; gap: 10px; }
+        .bn-kpi strong { font-size: 17px; }
+        .bn-card { padding: 14px; }
+        .bn-tl-item { flex-wrap: wrap; gap: 6px 10px; }
+      }
     </style>
 
     <script>

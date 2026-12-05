@@ -15,7 +15,7 @@
     <div class="fixed inset-0 bg-black/20 backdrop-blur-sm z-0"></div>
 
     {{-- Card Modal --}}
-    <div class="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden p-8 text-center">
+    <div class="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden p-5 sm:p-8 text-center">
         
         {{-- Ikon Mahkota & Centang --}}
         <div class="relative w-20 h-20 mx-auto mb-4">

@@ -125,7 +125,7 @@
                         <label for="deskripsi" class="{{ $kelasLabel }} !mb-0">Deskripsi Kegiatan <span>*</span></label>
                         <span class="hidden text-right text-[10px] text-[#720011]/80 sm:block">Jelaskan konsep, agenda, dan hal menarik dari kegiatanmu.</span>
                     </div>
-                    <textarea id="deskripsi" name="deskripsi" rows="10" required placeholder="Kumpul santai kolaborasi desainer, seniman, dan penggiat visual untuk berbagi proyek masa depan." class="{{ $kelasInput }} mt-1.5 min-h-[250px] resize-y leading-relaxed">{{ $nilai('deskripsi') }}</textarea>
+                    <textarea id="deskripsi" name="deskripsi" rows="8" required placeholder="Kumpul santai kolaborasi desainer, seniman, dan penggiat visual untuk berbagi proyek masa depan." class="{{ $kelasInput }} mt-1.5 min-h-[160px] resize-y leading-relaxed sm:min-h-[250px]">{{ $nilai('deskripsi') }}</textarea>
                     @error('deskripsi') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                 </div>
 
@@ -231,12 +231,12 @@
 
                         <div>
                             <span class="{{ $kelasSub }}">Waktu Mulai &amp; Selesai</span>
-                            <div class="flex items-center gap-2 rounded-xl border border-transparent bg-[#FFEDEE] px-4 py-2.5 transition focus-within:border-[#720011]/40 focus-within:bg-white">
-                                <span class="text-[#720011]">{!! $ikon('jam', 'h-4 w-4') !!}</span>
+                            <div class="flex flex-wrap items-center gap-2 rounded-xl border border-transparent bg-[#FFEDEE] px-3 py-2.5 transition focus-within:border-[#720011]/40 focus-within:bg-white sm:flex-nowrap sm:px-4">
+                                <span class="text-[#720011]">{!! $ikon('jam', 'h-4 w-4 shrink-0') !!}</span>
                                 <input type="time" name="waktu_mulai" required value="{{ $nilai('waktu_mulai', '15:00') }}" aria-label="Waktu mulai" class="min-w-0 flex-1 bg-transparent py-1 text-xs text-[#4A0510] outline-none">
                                 <span class="text-xs text-[#720011]/60">-</span>
                                 <input type="time" name="waktu_selesai" required value="{{ $nilai('waktu_selesai', '18:00') }}" aria-label="Waktu selesai" class="min-w-0 flex-1 bg-transparent py-1 text-xs text-[#4A0510] outline-none">
-                                <span class="text-[10px] font-semibold text-[#720011]/70">WIB</span>
+                                <span class="shrink-0 text-[10px] font-semibold text-[#720011]/70">WIB</span>
                             </div>
                             @error('waktu_mulai') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                             @error('waktu_selesai') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror

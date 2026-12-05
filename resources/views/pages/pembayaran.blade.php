@@ -16,7 +16,7 @@
         @include('partials.navbar-peserta')
     </header>
 
-    <main class="flex-1 flex items-center justify-center px-4 py-10">
+    <main class="flex-1 flex items-center justify-center px-4 pb-10 pt-24 lg:pt-28">
         <div class="w-full max-w-[460px] rounded-3xl bg-white p-6 shadow-xl">
             
             <div class="text-center">

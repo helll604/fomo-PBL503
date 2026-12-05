@@ -1606,7 +1606,7 @@
     </style>
 </head>
 
-<body class="bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
+<body class="overflow-x-clip bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
     {{-- ================= NAVBAR PESERTA ================= --}}
 

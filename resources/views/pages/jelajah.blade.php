@@ -357,43 +357,7 @@
 </main>
 
 {{-- ================= FOOTER ================= --}}
-<footer class="bg-[#75000F] text-white">
-
-    <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-8 px-6 py-10 md:flex-row md:justify-between md:px-[6%]">
-
-        <div>
-            <a href="{{ route('home') }}">
-                <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-7 w-auto brightness-0 invert">
-            </a>
-            <p class="mt-3 text-xs text-[#FBD5DD]">Platform Informasi Event dan Komunitas.</p>
-        </div>
-
-        <div class="flex gap-12 text-xs sm:gap-16">
-            <div>
-                <p class="font-bold tracking-widest">NAVIGASI</p>
-                <ul class="mt-3 space-y-2 text-[#FBD5DD]">
-                    <li><a href="{{ route('home') }}" class="transition hover:text-white">Beranda</a></li>
-                    <li><a href="{{ route('jelajah') }}" class="transition hover:text-white">Jelajah</a></li>
-                </ul>
-            </div>
-
-            <div>
-                <p class="font-bold tracking-widest">INFORMASI</p>
-                <ul class="mt-3 space-y-2 text-[#FBD5DD]">
-                    <li><a href="#" class="transition hover:text-white">Syarat &amp; Ketentuan</a></li>
-                    <li><a href="#" class="transition hover:text-white">Kebijakan Privasi</a></li>
-                </ul>
-            </div>
-        </div>
-    </div>
-
-    <div class="border-t border-white/15">
-        <p class="mx-auto w-full max-w-[1800px] px-6 py-5 text-xs text-[#FBD5DD] md:px-[6%]">
-            © {{ date('Y') }} FOMO. Hak cipta dilindungi.
-        </p>
-    </div>
-
-</footer>
+@include('partials.footer-tamu')
 
 <script>
     (() => {

@@ -42,7 +42,7 @@
                     bg-[#FFE0E6]/70 blur-xl">
         </div>
 
-        <div class="relative z-10 p-8 pb-10">
+        <div class="relative z-10 p-5 pb-8 sm:p-8 sm:pb-10">
 
             {{-- Header --}}
             <div class="mb-6 text-center sm:text-left">
@@ -76,7 +76,7 @@
 
                 {{-- Nama Penyelenggara --}}
                 <div>
-                    <div class="mb-1 flex items-center justify-between">
+                    <div class="mb-1 flex flex-wrap items-center justify-between gap-x-2">
                         <label class="text-sm font-semibold text-[#4A0510]">
                             Nama Penyelenggara
                         </label>
@@ -361,7 +361,7 @@
                         </div>
 
                         {{-- Nama Pemilik Rekening Otomatis --}}
-                        <div class="mt-2 flex items-center gap-2 px-2">
+                        <div class="mt-2 flex flex-wrap items-center gap-2 px-2">
                             <span class="flex h-4 w-4 items-center justify-center
                                          rounded-full bg-[#75000F] text-white">
                                 <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">

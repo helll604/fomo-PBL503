@@ -11,9 +11,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="relative flex min-h-screen items-center justify-center
-             overflow-hidden bg-gradient-to-br
+             overflow-x-hidden overflow-y-auto bg-gradient-to-br
              from-[#FFE4EA] via-[#FFD6DF] to-[#FFE9EE]
-             px-4 py-10 font-['Plus_Jakarta_Sans'] antialiased">
+             px-4 py-8 sm:py-10 font-['Plus_Jakarta_Sans'] antialiased">
 
     {{-- Blob dekorasi kiri atas --}}
     <div class="pointer-events-none absolute -left-20 -top-16
@@ -31,7 +31,7 @@
     <div class="relative z-10 w-full max-w-[410px]
                 overflow-hidden rounded-[28px]
                 border border-white/80
-                bg-[#FFF8F7]/90 px-8 py-12
+                bg-[#FFF8F7]/90 px-5 py-8 sm:px-8 sm:py-12
                 shadow-[0_20px_60px_rgba(139,10,31,0.15)]
                 backdrop-blur-xl">
 
@@ -61,7 +61,7 @@
                   action="{{ route('register.form') }}"
                   class="mt-8">
 
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 
                     {{-- Pilihan Peserta --}}
                     <label class="relative block cursor-pointer">

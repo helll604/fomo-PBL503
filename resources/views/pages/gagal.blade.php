@@ -31,8 +31,8 @@
     </header>
 
     {{-- KONTEN --}}
-    <main class="flex-1 px-4 py-12">
-        <div class="relative mx-auto w-full max-w-[768px] animate-[naikPelan_0.5s_ease-out] overflow-hidden rounded-3xl bg-[#FFF8F7] px-6 pb-12 pt-12 shadow-[0_12px_40px_rgba(112,2,15,0.06)]">
+    <main class="flex-1 px-4 pb-10 pt-24 lg:pt-28">
+        <div class="relative mx-auto w-full max-w-[768px] animate-[naikPelan_0.5s_ease-out] overflow-hidden rounded-3xl bg-[#FFF8F7] px-4 pb-10 pt-10 shadow-[0_12px_40px_rgba(112,2,15,0.06)] sm:px-6 sm:pb-12 sm:pt-12">
 
             {{-- Hiasan latar --}}
             <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#FFE4E6]/70 blur-3xl"></div>
@@ -49,11 +49,11 @@
                     </span>
                 </span>
 
-                <h1 class="mt-5 text-center text-4xl font-extrabold tracking-tight text-[#75000F]">
+                <h1 class="mt-5 text-center text-2xl font-extrabold tracking-tight text-[#75000F] sm:text-4xl">
                     Pendaftaran Gagal!
                 </h1>
 
-                <p class="mx-auto mt-2 max-w-lg text-center text-[15px] leading-relaxed text-[#9B2C4A]">
+                <p class="mx-auto mt-2 max-w-lg text-center text-xs leading-relaxed text-[#9B2C4A] sm:text-[15px]">
                     Transaksi pembayaran tidak dapat diselesaikan atau waktu sesi pemesanan telah habis.
                     Kuota tiket belum terpotong.
                 </p>

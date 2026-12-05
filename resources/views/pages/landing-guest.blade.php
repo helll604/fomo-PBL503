@@ -516,40 +516,44 @@
             .featured-detail-button { padding: 8px 10px; border-radius: 7px; font-size: 10px; }
 
             /* premium */
-            .premium-section { padding: 30px 0 45px; }
+            .premium-section { padding: 18px 0 28px; }
             .premium-container { padding: 0 16px; }
-            .premium-header { margin-bottom: 20px; }
-            .premium-header p { margin-bottom: 7px; font-size: 9px; }
-            .premium-header h2 { font-size: 22px; line-height: 1.4; }
-            .premium-header span { margin-top: 7px; font-size: 11px; }
-            .premium-banner { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 18px; min-height: 0; }
-            .premium-visual { order: -1; width: 100%; min-height: 205px; }
+            .premium-header { margin-bottom: 12px; }
+            .premium-header p { margin-bottom: 4px; font-size: 8.5px; }
+            .premium-header h2 { font-size: 17px; line-height: 1.3; }
+            .premium-header span { margin-top: 4px; font-size: 10.5px; }
+            .premium-banner { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(0, .62fr); align-items: center; gap: 10px; padding: 14px; border-radius: 16px; min-height: 0; }
+            .premium-visual { order: 0; width: 100%; min-height: 120px; height: 100%; }
             .premium-content { width: 100%; }
-            .premium-label { padding: 6px 12px; margin-bottom: 15px; font-size: 9px; }
-            .premium-label svg { width: 14px; height: 14px; }
-            .premium-content h3 { font-size: 29px; line-height: 1.25; }
-            .premium-description { margin-top: 13px; font-size: 12px; line-height: 1.8; }
-            .premium-benefits { gap: 10px; margin-top: 20px; }
-            .premium-benefit { gap: 8px; font-size: 11px; }
-            .premium-benefit svg { width: 16px; height: 16px; }
-            .premium-button { width: 100%; margin-top: 24px; padding: 13px 20px; font-size: 12px; }
-            .membership-card { width: min(75%, 230px); padding: 15px; border-radius: 12px; }
-            .membership-logo { width: 72px; }
-            .membership-top svg { width: 23px; height: 23px; }
-            .membership-title { font-size: 15px; }
-            .membership-chip { width: 30px; height: 22px; border-radius: 4px; }
-            .membership-chip::before { top: 7px; }
-            .membership-chip::after { top: 14px; }
-            .membership-chip span:first-child { left: 9px; }
-            .membership-chip span:last-child { right: 9px; }
-            .membership-bottom { font-size: 6px; letter-spacing: .1em; }
-            .membership-back, .premium-visual:hover .membership-back { transform: translate(-12px, -15px) rotate(-13deg); }
-            .membership-front, .premium-visual:hover .membership-front { transform: translate(7px, 15px) rotate(9deg); }
-            .ring-one { width: 175px; height: 175px; }
-            .ring-two { width: 220px; height: 220px; }
-            .sparkle-one { top: 10px; right: 5px; font-size: 25px; }
-            .sparkle-two { bottom: 15px; font-size: 22px; }
-            .sparkle-three { bottom: 10px; font-size: 12px; }
+            .premium-label { padding: 4px 9px; margin-bottom: 7px; font-size: 8px; gap: 5px; }
+            .premium-label svg { width: 11px; height: 11px; }
+            .premium-content h3 { font-size: 16px; line-height: 1.22; }
+            .premium-description { margin-top: 5px; font-size: 9.5px; line-height: 1.45; }
+            .premium-price { margin-top: 7px; gap: 5px; }
+            .premium-price strong { font-size: 20px; }
+            .premium-price span { font-size: 10px; }
+            .premium-benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 6px; margin-top: 8px; }
+            .premium-benefit { gap: 4px; font-size: 8.5px; }
+            .premium-benefit svg { width: 11px; height: 11px; }
+            .premium-button { width: auto; margin-top: 10px; padding: 7px 14px; font-size: 10px; gap: 8px; }
+            .premium-button svg { width: 12px; height: 12px; }
+            .membership-card { width: 102px; padding: 8px; border-radius: 8px; }
+            .membership-logo { width: 32px; }
+            .membership-top svg { width: 11px; height: 11px; }
+            .membership-title { font-size: 8px; letter-spacing: .12em; }
+            .membership-chip { width: 15px; height: 11px; border-radius: 2px; }
+            .membership-chip::before { top: 3.5px; }
+            .membership-chip::after { top: 7px; }
+            .membership-chip span:first-child { left: 4.5px; }
+            .membership-chip span:last-child { right: 4.5px; }
+            .membership-bottom { font-size: 4px; letter-spacing: .06em; }
+            .membership-back, .premium-visual:hover .membership-back { transform: translate(-6px, -8px) rotate(-12deg); }
+            .membership-front, .premium-visual:hover .membership-front { transform: translate(6px, 8px) rotate(8deg); }
+            .ring-one { width: 92px; height: 92px; }
+            .ring-two { width: 120px; height: 120px; }
+            .sparkle-one { top: 4px; right: 2px; font-size: 14px; }
+            .sparkle-two { bottom: 6px; left: 2px; font-size: 12px; }
+            .sparkle-three { bottom: 4px; right: 4px; font-size: 9px; }
 
             /* footer */
             .footer-title { margin-bottom: 15px; font-size: 13px; }
@@ -633,33 +637,51 @@
         .fomo-claim-button:focus-visible, .fomo-claim-close:focus-visible, .fomo-claim-submit:focus-visible { outline: 3px solid #D98A9E; outline-offset: 3px; }
         @media (max-width: 1023px) { .fomo-claim-section { padding: 0 5% 20px; } .fomo-claim-visual { min-height: 270px; } }
         @media (max-width: 767px) {
-            .fomo-claim-section { padding: 0 16px 15px; }
-            .fomo-claim-banner { grid-template-columns: minmax(0,1fr); border-radius: 22px; }
-            .fomo-claim-content { padding: 25px 20px 15px; }
-            .fomo-claim-logo { height: 24px; }
-            .fomo-claim-title { font-size: 24px; }
-            .fomo-claim-desc { font-size: 12px; }
-            .fomo-claim-actions { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 20px; }
-            .fomo-claim-social { justify-content: center; }
-            .fomo-claim-visual { min-height: 205px; }
-            .fomo-claim-visual::before { inset: 15% -12% -20%; border-left: 0; border-top: 7px solid #ffffff50; border-radius: 50% 50% 0 0; }
-            .fomo-claim-circle { width: 165px; }
-            .fomo-claim-art { width: min(76%, 240px); }
+            .fomo-claim-section { padding: 0 16px 14px; }
+            .fomo-claim-banner { grid-template-columns: minmax(0, 1.48fr) minmax(0, .72fr); align-items: stretch; border-radius: 16px; }
+            .fomo-claim-content { padding: 13px 6px 13px 13px; }
+            .fomo-claim-logo { height: 15px; }
+            .fomo-claim-title { margin-top: 6px; font-size: 13.5px; line-height: 1.25; }
+            .fomo-claim-title span { margin-top: 2px; }
+            .fomo-claim-desc { margin-top: 5px; font-size: 9.5px; line-height: 1.45; }
+            .fomo-claim-actions { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+            .fomo-claim-button { min-height: 32px; padding: 3px 11px 3px 4px; gap: 6px; font-size: 10px; }
+            .fomo-claim-arrow { width: 24px; height: 24px; }
+            .fomo-claim-arrow svg { width: 12px; height: 12px; }
+            .fomo-claim-social { min-height: 32px; padding: 4px 8px; gap: 6px; }
+            .fomo-claim-avatar { width: 20px; height: 20px; margin-left: -6px; font-size: 7.5px; border-width: 1.5px; }
+            .fomo-claim-avatar svg { width: 10px; height: 10px; }
+            .fomo-claim-count { font-size: 9px; }
+            .fomo-claim-count strong { font-size: 11px; }
+            .fomo-claim-status { font-size: 7.5px; margin-top: 1px; }
+            .fomo-claim-dot { width: 5px; height: 5px; }
+            .fomo-claim-visual { min-height: 126px; }
+            .fomo-claim-visual::before { inset: -20% -15% -20% 8%; border-left: 1.5px solid #ffffff80; border-top: 0; border-radius: 48% 0 0 48%; }
+            .fomo-claim-circle { width: 82%; max-width: 106px; }
+            .fomo-claim-art { width: 92%; max-width: 120px; }
             .fomo-claim-modal-content { padding: 25px 21px; }
             .fomo-claim-modal-title { font-size: 21px; }
             .fomo-claim-input { font-size: 16px; }
         }
-        @media (max-width: 360px) { .fomo-claim-content { padding-inline: 15px; } .fomo-claim-avatar { width: 27px; height: 27px; } .fomo-claim-title { font-size: 21px; } .fomo-claim-status { font-size: 9px; } }
+        @media (max-width: 360px) {
+            .fomo-claim-content { padding: 11px 4px 11px 11px; }
+            .fomo-claim-title { font-size: 12.5px; }
+            .fomo-claim-avatar { width: 18px; height: 18px; }
+            .fomo-claim-status { font-size: 7px; }
+            .premium-banner { gap: 8px; padding: 12px; }
+            .premium-content h3 { font-size: 15px; }
+            .membership-card { width: 92px; padding: 7px; }
+        }
         @media (prefers-reduced-motion: reduce) { #fomoClaimModal[open] { animation: none; } .fomo-claim-button { transition: none; } }
     </style>
 </head>
 
-<body class="bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
+<body class="overflow-x-clip bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
     @include($login ? 'partials.navbar-peserta' : 'partials.navbar-guest')
 
     {{-- ================= BANNER CAROUSEL ================= --}}
-    @include('partials.banner-fomo', ['topClass' => $login ? 'pt-24 md:pt-28' : 'pt-20 lg:pt-28'])
+    @include('partials.banner-fomo', ['topClass' => $login ? 'pt-24 md:pt-28' : 'pt-20 lg:pt-28', 'mobileCompact' => true])
 
     {{-- ================= KATEGORI KEGIATAN ================= --}}
     <section id="kategoriKegiatan" class="mx-auto max-w-[1800px] px-6 pb-20 pt-12 md:px-[7.5%] md:pt-16">
@@ -1303,6 +1325,3 @@
 
 </body>
 </html>
-[cite: 4]
-
-Pastikan 4 file di `public/images/mobile/` (`login-mobile.png`, `jelajah-mobile.png`, `detail-mobile.png`, `tiket-mobile.png`) berisi *screenshot* layarnya saja tanpa frame HP tambahan agar tidak bertumpuk[cite: 4, 6, 7, 8, 9]. Mau sekalian disesuaikan ukuran *Dynamic Island* atau warna bezel HP-nya?
