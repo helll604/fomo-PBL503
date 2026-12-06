@@ -810,32 +810,8 @@
         @endforeach
     </div>
 
-    <button type="button"
-            class="banner-arrow banner-arrow-edge prev"
-            data-banner-prev
-            aria-label="Banner sebelumnya">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
-        </svg>
-    </button>
-    <button type="button"
-            class="banner-arrow banner-arrow-edge next"
-            data-banner-next
-            aria-label="Banner berikutnya">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/>
-        </svg>
-    </button>
-
     <div class="banner-controls mt-4 flex items-center justify-center gap-3 md:mt-6 md:gap-4">
-        <button type="button"
-                class="banner-arrow banner-arrow-inline prev"
-                data-banner-prev
-                aria-label="Banner sebelumnya">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
-            </svg>
-        </button>
+       
 
         <div class="flex items-center justify-center gap-3 md:gap-4">
             @for ($idx = 0; $idx < 3; $idx++)
@@ -845,14 +821,6 @@
             @endfor
         </div>
 
-        <button type="button"
-                class="banner-arrow banner-arrow-inline next"
-                data-banner-next
-                aria-label="Banner berikutnya">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/>
-            </svg>
-        </button>
     </div>
 
 </section>
@@ -1003,7 +971,7 @@
                 && !document.hidden
                 && !carousel.matches(':hover')
                 && !carousel.contains(document.activeElement)) {
-                timer = setInterval(() => move(current + 1), 5000);
+                timer = setInterval(() => move(current + 1), 3000);
             }
         }
 
