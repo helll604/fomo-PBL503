@@ -24,6 +24,10 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
+        $request->merge([
+            'email' => mb_strtolower(trim((string) $request->input('email', ''))),
+        ]);
+
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
@@ -66,6 +70,10 @@ class AuthController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
+        $request->merge([
+            'email' => mb_strtolower(trim((string) $request->input('email', ''))),
+        ]);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
 
@@ -131,7 +139,7 @@ class AuthController extends Controller
             return back()
                 ->withInput($request->only('name', 'email', 'role'))
                 ->withErrors([
-                    'email' => 'Email OTP gagal dikirim. Silakan coba lagi.',
+                    'email' => $this->formatMailErrorMessage($e),
                 ]);
         }
 
@@ -246,11 +254,18 @@ class AuthController extends Controller
             $role = 'peserta';
         }
 
-        session(['google_register_role' => $role]);
+        if ($hostRedirect = $this->redirectToConfiguredGoogleHost($request)) {
+            return $hostRedirect;
+        }
 
-        // Debug sementara: cek apakah session punya ID
+        session([
+            'google_auth_intent' => 'register',
+            'google_register_role' => $role,
+        ]);
+
         Log::info('Google OAuth redirect', [
             'session_id' => session()->getId(),
+            'intent' => 'register',
             'role' => session('google_register_role'),
         ]);
 
@@ -259,8 +274,9 @@ class AuthController extends Controller
             ->redirect();
     }
 
-        public function handleGoogleCallback(Request $request): RedirectResponse
+    public function handleGoogleCallback(Request $request): RedirectResponse
     {
+        $intent = session()->pull('google_auth_intent', 'register');
         $role = session('google_register_role', 'peserta');
 
         if (!in_array($role, ['peserta', 'penyelenggara'], true)) {
@@ -268,14 +284,19 @@ class AuthController extends Controller
         }
 
         try {
-            $googleUser = Socialite::driver('google')->user();
+            try {
+                $googleUser = Socialite::driver('google')->user();
+            } catch (\Laravel\Socialite\Two\InvalidStateException $e) {
+                Log::warning('Google OAuth state mismatch, falling back to stateless callback.');
+                $googleUser = Socialite::driver('google')->stateless()->user();
+            }
 
-            $email = $googleUser->getEmail();
+            $email = mb_strtolower(trim((string) $googleUser->getEmail()));
             $googleId = $googleUser->getId();
             $googleData = $googleUser->user;
 
             if (!$email || !$googleId || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                return redirect()->route('register.role')
+                return redirect()->route($intent === 'login' ? 'login' : 'register.role')
                     ->withErrors(['email' => 'Email Google tidak valid.']);
             }
 
@@ -284,89 +305,113 @@ class AuthController extends Controller
             $isVerified = in_array($emailVerified, [true, 1, 'true', '1', 'True', 'TRUE'], true);
 
             if (!$isVerified) {
-                return redirect()->route('register.role')
+                return redirect()->route($intent === 'login' ? 'login' : 'register.role')
                     ->withErrors(['email' => 'Email Google belum terverifikasi.']);
             }
 
             // 1. CEK APAKAH USER SUDAH TERDAFTAR
             $user = User::where('email', $email)->first();
 
-            if (!$user) {
-                // 2. KALAU BELUM ADA, BUAT USER BARU
-                $user = User::create([
-                    'name' => $googleUser->getName() ?: 'Pengguna FOMO',
-                    'email' => $email,
-                    'password' => Hash::make(Str::random(40)), // Password acak, tidak perlu diketahui
-                    'role' => $role,
-                    'status' => 'aktif',
-                    'google_id' => $googleId,
-                ]);
-
-                // Buat profil penyelenggara jika role-nya penyelenggara
-                if ($role === 'penyelenggara') {
-                    \App\Models\OrganizerProfile::create([
-                        'user_id'             => $user->id,
-                        'organization_name'   => $user->name,
-                        'pic_name'            => $user->name,
-                        'whatsapp'            => '-',
-                        'address'             => '-',
-                        'bank_type'           => '-',
-                        'bank_account'        => '-',
-                        'account_name'        => $user->name,
-                        'verification_status' => 'pending', 
-                    ]);
+            if ($intent === 'login') {
+                if (!$user) {
+                    return redirect()->route('register.role')
+                        ->withErrors(['email' => 'Akun Google ini belum terdaftar. Silakan pilih role dan daftar terlebih dahulu.']);
                 }
-            } else {
-                // Update google_id jika sebelumnya daftar manual tapi sekarang pakai Google
+
+                if ($user->status !== 'aktif') {
+                    return redirect()->route('login')
+                        ->withErrors(['email' => 'Akun kamu sedang diblokir.']);
+                }
+
                 if (!$user->google_id) {
                     $user->update(['google_id' => $googleId]);
                 }
+
+                Auth::login($user);
+                $request->session()->regenerate();
+
+                $request->session()->put('user', [
+                    'id' => $user->id,
+                    'nama' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                ]);
+
+                if ($user->role === 'admin') {
+                    return redirect()->route('admin.dashboard');
+                }
+                if (in_array($user->role, ['penyelenggara', 'organizer'], true)) {
+                    return redirect()->route('penyelenggara.dashboard');
+                }
+
+                return redirect()->route('home')->with('success', 'Berhasil masuk dengan Google!');
             }
 
-            // 3. LANGSUNG LOGIN KAN USER
-            Auth::login($user);
-            $request->session()->regenerate();
+            // INTENT = REGISTER: wajib melalui verifikasi OTP sebelum akun dibuat
+            if ($user) {
+                return redirect()->route('login')
+                    ->withErrors(['email' => 'Email Google ini sudah terdaftar. Silakan masuk menggunakan akunmu.']);
+            }
 
-            $request->session()->put('user', [
-                'id' => $user->id,
-                'nama' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
+            $name = $googleUser->getName() ?: 'Pengguna FOMO';
+            $otp = (string) random_int(100000, 999999);
+
+            $request->session()->put('registration_data', [
+                'name' => $name,
+                'email' => $email,
+                'password' => Hash::make(Str::random(40)),
+                'role' => $role,
+                'google_id' => $googleId,
             ]);
+            $request->session()->put('registration_otp', Hash::make($otp));
+            $request->session()->put('registration_otp_expires', now()->addMinutes(5)->timestamp);
 
-            // 4. REDIRECT SESUAI ROLE
-            if ($user->role === 'admin') {
-                return redirect()->route('admin.dashboard');
-            }
-            if (in_array($user->role, ['penyelenggara', 'organizer'], true)) {
-                return redirect()->route('penyelenggara.dashboard');
+            try {
+                Mail::to($email)->send(new OtpMail($otp, $name));
+            } catch (\Throwable $mailException) {
+                report($mailException);
+
+                return redirect()->route('register.form', ['role' => $role])
+                    ->withErrors(['email' => $this->formatMailErrorMessage($mailException)]);
             }
 
-            return redirect()->route('home')->with('success', 'Berhasil masuk dengan Google!');
+            return redirect()->route('register.otp')
+                ->with('success', 'OTP sudah dikirim ke email Google kamu. Periksa Inbox atau folder Spam.');
 
         } catch (\Throwable $e) {
             report($e);
             $previous = $e->getPrevious();
             $errorMessage = $previous?->getMessage() ?? $e->getMessage() ?? 'Unknown error';
 
-            return redirect()->route('register.role')
+            return redirect()->route($intent === 'login' ? 'login' : 'register.role')
                 ->withErrors([
-                    'email' => 'Pendaftaran Google gagal: ' . $errorMessage,
+                    'email' => ($intent === 'login' ? 'Login' : 'Pendaftaran') . ' Google gagal: ' . $errorMessage,
                 ]);
         }
     }
     
-    public function redirectToGoogleLogin()
-{
-    return Socialite::driver('google')
-        ->scopes(['openid', 'email', 'profile'])
-        ->redirect();
-}
+    public function redirectToGoogleLogin(Request $request)
+    {
+        if ($hostRedirect = $this->redirectToConfiguredGoogleHost($request)) {
+            return $hostRedirect;
+        }
+
+        session(['google_auth_intent' => 'login']);
+
+        return Socialite::driver('google')
+            ->scopes(['openid', 'email', 'profile'])
+            ->redirect();
+    }
 
     public function handleGoogleLoginCallback(Request $request): RedirectResponse
     {
         try {
-            $googleUser = Socialite::driver('google')->user();
+            try {
+                $googleUser = Socialite::driver('google')->user();
+            } catch (\Laravel\Socialite\Two\InvalidStateException $e) {
+                Log::warning('Google Login OAuth state mismatch, falling back to stateless callback.');
+                $googleUser = Socialite::driver('google')->stateless()->user();
+            }
             $email = $googleUser->getEmail();
 
             if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -377,8 +422,8 @@ class AuthController extends Controller
             $user = User::where('email', $email)->first();
 
             if (!$user) {
-                return redirect()->route('login')
-                    ->withErrors(['email' => 'Akun Google ini belum terdaftar. Silakan daftar dulu.']);
+                return redirect()->route('register.role')
+                    ->withErrors(['email' => 'Akun Google ini belum terdaftar. Silakan pilih role dan daftar terlebih dahulu.']);
             }
 
             if ($user->status !== 'aktif') {
@@ -442,7 +487,7 @@ class AuthController extends Controller
             report($e);
 
             return back()->withErrors([
-                'otp' => 'Email OTP gagal dikirim. Silakan coba lagi.',
+                'otp' => $this->formatMailErrorMessage($e),
             ]);
         }
 
@@ -450,8 +495,12 @@ class AuthController extends Controller
             ->with('success', 'OTP baru sudah dikirim ke email kamu.');
     }
 
-        public function sendResetOtp(Request $request): RedirectResponse
+    public function sendResetOtp(Request $request): RedirectResponse
     {
+        $request->merge([
+            'email' => mb_strtolower(trim((string) $request->input('email', ''))),
+        ]);
+
         $request->validate(['email' => 'required|email']);
 
         $user = User::where('email', $request->email)->first();
@@ -472,7 +521,7 @@ class AuthController extends Controller
             Mail::to($user->email)->send(new OtpMail($otp, $user->name));
         } catch (\Throwable $e) {
             report($e);
-            return back()->withErrors(['email' => 'Gagal mengirim email OTP. Coba lagi nanti.']);
+            return back()->withErrors(['email' => $this->formatMailErrorMessage($e)]);
         }
 
         return redirect()->route('password.reset.otp')->with('success', 'Kode OTP sudah dikirim ke email kamu.');
@@ -540,6 +589,9 @@ class AuthController extends Controller
         
         // Update Password User
         $user = User::where('email', $email)->first();
+        if (!$user) {
+            return redirect()->route('password.request')->withErrors(['email' => 'Pengguna tidak ditemukan.']);
+        }
         $user->update([
             'password' => Hash::make($request->password)
         ]);
@@ -548,5 +600,33 @@ class AuthController extends Controller
         $request->session()->forget(['reset_email', 'reset_otp_verified']);
 
         return redirect()->route('login')->with('success', 'Password berhasil diubah! Silakan masuk dengan password baru.');
+    }
+
+    private function redirectToConfiguredGoogleHost(Request $request): ?RedirectResponse
+    {
+        $redirectUri = (string) config('services.google.redirect');
+        $parsed = parse_url($redirectUri);
+        $targetHost = $parsed['host'] ?? null;
+
+        if (!$targetHost || $request->getHost() === $targetHost) {
+            return null;
+        }
+
+        $scheme = $parsed['scheme'] ?? $request->getScheme();
+        $port = isset($parsed['port']) ? ':' . $parsed['port'] : ($request->getPort() && !in_array($request->getPort(), [80, 443], true) ? ':' . $request->getPort() : '');
+        $query = $request->getQueryString();
+        $targetUrl = $scheme . '://' . $targetHost . $port . $request->getPathInfo() . ($query ? '?' . $query : '');
+
+        return redirect()->away($targetUrl);
+    }
+
+    private function formatMailErrorMessage(\Throwable $e): string
+    {
+        $msg = $e->getMessage();
+        if (str_contains($msg, '535') || str_contains($msg, 'Username and Password not accepted') || str_contains($msg, 'Failed to authenticate')) {
+            return 'Email OTP gagal dikirim karena kredensial SMTP Gmail di .env (MAIL_USERNAME / MAIL_PASSWORD App Password) ditolak oleh server.';
+        }
+
+        return 'Email OTP gagal dikirim. Silakan periksa konfigurasi email dan coba lagi.';
     }
 }

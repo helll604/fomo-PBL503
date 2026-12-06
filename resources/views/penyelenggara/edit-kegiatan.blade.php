@@ -16,9 +16,9 @@
         ? (preg_match('~^https?://~i', $k['gambar']) ? $k['gambar'] : asset($k['gambar']))
         : '';
 
-    $kelasLabel = 'mb-1.5 block text-[13px] font-semibold text-[#720011]';
-    $kelasSub = 'mb-1 block text-[10px] text-[#720011]/80';
-    $kelasInput = 'w-full rounded-xl border border-transparent bg-[#FFEDEE] px-4 py-3.5 text-xs text-[#4A0510] outline-none transition placeholder:text-[#C98A95] focus:border-[#720011]/40 focus:bg-white';
+    $kelasLabel = 'mb-1.5 block text-[13px] font-semibold text-[#3B0A12]';
+    $kelasSub = 'mb-1 block text-[10px] font-medium text-[#B5546A]';
+    $kelasInput = 'w-full rounded-xl border border-[#FBD5DD] bg-white px-4 py-3 text-xs text-[#3B0A12] outline-none transition placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20';
     $kelasError = 'mt-1.5 text-[11px] font-semibold text-[#B4002B]';
 
     $ic = [
@@ -71,7 +71,7 @@
     </style>
 </head>
 
-<body class="flex min-h-screen flex-col bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#720011] antialiased">
+<body class="flex min-h-screen flex-col bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#3B0A12] antialiased">
 
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'kegiatan'])
 
@@ -132,7 +132,7 @@
                 {{-- 3. Banner --}}
                 <div>
                     <label class="{{ $kelasLabel }}">Foto Banner Kegiatan <span>*</span></label>
-                    <div id="dropzone" class="flex min-h-[220px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-transparent bg-[#FFEDEE] px-6 py-8 text-center transition hover:border-[#720011]/30">
+                    <div id="dropzone" class="flex min-h-[220px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#FBD5DD] bg-[#FFF5F7]/70 px-6 py-8 text-center transition hover:border-[#720011]/30">
                         <img id="bannerPratinjau" src="{{ $bannerLama }}" alt="Pratinjau banner" class="mb-4 {{ $bannerLama ? '' : 'hidden' }} max-h-[200px] w-full max-w-md rounded-xl object-cover">
                         <span id="bannerIkon" class="{{ $bannerLama ? 'hidden' : 'flex' }} h-12 w-12 items-center justify-center rounded-full bg-[#FFD6DB]">
                             {!! $ikon('kamera', 'h-6 w-6') !!}
@@ -156,7 +156,7 @@
                     <div class="grid gap-3 sm:grid-cols-2">
                         <label class="relative cursor-pointer">
                             <input type="radio" name="format_kegiatan" value="offline" class="peer sr-only" {{ $formatTersimpan === 'offline' ? 'checked' : '' }}>
-                            <div class="flex items-center gap-3 rounded-xl border-2 border-transparent bg-[#FFEDEE] p-3.5 pr-10 transition peer-checked:border-[#720011] peer-checked:bg-white">
+                            <div class="flex items-center gap-3 rounded-xl border-2 border-[#FBD5DD] bg-white p-3.5 pr-10 transition peer-checked:border-[#8B0A1F] peer-checked:bg-[#FFF5F7]/60">
                                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white">{!! $ikon('pin', 'h-4 w-4') !!}</span>
                                 <span>
                                     <span class="block text-xs font-bold">Offline (Tatap Muka)</span>
@@ -167,7 +167,7 @@
                         </label>
                         <label class="relative cursor-pointer">
                             <input type="radio" name="format_kegiatan" value="online" class="peer sr-only" {{ $formatTersimpan === 'online' ? 'checked' : '' }}>
-                            <div class="flex items-center gap-3 rounded-xl border-2 border-transparent bg-[#FFEDEE] p-3.5 pr-10 transition peer-checked:border-[#720011] peer-checked:bg-white">
+                            <div class="flex items-center gap-3 rounded-xl border-2 border-[#FBD5DD] bg-white p-3.5 pr-10 transition peer-checked:border-[#8B0A1F] peer-checked:bg-[#FFF5F7]/60">
                                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white">{!! $ikon('video', 'h-4 w-4') !!}</span>
                                 <span>
                                     <span class="block text-xs font-bold">Online (Virtual)</span>
@@ -186,7 +186,7 @@
                     <div class="relative">
                         <span id="ikonLokasi" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011]">{!! $ikon('pin', 'h-4 w-4') !!}</span>
                         <input type="text" id="lokasi" name="lokasi" required autocomplete="off" value="{{ $nilai('lokasi') }}" placeholder="Ketik nama tempat atau jalan (bisa diisi manual jika tidak muncul di peta)" class="{{ $kelasInput }} pl-11">
-                        <div id="saran-lokasi" class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-72 overflow-y-auto rounded-2xl border border-[#F5C6D0] bg-white py-2 shadow-xl"></div>
+                        <div id="saran-lokasi" class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-72 overflow-y-auto rounded-2xl border border-[#FBD5DD] bg-white py-2 shadow-xl"></div>
                     </div>
                     @error('lokasi') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
 
@@ -231,7 +231,7 @@
 
                         <div>
                             <span class="{{ $kelasSub }}">Waktu Mulai &amp; Selesai</span>
-                            <div class="flex flex-wrap items-center gap-2 rounded-xl border border-transparent bg-[#FFEDEE] px-3 py-2.5 transition focus-within:border-[#720011]/40 focus-within:bg-white sm:flex-nowrap sm:px-4">
+                            <div class="flex flex-wrap items-center gap-2 rounded-xl border border-[#FBD5DD] bg-white px-3 py-2.5 transition focus-within:border-[#8B0A1F] focus-within:ring-2 focus-within:ring-[#8B0A1F]/20 sm:flex-nowrap sm:px-4">
                                 <span class="text-[#720011]">{!! $ikon('jam', 'h-4 w-4 shrink-0') !!}</span>
                                 <input type="time" name="waktu_mulai" required value="{{ $nilai('waktu_mulai', '15:00') }}" aria-label="Waktu mulai" class="min-w-0 flex-1 bg-transparent py-1 text-xs text-[#4A0510] outline-none">
                                 <span class="text-xs text-[#720011]/60">-</span>
@@ -244,7 +244,7 @@
                     </div>
 
                     {{-- Batas pendaftaran tepat di bawah jadwal pelaksanaan --}}
-                    <div class="mt-4 rounded-2xl border border-[#F5C6D0] bg-[#FFF8F9] p-4">
+                    <div class="mt-4 rounded-2xl border border-[#FBD5DD] bg-[#FFF5F7]/70 p-4">
                         <label for="inputTutup" class="{{ $kelasLabel }} !mb-1">Batas Pendaftaran <span>*</span></label>
                         <span class="{{ $kelasSub }}">Tanggal Penutupan Pendaftaran</span>
                         <input type="date" id="inputTutup" name="tutup" required value="{{ old('tutup', $k['tutup'] ?? ($k['tanggal_iso'] ?? '')) }}" aria-label="Tanggal penutupan pendaftaran"
@@ -260,7 +260,7 @@
                     <div class="grid gap-3 sm:grid-cols-2">
                         <label class="relative cursor-pointer">
                             <input type="radio" name="visibilitas" value="publik" class="peer sr-only" {{ $visibilitasTersimpan === 'publik' ? 'checked' : '' }}>
-                            <div class="h-full rounded-xl border-2 border-transparent bg-[#FFEDEE] p-3.5 pr-10 transition peer-checked:border-[#720011] peer-checked:bg-white">
+                            <div class="h-full rounded-xl border-2 border-[#FBD5DD] bg-white p-3.5 pr-10 transition peer-checked:border-[#8B0A1F] peer-checked:bg-[#FFF5F7]/60">
                                 <p class="flex items-center gap-2 text-xs font-bold">{!! $ikon('globe', 'h-3.5 w-3.5') !!} Publik</p>
                                 <p class="mt-1.5 text-[10px] leading-relaxed text-[#720011]/80">Tampil di halaman Jelajah FOMO &amp; dapat dicari oleh siapa saja di direktori komunitas.</p>
                             </div>
@@ -268,7 +268,7 @@
                         </label>
                         <label class="relative cursor-pointer">
                             <input type="radio" name="visibilitas" value="privat" class="peer sr-only" {{ $visibilitasTersimpan === 'privat' ? 'checked' : '' }}>
-                            <div class="h-full rounded-xl border-2 border-transparent bg-[#FFEDEE] p-3.5 pr-10 transition peer-checked:border-[#720011] peer-checked:bg-white">
+                            <div class="h-full rounded-xl border-2 border-[#FBD5DD] bg-white p-3.5 pr-10 transition peer-checked:border-[#8B0A1F] peer-checked:bg-[#FFF5F7]/60">
                                 <p class="flex items-center gap-2 text-xs font-bold">{!! $ikon('gembok', 'h-3.5 w-3.5') !!} Privat</p>
                                 <p class="mt-1.5 text-[10px] leading-relaxed text-[#720011]/80">Hanya bisa diakses oleh orang yang memiliki tautan langsung (cocok untuk gathering internal).</p>
                             </div>
@@ -362,7 +362,7 @@
                 <div class="border-t border-[#FFE3E3] pt-6">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
                         <a href="{{ route('penyelenggara.kegiatan') }}" class="rounded-full border border-[#720011] px-6 py-3 text-center text-xs font-bold text-[#720011] transition hover:bg-[#FFE3E3]">Batal</a>
-                        <button type="submit" class="rounded-full bg-[#720011] px-8 py-3 text-center text-xs font-bold text-white transition hover:bg-[#5E000C] btn-press">Simpan Perubahan</button>
+                        <button type="submit" class="rounded-xl bg-gradient-to-r from-[#8B0A1F] to-[#6B0716] px-8 py-3 text-center text-xs font-bold text-white shadow-lg shadow-[#8B0A1F]/25 transition hover:opacity-95 btn-press">Simpan Perubahan</button>
                     </div>
                 </div>
             </div>

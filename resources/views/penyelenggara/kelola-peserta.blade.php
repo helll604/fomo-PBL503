@@ -35,7 +35,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#FFE8EB] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
+<body class="bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#3B0A12] antialiased">
 
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'kelola-peserta'])
 
@@ -113,7 +113,7 @@
                         <div class="relative flex-1">
                             <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#E58BA0]">{!! $icon('search', 'h-4 w-4') !!}</span>
                             <input id="cari" type="text" placeholder="Cari nama peserta, email, atau kode tiket..."
-                                   class="w-full rounded-full border border-[#FBD5DD] bg-[#FFF5F5] py-2.5 pl-10 pr-9 text-xs outline-none placeholder:text-[#E58BA0] focus:border-[#75000F]">
+                                   class="w-full rounded-xl border border-[#FBD5DD] bg-white py-2.5 pl-10 pr-9 text-xs text-[#3B0A12] outline-none placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                             <button type="button" id="hapusCari" aria-label="Hapus pencarian"
                                     class="absolute right-3 top-1/2 hidden -translate-y-1/2 text-[#75000F]">{!! $icon('x', 'h-3.5 w-3.5') !!}</button>
                         </div>
@@ -127,10 +127,10 @@
                                 <div class="relative w-full sm:w-40">
                                     <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#E58BA0]">{!! $icon('ticket', 'h-4 w-4') !!}</span>
                                     <input id="kode" type="text" maxlength="11" placeholder="KODE TIKET..."
-                                           class="w-full rounded-full border border-[#FBD5DD] bg-[#FFF5F5] py-2.5 pl-9 pr-3 text-xs uppercase outline-none placeholder:text-[#E58BA0] focus:border-[#75000F]">
+                                           class="w-full rounded-xl border border-[#FBD5DD] bg-white py-2.5 pl-9 pr-3 text-xs uppercase text-[#3B0A12] outline-none placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                                 </div>
                                 <button type="button" id="absenkan"
-                                        class="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#75000F] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5E000C] sm:w-auto">
+                                        class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8B0A1F] to-[#6B0716] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-95 sm:w-auto">
                                     {!! $icon('check', 'h-3.5 w-3.5') !!} Absenkan
                                 </button>
                             </div>
@@ -293,16 +293,16 @@
                     </div>
 
                     @unless ($isSelesai)
-                        <div class="mt-4 rounded-xl border border-[#FBD5DD] bg-[#FFF5F5] p-3">
-                            <p class="text-[11px] font-bold text-[#75000F]">Ingatkan Peserta (Web &amp; Email)</p>
-                            <p class="mt-0.5 text-[10px] leading-relaxed text-[#9B2C4A]">
+                        <div class="mt-4 rounded-xl border border-[#FBD5DD] bg-[#FFF5F7]/70 p-3">
+                            <p class="text-[11px] font-bold text-[#8B0A1F]">Ingatkan Peserta (Web &amp; Email)</p>
+                            <p class="mt-0.5 text-[10px] leading-relaxed text-[#B5546A]">
                                 Kirim pengingat acara langsung ke notifikasi website dan email {{ $total }} peserta terdaftar.
                             </p>
                             <input type="text" id="pesanPengingat" maxlength="500"
                                    placeholder="Catatan tambahan (opsional)..."
-                                   class="mt-2 w-full rounded-lg border border-[#FBD5DD] bg-white px-2.5 py-1.5 text-[11px] text-[#4A0510] outline-none placeholder:text-[#E58BA0] focus:border-[#75000F]">
+                                   class="mt-2 w-full rounded-xl border border-[#FBD5DD] bg-white px-3 py-2 text-[11px] text-[#3B0A12] outline-none placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                             <button type="button" id="btnIngatkanPeserta" @disabled($total === 0)
-                                    class="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#75000F] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#5E000C] disabled:opacity-60">
+                                    class="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8B0A1F] to-[#6B0716] px-4 py-2.5 text-[11px] font-semibold text-white shadow-sm transition hover:opacity-95 disabled:opacity-60">
                                 {!! $icon('megaphone', 'h-3.5 w-3.5') !!}
                                 <span id="labelIngatkanPeserta">Kirim Pengingat ke Semua Peserta</span>
                             </button>

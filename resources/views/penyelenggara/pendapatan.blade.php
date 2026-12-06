@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#FFE8EB] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
+<body class="bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#3B0A12] antialiased">
 
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'pendapatan'])
 
@@ -132,7 +132,7 @@
         <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
 
             {{-- KIRI: PENDAPATAN PER EVENT --}}
-            <section class="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+            <section class="min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-6">
                 <div class="flex items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-extrabold text-[#75000F] sm:text-lg">Pendapatan per Event</h2>
@@ -184,7 +184,7 @@
             </section>
 
             {{-- KANAN: FORM TARIK DANA --}}
-            <aside id="formTarikDana" class="lg:sticky lg:top-6 lg:self-start">
+            <aside id="formTarikDana" class="min-w-0 lg:sticky lg:top-6 lg:self-start">
                 <div class="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
                     <h2 class="text-base font-extrabold text-[#75000F] sm:text-lg">Tarik Dana ke Rekening</h2>
                     <p class="mt-0.5 text-xs text-[#9B2C4A]">
@@ -207,7 +207,7 @@
                             <input type="number" id="amount" name="amount" min="10000" max="{{ (int) floor($saldo) }}" step="1000" required
                                    value="{{ old('amount') }}"
                                    placeholder="Contoh: 100000"
-                                   class="mt-1 w-full rounded-xl border border-[#FBD5DD] bg-[#FFF5F5] px-3.5 py-2.5 text-xs font-semibold text-[#4A0510] outline-none focus:border-[#75000F] focus:bg-white">
+                                   class="mt-1 w-full rounded-xl border border-[#FBD5DD] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#3B0A12] outline-none placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                         </div>
 
                         <div>
@@ -215,7 +215,7 @@
                             <input type="text" id="bank_name" name="bank_name" list="daftarBank" required maxlength="80"
                                    value="{{ old('bank_name', $rekeningDefault['bank_name']) }}"
                                    placeholder="BCA / Mandiri / BNI / BRI / GoPay"
-                                   class="mt-1 w-full rounded-xl border border-[#FBD5DD] bg-[#FFF5F5] px-3.5 py-2.5 text-xs text-[#4A0510] outline-none focus:border-[#75000F] focus:bg-white">
+                                   class="mt-1 w-full rounded-xl border border-[#FBD5DD] bg-white px-3.5 py-2.5 text-xs text-[#3B0A12] outline-none placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                             <datalist id="daftarBank">
                                 <option value="BCA">
                                 <option value="Mandiri">
@@ -233,7 +233,7 @@
                             <input type="text" id="account_number" name="account_number" required maxlength="60"
                                    value="{{ old('account_number', $rekeningDefault['account_number']) }}"
                                    placeholder="1234567890"
-                                   class="mt-1 w-full rounded-xl border border-[#FBD5DD] bg-[#FFF5F5] px-3.5 py-2.5 text-xs text-[#4A0510] outline-none focus:border-[#75000F] focus:bg-white">
+                                   class="mt-1 w-full rounded-xl border border-[#FBD5DD] bg-white px-3.5 py-2.5 text-xs text-[#3B0A12] outline-none placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                         </div>
 
                         <div>
@@ -241,7 +241,7 @@
                             <input type="text" id="account_holder" name="account_holder" required maxlength="120"
                                    value="{{ old('account_holder', $rekeningDefault['account_holder']) }}"
                                    placeholder="Sesuai buku tabungan"
-                                   class="mt-1 w-full rounded-xl border border-[#FBD5DD] bg-[#FFF5F5] px-3.5 py-2.5 text-xs text-[#4A0510] outline-none focus:border-[#75000F] focus:bg-white">
+                                   class="mt-1 w-full rounded-xl border border-[#FBD5DD] bg-white px-3.5 py-2.5 text-xs text-[#3B0A12] outline-none placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                         </div>
 
                         <div>
@@ -249,11 +249,11 @@
                             <input type="text" id="notes" name="notes" maxlength="255"
                                    value="{{ old('notes') }}"
                                    placeholder="Contoh: Pencairan hasil acara bulan ini"
-                                   class="mt-1 w-full rounded-xl border border-[#FBD5DD] bg-[#FFF5F5] px-3.5 py-2.5 text-xs text-[#4A0510] outline-none focus:border-[#75000F] focus:bg-white">
+                                   class="mt-1 w-full rounded-xl border border-[#FBD5DD] bg-white px-3.5 py-2.5 text-xs text-[#3B0A12] outline-none placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                         </div>
 
                         <button type="submit" @disabled($saldo < 10000)
-                                class="mt-2 w-full rounded-full bg-[#75000F] py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#5E000C] disabled:cursor-not-allowed disabled:opacity-50">
+                                class="mt-2 w-full rounded-xl bg-gradient-to-r from-[#8B0A1F] to-[#6B0716] py-3 text-xs font-bold text-white shadow-lg shadow-[#8B0A1F]/25 transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50">
                             {{ $saldo < 10000 ? 'Saldo Belum Mencukupi (Min. Rp 10.000)' : 'Tarik Dana Sekarang' }}
                         </button>
                     </form>

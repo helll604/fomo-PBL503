@@ -51,8 +51,8 @@
     ];
     $ikon = fn ($n, $c = 'h-4 w-4') => '<svg class="' . $c . '" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="' . $ic[$n] . '"/></svg>';
 
-    $dasar = 'w-full rounded-xl border border-[#FBD5DD] py-2.5 text-xs font-semibold text-[#4A0510] outline-none transition placeholder:font-normal placeholder:text-[#E58BA0] focus:border-[#75000F]';
-    $merah = $dasar . ' bg-[#FFF0F1] focus:bg-white';
+    $dasar = 'w-full rounded-xl border border-[#FBD5DD] bg-white py-2.5 text-xs font-semibold text-[#3B0A12] outline-none transition placeholder:font-normal placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20';
+    $merah = $dasar;
     $putih = $dasar . ' bg-white';
     $label = 'text-[11px] font-bold text-[#4A0510]';
     $ikonInput = 'pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#75000F]';
@@ -68,7 +68,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-screen flex-col bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
+<body class="flex min-h-screen flex-col bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#3B0A12] antialiased">
 
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'profil'])
 

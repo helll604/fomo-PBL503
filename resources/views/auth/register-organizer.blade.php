@@ -13,7 +13,7 @@
              overflow-x-hidden bg-gradient-to-br
              from-[#FFE4EA] via-[#FFD6DF] to-[#FFE9EE]
              px-4 py-10 font-['Plus_Jakarta_Sans']
-             text-[#4A0510] antialiased">
+             text-[#3B0A12] antialiased">
 
     {{-- BUBBLE DEKORASI BACKGROUND --}}
     <div class="pointer-events-none absolute -left-20 top-10
@@ -33,8 +33,8 @@
     <div class="relative z-10 w-full max-w-lg
                 overflow-hidden rounded-3xl
                 border border-white/80
-                bg-[#FFF8F7]/90
-                shadow-[0_20px_60px_rgba(139,10,31,0.15)]
+                bg-white/80
+                shadow-[0_20px_60px_rgba(139,10,31,0.12)]
                 backdrop-blur-xl">
 
         <div class="pointer-events-none absolute -right-10 -top-10
@@ -46,10 +46,10 @@
 
             {{-- Header --}}
             <div class="mb-6 text-center sm:text-left">
-                <h1 class="text-2xl font-bold text-[#75000F]">
+                <h1 class="text-2xl font-bold text-[#8B0A1F]">
                     Daftar ke FOMO
                 </h1>
-                <p class="mt-2 text-sm text-[#9B2C4A]">
+                <p class="mt-1 text-sm text-[#B5546A]">
                     Daftar untuk temukan dan ikuti kegiatan seru di sekitarmu.
                 </p>
             </div>
@@ -77,7 +77,7 @@
                 {{-- Nama Penyelenggara --}}
                 <div>
                     <div class="mb-1 flex flex-wrap items-center justify-between gap-x-2">
-                        <label class="text-sm font-semibold text-[#4A0510]">
+                        <label class="text-sm font-semibold text-[#3B0A12]">
                             Nama Penyelenggara
                         </label>
                         <span class="text-xs text-[#9B2C4A]">
@@ -95,11 +95,11 @@
                                name="organization_name"
                                value="{{ old('organization_name', session('registration_data.organization_name')) }}"
                                placeholder="Contoh: Komunitas Desain Grafis Jakarta"
-                               class="w-full rounded-xl border-none
-                                      bg-[#FCE3E8] py-2.5 pl-10 pr-4
-                                      text-sm text-[#4A0510]
-                                      placeholder-[#D9A0AD]
-                                      focus:ring-2 focus:ring-[#75000F]">
+                               class="w-full rounded-xl border border-[#FBD5DD]
+                                      bg-white py-2.5 pl-10 pr-4
+                                      text-sm text-[#3B0A12]
+                                      placeholder:text-[#F0A9B8]
+                                      focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                     </div>
                     @error('organization_name')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
@@ -109,7 +109,7 @@
                 {{-- Nama PIC & WhatsApp --}}
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label class="mb-1 block text-sm font-semibold text-[#4A0510]">
+                        <label class="mb-1 block text-sm font-semibold text-[#3B0A12]">
                             Nama Penanggung Jawab
                         </label>
                         <div class="relative">
@@ -124,11 +124,11 @@
                                    id="inputPicName"
                                    value="{{ old('pic_name', session('registration_data.pic_name')) }}"
                                    placeholder="Nama sesuai KTP"
-                                   class="w-full rounded-xl border-none
-                                          bg-[#FCE3E8] py-2.5 pl-10 pr-4
-                                          text-sm text-[#4A0510]
-                                          placeholder-[#D9A0AD]
-                                          focus:ring-2 focus:ring-[#75000F]">
+                                   class="w-full rounded-xl border border-[#FBD5DD]
+                                          bg-white py-2.5 pl-10 pr-4
+                                          text-sm text-[#3B0A12]
+                                          placeholder:text-[#F0A9B8]
+                                          focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                         </div>
                         @error('pic_name')
                             <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
@@ -136,7 +136,7 @@
                     </div>
 
                     <div>
-                        <label class="mb-1 block text-sm font-semibold text-[#4A0510]">
+                        <label class="mb-1 block text-sm font-semibold text-[#3B0A12]">
                             Nomor WhatsApp Aktif
                         </label>
                         <div class="relative">
@@ -150,11 +150,11 @@
                                    name="whatsapp"
                                    value="{{ old('whatsapp', session('registration_data.whatsapp')) }}"
                                    placeholder="+62 812-3456-7890"
-                                   class="w-full rounded-xl border-none
-                                          bg-[#FCE3E8] py-2.5 pl-10 pr-4
-                                          text-sm text-[#4A0510]
-                                          placeholder-[#D9A0AD]
-                                          focus:ring-2 focus:ring-[#75000F]">
+                                   class="w-full rounded-xl border border-[#FBD5DD]
+                                          bg-white py-2.5 pl-10 pr-4
+                                          text-sm text-[#3B0A12]
+                                          placeholder:text-[#F0A9B8]
+                                          focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                         </div>
                         @error('whatsapp')
                             <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
@@ -165,7 +165,7 @@
                 {{-- Alamat & Email --}}
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label class="mb-1 block text-sm font-semibold text-[#4A0510]">
+                        <label class="mb-1 block text-sm font-semibold text-[#3B0A12]">
                             Alamat / Domisili
                         </label>
                         <div class="relative">
@@ -181,11 +181,11 @@
                                    name="address"
                                    value="{{ old('address', session('registration_data.address')) }}"
                                    placeholder="Misal: Jakarta Selatan"
-                                   class="w-full rounded-xl border-none
-                                          bg-[#FCE3E8] py-2.5 pl-10 pr-4
-                                          text-sm text-[#4A0510]
-                                          placeholder-[#D9A0AD]
-                                          focus:ring-2 focus:ring-[#75000F]">
+                                   class="w-full rounded-xl border border-[#FBD5DD]
+                                          bg-white py-2.5 pl-10 pr-4
+                                          text-sm text-[#3B0A12]
+                                          placeholder:text-[#F0A9B8]
+                                          focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                         </div>
                         @error('address')
                             <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
@@ -193,7 +193,7 @@
                     </div>
 
                     <div>
-                        <label class="mb-1 block text-sm font-semibold text-[#4A0510]">
+                        <label class="mb-1 block text-sm font-semibold text-[#3B0A12]">
                             Email Resmi Penyelenggara
                         </label>
                         <div class="relative">
@@ -210,11 +210,11 @@
                                    onfocus="this.removeAttribute('readonly');"
                                    value="{{ old('email', session('registration_data.email')) }}"
                                    placeholder="kontak@komunitas.id"
-                                   class="w-full rounded-xl border-none
-                                          bg-[#FCE3E8] py-2.5 pl-10 pr-4
-                                          text-sm text-[#4A0510]
-                                          placeholder-[#D9A0AD]
-                                          focus:ring-2 focus:ring-[#75000F]">
+                                   class="w-full rounded-xl border border-[#FBD5DD]
+                                          bg-white py-2.5 pl-10 pr-4
+                                          text-sm text-[#3B0A12]
+                                          placeholder:text-[#F0A9B8]
+                                          focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                         </div>
                         @error('email')
                             <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
@@ -225,7 +225,7 @@
                 {{-- Password --}}
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label class="mb-1 block text-sm font-semibold text-[#4A0510]">
+                        <label class="mb-1 block text-sm font-semibold text-[#3B0A12]">
                             Password
                         </label>
                         <div class="relative">
@@ -237,11 +237,11 @@
                                    readonly
                                    onfocus="this.removeAttribute('readonly');"
                                    placeholder="Minimal 8 karakter"
-                                   class="w-full rounded-xl border-none
-                                          bg-[#FCE3E8] px-4 py-2.5 pr-10
-                                          text-sm text-[#4A0510]
-                                          placeholder-[#D9A0AD]
-                                          focus:ring-2 focus:ring-[#75000F]">
+                                   class="w-full rounded-xl border border-[#FBD5DD]
+                                          bg-white px-4 py-2.5 pr-10
+                                          text-sm text-[#3B0A12]
+                                          placeholder:text-[#F0A9B8]
+                                          focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                             <button type="button"
                                     onclick="togglePassword('password')"
                                     class="absolute right-3 top-1/2 -translate-y-1/2 text-[#E58BA0] transition hover:text-[#75000F]">
@@ -258,7 +258,7 @@
                     </div>
 
                     <div>
-                        <label class="mb-1 block text-sm font-semibold text-[#4A0510]">
+                        <label class="mb-1 block text-sm font-semibold text-[#3B0A12]">
                             Konfirmasi Password
                         </label>
                         <div class="relative">
@@ -270,11 +270,11 @@
                                    readonly
                                    onfocus="this.removeAttribute('readonly');"
                                    placeholder="Ulangi password"
-                                   class="w-full rounded-xl border-none
-                                          bg-[#FCE3E8] px-4 py-2.5 pr-10
-                                          text-sm text-[#4A0510]
-                                          placeholder-[#D9A0AD]
-                                          focus:ring-2 focus:ring-[#75000F]">
+                                   class="w-full rounded-xl border border-[#FBD5DD]
+                                          bg-white px-4 py-2.5 pr-10
+                                          text-sm text-[#3B0A12]
+                                          placeholder:text-[#F0A9B8]
+                                          focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                             <button type="button"
                                     onclick="togglePassword('password_confirmation')"
                                     class="absolute right-3 top-1/2 -translate-y-1/2 text-[#E58BA0] transition hover:text-[#75000F]">
@@ -292,7 +292,7 @@
 
                 {{-- BOX VIRTUAL ACCOUNT / REKENING --}}
                 <div class="mt-4 rounded-2xl border border-[#F5C6D0]
-                            bg-[#FCE3E8] p-4">
+                            bg-white p-4">
                     <div class="mb-4 flex items-start gap-3">
                         <div class="rounded-full bg-white p-2 text-[#75000F]">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -319,10 +319,10 @@
                                 PILIH BANK / PENYEDIA VA
                             </label>
                             <select name="bank_type"
-                                    class="w-full rounded-xl border-none
+                                    class="w-full rounded-xl border border-[#FBD5DD]
                                            bg-white px-4 py-2.5
-                                           text-sm text-[#4A0510]
-                                           focus:ring-2 focus:ring-[#75000F]">
+                                           text-sm text-[#3B0A12]
+                                           focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                                 <option value="BCA" @selected($selectedBank === 'BCA')>BCA (Bank Central Asia)</option>
                                 <option value="Mandiri" @selected($selectedBank === 'Mandiri')>Bank Mandiri</option>
                                 <option value="BNI" @selected($selectedBank === 'BNI')>BNI (Bank Negara Indonesia)</option>
@@ -350,11 +350,11 @@
                                    inputmode="numeric"
                                    value="{{ old('bank_account', session('registration_data.bank_account')) }}"
                                    placeholder="Contoh: 807770812345678"
-                                   class="w-full rounded-xl border-none
+                                   class="w-full rounded-xl border border-[#FBD5DD]
                                           bg-white px-4 py-2.5
-                                          text-sm text-[#4A0510]
-                                          placeholder-[#D9A0AD]
-                                          focus:ring-2 focus:ring-[#75000F]">
+                                          text-sm text-[#3B0A12]
+                                          placeholder:text-[#F0A9B8]
+                                          focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                             @error('bank_account')
                                 <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                             @enderror
@@ -370,7 +370,7 @@
                             </span>
                             <span class="text-[11px] text-[#9B2C4A]">
                                 Atas Nama:
-                                <strong class="uppercase text-[#4A0510]" id="textPicName">
+                                <strong class="uppercase text-[#3B0A12]" id="textPicName">
                                     NAMA PENANGGUNG JAWAB
                                 </strong>
                             </span>
@@ -387,12 +387,12 @@
                 {{-- TOMBOL SUBMIT --}}
                 <button type="submit"
                         class="mt-6 flex w-full items-center justify-center
-                               gap-2 rounded-full border border-transparent
-                               bg-[#75000F] px-4 py-3.5
-                               text-sm font-bold text-white shadow-sm
-                               transition hover:bg-[#5E000C]
+                               gap-2 rounded-xl border border-transparent
+                               bg-gradient-to-r from-[#8B0A1F] to-[#6B0716] px-4 py-3
+                               text-sm font-semibold text-white shadow-lg shadow-[#8B0A1F]/30
+                               transition hover:opacity-90
                                focus:outline-none focus:ring-2
-                               focus:ring-[#75000F] focus:ring-offset-2">
+                               focus:ring-[#8B0A1F] focus:ring-offset-2">
                     Daftar sebagai Penyelenggara
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>

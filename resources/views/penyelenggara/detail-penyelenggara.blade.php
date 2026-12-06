@@ -91,7 +91,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
+<body class="min-h-screen bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#3B0A12] antialiased">
 
     {{-- NAVBAR PENYELENGGARA --}}
     @include('penyelenggara.navbar-penyelenggara', [

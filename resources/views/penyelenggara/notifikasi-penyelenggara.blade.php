@@ -35,7 +35,7 @@
 </head>
 
 {{-- REVISI: Memperbaiki typo pada bg-[[#FFE8EB] menjadi bg-[#FFE8EB] --}}
-<body class="flex min-h-screen flex-col bg-[#FFE8EB] font-['Plus_Jakarta_Sans'] text-[#720011] antialiased">
+<body class="flex min-h-screen flex-col bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#3B0A12] antialiased">
 
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'notifikasi'])
 

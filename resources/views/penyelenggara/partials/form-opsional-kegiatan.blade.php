@@ -50,7 +50,7 @@
 
     <div class="space-y-5">
         {{-- OPSIONAL 1: RUNDOWN / AGENDA --}}
-        <div class="rounded-2xl border border-[#F5C6D0] bg-[#FFF8F9] p-4 sm:p-5">
+        <div class="rounded-2xl border border-[#FBD5DD] bg-[#FFF5F7]/70 p-4 sm:p-5">
             <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex-1">
                     <label for="judul_agenda" class="block text-[10px] font-bold uppercase tracking-wider text-[#720011]/70">Judul Bagian (Bisa Diubah)</label>
@@ -83,7 +83,7 @@
         </div>
 
         {{-- OPSIONAL 2: PEMBICARA / GUEST STAR / MENTOR --}}
-        <div class="rounded-2xl border border-[#F5C6D0] bg-[#FFF8F9] p-4 sm:p-5">
+        <div class="rounded-2xl border border-[#FBD5DD] bg-[#FFF5F7]/70 p-4 sm:p-5">
             <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex-1">
                     <label for="judul_pembicara" class="block text-[10px] font-bold uppercase tracking-wider text-[#720011]/70">Judul Bagian (Bisa Diubah ke Guest Star, Narasumber, dll)</label>
@@ -116,7 +116,7 @@
         </div>
 
         {{-- OPSIONAL 3: HAL YANG PERLU DISIAPKAN --}}
-        <div class="rounded-2xl border border-[#F5C6D0] bg-[#FFF8F9] p-4 sm:p-5">
+        <div class="rounded-2xl border border-[#FBD5DD] bg-[#FFF5F7]/70 p-4 sm:p-5">
             <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex-1">
                     <label for="judul_perlengkapan" class="block text-[10px] font-bold uppercase tracking-wider text-[#720011]/70">Judul Bagian (Bisa Diubah)</label>
@@ -152,9 +152,9 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const kelasKartu = 'rounded-xl border border-[#FFE3E3] bg-white p-3.5 shadow-xs';
-    const kelasSub = 'mb-1 block text-[10px] font-semibold text-[#720011]/75';
-    const kelasInputItem = 'w-full rounded-lg border border-transparent bg-[#FFEDEE] px-3 py-2 text-xs text-[#4A0510] placeholder:text-[#C98A95] outline-none transition focus:border-[#720011]/40 focus:bg-white';
+    const kelasKartu = 'rounded-xl border border-[#FBD5DD] bg-white p-3.5 shadow-xs';
+    const kelasSub = 'mb-1 block text-[10px] font-semibold text-[#3B0A12]';
+    const kelasInputItem = 'w-full rounded-xl border border-[#FBD5DD] bg-white px-3 py-2 text-xs text-[#3B0A12] placeholder:text-[#F0A9B8] outline-none transition focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20';
 
     // Quick-suggestion chips untuk judul bagian opsional
     const inputJudulPembicara = document.getElementById('judul_pembicara');

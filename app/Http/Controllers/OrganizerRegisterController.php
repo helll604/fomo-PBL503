@@ -17,6 +17,10 @@ class OrganizerRegisterController extends Controller
 
     public function register(Request $request)
     {
+        $request->merge([
+            'email' => mb_strtolower(trim((string) $request->input('email', ''))),
+        ]);
+
         try {
             $validated = $request->validate([
             'organization_name' => ['required', 'string', 'max:150'],
@@ -99,7 +103,12 @@ class OrganizerRegisterController extends Controller
             Mail::to($validated['email'])->send(new OtpMail($otp, $validated['pic_name']));
         } catch (\Throwable $e) {
             report($e);
-            return back()->withInput($request->all())->withErrors(['email' => 'Email OTP gagal dikirim. Coba lagi.']);
+            $msg = $e->getMessage();
+            $errorText = (str_contains($msg, '535') || str_contains($msg, 'Username and Password not accepted') || str_contains($msg, 'Failed to authenticate'))
+                ? 'Email OTP gagal dikirim karena kredensial SMTP Gmail di .env (MAIL_USERNAME / MAIL_PASSWORD App Password) ditolak oleh server.'
+                : 'Email OTP gagal dikirim. Coba lagi.';
+
+            return back()->withInput($request->all())->withErrors(['email' => $errorText]);
         }
 
         return redirect()->route('register.otp')

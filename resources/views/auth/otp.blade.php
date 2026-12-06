@@ -9,22 +9,24 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-screen items-center justify-center bg-[#FFE0E3] px-4 py-10 font-['Plus_Jakarta_Sans'] antialiased">
-    <div class="w-full max-w-[400px]">
+<body class="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-gradient-to-br from-[#FFE4EA] via-[#FFD6DF] to-[#FFE9EE] px-4 py-10 font-['Plus_Jakarta_Sans'] antialiased">
+    <div class="pointer-events-none fixed -left-20 -top-16 h-96 w-96 rounded-full bg-[#EFA0B1]/70 blur-2xl"></div>
+    <div class="pointer-events-none fixed -bottom-16 -right-20 h-[420px] w-[420px] rounded-full bg-[#EFA0B1]/70 blur-2xl"></div>
+    <div class="relative z-10 w-full max-w-[400px]">
 
         @php
             $role = session('registration_data.role', 'peserta');
         @endphp
         <a href="{{ $role === 'penyelenggara' ? route('register.organizer') : route('register.form') }}"
-        class="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-[11px] font-medium text-[#75000F] shadow-sm">
-            <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        class="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-xs font-medium text-[#8B0A1F] shadow-sm transition hover:bg-white">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             Kembali ke halaman Daftar
         </a>
-        <div class="rounded-[28px] bg-[#FFF8F7] p-5 sm:p-8 shadow-[0_20px_50px_rgba(117,0,15,0.15)]">
-            <h1 class="text-2xl font-extrabold text-[#4A0510]">Masukkan kode OTP</h1>
-            <p class="mt-2 text-sm leading-relaxed text-[#9B2C4A]">
+        <div class="rounded-3xl border border-white/80 bg-white/85 p-5 sm:p-8 shadow-[0_20px_60px_rgba(139,10,31,0.12)] backdrop-blur-xl">
+            <h1 class="text-2xl font-bold text-[#8B0A1F]">Masukkan kode OTP</h1>
+            <p class="mt-1.5 text-sm leading-relaxed text-[#B5546A]">
                 Kode 6 digit sudah dikirim ke
-                <span class="font-semibold text-[#4A0510]">{{ $email ?? 'nama@email.com' }}</span>.
+                <span class="font-semibold text-[#3B0A12]">{{ $email ?? 'nama@email.com' }}</span>.
                 Masukkan kode untuk memverifikasi akunmu.
             </p>
             @if (session('success'))
@@ -41,7 +43,7 @@
                             maxlength="1"
                             placeholder=" "
                             aria-label="Digit OTP {{ $i + 1 }}"
-                            class="h-11 w-full rounded-lg border-2 border-transparent bg-[#FFE4E6] text-center text-lg font-bold text-[#4A0510] outline-none placeholder-shown:bg-[#FFEDEE] focus:border-[#4A0510] focus:bg-white sm:h-12"
+                            class="h-11 w-full rounded-xl border border-[#FBD5DD] bg-white text-center text-lg font-bold text-[#3B0A12] outline-none transition focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20 sm:h-12"
                         >
                     @endfor
                 </div>
@@ -52,7 +54,7 @@
 
                 <button
                     type="submit"
-                    class="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#75000F] py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#75000F]/25 transition hover:bg-[#5E000C]">
+                    class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8B0A1F] to-[#6B0716] py-3 text-sm font-semibold text-white shadow-lg shadow-[#8B0A1F]/30 transition hover:opacity-90">
                     Verifikasi Akun
                     <svg class="h-4 w-4" fill="none" stroke="currentColor"
                         stroke-width="2" viewBox="0 0 24 24">
