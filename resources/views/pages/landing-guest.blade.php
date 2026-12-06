@@ -135,9 +135,10 @@
         /* Frame HP HTML/CSS */
         .fomo-phone-frame {
             position: relative;
+            display: block;
+            box-sizing: border-box;
             width: 100%;
             max-width: 235px;
-            aspect-ratio: 9 / 19.5;
             padding: 9px;
             border-radius: 36px;
             background: linear-gradient(145deg, #2b2b2f 0%, #141416 50%, #26262a 100%);
@@ -171,9 +172,14 @@
         .fomo-phone-screen {
             position: relative;
             width: 100%;
-            height: 100%;
+            aspect-ratio: 9 / 19.5;
+            height: auto;
             overflow: hidden;
+            isolation: isolate;
+            transform: translateZ(0);
             border-radius: 28px;
+            clip-path: inset(0 round 28px);
+            -webkit-mask-image: -webkit-radial-gradient(white, black);
             background: #FFF5F5;
         }
         .fomo-phone-island {
@@ -190,9 +196,12 @@
             pointer-events: none;
         }
         .fomo-phone-image {
+            position: absolute;
+            inset: 0;
             display: block;
             width: 100%;
             height: 100%;
+            max-width: none;
             object-fit: cover;
             object-position: top center;
         }
@@ -237,8 +246,8 @@
             transition: transform .3s, box-shadow .3s;
         }
         .featured-card:hover { transform: translateY(-6px); box-shadow: 0 14px 35px rgba(117, 0, 15, .13); }
-        .featured-poster { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #FBD5DD; }
-        .featured-poster img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+        .featured-poster { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate; transform: translateZ(0); background: #FBD5DD; }
+        .featured-poster img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
         .featured-card:hover .featured-poster img { transform: scale(1.045); }
         .featured-category {
             position: absolute; top: 12px; left: 12px; max-width: calc(100% - 24px);
@@ -430,8 +439,8 @@
             .how-desktop-break { display: none; }
             .fomo-how-description { max-width: 520px; margin: 15px auto 0; }
             .fomo-how-current, .fomo-how-controls { display: none; }
-            .fomo-phone-frame { max-width: 215px; border-radius: 32px; padding: 8px; }
-            .fomo-phone-screen { border-radius: 25px; }
+            .fomo-phone-frame { max-width: 215px; width: min(100%, 215px); margin: 0 auto; border-radius: 32px; padding: 8px; }
+            .fomo-phone-screen { border-radius: 25px; clip-path: inset(0 round 25px); }
             .fomo-slide-caption p { display: block; }
 
             /* kegiatan pilihan */
@@ -463,18 +472,37 @@
         /* ================= MOBILE ================= */
         @media (max-width: 767px) {
             /* kategori */
-            #kategoriKegiatan { padding: 30px 16px 40px; }
-            #kategoriKegiatan h2 { margin-bottom: 20px; font-size: 18px; text-align: left; }
-            .category-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+            #kategoriKegiatan { padding: 26px 16px 26px; }
+            #kategoriKegiatan h2 { margin-bottom: 16px; font-size: 20px; text-align: center; }
+            .category-grid {
+                display: flex;
+                flex-wrap: nowrap;
+                gap: 14px;
+                overflow-x: auto;
+                overflow-y: visible;
+                scroll-snap-type: x proximity;
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior-x: contain;
+                scrollbar-width: none;
+                margin: 0 -16px;
+                padding: 6px 16px 20px;
+            }
+            .category-grid::-webkit-scrollbar { display: none; }
             .category-card {
-                min-width: 0; min-height: 90px; padding: 12px 2px; border-radius: 10px;
-                box-shadow: 0 4px 15px rgba(117, 0, 15, .08);
+                flex: 0 0 185px;
+                min-width: 185px;
+                min-height: 245px;
+                padding: 24px 16px 20px;
+                border-radius: 12px;
+                box-shadow: 0 10px 26px rgba(117, 0, 15, .12);
+                scroll-snap-align: start;
             }
             .category-card:hover { transform: none; }
-            .category-icon { width: 40px; height: 40px; margin-bottom: 9px; }
-            .category-icon svg { width: 20px; height: 20px; }
-            .category-card h3 { margin-bottom: 0; font-size: 9px; line-height: 1.4; overflow-wrap: anywhere; }
-            .category-card p, .category-line { display: none; }
+            .category-icon { width: 60px; height: 60px; margin-bottom: 18px; }
+            .category-icon svg { width: 26px; height: 26px; }
+            .category-card h3 { margin-bottom: 12px; font-size: 17px; line-height: 1.3; overflow-wrap: normal; }
+            .category-card p { display: block; flex: 1; font-size: 12px; line-height: 1.65; }
+            .category-line { display: block; width: 34px; height: 3px; margin-top: 20px; }
 
             /* cara kerja */
             .fomo-how-section { padding: 25px 0 40px; }
@@ -482,12 +510,12 @@
             .fomo-how-eyebrow { margin-bottom: 8px; font-size: 9px; letter-spacing: .15em; }
             .fomo-how-heading { font-size: 25px; line-height: 1.3; }
             .fomo-how-description { max-width: 330px; margin-top: 10px; font-size: 12px; line-height: 1.8; }
-            .fomo-how-track { gap: 14px; padding: 16px 0 5px; }
-            .fomo-how-slide { flex: 0 0 72%; }
-            .fomo-how-track::after { flex-basis: calc(28% - 14px); }
-            .fomo-phone-wrapper { padding: 8px 0 5px; }
-            .fomo-phone-frame { max-width: 220px; border-radius: 32px; padding: 8px; }
-            .fomo-phone-screen { border-radius: 25px; }
+            .fomo-how-track { gap: 14px; padding: 16px 0 5px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+            .fomo-how-slide { flex: 0 0 72%; min-width: 0; box-sizing: border-box; }
+            .fomo-how-track::after { flex: 0 0 calc(28% - 14px); }
+            .fomo-phone-wrapper { padding: 8px 0 5px; width: 100%; }
+            .fomo-phone-frame { max-width: 220px; width: min(100%, 220px); margin: 0 auto; border-radius: 32px; padding: 8px; }
+            .fomo-phone-screen { border-radius: 25px; clip-path: inset(0 round 25px); }
             .fomo-slide-caption { padding-top: 10px; }
             .fomo-slide-number { margin-bottom: 5px; font-size: 11px; }
             .fomo-slide-caption p { max-width: 230px; margin: 6px auto 0; }

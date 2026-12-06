@@ -58,6 +58,9 @@
                     <li><a href="{{ route('home') }}">Beranda</a></li>
                     <li><a href="{{ route('jelajah') }}">Jelajah Event</a></li>
                     <li><a href="{{ $footerLogin ? route('tiket.saya') : route('login') }}">Tiket Saya</a></li>
+                    @if ($footerLogin)
+                        <li><a href="{{ route('akun') }}">Pengaturan Akun</a></li>
+                    @endif
                 </ul>
             </div>
 

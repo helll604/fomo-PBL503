@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicStorageSync;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -113,44 +114,7 @@ class Event extends Model
      */
     private static function resolvePublicAssetUrl(?string $value, string $defaultFolder, array $publicDirs): ?string
     {
-        if (blank($value)) {
-            return null;
-        }
-
-        if (preg_match('~^https?://~i', $value)) {
-            return $value;
-        }
-
-        $clean = ltrim(str_replace('\\', '/', $value), '/');
-        if (str_starts_with($clean, 'storage/')) {
-            $clean = substr($clean, 8);
-        }
-
-        if ($clean === '') {
-            return null;
-        }
-
-        if (str_starts_with($clean, 'images/') && file_exists(public_path($clean))) {
-            return asset($clean);
-        }
-
-        $storagePath = str_contains($clean, '/') ? $clean : $defaultFolder . '/' . $clean;
-
-        if (Storage::disk('public')->exists($storagePath)) {
-            return asset('storage/' . $storagePath);
-        }
-
-        if (!str_contains($clean, '/')) {
-            foreach ($publicDirs as $dir) {
-                if (file_exists(public_path($dir . '/' . $clean))) {
-                    return asset($dir . '/' . $clean);
-                }
-            }
-        } elseif (file_exists(public_path($clean))) {
-            return asset($clean);
-        }
-
-        return asset('storage/' . $storagePath);
+        return PublicStorageSync::resolveUrl($value, $defaultFolder, $publicDirs);
     }
 
         public function getAgendaFormattedAttribute()

@@ -312,15 +312,21 @@
         }
 
         .upcoming-poster {
+            position: relative;
             width: 180px;
             aspect-ratio: 16 / 10;
             flex-shrink: 0;
             overflow: hidden;
+            isolation: isolate;
+            transform: translateZ(0);
+            -webkit-mask-image: -webkit-radial-gradient(white, black);
             border-radius: 12px;
             background: #FFDEE2;
         }
 
         .upcoming-poster img {
+            position: absolute;
+            inset: 0;
             display: block;
             width: 100%;
             height: 100%;
@@ -461,10 +467,14 @@
             width: 100%;
             aspect-ratio: 16 / 9;
             overflow: hidden;
+            isolation: isolate;
+            transform: translateZ(0);
             background: #FBD5DD;
         }
 
         .featured-poster img {
+            position: absolute;
+            inset: 0;
             display: block;
             width: 100%;
             height: 100%;
@@ -1155,26 +1165,41 @@
             /* KATEGORI */
 
             #kategoriKegiatan {
-                padding: 30px 16px 30px;
+                padding: 26px 16px 26px;
             }
 
             #kategoriKegiatan h2 {
-                margin-bottom: 20px;
-                font-size: 18px;
-                text-align: left;
+                margin-bottom: 16px;
+                font-size: 20px;
+                text-align: center;
             }
 
             .category-grid {
-                grid-template-columns: repeat(5, minmax(0, 1fr));
-                gap: 7px;
+                display: flex;
+                flex-wrap: nowrap;
+                gap: 14px;
+                overflow-x: auto;
+                overflow-y: visible;
+                scroll-snap-type: x proximity;
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior-x: contain;
+                scrollbar-width: none;
+                margin: 0 -16px;
+                padding: 6px 16px 20px;
+            }
+
+            .category-grid::-webkit-scrollbar {
+                display: none;
             }
 
             .category-card {
-                min-width: 0;
-                min-height: 90px;
-                padding: 12px 2px;
-                border-radius: 10px;
-                box-shadow: 0 4px 15px rgba(117, 0, 15, .08);
+                flex: 0 0 185px;
+                min-width: 185px;
+                min-height: 245px;
+                padding: 24px 16px 20px;
+                border-radius: 12px;
+                box-shadow: 0 10px 26px rgba(117, 0, 15, .12);
+                scroll-snap-align: start;
             }
 
             .category-card:hover {
@@ -1182,26 +1207,35 @@
             }
 
             .category-icon {
-                width: 40px;
-                height: 40px;
-                margin-bottom: 9px;
+                width: 60px;
+                height: 60px;
+                margin-bottom: 18px;
             }
 
             .category-icon svg {
-                width: 20px;
-                height: 20px;
+                width: 26px;
+                height: 26px;
             }
 
             .category-card h3 {
-                margin-bottom: 0;
-                font-size: 9px;
-                line-height: 1.4;
-                overflow-wrap: anywhere;
+                margin-bottom: 12px;
+                font-size: 17px;
+                line-height: 1.3;
+                overflow-wrap: normal;
             }
 
-            .category-card p,
+            .category-card p {
+                display: block;
+                flex: 1;
+                font-size: 12px;
+                line-height: 1.65;
+            }
+
             .category-line {
-                display: none;
+                display: block;
+                width: 34px;
+                height: 3px;
+                margin-top: 20px;
             }
 
             /* SECTION UMUM */
@@ -1402,7 +1436,7 @@
             /* PREMIUM */
 
             .premium-section {
-                padding: 30px 0 40px;
+                padding: 18px 0 28px;
             }
 
             .premium-container {
@@ -1410,32 +1444,34 @@
             }
 
             .premium-header {
-                margin-bottom: 20px;
+                margin-bottom: 12px;
             }
 
             .premium-header h2 {
-                font-size: 22px;
-                line-height: 1.4;
+                font-size: 17px;
+                line-height: 1.3;
             }
 
             .premium-header span {
-                margin-top: 7px;
-                font-size: 11px;
+                margin-top: 4px;
+                font-size: 10.5px;
             }
 
             .premium-banner {
-                display: flex;
-                flex-direction: column;
-                gap: 12px;
-                padding: 20px;
-                border-radius: 18px;
+                display: grid;
+                grid-template-columns: minmax(0, 1.38fr) minmax(0, .62fr);
+                align-items: center;
+                gap: 10px;
+                padding: 14px;
+                border-radius: 16px;
                 min-height: 0;
             }
 
             .premium-visual {
-                order: -1;
+                order: 0;
                 width: 100%;
-                min-height: 205px;
+                min-height: 120px;
+                height: 100%;
             }
 
             .premium-content {
@@ -1443,102 +1479,107 @@
             }
 
             .premium-label {
-                padding: 6px 12px;
-                margin-bottom: 15px;
-                font-size: 9px;
+                padding: 4px 9px;
+                margin-bottom: 7px;
+                font-size: 8px;
+                gap: 5px;
             }
 
             .premium-label svg {
-                width: 14px;
-                height: 14px;
+                width: 11px;
+                height: 11px;
             }
 
             .premium-content h3 {
-                font-size: 29px;
-                line-height: 1.25;
+                font-size: 16px;
+                line-height: 1.22;
             }
 
             .premium-description {
-                margin-top: 13px;
-                font-size: 12px;
-                line-height: 1.8;
+                margin-top: 5px;
+                font-size: 9.5px;
+                line-height: 1.45;
             }
 
             .premium-benefits {
-                gap: 10px;
-                margin-top: 20px;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 4px 6px;
+                margin-top: 8px;
             }
 
             .premium-benefit {
-                gap: 8px;
-                font-size: 11px;
+                gap: 4px;
+                font-size: 8.5px;
             }
 
             .premium-benefit svg {
-                width: 16px;
-                height: 16px;
+                width: 11px;
+                height: 11px;
             }
 
             .premium-button {
-                width: 100%;
-                margin-top: 24px;
-                padding: 13px 20px;
-                font-size: 12px;
+                width: auto;
+                margin-top: 10px;
+                padding: 7px 14px;
+                font-size: 10px;
+                gap: 8px;
             }
 
             .membership-card {
-                width: min(75%, 230px);
-                padding: 15px;
-                border-radius: 12px;
+                width: 102px;
+                padding: 8px;
+                border-radius: 8px;
             }
 
-            .membership-logo { width: 72px; }
-            .membership-top svg { width: 23px; height: 23px; }
-            .membership-title { font-size: 15px; }
+            .membership-logo { width: 32px; }
+            .membership-top svg { width: 11px; height: 11px; }
+            .membership-title { font-size: 8px; letter-spacing: .12em; }
 
             .membership-chip {
-                width: 30px;
-                height: 22px;
-                border-radius: 4px;
+                width: 15px;
+                height: 11px;
+                border-radius: 2px;
             }
 
-            .membership-chip::before { top: 7px; }
-            .membership-chip::after { top: 14px; }
-            .membership-chip span:first-child { left: 9px; }
-            .membership-chip span:last-child { right: 9px; }
+            .membership-chip::before { top: 3.5px; }
+            .membership-chip::after { top: 7px; }
+            .membership-chip span:first-child { left: 4.5px; }
+            .membership-chip span:last-child { right: 4.5px; }
 
             .membership-bottom {
-                font-size: 6px;
-                letter-spacing: .1em;
+                font-size: 4px;
+                letter-spacing: .06em;
             }
 
             .membership-back,
             .premium-visual:hover .membership-back {
-                transform: translate(-12px, -15px) rotate(-13deg);
+                transform: translate(-6px, -8px) rotate(-12deg);
             }
 
             .membership-front,
             .premium-visual:hover .membership-front {
-                transform: translate(7px, 15px) rotate(9deg);
+                transform: translate(6px, 8px) rotate(8deg);
             }
 
-            .ring-one { width: 175px; height: 175px; }
-            .ring-two { width: 220px; height: 220px; }
+            .ring-one { width: 92px; height: 92px; }
+            .ring-two { width: 120px; height: 120px; }
 
             .sparkle-one {
-                top: 10px;
-                right: 5px;
-                font-size: 25px;
+                top: 4px;
+                right: 2px;
+                font-size: 14px;
             }
 
             .sparkle-two {
-                bottom: 15px;
-                font-size: 22px;
+                bottom: 6px;
+                left: 2px;
+                font-size: 12px;
             }
 
             .sparkle-three {
-                bottom: 10px;
-                font-size: 12px;
+                bottom: 4px;
+                right: 4px;
+                font-size: 9px;
             }
 
             /* FOOTER */
@@ -1631,7 +1672,7 @@
     </section>
 
     {{-- ================= BANNER CAROUSEL ================= --}}
-    @include('partials.banner-fomo', ['topClass' => 'pt-2'])
+    @include('partials.banner-fomo', ['topClass' => 'pt-2', 'mobileCompact' => true])
 
     {{-- ================= KATEGORI KEGIATAN ================= --}}
 

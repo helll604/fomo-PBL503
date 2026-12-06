@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Penyelenggara;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Support\PublicStorageSync;
 use App\Services\ParticipantNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,6 +25,7 @@ class KegiatanController extends Controller
         $validated = $this->validateEvent($request, true);
 
         $bannerPath = $request->file('banner')->store('events', 'public');
+        PublicStorageSync::syncToPublic($bannerPath);
 
         $startAt = Carbon::parse($validated['tanggal'] . ' ' . $validated['waktu_mulai']);
         $endAt = Carbon::parse($validated['tanggal'] . ' ' . $validated['waktu_selesai']);
@@ -364,14 +366,11 @@ class KegiatanController extends Controller
         $avatarPath = $user->avatar;
         $oldAvatarPath = $user->avatarStoragePath();
         if ($request->hasFile('logo')) {
-            if ($oldAvatarPath && Storage::disk('public')->exists($oldAvatarPath)) {
-                Storage::disk('public')->delete($oldAvatarPath);
-            }
+            PublicStorageSync::delete($oldAvatarPath);
             $avatarPath = $request->file('logo')->store('avatars', 'public');
+            PublicStorageSync::syncToPublic($avatarPath);
         } elseif ($request->input('hapus_logo') == '1') {
-            if ($oldAvatarPath && Storage::disk('public')->exists($oldAvatarPath)) {
-                Storage::disk('public')->delete($oldAvatarPath);
-            }
+            PublicStorageSync::delete($oldAvatarPath);
             $avatarPath = null;
         }
 
@@ -492,11 +491,9 @@ class KegiatanController extends Controller
 
         $bannerPath = $event->image;
         if ($request->hasFile('banner')) {
-            $oldBannerPath = $event->imageStoragePath();
-            if ($oldBannerPath && Storage::disk('public')->exists($oldBannerPath)) {
-                Storage::disk('public')->delete($oldBannerPath);
-            }
+            PublicStorageSync::delete($event->imageStoragePath());
             $bannerPath = $request->file('banner')->store('events', 'public');
+            PublicStorageSync::syncToPublic($bannerPath);
         }
 
         $startAt = Carbon::parse($validated['tanggal'] . ' ' . $validated['waktu_mulai']);
@@ -631,11 +628,9 @@ class KegiatanController extends Controller
             $fotoPath = $existing[$index]['foto'] ?? null;
 
             if ($request->hasFile("pembicara.$index.foto")) {
-                $oldSpeakerPath = Event::speakerPhotoStoragePath($fotoPath);
-                if ($oldSpeakerPath && Storage::disk('public')->exists($oldSpeakerPath)) {
-                    Storage::disk('public')->delete($oldSpeakerPath);
-                }
+                PublicStorageSync::delete(Event::speakerPhotoStoragePath($fotoPath));
                 $fotoPath = $request->file("pembicara.$index.foto")->store('pembicara', 'public');
+                PublicStorageSync::syncToPublic($fotoPath);
             }
 
             $result[] = [

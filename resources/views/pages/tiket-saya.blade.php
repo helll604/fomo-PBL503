@@ -140,11 +140,17 @@
             width: 100%;
             aspect-ratio: 4 / 3;
             overflow: hidden;
+            isolation: isolate;
+            transform: translateZ(0);
+            -webkit-mask-image: -webkit-radial-gradient(white, black);
             border-radius: 12px;
             background: #FFDEE2;
         }
 
         .ticket-poster img {
+            position: absolute;
+            inset: 0;
+            display: block;
             width: 100%;
             height: 100%;
             object-fit: cover;
