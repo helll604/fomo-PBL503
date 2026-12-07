@@ -51,10 +51,10 @@
     ];
     $ikon = fn ($n, $c = 'h-4 w-4') => '<svg class="' . $c . '" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="' . $ic[$n] . '"/></svg>';
 
-    $dasar = 'w-full rounded-xl border border-[#FBD5DD] bg-white py-2.5 text-xs font-semibold text-[#3B0A12] outline-none transition placeholder:font-normal placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20';
+    $dasar = 'w-full min-w-0 rounded-xl border border-[#EBDDE0] bg-white py-3 text-sm font-medium text-[#3B0A12] outline-none transition placeholder:font-normal placeholder:text-[#A58A91] focus:border-[#75000F] focus:ring-2 focus:ring-[#75000F]/10';
     $merah = $dasar;
-    $putih = $dasar . ' bg-white';
-    $label = 'text-[11px] font-bold text-[#4A0510]';
+    $putih = $dasar;
+    $label = 'text-xs font-semibold text-[#3B0A12]';
     $ikonInput = 'pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#75000F]';
 @endphp
 <!DOCTYPE html>
@@ -67,6 +67,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
+    <style>
+        .wa-field .iti { width: 100%; }
+        .wa-field .iti__selected-country { border-radius: 12px 0 0 12px; color: #75000F; }
+        .wa-field .iti__dropdown-content { color: #3B0A12; font-size: 12px; }
+        .wa-field .iti__search-input { color: #3B0A12; }
+        .iti--container { font-family: 'Plus Jakarta Sans', sans-serif; color: #3B0A12; z-index: 100; }
+    </style>
 </head>
 <body class="flex min-h-screen flex-col bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#3B0A12] antialiased">
 
@@ -75,18 +83,18 @@
     <main class="mx-auto w-full max-w-[1280px] flex-1 px-4 py-5 sm:px-8 sm:py-6 lg:px-12">
 
         {{-- KARTU JUDUL --}}
-        <section class="rounded-2xl bg-[#FFFFFF] px-4 py-5 sm:rounded-3xl sm:px-9 sm:py-8">
+        <section class="rounded-2xl border border-[#EBDDE0] bg-white px-5 py-6 sm:rounded-3xl sm:px-8 sm:py-7">
             <h1 class="text-xl font-extrabold text-[#75000F] sm:text-2xl md:text-[32px]">Profil Penyelenggara</h1>
-            <p class="mt-2 max-w-xl text-xs leading-relaxed text-[#9B2C4A]">
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#79545C]">
                 Kelola informasi identitas organisasi/komunitas, penanggung jawab, kontak resmi, dan rekening pencairan dana secara terintegrasi.
             </p>
         </section>
 
-        <div class="mt-5 grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start">
+        <div class="mt-6 grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start">
 
             {{-- SIDEBAR --}}
-            <aside class="rounded-2xl bg-white p-4 shadow-sm lg:sticky lg:top-6">
-                <p class="px-2 text-[9px] font-bold tracking-widest text-[#9B2C4A]">MENU NAVIGASI</p>
+            <aside class="rounded-2xl border border-[#EBDDE0] bg-white p-4 shadow-sm lg:sticky lg:top-28">
+                <p class="px-2 text-[10px] font-bold tracking-widest text-[#79545C]">MENU NAVIGASI</p>
                 <nav class="mt-3 space-y-1">
                     <a href="{{ $urlAkun }}" class="flex items-center gap-2.5 rounded-xl bg-[#FFE4E6] px-3 py-2.5 text-xs font-bold text-[#75000F]">
                         {!! $ikon('user') !!} Profil
@@ -99,7 +107,7 @@
             </aside>
 
             {{-- FORM --}}
-            <section class="rounded-2xl bg-white p-5 shadow-sm sm:p-7">
+            <section class="min-w-0 rounded-2xl border border-[#EBDDE0] bg-white p-5 shadow-sm sm:p-8">
 
                 @if (session('sukses'))
                     <p class="mb-5 rounded-xl bg-[#E8F7EE] px-4 py-3 text-xs font-semibold text-[#1E7A4C]">{{ session('sukses') }}</p>
@@ -108,18 +116,18 @@
                     <p class="mb-5 rounded-xl bg-[#FFE4E6] px-4 py-3 text-xs font-semibold text-[#B3261E]">{{ $errors->first() }}</p>
                 @endif
 
-                <form action="{{ $urlSimpan }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                <form action="{{ $urlSimpan }}" method="POST" enctype="multipart/form-data" class="space-y-7">
                     @csrf
 
                     <div>
-                        <h2 class="text-lg font-extrabold">Informasi Penyelenggara &amp; Legalitas</h2>
-                        <p class="mt-1 text-[11px] text-[#9B2C4A]">Data ini terhubung langsung dengan halaman publik event dan sistem pencairan dana tiket FOMO.</p>
+                        <h2 class="text-lg font-extrabold text-[#75000F] sm:text-xl">Informasi Penyelenggara &amp; Legalitas</h2>
+                        <p class="mt-1 text-xs text-[#79545C]">Data ini terhubung langsung dengan halaman publik event dan sistem pencairan dana tiket FOMO.</p>
                     </div>
 
                                 {{-- LOGO --}}
                     <div>
-                        <p class="text-[11px] font-bold text-[#70020F]">Logo Komunitas / Brand Organisasi</p>
-                        <div class="mt-3 flex items-center gap-4">
+                        <p class="text-xs font-semibold text-[#3B0A12]">Logo Komunitas / Brand Organisasi</p>
+                        <div class="mt-3 flex flex-wrap items-center gap-4">
                             <div class="relative h-20 w-20 shrink-0">
                                 <div class="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-[#FBD5DD] bg-[#FFF0F1] text-xl font-extrabold text-[#75000F]">
                                     
@@ -142,9 +150,9 @@
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <button type="button" class="js-ubah-logo rounded-full border border-[#75000F] bg-[#FFF0F1] px-4 py-1.5 text-[11px] font-semibold text-[#75000F] transition hover:bg-[#FFE4E6]">Ganti Logo / Foto</button>
-                                    <button type="button" id="hapusLogo" class="px-2 py-1.5 text-[11px] font-semibold text-[#9B2C4A] transition hover:text-[#75000F]">Hapus Foto</button>
+                                    <button type="button" id="hapusLogo" class="px-2 py-1.5 text-[11px] font-semibold text-[#79545C] transition hover:text-[#75000F]">Hapus Foto</button>
                                 </div>
-                                <p class="mt-2 max-w-xs text-[10px] leading-relaxed text-[#9B2C4A]">Format disarankan: JPG, PNG, atau SVG (Maks. 5MB). Resolusi ideal 400×400px.</p>
+                                <p class="mt-2 max-w-xs text-xs leading-relaxed text-[#79545C]">Format disarankan: JPG, PNG, atau SVG (Maks. 5MB). Resolusi ideal 400×400px.</p>
                             </div>
                         </div>
                         <input type="file" name="logo" id="inputLogo" accept="image/png,image/jpeg,image/svg+xml" class="hidden">
@@ -159,31 +167,33 @@
                             <input id="komunitas" name="nama_penyelenggara" type="text" value="{{ old('nama_penyelenggara', $profil['komunitas']) }}"
                                    class="{{ $merah }} pl-10 pr-3.5">
                         </div>
-                        <p class="mt-1 text-[10px] text-[#9B2C4A]">Nama ini yang akan ditampilkan pada halaman event dan dilihat oleh pengguna.</p>
+                        <p class="mt-1 text-xs text-[#79545C]">Nama ini yang akan ditampilkan pada halaman event dan dilihat oleh pengguna.</p>
                     </div>
 
                     {{-- PENANGGUNG JAWAB + WHATSAPP --}}
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <div class="flex items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
                                 <label for="pj" class="{{ $label }}">Nama Penanggung Jawab Utama <span class="text-[#B3261E]">*</span></label>
-                                <span class="inline-flex shrink-0 items-center gap-1 text-[9px] font-semibold text-[#9B2C4A]">{!! $ikon('gembok', 'h-3 w-3') !!} Terhubung KTP</span>
+                                <span class="inline-flex shrink-0 items-center gap-1 text-[9px] font-semibold text-[#79545C]">{!! $ikon('gembok', 'h-3 w-3') !!} Terhubung KTP</span>
                             </div>
                             <div class="relative mt-1.5">
                                 <span class="{{ $ikonInput }}">{!! $ikon('user') !!}</span>
                                 <input id="pj" name="penanggung_jawab" type="text" value="{{ old('penanggung_jawab', $profil['pj']) }}"
-                                       class="{{ $merah }} pl-10 pr-16">
+                                       class="{{ $merah }} pl-10 pr-24">
                                 <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md bg-[#FFE4E6] px-2 py-0.5 text-[9px] font-bold text-[#75000F]">KTP Sah</span>
                             </div>
                         </div>
 
                         <div>
                             <label for="wa" class="{{ $label }}">Nomor WhatsApp Aktif <span class="text-[#B3261E]">*</span></label>
-                            <div class="relative mt-1.5">
-                                <span class="{{ $ikonInput }}">{!! $ikon('telepon') !!}</span>
-                                <input id="wa" name="whatsapp" type="text" value="{{ old('whatsapp', $profil['whatsapp']) }}"
-                                       class="{{ $merah }} pl-10 pr-3.5">
+                            <div class="relative mt-1.5 min-w-0 wa-field">
+                                <input id="wa" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel"
+                                       required value="{{ old('whatsapp', $profil['whatsapp']) }}"
+                                       class="{{ $merah }} px-3.5" aria-describedby="waHelp waError">
                             </div>
+                            <p id="waHelp" class="mt-1 text-[10px] text-[#79545C]">Pilih kode negara, lalu masukkan nomor WhatsApp.</p>
+                            <p id="waError" role="alert" class="mt-1 hidden text-[10px] text-[#B3261E]"></p>
                         </div>
                     </div>
 
@@ -199,7 +209,7 @@
                         </div>
 
                         <div>
-                            <div class="flex items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
                                 <label for="email" class="{{ $label }}">Email Resmi Penyelenggara <span class="text-[#B3261E]">*</span></label>
                                 <span class="shrink-0 text-[9px] font-bold text-[#1E7A4C]">✓ Terverifikasi</span>
                             </div>
@@ -212,17 +222,17 @@
                     </div>
 
                     {{-- REKENING --}}
-                    <div class="rounded-2xl border border-[#FBD5DD] bg-[#FFF0F1] p-4 sm:p-5">
-                        <h3 class="flex items-center gap-2 text-sm font-bold text-[#75000F]">
+                    <div class="rounded-2xl border border-[#EBDDE0] bg-[#FFF8F7] p-4 sm:p-6">
+                        <h3 class="flex items-center gap-2 text-base font-bold text-[#75000F]">
                             {!! $ikon('bank') !!} Nomor Virtual Account / Rekening Penyaluran Dana
                         </h3>
-                        <p class="mt-1 text-[11px] leading-relaxed text-[#9B2C4A]">
+                        <p class="mt-1 text-[11px] leading-relaxed text-[#79545C]">
                             Rekening penerima hasil penjualan tiket event. Harus sesuai dengan nama penanggung jawab utama dan KTP yang tercantum.
                         </p>
 
                         <div class="mt-4 grid gap-4 sm:grid-cols-2">
                             <div>
-                                <label for="bank" class="text-[9px] font-bold tracking-widest text-[#9B2C4A]">BANK / PENYEDIA VA TERDAFTAR</label>
+                                <label for="bank" class="text-[9px] font-bold tracking-widest text-[#79545C]">BANK / PENYEDIA VA TERDAFTAR</label>
                                 <div class="relative mt-1.5">
                                     <select id="bank" name="bank" class="{{ $putih }} appearance-none pl-3.5 pr-9">
                                         @foreach ($daftarBank as $b)
@@ -234,7 +244,7 @@
                             </div>
 
                             <div>
-                                <label for="va" class="text-[9px] font-bold tracking-widest text-[#9B2C4A]">NOMOR REKENING / ESCROW VA</label>
+                                <label for="va" class="text-[9px] font-bold tracking-widest text-[#79545C]">NOMOR REKENING / ESCROW VA</label>
                                 <div class="relative mt-1.5">
                                     <input id="va" name="nomor_rekening" type="text" inputmode="numeric" value="{{ old('nomor_rekening', $profil['va']) }}"
                                            class="{{ $putih }} pl-3.5 pr-10">
@@ -245,10 +255,10 @@
                             </div>
                         </div>
 
-                        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FFFFFF] px-3.5 py-2.5">
+                        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EBDDE0] bg-white px-3.5 py-3">
                             <div class="flex items-center gap-2.5">
                                 <span class="text-[#75000F]">{!! $ikon('user', 'h-4 w-4') !!}</span>
-                                <p class="text-[10px] leading-tight text-[#9B2C4A]">
+                                <p class="text-[10px] leading-tight text-[#79545C]">
                                     Nama Pemilik Rekening Tercatat
                                     <b class="block text-[11px] text-[#4A0510]">{{ mb_strtoupper($profil['pj']) }}</b>
                                 </p>
@@ -260,14 +270,14 @@
                     </div>
 
                     {{-- PROFIL PUBLIK --}}
-                    <div>
-                        <h3 class="text-sm font-bold text-[#75000F]">Profil Publik &amp; Tautan Eksternal</h3>
-                        <p class="mt-0.5 text-[11px] text-[#9B2C4A]">Informasi ini memperkuat kepercayaan pada Anda di mata calon audiens FOMO.</p>
+                    <div class="border-t border-[#EBDDE0] pt-6">
+                        <h3 class="text-base font-bold text-[#75000F]">Profil Publik &amp; Tautan Eksternal</h3>
+                        <p class="mt-0.5 text-xs text-[#79545C]">Informasi ini memperkuat kepercayaan pada Anda di mata calon audiens FOMO.</p>
 
                         <div class="mt-4">
                             <div class="flex items-center justify-between">
                                 <label for="bio" class="{{ $label }}">Bio Singkat Komunitas</label>
-                                <span id="hitungBio" class="text-[10px] font-semibold text-[#9B2C4A]">0 / 200 Karakter</span>
+                                <span id="hitungBio" class="text-[10px] font-semibold text-[#79545C]">0 / 200 Karakter</span>
                             </div>
                             <textarea id="bio" name="bio" rows="3" maxlength="200"
                                       class="{{ $merah }} mt-1.5 px-3.5 leading-relaxed">{{ old('bio', $profil['bio']) }}</textarea>
@@ -294,7 +304,7 @@
                     </div>
 
                     {{-- PERINGATAN --}}
-                    <div class="flex gap-2.5 rounded-xl border border-[#FBD5DD] bg-[#FFF0F1] p-3.5 text-[11px] leading-relaxed text-[#9B2C4A]">
+                    <div class="flex gap-2.5 rounded-xl border border-[#EBDDE0] bg-[#FFF8F7] p-4 text-xs leading-relaxed text-[#79545C]">
                         <span class="mt-0.5 shrink-0 text-[#75000F]">{!! $ikon('info', 'h-4 w-4') !!}</span>
                         <p>
                             Perubahan pada nama, nomor rekening, atau data penanggung jawab memerlukan proses verifikasi ulang otomatis dalam waktu maks.
@@ -303,10 +313,10 @@
                     </div>
 
                     {{-- TOMBOL --}}
-                    <div class="flex items-center justify-end gap-4">
-                        <a href="{{ route('penyelenggara.dashboard') }}" class="text-xs font-bold text-[#75000F] hover:underline">Batal</a>
+                    <div class="flex flex-wrap items-center justify-end gap-3 border-t border-[#EBDDE0] pt-5">
+                        <a href="{{ route('penyelenggara.dashboard') }}" class="rounded-full border border-[#EBDDE0] px-6 py-3 text-xs font-bold text-[#75000F] transition hover:bg-[#FFF0F1]">Batal</a>
                         <button type="submit"
-                                class="rounded-full bg-[#75000F] px-7 py-3 text-xs font-bold text-white transition hover:bg-[#5E000C]">
+                                class="rounded-full bg-[#75000F] px-7 py-3 text-xs font-bold text-white shadow-[0_5px_14px_rgba(117,0,15,0.15)] transition hover:bg-[#5E000C]">
                             Simpan Perubahan
                         </button>
                     </div>
@@ -318,6 +328,7 @@
     {{-- FOOTER --}}
     @include('penyelenggara.partials.footer-penyelenggara')
 
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
     <script>
         // Logo: ganti, preview, hapus
         const inputLogo = document.getElementById('inputLogo');
@@ -365,6 +376,64 @@
                 setTimeout(() => pesan.classList.add('hidden'), 1500);
             } catch (e) {}
         });
+
+        // WhatsApp internasional — nama field backend tetap whatsapp.
+        (() => {
+            const wa = document.getElementById('wa');
+            const error = document.getElementById('waError');
+            const form = wa.form;
+            let ready = false;
+            let iti;
+            const showError = (message) => {
+                error.textContent = message;
+                error.classList.toggle('hidden', !message);
+                wa.setAttribute('aria-invalid', message ? 'true' : 'false');
+            };
+            // Jangan kirim nomor lokal jika library gagal dimuat.
+            form.addEventListener('submit', (event) => {
+                if (!ready || !iti) {
+                    event.preventDefault();
+                    showError('Validasi nomor belum tersedia. Periksa koneksi internet lalu muat ulang halaman.');
+                    return;
+                }
+                const full = iti.getNumber();
+                if (!iti.isValidNumber() || !/^\+[1-9]\d{1,14}$/.test(full)) {
+                    event.preventDefault();
+                    showError('Nomor WhatsApp tidak valid untuk negara yang dipilih.');
+                    wa.focus();
+                    return;
+                }
+                showError('');
+            });
+            // FormData mengganti nilai nomor tampilan dengan format internasional.
+            form.addEventListener('formdata', (event) => {
+                if (ready && iti) event.formData.set('whatsapp', iti.getNumber());
+            });
+            if (typeof window.intlTelInput !== 'function') {
+                showError('Pemilih negara gagal dimuat. Muat ulang halaman.');
+                return;
+            }
+            let stored = wa.value.trim().replace(/[^\d+]/g, '');
+            // Data lama tanpa kode internasional diasumsikan nomor Indonesia.
+            if (/^0/.test(stored)) stored = '+62' + stored.slice(1);
+            else if (/^62\d+/.test(stored)) stored = '+' + stored;
+            else if (/^8\d+/.test(stored)) stored = '+62' + stored;
+            wa.value = stored;
+            iti = window.intlTelInput(wa, {
+                initialCountry: 'id',
+                separateDialCode: true,
+                strictMode: true,
+                formatAsYouType: false,
+                formatOnDisplay: false,
+                countrySearch: true,
+                loadUtils: () => import('https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js')
+            });
+            iti.promise.then(() => { ready = true; }).catch(() => {
+                showError('Validasi nomor gagal dimuat. Muat ulang halaman.');
+            });
+            wa.addEventListener('input', () => showError(''));
+            wa.addEventListener('countrychange', () => showError(''));
+        })();
     </script>
 </body>
 </html>

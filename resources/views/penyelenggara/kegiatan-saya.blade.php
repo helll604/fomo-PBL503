@@ -1,7 +1,4 @@
 @php
-    \App\Models\Event::syncExpiredEvents();
-
-    // 1. Ambil data asli dari database (hanya milik penyelenggara yang login)
     $events = \App\Models\Event::with(['categories', 'registrations.user'])
                 ->where('organizer_id', auth()->id())
                 ->orderBy('created_at', 'desc')
@@ -119,8 +116,8 @@
         {{-- Judul halaman --}}
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-                <h1 class="text-xl font-extrabold leading-tight tracking-tight sm:text-2xl md:text-[32px]">Kegiatan Saya</h1>
-                <p class="mt-1.5 max-w-lg text-xs leading-relaxed text-[#720011]/70">
+                <h1 class="text-xl font-extrabold leading-tight tracking-tight text-[#75000F] sm:text-2xl md:text-[32px]">Kegiatan Saya</h1>
+                <p class="mt-1.5 max-w-lg text-xs leading-relaxed text-[#79545C]">
                     Kelola jadwal, penjualan tiket, kuota peserta, dan laporan analitik komunitasmu dalam satu dasbor terpadu.
                 </p>
             </div>
@@ -141,23 +138,23 @@
                 </button>
 
                 <button type="button" data-tab="selesai"
-                    class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-[#720011] transition">
+                    class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-[#75000F] transition">
                     Selesai ({{ count($selesai) }})
                 </button>
             </div>
 
             <div class="flex w-full flex-wrap items-center gap-3 sm:w-auto">
                 <label class="relative block min-w-0 flex-1 sm:flex-none">
-                    <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#720011]/50">
+                    <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#79545C]/70">
                         {!! $ikon('cari', 'h-3.5 w-3.5', '2') !!}
                     </span>
                     <input type="text" id="kolomCari" placeholder="Cari nama kegiatan..."
-                        class="w-full rounded-full border border-transparent bg-white py-2 pl-9 pr-4 text-[11px] text-[#720011] outline-none transition placeholder:text-[#720011]/50 focus:border-[#720011]/40 sm:w-[240px]">
+                        class="w-full rounded-full border border-transparent bg-white py-2 pl-9 pr-4 text-[11px] text-[#75000F] outline-none transition placeholder:text-[#79545C]/70 focus:border-[#720011]/40 sm:w-[240px]">
                 </label>
 
                 <label class="relative block">
                     <select id="urutkan"
-                        class="appearance-none rounded-full border border-transparent bg-white py-2 pl-4 pr-9 text-[11px] font-semibold text-[#720011] outline-none transition focus:border-[#720011]/40">
+                        class="appearance-none rounded-full border border-transparent bg-white py-2 pl-4 pr-9 text-[11px] font-semibold text-[#75000F] outline-none transition focus:border-[#720011]/40">
                         <option value="tanggal">Tanggal Terdekat</option>
                         <option value="peserta">Peserta Terbanyak</option>
                         <option value="nama">Nama (A–Z)</option>
@@ -204,7 +201,7 @@
 
                                 <div class="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"></div>
 
-                                <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[10px] font-semibold text-[#720011] shadow-sm">
+                                <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[10px] font-semibold text-[#75000F] shadow-sm">
                                     {{ $e['kategori'] }}
                                 </span>
 
@@ -225,7 +222,7 @@
                                     {{ $e['judul'] }}
                                 </h2>
 
-                                <ul class="mt-3 space-y-1.5 text-xs text-[#720011]/80">
+                                <ul class="mt-3 space-y-1.5 text-xs text-[#79545C]">
                                     <li class="flex items-center gap-2">
                                         {!! $ikon('kalender', 'h-3.5 w-3.5 shrink-0') !!}
                                         {{ $e['tanggal'] }} • {{ $e['jam'] }}
@@ -241,11 +238,11 @@
                                     <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3 text-[11px]">
                                         <span class="font-bold">{{ $e['terdaftar'] }} terdaftar</span>
 
-                                        <span class="text-right text-[#720011]/70">
+                                        <span class="text-right text-[#79545C]">
                                             @if ($kunciTab === 'selesai')
                                                 {{ $e['hadir'] }} hadir (Total {{ $e['kuota'] }})
                                             @elseif ($sisa <= 0)
-                                                <span class="font-bold text-[#720011]">Kuota Penuh</span>
+                                                <span class="font-bold text-[#75000F]">Kuota Penuh</span>
                                                 @if (($e['waitinglist'] ?? 0) > 0)
                                                     ({{ $e['waitinglist'] }} waiting list)
                                                 @endif
@@ -273,7 +270,7 @@
                                             </span>
                                         @endforeach
 
-                                        <span class="ml-2 whitespace-nowrap text-[10px] text-[#720011]/70">
+                                        <span class="ml-2 whitespace-nowrap text-[10px] text-[#79545C]">
                                             +{{ $e['lainnya'] }} lainnya
                                         </span>
                                     </div>
@@ -301,7 +298,7 @@
 
                                             {{-- Tombol Kelola & Rekap Peserta --}}
                                             <a href="{{ route('penyelenggara.kegiatan.peserta', $e['slug']) }}"
-                                                class="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-[#FFE3E3] px-3 py-2 text-[11px] font-semibold text-[#720011] transition hover:bg-[#FFD3D3]">
+                                                class="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-[#FFE3E3] px-3 py-2 text-[11px] font-semibold text-[#75000F] transition hover:bg-[#FFD3D3]">
                                                 Kelola &amp; Rekap Peserta
                                             </a>
 
@@ -321,7 +318,7 @@
                     @endforeach
                 </div>
 
-                <p data-kosong class="hidden rounded-2xl bg-white p-8 text-center text-sm text-[#720011]/70 shadow-sm">
+                <p data-kosong class="hidden rounded-2xl bg-white p-8 text-center text-sm text-[#79545C] shadow-sm">
                     Tidak ada kegiatan yang sesuai dengan pencarianmu.
                 </p>
             </div>
@@ -343,7 +340,7 @@
                     <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFE3E3]">
                         {!! $ikon('atur', 'h-[18px] w-[18px]') !!}
                     </span>
-                    <h2 id="judulKelola" class="text-xl font-extrabold tracking-tight">Kelola Kegiatan</h2>
+                    <h2 id="judulKelola" class="text-xl font-extrabold tracking-tight text-[#75000F]">Kelola Kegiatan</h2>
                 </div>
 
                 <button type="button" data-tutup-kelola aria-label="Tutup"
@@ -362,14 +359,14 @@
 
                         <div class="min-w-0">
                             <p id="kelolaJudul" class="text-base font-bold leading-snug"></p>
-                            <p class="mt-1.5 flex items-center gap-1.5 text-xs text-[#720011]/80">
+                            <p class="mt-1.5 flex items-center gap-1.5 text-xs text-[#79545C]">
                                 {!! $ikon('kalender', 'h-3.5 w-3.5 shrink-0') !!}
                                 <span id="kelolaWaktu"></span>
                             </p>
                         </div>
                     </div>
 
-                    <p class="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-[#720011]/70">
+                    <p class="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-[#79545C]">
                         Tindakan cepat
                     </p>
 
@@ -379,7 +376,7 @@
                             {!! $ikon('edit', 'h-5 w-5 shrink-0') !!}
                             <span class="min-w-0 flex-1">
                                 <span class="block text-sm font-bold">Edit Detail Kegiatan</span>
-                                <span class="mt-0.5 block text-xs text-[#720011]/70">
+                                <span class="mt-0.5 block text-xs text-[#79545C]">
                                     Ubah detail kegiatan jika belum ada yang mendaftar di kegiatan tersebut
                                 </span>
                             </span>
@@ -394,7 +391,7 @@
                                     Lihat Daftar Peserta
                                     <span id="kelolaTerdaftar" class="rounded-full bg-[#FFE3E3] px-2.5 py-0.5 text-[10px] font-semibold"></span>
                                 </span>
-                                <span class="mt-0.5 block text-xs text-[#720011]/70">
+                                <span class="mt-0.5 block text-xs text-[#79545C]">
                                     Kelola absen, check-in dan ekspor data CSV
                                 </span>
                             </span>
@@ -406,7 +403,7 @@
                             {!! $ikon('bagikan', 'h-5 w-5 shrink-0') !!}
                             <span class="min-w-0 flex-1">
                                 <span class="block text-sm font-bold">Salin Tautan Kegiatan</span>
-                                <span class="mt-0.5 block text-xs text-[#720011]/70">
+                                <span class="mt-0.5 block text-xs text-[#79545C]">
                                     Bagikan tautan pendaftaran langsung ke calon peserta
                                 </span>
                             </span>
@@ -414,7 +411,7 @@
                         </button>
                     </div>
 
-                    <p class="mb-3 mt-6 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#720011]/70">
+                    <p class="mb-3 mt-6 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#79545C]">
                         <span class="h-1.5 w-1.5 rounded-full bg-[#E11D2E]"></span>
                         Zona bahaya &amp; status kegiatan
                     </p>
@@ -426,7 +423,7 @@
                         </span>
                         <span class="min-w-0 flex-1">
                             <span class="block text-sm font-bold text-[#B4002B]">Hapus Kegiatan Secara Permanen</span>
-                            <span class="mt-0.5 block text-xs text-[#720011]/70">
+                            <span class="mt-0.5 block text-xs text-[#79545C]">
                                 Hapus kegiatan dan seluruh riwayat presensi selamanya. Tindakan ini tidak dapat dibatalkan.
                             </span>
                         </span>
@@ -459,9 +456,9 @@
                 Hapus Kegiatan Secara Permanen?
             </h2>
 
-            <p class="mx-auto mt-3 max-w-sm text-center text-xs leading-relaxed text-[#720011]/70">
+            <p class="mx-auto mt-3 max-w-sm text-center text-xs leading-relaxed text-[#79545C]">
                 Tindakan ini tidak dapat dibatalkan. Kegiatan
-                “<strong id="hapusJudul" class="text-[#720011]"></strong>”
+                “<strong id="hapusJudul" class="text-[#75000F]"></strong>”
                 akan dihapus selamanya dari platform FOMO.
             </p>
 
@@ -469,7 +466,7 @@
                 <span class="mt-0.5 shrink-0 text-[#E11D2E]">
                     {!! $ikon('peringatan', 'h-4 w-4', '2') !!}
                 </span>
-                <p class="text-xs leading-relaxed text-[#720011]/80">
+                <p class="text-xs leading-relaxed text-[#79545C]">
                     Jika kegiatan ini telah ada peserta terdaftar, hapus kegiatan tidak dapat dilakukan.
                 </p>
             </div>
@@ -507,30 +504,30 @@
                 Tandai Kegiatan Telah Selesai?
             </h2>
 
-            <p class="mx-auto mt-3 max-w-md text-center text-xs leading-relaxed text-[#720011]/70">
-                Apakah kegiatan <strong id="selesaiJudul" class="text-[#720011]"></strong> telah berakhir?
-                Status event akan ditutup menjadi <strong class="text-[#720011]">“Selesai”</strong>,
+            <p class="mx-auto mt-3 max-w-md text-center text-xs leading-relaxed text-[#79545C]">
+                Apakah kegiatan <strong id="selesaiJudul" class="text-[#75000F]"></strong> telah berakhir?
+                Status event akan ditutup menjadi <strong class="text-[#75000F]">“Selesai”</strong>,
                 presensi ditutup, dan rekapitulasi data kehadiran otomatis dikirim.
             </p>
 
             <dl class="mt-5 divide-y divide-[#FFD0D5] overflow-hidden rounded-2xl border border-[#FFD0D5] bg-[#FFF1F0] text-xs">
                 <div class="flex items-start justify-between gap-6 px-4 py-3">
-                    <dt class="shrink-0 text-[#720011]/70">Event</dt>
+                    <dt class="shrink-0 text-[#79545C]">Event</dt>
                     <dd id="selesaiEvent" class="text-right font-bold"></dd>
                 </div>
                 <div class="flex items-start justify-between gap-6 px-4 py-3">
-                    <dt class="shrink-0 text-[#720011]/70">Tanggal Pelaksanaan</dt>
+                    <dt class="shrink-0 text-[#79545C]">Tanggal Pelaksanaan</dt>
                     <dd id="selesaiTanggal" class="text-right font-bold"></dd>
                 </div>
                 <div class="flex items-start justify-between gap-6 px-4 py-3">
-                    <dt class="shrink-0 text-[#720011]/70">Total Peserta Hadir</dt>
+                    <dt class="shrink-0 text-[#79545C]">Total Peserta Hadir</dt>
                     <dd id="selesaiHadir" class="text-right font-bold text-[#1E8A4C]"></dd>
                 </div>
                 <div class="flex items-start justify-between gap-6 px-4 py-3">
-                    <dt class="shrink-0 text-[#720011]/70">Total Penjualan Tiket</dt>
+                    <dt class="shrink-0 text-[#79545C]">Total Penjualan Tiket</dt>
                     <dd class="text-right">
                         <span id="selesaiPenjualan" class="block font-bold"></span>
-                        <span id="selesaiCatatan" class="mt-0.5 block text-[10px] text-[#720011]/60">
+                        <span id="selesaiCatatan" class="mt-0.5 block text-[10px] text-[#79545C]">
                             (Siap dicairkan H+1)
                         </span>
                     </dd>
@@ -563,7 +560,7 @@
         const urutkan = document.getElementById('urutkan');
 
         const kelasTabAktif = ['bg-[#720011]', 'text-white', 'shadow-sm'];
-        const kelasTabNonaktif = ['text-[#720011]'];
+        const kelasTabNonaktif = ['text-[#75000F]'];
 
         let tabAktif = 'aktif';
 

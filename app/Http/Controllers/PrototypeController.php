@@ -412,112 +412,132 @@ class PrototypeController extends Controller
     }
 
     // ==========================================
-    // PENYELENGGARA
-    // ==========================================
-    public function penyelenggaraDashboard()
-    {
-        $events = $this->dummyEvents();
-        $stats = ['aktif' => 3, 'peserta' => 128, 'pendapatan' => 4500000];
-        return view('prototype.penyelenggara.dashboard', compact('events', 'stats'));
-    }
+// PENYELENGGARA
+// ==========================================
 
-    public function penyelenggaraKegiatan()
-    {
-        $events = $this->dummyEvents();
-        return view('prototype.penyelenggara.kegiatan-saya', compact('events'));
-    }
+public function penyelenggaraDashboard()
+{
+    $events = $this->dummyEvents();
 
-    public function penyelenggaraKegiatanBaru()
-    {
-        return view('prototype.penyelenggara.kegiatan-baru');
-    }
+    $stats = [
+        'aktif' => 3,
+        'peserta' => 128,
+        'pendapatan' => 4500000
+    ];
 
-    public function penyelenggaraDetailKegiatan($slug)
-    {
-        $event = collect($this->dummyEvents())->firstWhere('slug', $slug) ?? $this->dummyEvents()[0];
-        return view('prototype.penyelenggara.detail-kegiatan', compact('event'));
-    }
+    return view('penyelenggara.dashboard-penyelenggara', compact('events', 'stats'));
+}
 
-    public function penyelenggaraKelolaPeserta($slug)
-    {
-        $event = collect($this->dummyEvents())->firstWhere('slug', $slug) ?? $this->dummyEvents()[0];
-        $peserta = $this->dummyPeserta();
-        
-        // Data untuk header halaman kelola peserta
-        $kegiatan = [
-            'judul' => $event['title'],
-            'tanggal' => $event['start_at'],
-            'waktu' => $event['start_at'] . ' • ' . $event['location'],
-            'kuota' => $event['quota'],
+public function penyelenggaraKegiatan()
+{
+    $events = $this->dummyEvents();
+
+    return view('penyelenggara.kegiatan-saya', compact('events'));
+}
+
+public function penyelenggaraKegiatanBaru()
+{
+    return view('penyelenggara.kegiatan-baru');
+}
+
+public function penyelenggaraDetailKegiatan($slug)
+{
+    $event = collect($this->dummyEvents())
+        ->firstWhere('slug', $slug) ?? $this->dummyEvents()[0];
+
+    return view('penyelenggara.detail-penyelenggara', compact('event'));
+}
+
+public function penyelenggaraKelolaPeserta($slug)
+{
+    $event = collect($this->dummyEvents())
+        ->firstWhere('slug', $slug) ?? $this->dummyEvents()[0];
+
+    $peserta = $this->dummyPeserta();
+
+    // Data untuk header halaman kelola peserta
+    $kegiatan = [
+        'judul' => $event['title'],
+        'tanggal' => $event['start_at'],
+        'waktu' => $event['start_at'] . ' • ' . $event['location'],
+        'kuota' => $event['quota'],
+    ];
+
+    // Data semua event untuk dropdown
+    $semuaEvent = collect($this->dummyEvents())->map(function ($e) {
+        return (object) [
+            'share_slug' => $e['slug'],
+            'title' => $e['title'],
         ];
+    });
 
-        // Data semua event untuk dropdown
-        $semuaEvent = collect($this->dummyEvents())->map(function($e) {
-            return (object) [
-                'share_slug' => $e['slug'],
-                'title' => $e['title'],
-            ];
-        });
+    // Event aktif
+    $eventAktif = (object) [
+        'share_slug' => $event['slug'],
+        'title' => $event['title'],
+    ];
 
-        // Event aktif
-        $eventAktif = (object) [
-            'share_slug' => $event['slug'],
-            'title' => $event['title'],
-        ];
+    return view('penyelenggara.kelola-peserta', compact(
+        'event',
+        'peserta',
+        'kegiatan',
+        'semuaEvent',
+        'eventAktif'
+    ));
+}
 
-        return view('prototype.penyelenggara.kelola-peserta', compact('event', 'peserta', 'kegiatan', 'semuaEvent', 'eventAktif'));
-    }
+public function penyelenggaraAkun()
+{
+    // Data dummy untuk profil
+    $profil = [
+        'komunitas' => 'Komunitas Kreatif',
+        'pj'        => 'Budi Santoso',
+        'whatsapp'  => '081234567890',
+        'alamat'    => 'Jl. Sudirman No. 12, Jakarta',
+        'email'     => 'kreatif@demo.com',
+        'bank'      => 'BCA - Virtual Account / Rekening',
+        'va'        => '1234567890',
+        'logo'      => null,
+        'bio'       => 'Komunitas pecinta desain dan teknologi.',
+        'instagram' => '@komunitaskreatif',
+        'website'   => 'www.komunitaskreatif.com',
+    ];
 
-        public function penyelenggaraAkun()
-    {
-        // Data dummy untuk profil
-        $profil = [
-            'komunitas' => 'Komunitas Kreatif',
-            'pj'        => 'Budi Santoso',
-            'whatsapp'  => '081234567890',
-            'alamat'    => 'Jl. Sudirman No. 12, Jakarta',
-            'email'     => 'kreatif@demo.com',
-            'bank'      => 'BCA - Virtual Account / Rekening',
-            'va'        => '1234567890',
-            'logo'      => null,
-            'bio'       => 'Komunitas pecinta desain dan teknologi.',
-            'instagram' => '@komunitaskreatif',
-            'website'   => 'www.komunitaskreatif.com',
-        ];
+    return view('penyelenggara.akun-penyelenggara', compact('profil'));
+}
 
-        return view('prototype.penyelenggara.akun', compact('profil'));
-    }
+public function penyelenggaraNotifikasi()
+{
+    $notifikasi = $this->dummyNotifikasi();
 
-    public function penyelenggaraNotifikasi()
-    {
-        $notifikasi = $this->dummyNotifikasi();
-        return view('prototype.penyelenggara.notifikasi', compact('notifikasi'));
-    }
+    return view('penyelenggara.notifikasi-penyelenggara', compact('notifikasi'));
+}
 
-    public function penyelenggaraEditKegiatan($slug)
-    {
-        $event = collect($this->dummyEvents())->firstWhere('slug', $slug) ?? $this->dummyEvents()[0];
-        
-        // Format data untuk halaman edit
-        $kegiatan = [
-            'slug' => $event['slug'],
-            'judul' => $event['title'],
-            'deskripsi' => 'Ini adalah deskripsi dummy untuk kegiatan ' . $event['title'] . '. Silakan lengkapi detail acara.',
-            'kategori' => $event['category'],
-            'gambar' => $event['image'],
-            'format' => 'offline',
-            'visibilitas' => 'publik',
-            'lokasi' => $event['location'],
-            'tanggal_iso' => '2025-12-15',
-            'waktu_mulai' => '09:00',
-            'waktu_selesai' => '12:00',
-            'biaya' => $event['price'] > 0 ? 'berbayar' : 'gratis',
-            'harga' => $event['price'],
-            'kuota' => $event['quota'],
-        ];
+public function penyelenggaraEditKegiatan($slug)
+{
+    $event = collect($this->dummyEvents())
+        ->firstWhere('slug', $slug) ?? $this->dummyEvents()[0];
 
-        return view('prototype.penyelenggara.edit-kegiatan', compact('kegiatan'));
-    }
+    // Format data untuk halaman edit
+    $kegiatan = [
+        'slug' => $event['slug'],
+        'judul' => $event['title'],
+        'deskripsi' => 'Ini adalah deskripsi dummy untuk kegiatan ' . $event['title'] . '. Silakan lengkapi detail acara.',
+        'kategori' => $event['category'],
+        'gambar' => $event['image'],
+        'format' => 'offline',
+        'visibilitas' => 'publik',
+        'lokasi' => $event['location'],
+        'tanggal_iso' => '2025-12-15',
+        'waktu_mulai' => '09:00',
+        'waktu_selesai' => '12:00',
+        'biaya' => $event['price'] > 0 ? 'berbayar' : 'gratis',
+        'harga' => $event['price'],
+        'kuota' => $event['quota'],
+    ];
+
+    return view('penyelenggara.edit-kegiatan', compact('kegiatan'));
+}
 
     // ==========================================
     // ADMIN
