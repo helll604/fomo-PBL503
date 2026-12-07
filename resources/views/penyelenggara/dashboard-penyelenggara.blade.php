@@ -451,16 +451,45 @@
         .revenue-trigger:focus-visible,
         .revenue-close:focus-visible { outline: 2px solid #75000F; outline-offset: 3px; }
         .revenue-trigger-link {
-            font-size: 12px;
-            font-weight: 800;
-            color: #75000F;
             margin-top: auto;
+            align-self: flex-start;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            transition: gap .2s ease;
+            gap: 6px;
+            padding: 6px 13px;
+            border-radius: 999px;
+            background: #FFF0F2;
+            border: 1px solid #EBC7D0;
+            font-size: 11px;
+            font-weight: 700;
+            color: #75000F;
+            transition: background-color .2s ease, color .2s ease, border-color .2s ease;
         }
-        .revenue-trigger:hover .revenue-trigger-link { gap: 9px; }
+        .revenue-trigger:hover .revenue-trigger-link {
+            background: #75000F;
+            border-color: #75000F;
+            color: #FFFFFF;
+        }
+        .host-outline-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            border: 1px solid #EBC7D0;
+            font-size: 12px;
+            font-weight: 700;
+            color: #75000F;
+            box-shadow: 0 2px 8px rgba(117, 0, 15, .04);
+            transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .15s ease;
+        }
+        .host-outline-pill:hover {
+            background: #75000F;
+            border-color: #75000F;
+            color: #FFFFFF;
+            transform: translateY(-1px);
+        }
 
         /* ================= MODAL & GRAFIK PENDAPATAN MODERN ================= */
         .revenue-dialog {
@@ -656,7 +685,7 @@
         .modern-today-card {
             border: 1px solid #EBC7D0;
             border-left: 4px solid #75000F;
-            border-radius: 22px;
+            border-radius: 20px;
             background: #FFFFFF;
             box-shadow: 0 8px 24px rgba(117, 0, 15, .05);
         }
@@ -670,7 +699,7 @@
             flex-direction: column;
             overflow: hidden;
             border: 1px solid #EBC7D0;
-            border-radius: 22px;
+            border-radius: 20px;
             background: #FFFFFF;
             box-shadow: 0 6px 20px rgba(117, 0, 15, .045);
             transition: transform .22s cubic-bezier(.22, 1, .36, 1), box-shadow .22s ease, border-color .22s ease;
@@ -764,17 +793,29 @@
             background: #75000F;
             color: #FFFFFF;
         }
-        .modern-tool-cta {
+        .modern-tool-footer {
             margin-top: 18px;
-            padding-top: 12px;
+            padding-top: 14px;
             border-top: 1px solid #F3E4E8;
+        }
+        .modern-tool-cta {
             display: inline-flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
+            gap: 8px;
             width: 100%;
+            padding: 10px 18px;
+            border-radius: 999px;
+            background: #75000F;
+            color: #FFFFFF;
             font-size: 12px;
-            font-weight: 800;
-            color: #75000F;
+            font-weight: 700;
+            box-shadow: 0 6px 14px rgba(117, 0, 15, .16);
+            transition: background-color .2s ease, transform .15s ease, box-shadow .2s ease;
+        }
+        .modern-tool-card:hover .modern-tool-cta {
+            background: #52000A;
+            box-shadow: 0 8px 18px rgba(117, 0, 15, .24);
         }
 
         /* ================= UPGRADE PLAN PENYELENGGARA ================= */
@@ -1183,7 +1224,7 @@
                         </span>
                         <span class="revenue-stat-value">{{ $incomeAvailable ? 'Rp ' . number_format($stats['pendapatan'], 0, ',', '.') : '—' }}</span>
                         <span class="revenue-stat-note">{{ $incomeAvailable ? 'Seluruh pembayaran berhasil' : 'Data pembayaran belum tersedia' }}</span>
-                        <span class="revenue-trigger-link">Lihat grafik <span aria-hidden="true">↗</span></span>
+                        <span class="revenue-trigger-link">Lihat grafik</span>
                     </button>
                 </div>
             </div>
@@ -1248,8 +1289,8 @@
                     <h2 class="text-xl font-extrabold tracking-tight text-[#75000F] sm:text-2xl">Kegiatan Kamu</h2>
                     <p class="mt-0.5 text-xs text-[#79545C]">Pantau status publikasi dan kuota pendaftar terbaru.</p>
                 </div>
-                <a href="{{ route('penyelenggara.kegiatan') }}" class="text-xs font-bold text-[#9B2C4A] transition hover:text-[#75000F] hover:underline">
-                    Lihat Semua Kegiatan →
+                <a href="{{ route('penyelenggara.kegiatan') }}" class="host-outline-pill btn-press">
+                    Lihat Semua Kegiatan
                 </a>
             </div>
 
@@ -1333,10 +1374,11 @@
 
                         <p class="mt-3 flex-1 text-xs leading-relaxed text-[#79545C]">{{ $tool['desc'] }}</p>
 
-                        <span class="modern-tool-cta">
-                            <span>{{ $tool['cta'] }}</span>
-                            <span aria-hidden="true">→</span>
-                        </span>
+                        <div class="modern-tool-footer">
+                            <span class="modern-tool-cta btn-press">
+                                <span>{{ $tool['cta'] }}</span>
+                            </span>
+                        </div>
                     </a>
                 @endforeach
             </div>
@@ -1569,9 +1611,9 @@
             </div>
 
             <div class="mt-7 flex flex-wrap items-center justify-end gap-3">
-                <a href="{{ route('penyelenggara.kegiatan.peserta', $todayEvent['slug']) }}" class="host-small-button">Buka Kelola Peserta &amp; Presensi →</a>
+                <a href="{{ route('penyelenggara.kegiatan.peserta', $todayEvent['slug']) }}" class="host-outline-pill btn-press">Buka Kelola Peserta &amp; Presensi</a>
                 <button type="button" id="tombolSelesaiCheckin"
-                        class="btn-press rounded-full bg-[#75000F] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#52000A]">
+                        class="host-primary-button btn-press">
                     Selesai
                 </button>
             </div>

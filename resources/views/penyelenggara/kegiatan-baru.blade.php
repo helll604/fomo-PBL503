@@ -2,9 +2,9 @@
     $daftarKategori = ['Teknologi & Teknik', 'Karier & Bisnis', 'Kreatif & Gaya Hidup', 'Edukasi & Soft Skills', 'Lainnya'];
 
     // Kelas bersama (diselaraskan dengan palet form login)
-    $kelasLabel = 'mb-1.5 block text-[13px] font-semibold text-[#3B0A12]';
-    $kelasSub = 'mb-1 block text-[10px] font-medium text-[#B5546A]';
-    $kelasInput = 'w-full rounded-xl border border-[#FBD5DD] bg-white px-4 py-3 text-xs text-[#3B0A12] outline-none transition placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20';
+    $kelasLabel = 'mb-1.5 block text-[13px] font-semibold text-[#4A0510]';
+    $kelasSub = 'mb-1 block text-[10px] font-medium text-[#79545C]';
+    $kelasInput = 'w-full rounded-xl border border-[#EBC7D0] bg-white px-4 py-3 text-xs text-[#4A0510] outline-none transition placeholder:text-[#F0A9B8] focus:border-[#75000F] focus:ring-2 focus:ring-[#75000F]/15';
     $kelasError = 'mt-1.5 text-[11px] font-semibold text-[#B4002B]';
 
     // Ikon (SVG outline)
@@ -55,22 +55,29 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .host-card {
+            background: #FFFFFF;
+            border: 1px solid #EBC7D0;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(117, 0, 15, .045);
+        }
+    </style>
 </head>
 
 {{-- Palet: maroon #720011 | latar #FFE9EB | kolom isian #FFEDEE | chip pink #FFE3E3 --}}
-<body class="flex min-h-screen flex-col bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#3B0A12] antialiased">
+<body class="flex min-h-screen flex-col bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
     {{-- NAVBAR --}}
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'kegiatan'])
 
     <main class="mx-auto w-full max-w-[832px] flex-1 px-4 py-5 sm:px-6 sm:py-8">
         <a href="{{ route('penyelenggara.kegiatan') }}"
-           class="inline-flex items-center gap-2 text-xs font-semibold transition hover:underline">
-            {!! $ikon('kembali', 'h-3.5 w-3.5', '2') !!}
+           class="inline-flex items-center justify-center rounded-full bg-white px-4 py-2 text-xs font-bold text-[#75000F] shadow-sm ring-1 ring-[#FBD5DD] transition hover:bg-[#FFE4E6]">
             Kembali
         </a>
-        <h1 class="mt-4 text-xl font-extrabold leading-tight tracking-tight sm:mt-5 sm:text-2xl md:text-[32px]">Buat Kegiatan Baru</h1>
-        <p class="mt-1.5 max-w-xl text-xs leading-relaxed text-[#720011]/80">
+        <h1 class="mt-4 text-xl font-extrabold leading-tight tracking-tight text-[#75000F] sm:mt-5 sm:text-2xl">Buat Kegiatan Baru</h1>
+        <p class="mt-1.5 max-w-xl text-xs leading-relaxed text-[#79545C]">
             Lengkapi detail informasi acara, kuota peserta, dan tiket untuk mulai mengundang komunitasmu.
         </p>
 
@@ -82,22 +89,22 @@
 
         {{-- ===== FORM ===== --}}
         <form action="{{ route('penyelenggara.kegiatan.simpan') }}" method="POST" enctype="multipart/form-data" id="formKegiatan"
-              class="mt-5 rounded-2xl bg-white p-4 shadow-[0_10px_30px_rgba(114,0,17,0.06)] sm:mt-6 sm:rounded-3xl sm:p-8">
+              class="mt-5 host-card p-5 sm:mt-6 sm:p-8">
             @csrf
 
             <div class="space-y-7">
-                <div class="border-b border-[#FFE3E3] pb-4">
-                    <span class="inline-flex items-center rounded-full bg-[#720011] px-3 py-1 text-[10px] font-extrabold tracking-wider text-white">
+                <div class="border-b border-[#F3E4E8] pb-4">
+                    <span class="inline-flex items-center rounded-full bg-[#75000F] px-3 py-1 text-[10px] font-extrabold tracking-wider text-white">
                         INFORMASI WAJIB (*)
                     </span>
-                    <p class="mt-1.5 text-[11px] text-[#720011]/80">Lengkapi seluruh informasi utama kegiatan di bawah ini sebelum dipublikasikan.</p>
+                    <p class="mt-1.5 text-[11px] text-[#79545C]">Lengkapi seluruh informasi utama kegiatan di bawah ini sebelum dipublikasikan.</p>
                 </div>
 
                 {{-- 1. Judul --}}
                 <div>
                     <div class="flex items-end justify-between gap-3">
                         <label for="judul" class="{{ $kelasLabel }} !mb-0">Judul Kegiatan <span>*</span></label>
-                        <span class="text-[10px] text-[#720011]/80"><span id="hitungJudul">0</span> / 80 karakter</span>
+                        <span class="text-[10px] text-[#79545C]"><span id="hitungJudul">0</span> / 80 karakter</span>
                     </div>
                     <input type="text" id="judul" name="judul" maxlength="80" required
                            value="{{ old('judul') }}"
@@ -110,10 +117,9 @@
                 <div>
                     <div class="flex items-end justify-between gap-3">
                         <label for="deskripsi" class="{{ $kelasLabel }} !mb-0">Deskripsi Kegiatan <span>*</span></label>
-                        <span class="hidden text-right text-[10px] text-[#720011]/80 sm:block">Jelaskan konsep, agenda, dan hal menarik dari kegiatanmu.</span>
+                        <span class="hidden text-right text-[10px] text-[#79545C] sm:block">Jelaskan konsep, agenda, dan hal menarik dari kegiatanmu.</span>
                     </div>
                     <textarea id="deskripsi" name="deskripsi" rows="8" required
-                              placeholder="Kumpul santai kolaborasi desainer, seniman, dan penggiat visual untuk berbagi proyek masa depan. Di sesi kali ini kita akan mengulas tren tipografi lokal, bedah portofolio bersama mentor industri, serta networking terbuka sambil menikmati sajian kopi dari barista lokal."
                               class="{{ $kelasInput }} mt-1.5 min-h-[160px] resize-y leading-relaxed sm:min-h-[250px]">{{ old('deskripsi') }}</textarea>
                     @error('deskripsi') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                 </div>
@@ -123,7 +129,7 @@
                     <label class="{{ $kelasLabel }}">Foto Banner Kegiatan <span>*</span></label>
 
                     <div id="dropzone"
-                         class="flex min-h-[220px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#FBD5DD] bg-[#FFF5F7]/70 px-6 py-8 text-center transition">
+                         class="flex min-h-[220px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#EBC7D0] bg-[#FFF5F7]/70 px-6 py-8 text-center transition">
 
                         <img id="bannerPratinjau" src="" alt="Pratinjau banner"
                              class="mb-4 hidden max-h-[200px] w-full max-w-md rounded-xl object-cover">
@@ -133,7 +139,7 @@
                         </span>
 
                         <p id="bannerJudul" class="mt-4 text-sm font-bold">Unggah Foto Kegiatan</p>
-                        <p id="bannerKet" class="mt-1 text-[10px] text-[#720011]/80">Format PNG, JPG atau WEBP (Maksimal 5MB, rasio rekomendasi 16:9)</p>
+                        <p id="bannerKet" class="mt-1 text-[10px] text-[#79545C]">Format PNG, JPG atau WEBP (Maksimal 5MB, rasio rekomendasi 16:9)</p>
 
                         <button type="button" id="btnBanner"
                                 class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[11px] font-semibold shadow-sm transition hover:bg-[#FFF8F7]">
@@ -155,16 +161,16 @@
                         <label class="relative cursor-pointer">
                             <input type="radio" name="format_kegiatan" value="offline" class="peer sr-only"
                                    {{ old('format_kegiatan', 'offline') === 'offline' ? 'checked' : '' }}>
-                            <div class="flex items-center gap-3 rounded-xl border-2 border-[#FBD5DD] bg-white p-3.5 pr-10 transition peer-checked:border-[#8B0A1F] peer-checked:bg-[#FFF5F7]/60">
+                            <div class="flex items-center gap-3 rounded-xl border-2 border-[#EBC7D0] bg-white p-3.5 pr-10 transition peer-checked:border-[#75000F] peer-checked:bg-[#FFF5F7]/60">
                                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white">
                                     {!! $ikon('pin', 'h-4 w-4') !!}
                                 </span>
                                 <span>
                                     <span class="block text-xs font-bold">Offline (Tatap Muka)</span>
-                                    <span class="block text-[10px] text-[#720011]/80">Berkumpul di lokasi fisik bersama</span>
+                                    <span class="block text-[10px] text-[#79545C]">Berkumpul di lokasi fisik bersama</span>
                                 </span>
                             </div>
-                            <span class="absolute right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-[#720011] text-white peer-checked:flex">
+                            <span class="absolute right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-[#75000F] text-white peer-checked:flex">
                                 {!! $ikon('cek', 'h-3 w-3', '3') !!}
                             </span>
                         </label>
@@ -172,16 +178,16 @@
                         <label class="relative cursor-pointer">
                             <input type="radio" name="format_kegiatan" value="online" class="peer sr-only"
                                    {{ old('format_kegiatan') === 'online' ? 'checked' : '' }}>
-                            <div class="flex items-center gap-3 rounded-xl border-2 border-[#FBD5DD] bg-white p-3.5 pr-10 transition peer-checked:border-[#8B0A1F] peer-checked:bg-[#FFF5F7]/60">
+                            <div class="flex items-center gap-3 rounded-xl border-2 border-[#EBC7D0] bg-white p-3.5 pr-10 transition peer-checked:border-[#75000F] peer-checked:bg-[#FFF5F7]/60">
                                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white">
                                     {!! $ikon('video', 'h-4 w-4') !!}
                                 </span>
                                 <span>
                                     <span class="block text-xs font-bold">Online (Virtual)</span>
-                                    <span class="block text-[10px] text-[#720011]/80">Akses via Zoom, Meet, atau live stream</span>
+                                    <span class="block text-[10px] text-[#79545C]">Akses via Zoom, Meet, atau live stream</span>
                                 </span>
                             </div>
-                            <span class="absolute right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-[#720011] text-white peer-checked:flex">
+                            <span class="absolute right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-[#75000F] text-white peer-checked:flex">
                                 {!! $ikon('cek', 'h-3 w-3', '3') !!}
                             </span>
                         </label>
@@ -193,14 +199,14 @@
                 <div>
                     <label for="lokasi" id="labelLokasi" class="{{ $kelasLabel }}">Alamat Lokasi &amp; Nama Tempat <span>*</span></label>
                     <div class="relative">
-                        <span id="ikonLokasi" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011]">
+                        <span id="ikonLokasi" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#75000F]">
                             {!! $ikon('pin', 'h-4 w-4') !!}
                         </span>
                         <input type="text" id="lokasi" name="lokasi" required autocomplete="off"
                             value="{{ old('lokasi') }}"
                             placeholder="Ketik nama tempat atau jalan (bisa diisi manual jika tidak muncul di peta)"
                             class="{{ $kelasInput }} pl-11">
-                        <div id="saran-lokasi" class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-72 overflow-y-auto rounded-2xl border border-[#FBD5DD] bg-white py-2 shadow-xl"></div>
+                        <div id="saran-lokasi" class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-72 overflow-y-auto rounded-2xl border border-[#EBC7D0] bg-white py-2 shadow-xl"></div>
                     </div>
                     @error('lokasi') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
 
@@ -222,7 +228,7 @@
                         <div>
                             <span class="{{ $kelasSub }}">Tanggal Pelaksanaan</span>
                             <div class="relative">
-                                <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011]">
+                                <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#75000F]">
                                     {!! $ikon('kalender', 'h-4 w-4') !!}
                                 </span>
                                 <input type="text" name="tanggal" required value="{{ old('tanggal') }}" placeholder="Pilih tanggal"
@@ -235,14 +241,14 @@
 
                         <div>
                             <span class="{{ $kelasSub }}">Waktu Mulai &amp; Selesai</span>
-                            <div class="flex flex-wrap items-center gap-2 rounded-xl border border-[#FBD5DD] bg-white px-3 py-2.5 transition focus-within:border-[#8B0A1F] focus-within:ring-2 focus-within:ring-[#8B0A1F]/20 sm:flex-nowrap sm:px-4">
-                                <span class="text-[#720011]">{!! $ikon('jam', 'h-4 w-4 shrink-0') !!}</span>
+                            <div class="flex flex-wrap items-center gap-2 rounded-xl border border-[#EBC7D0] bg-white px-3 py-2.5 transition focus-within:border-[#8B0A1F] focus-within:ring-2 focus-within:ring-[#8B0A1F]/20 sm:flex-nowrap sm:px-4">
+                                <span class="text-[#75000F]">{!! $ikon('jam', 'h-4 w-4 shrink-0') !!}</span>
                                 <input type="time" name="waktu_mulai" required value="{{ old('waktu_mulai') }}" aria-label="Waktu mulai"
                                        class="min-w-0 flex-1 bg-transparent py-1 text-xs text-[#4A0510] outline-none">
-                                <span class="text-xs text-[#720011]/60">-</span>
+                                <span class="text-xs text-[#75000F]/60">-</span>
                                 <input type="time" name="waktu_selesai" required value="{{ old('waktu_selesai') }}" aria-label="Waktu selesai"
                                        class="min-w-0 flex-1 bg-transparent py-1 text-xs text-[#4A0510] outline-none">
-                                <span class="shrink-0 text-[10px] font-semibold text-[#720011]/70">WIB</span>
+                                <span class="shrink-0 text-[10px] font-semibold text-[#75000F]/70">WIB</span>
                             </div>
                             @error('waktu_mulai') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                             @error('waktu_selesai') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
@@ -250,12 +256,12 @@
                     </div>
 
                     {{-- Batas pendaftaran tepat di bawah jadwal pelaksanaan --}}
-                    <div class="mt-4 rounded-2xl border border-[#FBD5DD] bg-[#FFF5F7]/70 p-4">
+                    <div class="mt-4 rounded-2xl border border-[#EBC7D0] bg-[#FFF5F7]/70 p-4">
                         <label for="tutup" class="{{ $kelasLabel }} !mb-1">Batas Pendaftaran <span>*</span></label>
                         <span class="{{ $kelasSub }}">Tanggal Penutupan Pendaftaran</span>
                         <input type="date" id="tutup" name="tutup" required value="{{ old('tutup') }}" aria-label="Tanggal penutupan pendaftaran"
                                class="{{ $kelasInput }} bg-white">
-                        <p class="mt-2 text-[10px] text-[#720011]/80">Setelah tanggal ini berakhir, peserta tidak dapat mendaftar lagi. Maksimal sama dengan tanggal jadwal pelaksanaan.</p>
+                        <p class="mt-2 text-[10px] text-[#79545C]">Setelah tanggal ini berakhir, peserta tidak dapat mendaftar lagi. Maksimal sama dengan tanggal jadwal pelaksanaan.</p>
                         @error('tutup') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -268,11 +274,11 @@
                         <label class="relative cursor-pointer">
                             <input type="radio" name="visibilitas" value="publik" class="peer sr-only"
                                    {{ old('visibilitas', 'publik') === 'publik' ? 'checked' : '' }}>
-                            <div class="h-full rounded-xl border-2 border-[#FBD5DD] bg-white p-3.5 pr-10 transition peer-checked:border-[#8B0A1F] peer-checked:bg-[#FFF5F7]/60">
+                            <div class="h-full rounded-xl border-2 border-[#EBC7D0] bg-white p-3.5 pr-10 transition peer-checked:border-[#75000F] peer-checked:bg-[#FFF5F7]/60">
                                 <p class="flex items-center gap-2 text-xs font-bold">{!! $ikon('globe', 'h-3.5 w-3.5') !!} Publik</p>
-                                <p class="mt-1.5 text-[10px] leading-relaxed text-[#720011]/80">Tampil di halaman Jelajah FOMO &amp; dapat dicari oleh siapa saja di direktori komunitas.</p>
+                                <p class="mt-1.5 text-[10px] leading-relaxed text-[#79545C]">Tampil di halaman Jelajah FOMO &amp; dapat dicari oleh siapa saja di direktori komunitas.</p>
                             </div>
-                            <span class="absolute right-3 top-3.5 hidden h-5 w-5 items-center justify-center rounded-full bg-[#720011] text-white peer-checked:flex">
+                            <span class="absolute right-3 top-3.5 hidden h-5 w-5 items-center justify-center rounded-full bg-[#75000F] text-white peer-checked:flex">
                                 {!! $ikon('cek', 'h-3 w-3', '3') !!}
                             </span>
                         </label>
@@ -280,11 +286,11 @@
                         <label class="relative cursor-pointer">
                             <input type="radio" name="visibilitas" value="privat" class="peer sr-only"
                                    {{ old('visibilitas') === 'privat' ? 'checked' : '' }}>
-                            <div class="h-full rounded-xl border-2 border-[#FBD5DD] bg-white p-3.5 pr-10 transition peer-checked:border-[#8B0A1F] peer-checked:bg-[#FFF5F7]/60">
+                            <div class="h-full rounded-xl border-2 border-[#EBC7D0] bg-white p-3.5 pr-10 transition peer-checked:border-[#75000F] peer-checked:bg-[#FFF5F7]/60">
                                 <p class="flex items-center gap-2 text-xs font-bold">{!! $ikon('gembok', 'h-3.5 w-3.5') !!} Privat</p>
-                                <p class="mt-1.5 text-[10px] leading-relaxed text-[#720011]/80">Hanya bisa diakses oleh orang yang memiliki tautan langsung (cocok untuk gathering internal).</p>
+                                <p class="mt-1.5 text-[10px] leading-relaxed text-[#79545C]">Hanya bisa diakses oleh orang yang memiliki tautan langsung (cocok untuk gathering internal).</p>
                             </div>
-                            <span class="absolute right-3 top-3.5 hidden h-5 w-5 items-center justify-center rounded-full bg-[#720011] text-white peer-checked:flex">
+                            <span class="absolute right-3 top-3.5 hidden h-5 w-5 items-center justify-center rounded-full bg-[#75000F] text-white peer-checked:flex">
                                 {!! $ikon('cek', 'h-3 w-3', '3') !!}
                             </span>
                         </label>
@@ -299,7 +305,7 @@
                         <label class="cursor-pointer">
                             <input type="radio" name="biaya" value="gratis" class="peer sr-only"
                                    {{ old('biaya', 'gratis') === 'gratis' ? 'checked' : '' }}>
-                            <div class="rounded-full border-2 border-[#720011] bg-white py-3 text-center text-xs font-bold text-[#720011] transition peer-checked:bg-[#720011] peer-checked:text-white">
+                            <div class="rounded-full border-2 border-[#75000F] bg-white py-3 text-center text-xs font-bold text-[#75000F] transition peer-checked:bg-[#75000F] peer-checked:text-white">
                                 Gratis (Rp 0)
                             </div>
                         </label>
@@ -307,7 +313,7 @@
                         <label class="cursor-pointer">
                             <input type="radio" name="biaya" value="berbayar" class="peer sr-only"
                                    {{ old('biaya') === 'berbayar' ? 'checked' : '' }}>
-                            <div class="rounded-full border-2 border-[#720011] bg-white py-3 text-center text-xs font-bold text-[#720011] transition peer-checked:bg-[#720011] peer-checked:text-white">
+                            <div class="rounded-full border-2 border-[#75000F] bg-white py-3 text-center text-xs font-bold text-[#75000F] transition peer-checked:bg-[#75000F] peer-checked:text-white">
                                 Berbayar (Tiket FOMO Pay)
                             </div>
                         </label>
@@ -315,22 +321,23 @@
 
                   {{-- Pengaturan rekening & harga tiket (muncul kalau Berbayar) --}}
                   <div id="blokHarga" class="mt-4 hidden rounded-2xl bg-[#FFE9EB] p-5">
-                    <p class="flex items-center gap-2 text-[13px] font-bold text-[#720011]">
+                    <p class="flex items-center gap-2 text-[13px] font-bold text-[#75000F]">
                         {!! $ikon('uang', 'h-4 w-4') !!}
                         Pengaturan Rekening &amp; Harga Tiket
                     </p>
                     <label for="harga" class="{{ $kelasSub }} mt-4">Harga Tiket per Peserta <span>*</span></label>
                     <div class="flex items-center gap-3 rounded-xl bg-white px-4 py-3.5">
-                        <span class="text-xs font-bold text-[#720011]">Rp</span>
+                        <span class="text-xs font-bold text-[#75000F]">Rp</span>
                         <input type="number" id="harga" name="harga" min="1000" step="500"
                         value="{{ old('harga') }}" placeholder="50000"
                         class="min-w-0 flex-1 bg-transparent text-xs text-[#4A0510] outline-none placeholder:text-[#C98A95]">
                     </div>
                     @error('harga') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
-                    <div class="mt-4 flex items-start gap-2.5 rounded-xl bg-[#FFE3E3] px-4 py-3 text-[11px] leading-relaxed text-[#720011]">
+                    <div class="mt-4 flex items-start gap-2.5 rounded-xl bg-[#FFE3E3] px-4 py-3 text-[11px] leading-relaxed text-[#75000F]">
                         <span class="mt-0.5 shrink-0">{!! $ikon('info', 'h-3.5 w-3.5') !!}</span>
                         <p>Dana tiket akan ditampung sementara oleh sistem FOMO dan otomatis dicairkan ke rekening host H+1 setelah acara terlaksana.</p>
                     </div>
+                  </div>
                 </div>
 
                 {{-- 9. Kuota --}}
@@ -338,16 +345,16 @@
                     <label for="kuota" class="{{ $kelasLabel }}">Kuota Peserta <span>*</span></label>
                     <div class="flex items-center gap-3">
                         <div class="relative w-36">
-                            <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011]">
+                            <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#75000F]">
                                 {!! $ikon('peserta', 'h-4 w-4') !!}
                             </span>
                             <input type="number" id="kuota" name="kuota" min="1" required
                                    value="{{ old('kuota', 50) }}"
                                    class="{{ $kelasInput }} pl-11">
                         </div>
-                        <span class="text-[11px] text-[#720011]/80">Orang</span>
+                        <span class="text-[11px] text-[#79545C]">Orang</span>
                     </div>
-                    <p class="mt-2 text-[10px] text-[#720011]/80">Batas maksimal peserta yang dapat mendaftar sebelum status registrasi otomatis berubah menjadi "Sold Out".</p>
+                    <p class="mt-2 text-[10px] text-[#79545C]">Batas maksimal peserta yang dapat mendaftar sebelum status registrasi otomatis berubah menjadi "Sold Out".</p>
                     @error('kuota') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                 </div>
 
@@ -366,7 +373,7 @@
                             <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
                         </span>
                     </div>
-                    <p class="mt-2 text-[10px] text-[#720011]/80">Label "Gratis" ditampilkan otomatis berdasarkan pilihan biaya tiket.</p>
+                    <p class="mt-2 text-[10px] text-[#79545C]">Label "Gratis" ditampilkan otomatis berdasarkan pilihan biaya tiket.</p>
                     @error('kategori') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                 </div>
 
@@ -380,11 +387,10 @@
             </div>
 
             {{-- Publish --}}
-            <div class="mt-8 flex justify-end border-t border-[#FFE3E3] pt-6">
+            <div class="mt-8 flex justify-end border-t border-[#F3E4E8] pt-6">
                 <button type="submit"
-                        class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#8B0A1F] to-[#6B0716] px-6 py-3 text-xs font-semibold text-white shadow-lg shadow-[#8B0A1F]/25 transition hover:opacity-95">
+                        class="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#75000F] to-[#5E000C] px-6 py-3 text-xs font-semibold text-white shadow-lg shadow-[#75000F]/20 transition hover:opacity-95">
                     Publish Kegiatan
-                    {!! $ikon('panah', 'h-3.5 w-3.5', '2') !!}
                 </button>
             </div>
         </form>
@@ -467,11 +473,11 @@
 
         ['dragenter', 'dragover'].forEach(n => dropzone.addEventListener(n, e => {
             e.preventDefault();
-            dropzone.classList.add('border-[#720011]/50');
+            dropzone.classList.add('border-[#75000F]/50');
         }));
         ['dragleave', 'drop'].forEach(n => dropzone.addEventListener(n, e => {
             e.preventDefault();
-            dropzone.classList.remove('border-[#720011]/50');
+            dropzone.classList.remove('border-[#75000F]/50');
         }));
         dropzone.addEventListener('drop', e => {
             const berkas = e.dataTransfer.files[0];

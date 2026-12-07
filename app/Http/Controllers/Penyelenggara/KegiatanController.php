@@ -87,13 +87,20 @@ class KegiatanController extends Controller
 
     public function kelolaPeserta()
     {
+        Event::syncExpiredEvents();
+
         $event = Event::where('organizer_id', Auth::id())
             ->orderBy('created_at', 'desc')
             ->first();
 
         if (!$event) {
-            return redirect()->route('penyelenggara.dashboard')
-                ->with('error', 'Kamu belum memiliki kegiatan untuk dikelola pesertanya.');
+            return view('penyelenggara.kelola-peserta', [
+                'kegiatan' => null,
+                'peserta' => [],
+                'ringkasan' => [],
+                'event' => null,
+                'semuaEvent' => collect(),
+            ]);
         }
 
         return redirect()->route('penyelenggara.kegiatan.peserta', $event->share_slug);
@@ -155,7 +162,7 @@ class KegiatanController extends Controller
         return response()->streamDownload(function () use ($data) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Nama Peserta', 'Email', 'Kode Tiket', 'Jenis Tiket', 'Status Kehadiran', 'Waktu Check-in (WIB)']);
+            fputcsv($out, ['Nama Peserta', 'Email', 'Kode Tiket', 'Jenis Tiket', 'Status Kehadiran', 'Waktu Check-in (WIB)'], ';');
 
             foreach ($data['peserta'] as $row) {
                 $statusLabel = match ($row['status']) {
@@ -171,8 +178,8 @@ class KegiatanController extends Controller
                     $row['kode'],
                     $row['tiket'],
                     $statusLabel,
-                    $row['hadir_lengkap'] ?? '-',
-                ]);
+                    $row['hadir_lengkap'] ?: '-',
+                ], ';');
             }
 
             fclose($out);

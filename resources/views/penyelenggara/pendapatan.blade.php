@@ -16,8 +16,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .host-card {
+            background: #FFFFFF;
+            border: 1px solid #EBC7D0;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(117, 0, 15, .045);
+        }
+    </style>
 </head>
-<body class="bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#3B0A12] antialiased">
+<body class="bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'pendapatan'])
 
@@ -26,19 +34,16 @@
         {{-- HEADER --}}
         <section class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[10px] font-bold tracking-wider text-[#75000F] shadow-xs">
-                    KEUANGAN PENYELENGGARA
-                </span>
-                <h1 class="mt-2 text-xl font-extrabold text-[#75000F] sm:text-2xl md:text-3xl">
+                <h1 class="text-xl font-extrabold leading-tight tracking-tight text-[#75000F] sm:text-2xl">
                     Pendapatan &amp; Penarikan Dana
                 </h1>
-                <p class="mt-1.5 text-xs leading-relaxed text-[#9B2C4A] sm:text-sm">
+                <p class="mt-1.5 text-xs leading-relaxed text-[#79545C] sm:text-sm">
                     Pantau grafik penjualan tiket, rincian pendapatan tiap event, dan tarik saldo langsung ke rekeningmu.
                 </p>
             </div>
             <a href="#formTarikDana"
-               class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#75000F] px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#5E000C]">
-                Tarik Dana Sekarang →
+               class="inline-flex shrink-0 items-center justify-center rounded-full bg-[#75000F] px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#5E000C]">
+                Tarik Dana Sekarang
             </a>
         </section>
 
@@ -56,37 +61,37 @@
 
         {{-- 4 KARTU RINGKASAN --}}
         <section class="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 lg:grid-cols-4">
-            <div class="min-w-0 rounded-2xl bg-gradient-to-br from-[#75000F] to-[#9B2C4A] p-4 text-white shadow-md sm:p-5">
+            <div class="min-w-0 rounded-2xl bg-[#75000F] border border-[#EBC7D0] rounded-[20px] p-4 text-white shadow-[0_6px_20px_rgba(117,0,15,0.12)] sm:p-5">
                 <p class="text-[10px] font-semibold text-[#FFDEE2] sm:text-[11px]">Saldo Dapat Ditarik</p>
                 <p class="mt-1.5 break-words text-base font-extrabold tracking-tight sm:mt-2 sm:text-2xl" id="saldoTersediaText">{{ $rp($saldo) }}</p>
                 <p class="mt-1 text-[9px] text-[#FFDEE2] sm:text-[10px]">Min. tarik Rp 10.000</p>
             </div>
 
-            <div class="min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-5">
-                <p class="text-[10px] font-semibold text-[#9B2C4A] sm:text-[11px]">Total Pendapatan</p>
+            <div class="host-card min-w-0 p-4 sm:p-5">
+                <p class="text-[10px] font-semibold text-[#79545C] sm:text-[11px]">Total Pendapatan</p>
                 <p class="mt-1.5 break-words text-base font-extrabold text-[#75000F] sm:mt-2 sm:text-2xl">{{ $rp($totalPendapatan) }}</p>
-                <p class="mt-1 text-[9px] text-[#9B2C4A] sm:text-[10px]">Penjualan terkonfirmasi</p>
+                <p class="mt-1 text-[9px] text-[#79545C] sm:text-[10px]">Penjualan terkonfirmasi</p>
             </div>
 
-            <div class="min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-5">
-                <p class="text-[10px] font-semibold text-[#9B2C4A] sm:text-[11px]">Sudah Ditarik</p>
+            <div class="host-card min-w-0 p-4 sm:p-5">
+                <p class="text-[10px] font-semibold text-[#79545C] sm:text-[11px]">Sudah Ditarik</p>
                 <p class="mt-1.5 break-words text-base font-extrabold text-[#4A0510] sm:mt-2 sm:text-2xl">{{ $rp($totalDitarik) }}</p>
-                <p class="mt-1 text-[9px] text-[#9B2C4A] sm:text-[10px]">{{ $riwayatPenarikan->count() }}x pencairan</p>
+                <p class="mt-1 text-[9px] text-[#79545C] sm:text-[10px]">{{ $riwayatPenarikan->count() }}x pencairan</p>
             </div>
 
-            <div class="min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-5">
-                <p class="text-[10px] font-semibold text-[#9B2C4A] sm:text-[11px]">Tiket Terjual</p>
+            <div class="host-card min-w-0 p-4 sm:p-5">
+                <p class="text-[10px] font-semibold text-[#79545C] sm:text-[11px]">Tiket Terjual</p>
                 <p class="mt-1.5 break-words text-base font-extrabold text-[#75000F] sm:mt-2 sm:text-2xl">{{ number_format($tiketTerjual, 0, ',', '.') }}</p>
-                <p class="mt-1 text-[9px] text-[#9B2C4A] sm:text-[10px]">Dari {{ $eventPendapatan->count() }} kegiatan</p>
+                <p class="mt-1 text-[9px] text-[#79545C] sm:text-[10px]">Dari {{ $eventPendapatan->count() }} kegiatan</p>
             </div>
         </section>
 
         {{-- GRAFIK PENJUALAN --}}
-        <section class="mt-6 rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+        <section class="host-card mt-6 p-5 sm:p-6">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h2 class="text-base font-extrabold text-[#75000F] sm:text-lg">Grafik Penjualan &amp; Pendapatan</h2>
-                    <p class="mt-0.5 text-xs text-[#9B2C4A]" id="chartSubtitle">Tren pendapatan dan tiket terjual 7 hari terakhir</p>
+                    <h2 class="text-base font-extrabold tracking-tight text-[#75000F] sm:text-lg">Grafik Penjualan &amp; Pendapatan</h2>
+                    <p class="mt-0.5 text-xs text-[#79545C]" id="chartSubtitle">Tren pendapatan dan tiket terjual 7 hari terakhir</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
@@ -118,10 +123,10 @@
                 </div>
             </div>
 
-            <div class="relative mt-5 rounded-2xl border border-[#FBD5DD] bg-[#FFF9FA] p-3 sm:p-4">
+            <div class="relative mt-5 rounded-2xl border border-[#EBC7D0] bg-[#FFF9FA] p-3 sm:p-4">
                 <div id="chartTooltip" class="pointer-events-none absolute right-3 top-3 z-10 hidden max-w-[calc(100%-1.5rem)] rounded-xl bg-[#4A0510] px-3 py-2 text-[11px] text-white shadow-lg sm:right-4 sm:top-4"></div>
                 <svg id="salesChartSvg" viewBox="0 0 820 260" class="h-56 w-full overflow-visible sm:h-64" role="img" aria-label="Grafik penjualan event"></svg>
-                <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#9B2C4A]">
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#79545C]">
                     <span id="chartPeriodTotal">Total periode ini: Rp 0</span>
                     <span>Arahkan kursor atau ketuk batang grafik untuk detail</span>
                 </div>
@@ -132,17 +137,17 @@
         <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
 
             {{-- KIRI: PENDAPATAN PER EVENT --}}
-            <section class="min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+            <section class="host-card min-w-0 p-4 sm:p-6">
                 <div class="flex items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-base font-extrabold text-[#75000F] sm:text-lg">Pendapatan per Event</h2>
-                        <p class="mt-0.5 text-xs text-[#9B2C4A]">Rincian tiket terjual dan pemasukan dari setiap kegiatan.</p>
+                        <h2 class="text-base font-extrabold tracking-tight text-[#75000F] sm:text-lg">Pendapatan per Event</h2>
+                        <p class="mt-0.5 text-xs text-[#79545C]">Rincian tiket terjual dan pemasukan dari setiap kegiatan.</p>
                     </div>
                 </div>
 
                 <div class="mt-4 space-y-3">
                     @forelse ($eventPendapatan as $ev)
-                        <article class="flex flex-col gap-3 rounded-2xl border border-[#FBD5DD] bg-[#FFF9FA] p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                        <article class="flex flex-col gap-3 rounded-2xl border border-[#EBC7D0] bg-[#FFF9FA] p-3.5 sm:flex-row sm:items-center sm:justify-between">
                             <div class="flex min-w-0 items-center gap-3.5">
                                 <img src="{{ $ev['gambar'] }}"
                                      alt="{{ $ev['judul'] }}"
@@ -158,25 +163,25 @@
                                         </span>
                                     </div>
                                     <h3 class="mt-1 truncate text-sm font-bold text-[#4A0510]">{{ $ev['judul'] }}</h3>
-                                    <p class="mt-0.5 text-[11px] text-[#9B2C4A]">
+                                    <p class="mt-0.5 text-[11px] text-[#79545C]">
                                         {{ $ev['tanggal'] }} · {{ $ev['terjual'] }} / {{ $ev['kuota'] }} Tiket Terjual
                                     </p>
                                 </div>
                             </div>
 
-                            <div class="flex shrink-0 items-center justify-between gap-3 border-t border-[#FBD5DD] pt-2.5 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
+                            <div class="flex shrink-0 items-center justify-between gap-3 border-t border-[#EBC7D0] pt-2.5 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
                                 <div class="sm:text-right">
-                                    <p class="text-[10px] text-[#9B2C4A]">Total Pendapatan</p>
+                                    <p class="text-[10px] text-[#79545C]">Total Pendapatan</p>
                                     <p class="text-base font-extrabold text-[#75000F]">{{ $rp($ev['pendapatan']) }}</p>
                                 </div>
                                 <a href="{{ route('penyelenggara.kegiatan.peserta', $ev['slug']) }}"
-                                   class="rounded-full bg-white px-3 py-1.5 text-[10px] font-bold text-[#75000F] ring-1 ring-[#FBD5DD] transition hover:bg-[#FFE4E6]">
-                                    Kelola Peserta →
+                                   class="rounded-full bg-white px-3 py-1.5 text-[10px] font-bold text-[#75000F] ring-1 ring-[#EBC7D0] transition hover:bg-[#FFE4E6]">
+                                    Kelola Peserta
                                 </a>
                             </div>
                         </article>
                     @empty
-                        <div class="rounded-2xl border border-dashed border-[#FBD5DD] bg-[#FFF9FA] p-8 text-center text-xs text-[#9B2C4A]">
+                        <div class="rounded-2xl border border-dashed border-[#EBC7D0] bg-[#FFF9FA] p-8 text-center text-xs text-[#79545C]">
                             Belum ada kegiatan yang dibuat. Buat kegiatan pertamamu untuk mulai mencatat penjualan.
                         </div>
                     @endforelse
@@ -185,9 +190,9 @@
 
             {{-- KANAN: FORM TARIK DANA --}}
             <aside id="formTarikDana" class="min-w-0 lg:sticky lg:top-6 lg:self-start">
-                <div class="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-                    <h2 class="text-base font-extrabold text-[#75000F] sm:text-lg">Tarik Dana ke Rekening</h2>
-                    <p class="mt-0.5 text-xs text-[#9B2C4A]">
+                <div class="host-card p-5 sm:p-6">
+                    <h2 class="text-base font-extrabold tracking-tight text-[#75000F] sm:text-lg">Tarik Dana ke Rekening</h2>
+                    <p class="mt-0.5 text-xs text-[#79545C]">
                         Saldo tersedia: <strong class="text-[#75000F]">{{ $rp($saldo) }}</strong>
                     </p>
 
@@ -207,7 +212,7 @@
                             <input type="number" id="amount" name="amount" min="10000" max="{{ (int) floor($saldo) }}" step="1000" required
                                    value="{{ old('amount') }}"
                                    placeholder="Contoh: 100000"
-                                   class="mt-1 w-full rounded-xl border border-[#FBD5DD] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#3B0A12] outline-none placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
+                                   class="mt-1 w-full rounded-xl border border-[#EBC7D0] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#4A0510] outline-none placeholder:text-[#F0A9B8] focus:border-[#75000F] focus:ring-2 focus:ring-[#75000F]/15">
                         </div>
 
                         <div>
@@ -215,7 +220,7 @@
                             <input type="text" id="bank_name" name="bank_name" list="daftarBank" required maxlength="80"
                                    value="{{ old('bank_name', $rekeningDefault['bank_name']) }}"
                                    placeholder="BCA / Mandiri / BNI / BRI / GoPay"
-                                   class="mt-1 w-full rounded-xl border border-[#FBD5DD] bg-white px-3.5 py-2.5 text-xs text-[#3B0A12] outline-none placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
+                                   class="mt-1 w-full rounded-xl border border-[#EBC7D0] bg-white px-3.5 py-2.5 text-xs text-[#4A0510] outline-none placeholder:text-[#F0A9B8] focus:border-[#75000F] focus:ring-2 focus:ring-[#75000F]/15">
                             <datalist id="daftarBank">
                                 <option value="BCA">
                                 <option value="Mandiri">
@@ -233,7 +238,7 @@
                             <input type="text" id="account_number" name="account_number" required maxlength="60"
                                    value="{{ old('account_number', $rekeningDefault['account_number']) }}"
                                    placeholder="1234567890"
-                                   class="mt-1 w-full rounded-xl border border-[#FBD5DD] bg-white px-3.5 py-2.5 text-xs text-[#3B0A12] outline-none placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
+                                   class="mt-1 w-full rounded-xl border border-[#EBC7D0] bg-white px-3.5 py-2.5 text-xs text-[#4A0510] outline-none placeholder:text-[#F0A9B8] focus:border-[#75000F] focus:ring-2 focus:ring-[#75000F]/15">
                         </div>
 
                         <div>
@@ -241,7 +246,7 @@
                             <input type="text" id="account_holder" name="account_holder" required maxlength="120"
                                    value="{{ old('account_holder', $rekeningDefault['account_holder']) }}"
                                    placeholder="Sesuai buku tabungan"
-                                   class="mt-1 w-full rounded-xl border border-[#FBD5DD] bg-white px-3.5 py-2.5 text-xs text-[#3B0A12] outline-none placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
+                                   class="mt-1 w-full rounded-xl border border-[#EBC7D0] bg-white px-3.5 py-2.5 text-xs text-[#4A0510] outline-none placeholder:text-[#F0A9B8] focus:border-[#75000F] focus:ring-2 focus:ring-[#75000F]/15">
                         </div>
 
                         <div>
@@ -249,11 +254,11 @@
                             <input type="text" id="notes" name="notes" maxlength="255"
                                    value="{{ old('notes') }}"
                                    placeholder="Contoh: Pencairan hasil acara bulan ini"
-                                   class="mt-1 w-full rounded-xl border border-[#FBD5DD] bg-white px-3.5 py-2.5 text-xs text-[#3B0A12] outline-none placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
+                                   class="mt-1 w-full rounded-xl border border-[#EBC7D0] bg-white px-3.5 py-2.5 text-xs text-[#4A0510] outline-none placeholder:text-[#F0A9B8] focus:border-[#75000F] focus:ring-2 focus:ring-[#75000F]/15">
                         </div>
 
                         <button type="submit" @disabled($saldo < 10000)
-                                class="mt-2 w-full rounded-xl bg-gradient-to-r from-[#8B0A1F] to-[#6B0716] py-3 text-xs font-bold text-white shadow-lg shadow-[#8B0A1F]/25 transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50">
+                                class="mt-2 w-full rounded-xl bg-gradient-to-r from-[#75000F] to-[#5E000C] py-3 text-xs font-bold text-white shadow-lg shadow-[#75000F]/20 transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50">
                             {{ $saldo < 10000 ? 'Saldo Belum Mencukupi (Min. Rp 10.000)' : 'Tarik Dana Sekarang' }}
                         </button>
                     </form>
@@ -262,19 +267,19 @@
         </div>
 
         {{-- RIWAYAT PENARIKAN DANA --}}
-        <section class="mt-6 rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-            <h2 class="text-base font-extrabold text-[#75000F] sm:text-lg">Riwayat Penarikan Dana</h2>
-            <p class="mt-0.5 text-xs text-[#9B2C4A]">Catatan seluruh pencairan dana penyelenggara di sistem.</p>
+        <section class="host-card mt-6 p-5 sm:p-6">
+            <h2 class="text-base font-extrabold tracking-tight text-[#75000F] sm:text-lg">Riwayat Penarikan Dana</h2>
+            <p class="mt-0.5 text-xs text-[#79545C]">Catatan seluruh pencairan dana penyelenggara di sistem.</p>
 
             @if ($riwayatPenarikan->isEmpty())
-                <div class="mt-4 rounded-2xl border border-dashed border-[#FBD5DD] bg-[#FFF9FA] p-6 text-center text-xs text-[#9B2C4A]">
+                <div class="mt-4 rounded-2xl border border-dashed border-[#EBC7D0] bg-[#FFF9FA] p-6 text-center text-xs text-[#79545C]">
                     Belum ada riwayat penarikan dana.
                 </div>
             @else
                 <div class="mt-4 overflow-x-auto">
                     <table class="w-full min-w-[640px] text-left text-xs">
                         <thead>
-                            <tr class="border-b border-[#FBD5DD] text-[10px] font-bold uppercase tracking-wider text-[#9B2C4A]">
+                            <tr class="border-b border-[#EBC7D0] text-[10px] font-bold uppercase tracking-wider text-[#79545C]">
                                 <th class="pb-3 pr-4">Kode Referensi</th>
                                 <th class="pb-3 pr-4">Tanggal</th>
                                 <th class="pb-3 pr-4">Rekening Tujuan</th>
@@ -282,7 +287,7 @@
                                 <th class="pb-3">Status</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-[#FFE8EB]">
+                        <tbody class="divide-y divide-[#F3E4E8]">
                             @foreach ($riwayatPenarikan as $wd)
                                 <tr>
                                     <td class="py-3 pr-4 font-bold text-[#75000F]">{{ $wd->reference_code }}</td>
@@ -291,7 +296,7 @@
                                     </td>
                                     <td class="py-3 pr-4">
                                         <span class="font-bold text-[#4A0510]">{{ $wd->bank_name }} · {{ $wd->account_number }}</span>
-                                        <span class="block text-[10px] text-[#9B2C4A]">a.n. {{ $wd->account_holder }}@if ($wd->notes) — {{ $wd->notes }}@endif</span>
+                                        <span class="block text-[10px] text-[#79545C]">a.n. {{ $wd->account_holder }}@if ($wd->notes) — {{ $wd->notes }}@endif</span>
                                     </td>
                                     <td class="py-3 pr-4 font-extrabold text-[#75000F]">{{ $rp($wd->amount) }}</td>
                                     <td class="py-3">

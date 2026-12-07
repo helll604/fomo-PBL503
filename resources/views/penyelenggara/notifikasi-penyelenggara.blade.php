@@ -32,10 +32,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .host-card {
+            background: #FFFFFF;
+            border: 1px solid #EBC7D0;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(117, 0, 15, .045);
+        }
+    </style>
 </head>
 
 {{-- REVISI: Memperbaiki typo pada bg-[[#FFE8EB] menjadi bg-[#FFE8EB] --}}
-<body class="flex min-h-screen flex-col bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#3B0A12] antialiased">
+<body class="flex min-h-screen flex-col bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'notifikasi'])
 
@@ -45,7 +53,7 @@
         {{-- Judul + tombol tandai semua --}}
         <section class="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between sm:mb-8">
             <div class="max-w-xl">
-                <h1 class="text-xl font-extrabold text-[#75000F] sm:text-2xl md:text-3xl">Notifikasi</h1>
+                <h1 class="text-xl font-extrabold leading-tight tracking-tight text-[#75000F] sm:text-2xl">Notifikasi</h1>
                 <p class="mt-2 text-xs leading-relaxed text-[#9B2C4A] sm:text-sm">
                     Pantau pembaruan status pencairan dana, progres event, aktivitas peserta, dan aksi operasional komunitasmu secara real-time.
                 </p>
@@ -53,7 +61,7 @@
 
             <div class="flex flex-col gap-3 sm:flex-row sm:items-stretch">
                 <button type="button" id="tandaiSemua"
-                    class="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-[#FFD0D5] bg-white px-5 py-3 text-sm font-semibold text-[#720011] shadow-sm transition hover:bg-[#FFF8F7]">
+                    class="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-[#EBC7D0] bg-white px-5 py-3 text-sm font-semibold text-[#75000F] shadow-sm transition hover:bg-[#FFF8F7]">
                     {!! $ikon('cek-ganda', 'h-4 w-4', '2') !!}
                     Tandai Semua Dibaca
                 </button>
@@ -64,32 +72,32 @@
         <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" data-filter="semua"
-                    class="rounded-full bg-[#720011] px-3.5 py-1.5 text-[11px] font-semibold text-white transition">
+                    class="rounded-full bg-[#75000F] px-3.5 py-1.5 text-[11px] font-semibold text-white transition">
                     Semua Notifikasi
-                    <span id="badgeBaru" class="ml-1 rounded-full bg-[#FFC9CE] px-1.5 py-0.5 text-[9px] font-bold text-[#720011]">{{ $jumlahBaru }} Baru</span>
+                    <span id="badgeBaru" class="ml-1 rounded-full bg-[#FFC9CE] px-1.5 py-0.5 text-[9px] font-bold text-[#75000F]">{{ $jumlahBaru }} Baru</span>
                 </button>
 
                 <button type="button" data-filter="keuangan"
-                    class="rounded-full border border-[#F5C6D0] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#720011] transition">
+                    class="rounded-full border border-[#EBC7D0] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#75000F] transition">
                     Keuangan &amp; Dana ({{ $hitung('keuangan') }})
                 </button>
 
                 <button type="button" data-filter="event"
-                    class="rounded-full border border-[#F5C6D0] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#720011] transition">
+                    class="rounded-full border border-[#EBC7D0] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#75000F] transition">
                     Event &amp; Kegiatan ({{ $hitung('event') }})
                 </button>
 
                 <button type="button" data-filter="peserta"
-                    class="rounded-full border border-[#F5C6D0] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#720011] transition">
+                    class="rounded-full border border-[#EBC7D0] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#75000F] transition">
                     Peserta &amp; Ekspor ({{ $hitung('peserta') }})
                 </button>
             </div>
 
             <label class="relative flex items-center gap-2 text-[11px]">
-                <span class="text-[#720011]/70">Periode:</span>
+                <span class="text-[#75000F]/70">Periode:</span>
                 <span class="relative">
                     <select id="urutkan"
-                        class="appearance-none rounded-full border border-[#F5C6D0] bg-white py-1.5 pl-3.5 pr-8 text-[11px] font-semibold text-[#720011] outline-none focus:border-[#720011]/40">
+                        class="appearance-none rounded-full border border-[#EBC7D0] bg-white py-1.5 pl-3.5 pr-8 text-[11px] font-semibold text-[#75000F] outline-none focus:border-[#75000F]/40">
                         <option value="terbaru">Terbaru</option>
                         <option value="terlama">Terlama</option>
                     </select>
@@ -107,7 +115,7 @@
                     data-kategori="{{ $n['kategori'] }}"
                     data-menit="{{ $n['menit'] }}"
                     data-baru="{{ $n['baru'] ? 1 : 0 }}"
-                    class="flex gap-4 rounded-2xl border border-[#FBE3E6] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                    class="host-card flex gap-4 p-5">
 
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $n['warna_ikon'] }}">
                         {!! $ikon($n['ikon'], 'h-5 w-5') !!}
@@ -119,7 +127,7 @@
                                 <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold {{ $n['warna_label'] }}">
                                     {{ $n['label'] }}
                                 </span>
-                                <span class="text-[10px] text-[#720011]/60">{{ $n['waktu'] }}</span>
+                                <span class="text-[10px] text-[#75000F]/60">{{ $n['waktu'] }}</span>
                             </div>
 
                             <span data-tanda-baru
@@ -130,11 +138,11 @@
 
                         <h2 class="mt-2 text-sm font-bold leading-snug">{{ $n['judul'] }}</h2>
 
-                        <p class="mt-1 text-xs leading-relaxed text-[#720011]/75">{!! $n['isi'] !!}</p>
+                        <p class="mt-1 text-xs leading-relaxed text-[#75000F]/75">{!! $n['isi'] !!}</p>
 
                         @if ($n['aksi'])
                             <a href="{{ $n['aksi']['url'] }}"
-                                class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#720011] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#5a000d]">
+                                class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#75000F] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#5a000d]">
                                 {!! $ikon('rekap', 'h-3.5 w-3.5') !!}
                                 {{ $n['aksi']['teks'] }}
                             </a>
@@ -144,7 +152,7 @@
             @endforeach
         </div>
 
-        <p id="kosong" class="mt-5 hidden rounded-2xl bg-white p-8 text-center text-sm text-[#720011]/70 shadow-sm">
+        <p id="kosong" class="mt-5 hidden host-card p-8 text-center text-sm text-[#79545C]">
             Tidak ada notifikasi pada kategori ini.
         </p>
     </main>
@@ -154,7 +162,7 @@
 
     {{-- Toast --}}
     <div id="toast"
-        class="pointer-events-none fixed bottom-20 left-1/2 z-[110] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full bg-[#720011] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-lg lg:bottom-6">
+        class="pointer-events-none fixed bottom-20 left-1/2 z-[110] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full bg-[#75000F] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-lg lg:bottom-6">
     </div>
 
     <script>
@@ -208,12 +216,12 @@
 
                 chips.forEach(c => {
                     const aktif = c === chip;
-                    c.classList.toggle('bg-[#720011]', aktif);
+                    c.classList.toggle('bg-[#75000F]', aktif);
                     c.classList.toggle('text-white', aktif);
                     c.classList.toggle('bg-white', !aktif);
                     c.classList.toggle('border', !aktif);
-                    c.classList.toggle('border-[#F5C6D0]', !aktif);
-                    c.classList.toggle('text-[#720011]', !aktif);
+                    c.classList.toggle('border-[#EBC7D0]', !aktif);
+                    c.classList.toggle('text-[#75000F]', !aktif);
                 });
 
                 terapkan();
