@@ -97,7 +97,17 @@
 
     /* ================= PREMIUM ================= */
 
-    $benefits = [
+    $freeFeatures = [
+        'Menjelajahi semua event',
+        'Mencari dan memfilter event',
+        'Mendaftar event',
+        'Melihat Tiket Saya',
+        'Mendapatkan kode registrasi',
+        'Notifikasi informasi event',
+        'Pengingat jadwal event',
+    ];
+
+    $proFeatures = [
         'Diskon Khusus Event',
         'Gratis Biaya Admin',
         'Priority Waitlist',
@@ -312,15 +322,21 @@
         }
 
         .upcoming-poster {
+            position: relative;
             width: 180px;
             aspect-ratio: 16 / 10;
             flex-shrink: 0;
             overflow: hidden;
+            isolation: isolate;
+            transform: translateZ(0);
+            -webkit-mask-image: -webkit-radial-gradient(white, black);
             border-radius: 12px;
             background: #FFDEE2;
         }
 
         .upcoming-poster img {
+            position: absolute;
+            inset: 0;
             display: block;
             width: 100%;
             height: 100%;
@@ -461,10 +477,14 @@
             width: 100%;
             aspect-ratio: 16 / 9;
             overflow: hidden;
+            isolation: isolate;
+            transform: translateZ(0);
             background: #FBD5DD;
         }
 
         .featured-poster img {
+            position: absolute;
+            inset: 0;
             display: block;
             width: 100%;
             height: 100%;
@@ -620,378 +640,238 @@
             font-size: 12px;
         }
 
-        /* ================= PREMIUM MEMBERSHIP ================= */
-
-        .premium-section {
-            width: 100%;
-            padding: 50px 0 65px;
-            background: #FFF5F5;
-        }
-
-        .premium-container {
-            width: 100%;
+        /* ================= UPGRADE PLAN PESERTA ================= */
+        .fomo-plan-section {
+            position: relative;
+            z-index: 0;
             max-width: 1800px;
             margin: 0 auto;
-            padding: 0 7.5%;
+            padding: 50px 7.5% 65px;
         }
-
-        .premium-header {
-            margin-bottom: 30px;
+        .fomo-plan-header {
+            max-width: 620px;
+            margin: 0 auto 28px;
             text-align: center;
         }
-
-        .premium-header h2 {
-            color: #75000F;
-            font-size: clamp(26px, 2.8vw, 38px);
-            font-weight: 800;
-            line-height: 1.3;
-            letter-spacing: -.025em;
-        }
-
-        .premium-header span {
-            display: block;
-            margin-top: 10px;
-            color: #9B2C4A;
-            font-size: 13px;
-            line-height: 1.8;
-        }
-
-        .premium-banner {
-            position: relative;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            align-items: center;
-            gap: 30px;
-            min-height: 450px;
-            padding: 55px 6%;
-            overflow: hidden;
-            isolation: isolate;
-            border-radius: 26px;
-            background: linear-gradient(
-                120deg,
-                #52000A 0%,
-                #75000F 48%,
-                #9B2C4A 100%
-            );
-            box-shadow: 0 15px 40px rgba(117, 0, 15, .15);
-        }
-
-        .premium-decoration {
-            position: absolute;
-            z-index: -1;
-            top: -180px;
-            right: -100px;
-            width: 550px;
-            height: 550px;
-            border: 1px solid rgba(255, 255, 255, .1);
-            border-radius: 50%;
-            background: radial-gradient(
-                circle,
-                rgba(255, 174, 196, .13),
-                transparent 70%
-            );
-            pointer-events: none;
-        }
-
-        .premium-content {
-            position: relative;
-            z-index: 2;
-            min-width: 0;
-        }
-
-        .premium-label {
+        .fomo-plan-eyebrow {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            margin-bottom: 23px;
-            border: 1px solid rgba(255, 255, 255, .25);
+            gap: 6px;
+            padding: 5px 12px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, .09);
-            color: #FFDEE2;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: .12em;
-        }
-
-        .premium-label svg {
-            width: 17px;
-            height: 17px;
-        }
-
-        .premium-content h3 {
-            color: #FFFFFF;
-            font-size: clamp(32px, 3.4vw, 52px);
-            line-height: 1.18;
-            font-weight: 800;
-            letter-spacing: -.035em;
-        }
-
-        .premium-description {
-            max-width: 430px;
-            margin-top: 18px;
-            color: #FFDEE2;
-            font-size: 14px;
-            line-height: 1.85;
-        }
-
-        .premium-price {
-            display: flex;
-            align-items: baseline;
-            gap: 7px;
-            margin-top: 20px;
-            color: #FFFFFF;
-        }
-
-        .premium-price strong {
-            font-size: 32px;
-            font-weight: 800;
-            letter-spacing: -.04em;
-        }
-
-        .premium-price span {
-            color: #FFDEE2;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .premium-benefits {
-            display: grid;
-            gap: 12px;
-            margin-top: 25px;
-        }
-
-        .premium-benefit {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: #FFF5F5;
-            font-size: 13px;
-            font-weight: 500;
-        }
-
-        .premium-benefit svg {
-            width: 18px;
-            height: 18px;
-            flex-shrink: 0;
-            color: #F6BACB;
-        }
-
-        .premium-button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 30px;
-            padding: 14px 27px;
-            border-radius: 999px;
-            background: #FFFFFF;
-            color: #75000F;
-            font-size: 13px;
-            font-weight: 800;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, .08);
-            transition: background .25s, transform .25s;
-        }
-
-        .premium-button svg {
-            width: 17px;
-            height: 17px;
-        }
-
-        .premium-button:hover {
-            transform: translateY(-3px);
             background: #FFDEE2;
+            border: 1px solid #EBC7D0;
+            color: #75000F;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
         }
-
-        /* ================= VISUAL MEMBERSHIP ================= */
-
-        .premium-visual {
+        .fomo-plan-header h2 {
+            margin-top: 10px;
+            font-size: clamp(22px, 2.3vw, 28px);
+            font-weight: 800;
+            letter-spacing: -.03em;
+            color: #75000F;
+        }
+        .fomo-plan-header p {
+            margin-top: 6px;
+            font-size: 12px;
+            line-height: 1.7;
+            color: #79545C;
+        }
+        .fomo-plan-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            max-width: 880px;
+            margin: 0 auto;
+            align-items: stretch;
+        }
+        .fomo-plan-card {
             position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-width: 0;
-            min-height: 370px;
-            perspective: 1000px;
-        }
-
-        .premium-ring {
-            position: absolute;
-            border: 1px solid rgba(255, 255, 255, .12);
-            border-radius: 50%;
-            pointer-events: none;
-        }
-
-        .ring-one {
-            width: 330px;
-            height: 330px;
-        }
-
-        .ring-two {
-            width: 410px;
-            height: 410px;
-        }
-
-        .membership-card {
-            position: absolute;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            width: min(78%, 365px);
-            aspect-ratio: 1.586 / 1;
+            border-radius: 24px;
+            padding: 26px;
+            transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease, border-color .25s ease;
+        }
+        .fomo-plan-free {
+            background: #FFFFFF;
+            border: 1px solid #EBC7D0;
+            color: #4A0510;
+            box-shadow: 0 8px 24px rgba(117, 0, 15, .05);
+        }
+        .fomo-plan-free:hover {
+            transform: translateY(-4px);
+            border-color: #D9A0AD;
+            box-shadow: 0 14px 30px rgba(117, 0, 15, .09);
+        }
+        .fomo-plan-pro {
             overflow: hidden;
-            border-radius: 18px;
-            padding: 25px;
-            box-shadow: 0 20px 40px rgba(40, 0, 6, .25);
-            transition: transform .4s ease;
+            background: linear-gradient(145deg, #4A0510 0%, #75000F 52%, #9B2C4A 100%);
+            border: 1px solid rgba(255, 222, 226, .28);
+            color: #FFFFFF;
+            box-shadow: 0 14px 34px rgba(117, 0, 15, .2);
         }
-
-        .membership-back {
-            border: 1px solid rgba(255, 255, 255, .35);
-            background: linear-gradient(135deg, #D45378, #9B2C4A);
-            color: #FFDEE2;
-            transform: translate(-20px, -30px) rotate(-13deg);
-        }
-
-        .membership-back .membership-logo {
-            filter: brightness(0) invert(1);
-        }
-
-        .membership-back span {
-            font-size: 11px;
-            letter-spacing: .3em;
-            font-weight: 600;
-        }
-
-        .membership-front {
-            border: 1px solid rgba(255, 255, 255, .65);
-            background: linear-gradient(
-                135deg,
-                #FFF5F5 0%,
-                #F6C5D2 45%,
-                #DC859F 100%
-            );
-            color: #75000F;
-            transform: translate(12px, 22px) rotate(9deg);
-        }
-
-        .membership-front::before {
-            content: '';
+        .fomo-plan-pro::before {
+            content: "";
             position: absolute;
-            top: -110px;
-            right: -120px;
-            width: 330px;
-            height: 330px;
-            border: 2px solid rgba(255, 255, 255, .35);
+            top: -75px;
+            right: -65px;
+            width: 210px;
+            height: 210px;
             border-radius: 50%;
-            box-shadow:
-                0 0 0 20px rgba(255, 255, 255, .10),
-                0 0 0 40px rgba(255, 255, 255, .07);
+            background: radial-gradient(circle, rgba(255, 222, 226, .22) 0%, rgba(255, 222, 226, 0) 72%);
             pointer-events: none;
         }
-
-        .membership-top {
+        .fomo-plan-pro:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 40px rgba(117, 0, 15, .26);
+        }
+        .fomo-plan-top {
             position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .membership-logo {
-            display: block;
-            width: 100px;
-            height: auto;
-            object-fit: contain;
-        }
-
-        .membership-top svg {
-            width: 30px;
-            height: 30px;
-        }
-
-        .membership-title {
-            position: relative;
-            color: #75000F;
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: .22em;
-        }
-
-        .membership-chip {
-            position: relative;
-            width: 40px;
-            height: 30px;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, .8);
-            border-radius: 7px;
-            background: linear-gradient(135deg, #EBC0CA, #AA5C72);
-        }
-
-        .membership-chip::before,
-        .membership-chip::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            width: 100%;
-            height: 1px;
-            background: rgba(255, 255, 255, .6);
-        }
-
-        .membership-chip::before { top: 10px; }
-        .membership-chip::after { top: 20px; }
-
-        .membership-chip span {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            width: 1px;
-            background: rgba(255, 255, 255, .6);
-        }
-
-        .membership-chip span:first-child { left: 12px; }
-        .membership-chip span:last-child { right: 12px; }
-
-        .membership-bottom {
-            position: relative;
+            z-index: 1;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            font-size: 9px;
+        }
+        .fomo-plan-name {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -.02em;
+        }
+        .fomo-plan-free .fomo-plan-name { color: #75000F; }
+        .fomo-plan-pro .fomo-plan-name { color: #FFFFFF; }
+        .fomo-plan-badge-free {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #FFF0F2;
+            border: 1px solid #EBC7D0;
+            color: #75000F;
+            font-size: 10px;
             font-weight: 700;
-            letter-spacing: .13em;
         }
-
-        .premium-visual:hover .membership-front {
-            transform: translate(12px, 10px) rotate(5deg);
-        }
-
-        .premium-visual:hover .membership-back {
-            transform: translate(-25px, -40px) rotate(-16deg);
-        }
-
-        .premium-sparkle {
-            position: absolute;
+        .fomo-plan-badge-pro {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(255, 245, 245, .16);
+            border: 1px solid rgba(255, 222, 226, .35);
             color: #FFDEE2;
-            pointer-events: none;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .08em;
+        }
+        .fomo-plan-price-box {
+            position: relative;
+            z-index: 1;
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: 16px;
+        }
+        .fomo-plan-free .fomo-plan-price-box {
+            background: #FFF5F5;
+            border: 1px solid #F1DFE3;
+        }
+        .fomo-plan-pro .fomo-plan-price-box {
+            background: rgba(255, 255, 255, .09);
+            border: 1px solid rgba(255, 222, 226, .2);
+        }
+        .fomo-plan-price {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -.035em;
+        }
+        .fomo-plan-free .fomo-plan-price { color: #75000F; }
+        .fomo-plan-pro .fomo-plan-price { color: #FFFFFF; }
+        .fomo-plan-period { font-size: 12px; font-weight: 600; }
+        .fomo-plan-free .fomo-plan-period { color: #9B2C4A; }
+        .fomo-plan-pro .fomo-plan-period { color: #FFDEE2; }
+        .fomo-plan-desc {
+            position: relative;
+            z-index: 1;
+            margin-top: 14px;
+            font-size: 12px;
+            line-height: 1.65;
+        }
+        .fomo-plan-free .fomo-plan-desc { color: #79545C; }
+        .fomo-plan-pro .fomo-plan-desc { color: #FFDEE2; }
+        .fomo-plan-divider {
+            position: relative;
+            z-index: 1;
+            margin: 18px 0;
+            height: 1px;
+        }
+        .fomo-plan-free .fomo-plan-divider { background: #F1DFE3; }
+        .fomo-plan-pro .fomo-plan-divider { background: rgba(255, 222, 226, .2); }
+        .fomo-plan-list {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+        .fomo-plan-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .fomo-plan-check {
+            display: grid;
+            place-items: center;
+            width: 18px;
+            height: 18px;
+            margin-top: 1px;
+            flex-shrink: 0;
+            border-radius: 999px;
+        }
+        .fomo-plan-free .fomo-plan-check { background: #FFDEE2; color: #75000F; }
+        .fomo-plan-pro .fomo-plan-check { background: rgba(255, 245, 245, .18); color: #FFDEE2; }
+        .fomo-plan-btn {
+            position: relative;
+            z-index: 1;
+            margin-top: 24px;
+            width: 100%;
+            padding: 12px 18px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: not-allowed;
+        }
+        .fomo-plan-btn-free {
+            background: #FFF5F5;
+            border: 1px solid #EBC7D0;
+            color: #9B2C4A;
+        }
+        .fomo-plan-btn-pro {
+            background: #FFF5F5;
+            border: 1px solid #FFFFFF;
+            color: #75000F;
+            box-shadow: 0 6px 16px rgba(35, 0, 8, .22);
         }
 
-        .sparkle-one {
-            top: 20px;
-            right: 20px;
-            font-size: 34px;
+        .fomo-plan-top { flex-wrap: wrap; }
+        a.fomo-plan-btn { display: block; text-align: center; cursor: pointer; }
+        a.fomo-plan-btn:hover { background: #FFDEE2; }
+        @media (max-width: 1023px) {
+            .fomo-plan-section { padding: 40px 5% 55px; }
         }
-
-        .sparkle-two {
-            bottom: 30px;
-            left: 0;
-            font-size: 30px;
-        }
-
-        .sparkle-three {
-            right: 12px;
-            bottom: 45px;
-            font-size: 15px;
+        @media (max-width: 767px) {
+            .fomo-plan-section { padding: 24px 16px 32px; }
+            .fomo-plan-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+            .fomo-plan-card { padding: 20px; border-radius: 20px; }
+            .fomo-plan-price { font-size: 28px; }
         }
 
         /* ================= FOOTER ================= */
@@ -1086,46 +966,6 @@
                 font-size: 16px;
             }
 
-            .premium-section {
-                padding: 40px 0 55px;
-            }
-
-            .premium-container {
-                padding: 0 5%;
-            }
-
-            .premium-banner {
-                min-height: 380px;
-                gap: 18px;
-                padding: 35px;
-            }
-
-            .premium-content h3 {
-                font-size: 32px;
-            }
-
-            .premium-description {
-                font-size: 12px;
-            }
-
-            .premium-benefit {
-                font-size: 11px;
-            }
-
-            .premium-visual {
-                min-height: 300px;
-            }
-
-            .membership-card {
-                padding: 18px;
-                border-radius: 14px;
-            }
-
-            .membership-logo { width: 80px; }
-            .membership-title { font-size: 17px; }
-            .membership-bottom { font-size: 7px; }
-            .ring-one { width: 230px; height: 230px; }
-            .ring-two { width: 290px; height: 290px; }
         }
 
         /* ================= MOBILE ================= */
@@ -1155,26 +995,41 @@
             /* KATEGORI */
 
             #kategoriKegiatan {
-                padding: 30px 16px 30px;
+                padding: 26px 16px 26px;
             }
 
             #kategoriKegiatan h2 {
-                margin-bottom: 20px;
-                font-size: 18px;
-                text-align: left;
+                margin-bottom: 16px;
+                font-size: 20px;
+                text-align: center;
             }
 
             .category-grid {
-                grid-template-columns: repeat(5, minmax(0, 1fr));
-                gap: 7px;
+                display: flex;
+                flex-wrap: nowrap;
+                gap: 14px;
+                overflow-x: auto;
+                overflow-y: visible;
+                scroll-snap-type: x proximity;
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior-x: contain;
+                scrollbar-width: none;
+                margin: 0 -16px;
+                padding: 6px 16px 20px;
+            }
+
+            .category-grid::-webkit-scrollbar {
+                display: none;
             }
 
             .category-card {
-                min-width: 0;
-                min-height: 90px;
-                padding: 12px 2px;
-                border-radius: 10px;
-                box-shadow: 0 4px 15px rgba(117, 0, 15, .08);
+                flex: 0 0 185px;
+                min-width: 185px;
+                min-height: 245px;
+                padding: 24px 16px 20px;
+                border-radius: 12px;
+                box-shadow: 0 10px 26px rgba(117, 0, 15, .12);
+                scroll-snap-align: start;
             }
 
             .category-card:hover {
@@ -1182,26 +1037,35 @@
             }
 
             .category-icon {
-                width: 40px;
-                height: 40px;
-                margin-bottom: 9px;
+                width: 60px;
+                height: 60px;
+                margin-bottom: 18px;
             }
 
             .category-icon svg {
-                width: 20px;
-                height: 20px;
+                width: 26px;
+                height: 26px;
             }
 
             .category-card h3 {
-                margin-bottom: 0;
-                font-size: 9px;
-                line-height: 1.4;
-                overflow-wrap: anywhere;
+                margin-bottom: 12px;
+                font-size: 17px;
+                line-height: 1.3;
+                overflow-wrap: normal;
             }
 
-            .category-card p,
+            .category-card p {
+                display: block;
+                flex: 1;
+                font-size: 12px;
+                line-height: 1.65;
+            }
+
             .category-line {
-                display: none;
+                display: block;
+                width: 34px;
+                height: 3px;
+                margin-top: 20px;
             }
 
             /* SECTION UMUM */
@@ -1399,148 +1263,6 @@
                 font-size: 11px;
             }
 
-            /* PREMIUM */
-
-            .premium-section {
-                padding: 30px 0 40px;
-            }
-
-            .premium-container {
-                padding: 0 16px;
-            }
-
-            .premium-header {
-                margin-bottom: 20px;
-            }
-
-            .premium-header h2 {
-                font-size: 22px;
-                line-height: 1.4;
-            }
-
-            .premium-header span {
-                margin-top: 7px;
-                font-size: 11px;
-            }
-
-            .premium-banner {
-                display: flex;
-                flex-direction: column;
-                gap: 12px;
-                padding: 20px;
-                border-radius: 18px;
-                min-height: 0;
-            }
-
-            .premium-visual {
-                order: -1;
-                width: 100%;
-                min-height: 205px;
-            }
-
-            .premium-content {
-                width: 100%;
-            }
-
-            .premium-label {
-                padding: 6px 12px;
-                margin-bottom: 15px;
-                font-size: 9px;
-            }
-
-            .premium-label svg {
-                width: 14px;
-                height: 14px;
-            }
-
-            .premium-content h3 {
-                font-size: 29px;
-                line-height: 1.25;
-            }
-
-            .premium-description {
-                margin-top: 13px;
-                font-size: 12px;
-                line-height: 1.8;
-            }
-
-            .premium-benefits {
-                gap: 10px;
-                margin-top: 20px;
-            }
-
-            .premium-benefit {
-                gap: 8px;
-                font-size: 11px;
-            }
-
-            .premium-benefit svg {
-                width: 16px;
-                height: 16px;
-            }
-
-            .premium-button {
-                width: 100%;
-                margin-top: 24px;
-                padding: 13px 20px;
-                font-size: 12px;
-            }
-
-            .membership-card {
-                width: min(75%, 230px);
-                padding: 15px;
-                border-radius: 12px;
-            }
-
-            .membership-logo { width: 72px; }
-            .membership-top svg { width: 23px; height: 23px; }
-            .membership-title { font-size: 15px; }
-
-            .membership-chip {
-                width: 30px;
-                height: 22px;
-                border-radius: 4px;
-            }
-
-            .membership-chip::before { top: 7px; }
-            .membership-chip::after { top: 14px; }
-            .membership-chip span:first-child { left: 9px; }
-            .membership-chip span:last-child { right: 9px; }
-
-            .membership-bottom {
-                font-size: 6px;
-                letter-spacing: .1em;
-            }
-
-            .membership-back,
-            .premium-visual:hover .membership-back {
-                transform: translate(-12px, -15px) rotate(-13deg);
-            }
-
-            .membership-front,
-            .premium-visual:hover .membership-front {
-                transform: translate(7px, 15px) rotate(9deg);
-            }
-
-            .ring-one { width: 175px; height: 175px; }
-            .ring-two { width: 220px; height: 220px; }
-
-            .sparkle-one {
-                top: 10px;
-                right: 5px;
-                font-size: 25px;
-            }
-
-            .sparkle-two {
-                bottom: 15px;
-                font-size: 22px;
-            }
-
-            .sparkle-three {
-                bottom: 10px;
-                font-size: 12px;
-            }
-
             /* FOOTER */
 
             .footer-title {
@@ -1597,8 +1319,7 @@
             .featured-card,
             .featured-poster img,
             .featured-view-all,
-            .membership-card,
-            .premium-button {
+            .fomo-plan-card {
                 transition: none;
             }
         }
@@ -1631,7 +1352,7 @@
     </section>
 
     {{-- ================= BANNER CAROUSEL ================= --}}
-    @include('partials.banner-fomo', ['topClass' => 'pt-2'])
+    @include('partials.banner-fomo', ['topClass' => 'pt-2', 'mobileCompact' => true])
 
     {{-- ================= KATEGORI KEGIATAN ================= --}}
 
@@ -2049,157 +1770,94 @@
 
     @endforeach
 
-    {{-- ================= PREMIUM MEMBERSHIP ================= --}}
-
-    <section id="premiumMembership"
-             class="premium-section">
-
-        <div class="premium-container">
-
-            <div class="premium-header">
-
-                <h2>Upgrade ke FOMO Premium</h2>
-
-                <span>
-
-                    Tingkatkan pengalamanmu dengan berbagai keuntungan eksklusif.
-
-                </span>
-
-            </div>
-
-            <div class="premium-banner">
-
-                <div class="premium-decoration"></div>
-
-                {{-- KOLOM KIRI --}}
-
-                <div class="premium-content">
-
-                    <div class="premium-label">
-
-                        {!! $landingIcon('crown') !!}
-
-                        FOMO PREMIUM
-
-                    </div>
-
-                    <h3>
-
-                        Upgrade Your<br>
-                        Experience.
-
-                    </h3>
-
-                    <p class="premium-description">
-
-                        Dapatkan lebih banyak kesempatan untuk menikmati
-                        berbagai kegiatan dan pengalaman istimewa
-                        bersama FOMO Premium.
-
-                    </p>
-
-                    <div class="premium-price">
-                        <strong>Rp19.000</strong>
-                        <span>/bulan</span>
-                    </div>
-
-                    <div class="premium-benefits">
-
-                        @foreach ($benefits as $benefit)
-
-                            <div class="premium-benefit">
-                                {!! $landingIcon('check') !!}
-                                <span>{{ $benefit }}</span>
-                            </div>
-
-                        @endforeach
-
-                    </div>
-
-                    {{-- SEMENTARA MENGARAH KE AKUN --}}
-
-                    <a href="{{ route('akun') }}"
-                       class="premium-button">
-
-                        Upgrade Premium
-
-                        {!! $landingIcon('arrow') !!}
-
-                    </a>
-
-                </div>
-
-                {{-- KOLOM KANAN --}}
-
-                <div class="premium-visual" aria-hidden="true">
-
-                    <div class="premium-ring ring-one"></div>
-
-                    <div class="premium-ring ring-two"></div>
-
-                    {{-- KARTU BELAKANG --}}
-
-                    <div class="membership-card membership-back">
-
-                        <img src="{{ asset('images/logo-fomo.png') }}"
-                             alt=""
-                             class="membership-logo">
-
-                        <span>MEMBERSHIP</span>
-
-                    </div>
-
-                    {{-- KARTU DEPAN --}}
-
-                    <div class="membership-card membership-front">
-
-                        <div class="membership-top">
-
-                            <img src="{{ asset('images/logo-fomo.png') }}"
-                                 alt=""
-                                 class="membership-logo">
-
-                            {!! $landingIcon('crown') !!}
-
-                        </div>
-
-                        <div class="membership-title">
-
-                            PREMIUM
-
-                        </div>
-
-                        <div class="membership-chip">
-
-                            <span></span>
-
-                            <span></span>
-
-                        </div>
-
-                        <div class="membership-bottom">
-
-                            <span>EXCLUSIVE MEMBER</span>
-
-                            <span>FOMO CLUB</span>
-
-                        </div>
-
-                    </div>
-
-                    <span class="premium-sparkle sparkle-one">✦</span>
-
-                    <span class="premium-sparkle sparkle-two">✧</span>
-
-                    <span class="premium-sparkle sparkle-three">✦</span>
-
-                </div>
-
-            </div>
-
+    {{-- MEMBERSHIP PESERTA --}}
+    <section id="premiumMembership" class="fomo-plan-section">
+        <div class="fomo-plan-header">
+            <span class="fomo-plan-eyebrow">Paket Peserta</span>
+            <h2>Upgrade Plan Peserta</h2>
+            <p>Pilih paket yang sesuai untuk menikmati pengalaman event bersama FOMO.</p>
         </div>
 
+        <div class="fomo-plan-grid">
+            {{-- ================= CARD FREE ================= --}}
+            <div class="fomo-plan-card fomo-plan-free">
+                <div class="fomo-plan-top">
+                    <div>
+                        <h3 class="fomo-plan-name">FREE</h3>
+                        <span class="fomo-plan-period">Gratis</span>
+                    </div>
+                    <span class="fomo-plan-badge-free">Paket Gratis</span>
+                </div>
+
+                <div class="fomo-plan-price-box">
+                    <span class="fomo-plan-price">Rp0</span>
+                </div>
+
+                <p class="fomo-plan-desc">
+                    Untuk peserta yang ingin menjelajahi dan mengikuti event.
+                </p>
+
+                <div class="fomo-plan-divider"></div>
+
+                <ul class="fomo-plan-list">
+                    @foreach ($freeFeatures as $feature)
+                        <li class="fomo-plan-item text-[#4A0510]">
+                            <span class="fomo-plan-check" aria-hidden="true">
+                                <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </span>
+                            <span>{{ $feature }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+
+                <button type="button" disabled class="fomo-plan-btn fomo-plan-btn-free">
+                    Paket Gratis
+                </button>
+            </div>
+
+            {{-- ================= CARD PRO ================= --}}
+            <div class="fomo-plan-card fomo-plan-pro">
+                <div class="fomo-plan-top">
+                    <div>
+                        <h3 class="fomo-plan-name">FOMO Pro – Peserta</h3>
+                        <span class="fomo-plan-period">Premium</span>
+                    </div>
+                    <span class="fomo-plan-badge-pro">✦ PREMIUM</span>
+                </div>
+
+                <div class="fomo-plan-price-box">
+                    <div class="flex flex-wrap items-baseline gap-1.5">
+                        <span class="fomo-plan-price">Rp19.000</span>
+                        <span class="fomo-plan-period">/ bulan</span>
+                    </div>
+                </div>
+
+                <p class="fomo-plan-desc">
+                    Untuk peserta yang ingin menikmati keuntungan eksklusif.
+                </p>
+
+                <div class="fomo-plan-divider"></div>
+
+                <ul class="fomo-plan-list">
+                    @foreach ($proFeatures as $feature)
+                        <li class="fomo-plan-item text-white">
+                            <span class="fomo-plan-check" aria-hidden="true">
+                                <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </span>
+                            <span>{{ $feature }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+
+                <a href="{{ route('akun') }}" class="fomo-plan-btn fomo-plan-btn-pro">
+                    Upgrade ke FOMO Pro
+                </a>
+            </div>
+        </div>
     </section>
 
     {{-- ================= FOOTER ================= --}}
@@ -2357,7 +2015,7 @@
 
                 <p class="text-[10px] text-[#FFF5F5]">
 
-                    Made with ♡ by FOMO Team
+                    Made with ♡ by FOMO Team 
 
                 </p>
 

@@ -1,4 +1,7 @@
 @php
+    // Status registrasi yang dihitung sebagai peserta (dipakai di beberapa query)
+    $statusPeserta = ['terdaftar', 'hadir', 'menunggu_pembayaran'];
+
     // 1. Ambil semua event milik penyelenggara ini
     $eventQuery = \App\Models\Event::where('organizer_id', auth()->id());
 
@@ -8,13 +11,9 @@
     // Hitung total peserta terdaftar di semua event penyelenggara ini
     $eventIds = (clone $eventQuery)->pluck('id');
     $totalPeserta = \App\Models\Registration::whereIn('event_id', $eventIds)
-        ->whereIn('status', ['terdaftar', 'hadir', 'menunggu_pembayaran'])
+        ->whereIn('status', $statusPeserta)
         ->count();
-    $totalHadir = \App\Models\Registration::whereIn('event_id', $eventIds)
-        ->where('status', 'hadir')
-        ->count();
-    $totalHariIni = (clone $eventQuery)->whereDate('start_at', \Carbon\Carbon::today())->count();
-    
+
     // Pendapatan bruto pembayaran berhasil; query baca saja.
     // Skema mengacu pada migration payments di arsip project FOMO.
     $incomeAvailable = \Illuminate\Support\Facades\Schema::hasTable('payments')
@@ -31,57 +30,41 @@
             ->where('payments.paid_at', '<=', $incomeNow);
         $totalPendapatan = (clone $incomeQuery)->sum('payments.amount');
         $incomeDaily = (clone $incomeQuery)
-            ->where('payments.paid_at', '>=', $incomeNow->copy()->startOfDay()->addDay()->subYearNoOverflow())
             ->selectRaw('DATE(payments.paid_at) AS payment_day, SUM(payments.amount) AS total')
             ->groupByRaw('DATE(payments.paid_at)')->get();
     }
-    // Periode berjalan: 7 hari, 1 bulan kalender ke belakang, 1 tahun ke belakang.
-    // Hari ini ikut dihitung; kelompok bulanan pada periode tahun dipotong sesuai batas.
-    $incomeBuckets = ['week' => [], 'month' => [], 'year' => []];
-    $incomeEnd = $incomeNow->copy()->startOfDay();
-    $periodStarts = [
-        'week' => $incomeEnd->copy()->subDays(6),
-        'month' => $incomeEnd->copy()->addDay()->subMonthNoOverflow(),
-        'year' => $incomeEnd->copy()->addDay()->subYearNoOverflow(),
-    ];
-    foreach ($periodStarts as $period => $periodStart) {
-        $cursor = $periodStart->copy();
-        while ($cursor->lte($incomeEnd)) {
-            $start = $cursor->copy();
-            $end = $period === 'year' ? $start->copy()->endOfMonth()->startOfDay() : $start->copy();
-            if ($end->gt($incomeEnd)) $end = $incomeEnd->copy();
-            $amount = $incomeDaily->filter(fn ($row) => $row->payment_day >= $start->toDateString()
-                && $row->payment_day <= $end->toDateString())->sum('total');
-            $incomeBuckets[$period][] = [
-                'label' => $start->copy()->locale('id')->translatedFormat($period === 'year' ? 'M y' : 'd M'),
-                'detail' => $start->copy()->locale('id')->translatedFormat('d M Y') . ($start->eq($end) ? '' : ' – ' . $end->copy()->locale('id')->translatedFormat('d M Y')),
-                'value' => (float) $amount,
-            ];
-            $cursor = $end->copy()->addDay();
-        }
-    }
+    // Riwayat harian untuk filter kalender; hanya pembayaran berhasil.
+    $incomeHistory = $incomeDaily->mapWithKeys(fn ($row) => [
+        (string) $row->payment_day => (float) $row->total,
+    ])->all();
+    $incomeToday = $incomeNow->toDateString();
+    $incomeYear = (int) $incomeNow->year;
+    $incomeFirstYear = $incomeDaily->isEmpty() ? $incomeYear
+        : min($incomeYear, (int) substr((string) $incomeDaily->min('payment_day'), 0, 4));
+    $incomeYears = range($incomeYear, $incomeFirstYear);
+    $incomeMonthTotal = $incomeDaily->filter(fn ($row) =>
+        substr((string) $row->payment_day, 0, 7) === $incomeNow->format('Y-m'))->sum('total');
 
     $stats = [
         'aktif'      => $totalEventAktif,
         'peserta'    => $totalPeserta,
         'pendapatan' => $totalPendapatan,
-        'hari_ini'   => $totalHariIni,
-        'baru'       => 0,
-        'hadir'      => $totalHadir,
     ];
 
     // 3. Ambil Event Hari Ini (Opsional)
     $eventHariIni = (clone $eventQuery)->whereDate('start_at', \Carbon\Carbon::today())->first();
-    $terisiHariIni = $eventHariIni
-        ? \App\Models\Registration::where('event_id', $eventHariIni->id)
-            ->whereIn('status', ['terdaftar', 'hadir', 'menunggu_pembayaran'])
-            ->count()
-        : 0;
-    $checkinHariIni = $eventHariIni
-        ? \App\Models\Registration::where('event_id', $eventHariIni->id)
-            ->where('status', 'hadir')
-            ->count()
-        : 0;
+    $terisiHariIni = 0;
+    $checkinHariIni = 0;
+    if ($eventHariIni) {
+        // Satu query untuk total terisi & total hadir
+        $perStatus = \App\Models\Registration::where('event_id', $eventHariIni->id)
+            ->whereIn('status', $statusPeserta)
+            ->selectRaw('status, COUNT(*) AS total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+        $terisiHariIni  = (int) $perStatus->sum();
+        $checkinHariIni = (int) ($perStatus['hadir'] ?? 0);
+    }
     $todayEvent = $eventHariIni ? [
         'slug'     => $eventHariIni->share_slug,
         'title'    => $eventHariIni->title,
@@ -447,9 +430,8 @@
             background: #75000F;
             color: #FFFFFF;
         }
+        /* background & border sudah diatur class Tailwind di elemennya */
         .revenue-stat-primary #panelKalender {
-            background: #FFFFFF;
-            border: 1px solid #EBC7D0;
             left: auto;
             right: 0;
             color: #4A0510;
@@ -465,16 +447,45 @@
         .revenue-trigger:focus-visible,
         .revenue-close:focus-visible { outline: 2px solid #75000F; outline-offset: 3px; }
         .revenue-trigger-link {
-            font-size: 12px;
-            font-weight: 800;
-            color: #75000F;
             margin-top: auto;
+            align-self: flex-start;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            transition: gap .2s ease;
+            gap: 6px;
+            padding: 6px 13px;
+            border-radius: 999px;
+            background: #FFF0F2;
+            border: 1px solid #EBC7D0;
+            font-size: 11px;
+            font-weight: 700;
+            color: #75000F;
+            transition: background-color .2s ease, color .2s ease, border-color .2s ease;
         }
-        .revenue-trigger:hover .revenue-trigger-link { gap: 9px; }
+        .revenue-trigger:hover .revenue-trigger-link {
+            background: #75000F;
+            border-color: #75000F;
+            color: #FFFFFF;
+        }
+        .host-outline-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            border: 1px solid #EBC7D0;
+            font-size: 12px;
+            font-weight: 700;
+            color: #75000F;
+            box-shadow: 0 2px 8px rgba(117, 0, 15, .04);
+            transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .15s ease;
+        }
+        .host-outline-pill:hover {
+            background: #75000F;
+            border-color: #75000F;
+            color: #FFFFFF;
+            transform: translateY(-1px);
+        }
 
         /* ================= MODAL & GRAFIK PENDAPATAN MODERN ================= */
         .revenue-dialog {
@@ -670,7 +681,7 @@
         .modern-today-card {
             border: 1px solid #EBC7D0;
             border-left: 4px solid #75000F;
-            border-radius: 22px;
+            border-radius: 20px;
             background: #FFFFFF;
             box-shadow: 0 8px 24px rgba(117, 0, 15, .05);
         }
@@ -684,7 +695,7 @@
             flex-direction: column;
             overflow: hidden;
             border: 1px solid #EBC7D0;
-            border-radius: 22px;
+            border-radius: 20px;
             background: #FFFFFF;
             box-shadow: 0 6px 20px rgba(117, 0, 15, .045);
             transition: transform .22s cubic-bezier(.22, 1, .36, 1), box-shadow .22s ease, border-color .22s ease;
@@ -778,17 +789,29 @@
             background: #75000F;
             color: #FFFFFF;
         }
-        .modern-tool-cta {
+        .modern-tool-footer {
             margin-top: 18px;
-            padding-top: 12px;
+            padding-top: 14px;
             border-top: 1px solid #F3E4E8;
+        }
+        .modern-tool-cta {
             display: inline-flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
+            gap: 8px;
             width: 100%;
+            padding: 10px 18px;
+            border-radius: 999px;
+            background: #75000F;
+            color: #FFFFFF;
             font-size: 12px;
-            font-weight: 800;
-            color: #75000F;
+            font-weight: 700;
+            box-shadow: 0 6px 14px rgba(117, 0, 15, .16);
+            transition: background-color .2s ease, transform .15s ease, box-shadow .2s ease;
+        }
+        .modern-tool-card:hover .modern-tool-cta {
+            background: #52000A;
+            box-shadow: 0 8px 18px rgba(117, 0, 15, .24);
         }
 
         /* ================= UPGRADE PLAN PENYELENGGARA ================= */
@@ -1076,6 +1099,10 @@
             .fomo-profile-banner { padding: 12px; gap: 8px; }
             .fomo-profile-info h1 { font-size: 19px; }
         }
+        /* Dropdown periode grafik saja */
+        .revenue-date-filters { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:6px; width:100%; }
+        .revenue-date-filters select { max-width:100%; min-width:0; padding:6px 9px; border:1px solid #EBC7D0; border-radius:9px; background:#FFFFFF; color:#75000F; font-size:11px; }
+        .revenue-date-filters select[hidden] { display:none; }
     </style>
 </head>
 
@@ -1193,7 +1220,7 @@
                         </span>
                         <span class="revenue-stat-value">{{ $incomeAvailable ? 'Rp ' . number_format($stats['pendapatan'], 0, ',', '.') : '—' }}</span>
                         <span class="revenue-stat-note">{{ $incomeAvailable ? 'Seluruh pembayaran berhasil' : 'Data pembayaran belum tersedia' }}</span>
-                        <span class="revenue-trigger-link">Lihat grafik <span aria-hidden="true">↗</span></span>
+                        <span class="revenue-trigger-link">Lihat grafik</span>
                     </button>
                 </div>
             </div>
@@ -1258,8 +1285,8 @@
                     <h2 class="text-xl font-extrabold tracking-tight text-[#75000F] sm:text-2xl">Kegiatan Kamu</h2>
                     <p class="mt-0.5 text-xs text-[#79545C]">Pantau status publikasi dan kuota pendaftar terbaru.</p>
                 </div>
-                <a href="{{ route('penyelenggara.kegiatan') }}" class="text-xs font-bold text-[#9B2C4A] transition hover:text-[#75000F] hover:underline">
-                    Lihat Semua Kegiatan →
+                <a href="{{ route('penyelenggara.kegiatan') }}" class="host-outline-pill btn-press">
+                    Lihat Semua Kegiatan
                 </a>
             </div>
 
@@ -1343,10 +1370,11 @@
 
                         <p class="mt-3 flex-1 text-xs leading-relaxed text-[#79545C]">{{ $tool['desc'] }}</p>
 
-                        <span class="modern-tool-cta">
-                            <span>{{ $tool['cta'] }}</span>
-                            <span aria-hidden="true">→</span>
-                        </span>
+                        <div class="modern-tool-footer">
+                            <span class="modern-tool-cta btn-press">
+                                <span>{{ $tool['cta'] }}</span>
+                            </span>
+                        </div>
                     </a>
                 @endforeach
             </div>
@@ -1448,13 +1476,20 @@
         <div class="revenue-dialog-inner">
             <header class="revenue-modal-header">
                 <div>
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FFDEE2] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#75000F]">
-                        Analitik Tiket
-                    </span>
+                    
                     <h2 id="revenueModalTitle" class="mt-2">Pendapatan Tiket</h2>
                     <p>Pantau performa dan tren pendapatan dari kegiatanmu.</p>
                 </div>
-                <button type="button" id="closeRevenue" class="revenue-close" aria-label="Tutup grafik" autofocus>×</button>
+                <button type="button" id="closeRevenue"
+                        class="revenue-close flex items-center justify-center p-0"
+                        aria-label="Tutup grafik" autofocus>
+                    <svg class="h-[18px] w-[18px] shrink-0" width="18" height="18"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true" focusable="false">
+                        <path d="M6 6L18 18M18 6L6 18"/>
+                    </svg>
+                </button>
             </header>
 
             <div class="revenue-panel">
@@ -1462,7 +1497,7 @@
                     <div>
                         <p class="revenue-caption">Total pendapatan periode terpilih</p>
                         <p id="revenueTotal" class="revenue-total" aria-live="polite">
-                            {{ $incomeAvailable ? 'Rp ' . number_format(array_sum(array_column($incomeBuckets['month'], 'value')), 0, ',', '.') : '—' }}
+                            {{ $incomeAvailable ? 'Rp ' . number_format($incomeMonthTotal, 0, ',', '.') : '—' }}
                         </p>
                     </div>
 
@@ -1471,6 +1506,17 @@
                         <button type="button" class="revenue-seg-btn is-active" data-period="month" aria-pressed="true" @disabled(!$incomeAvailable)>Bulan</button>
                         <button type="button" class="revenue-seg-btn" data-period="year" @disabled(!$incomeAvailable)>Tahun</button>
                     </div>
+                    @if ($incomeAvailable)
+                        <div class="revenue-date-filters">
+                            <select id="revenueWeek" aria-label="Pilih minggu" hidden></select>
+                            <select id="revenueMonth" aria-label="Pilih bulan"></select>
+                            <select id="revenueYear" aria-label="Pilih tahun">
+                                @foreach ($incomeYears as $year)
+                                    <option value="{{ $year }}" @selected($year === $incomeYear)>{{ $year }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
                 </div>
 
                 @if ($incomeAvailable)
@@ -1531,9 +1577,7 @@
             </div>
 
             @php
-                $persenCheckin = $todayEvent['terisi'] > 0
-                    ? min(100, (int) round(($todayEvent['checkin'] / $todayEvent['terisi']) * 100))
-                    : 0;
+                $persenCheckin = $barWidth($todayEvent['checkin'], $todayEvent['terisi']);
             @endphp
 
             <div class="mt-5 grid grid-cols-2 gap-3">
@@ -1561,9 +1605,9 @@
             </div>
 
             <div class="mt-7 flex flex-wrap items-center justify-end gap-3">
-                <a href="{{ route('penyelenggara.kegiatan.peserta', $todayEvent['slug']) }}" class="host-small-button">Buka Kelola Peserta &amp; Presensi →</a>
+                <a href="{{ route('penyelenggara.kegiatan.peserta', $todayEvent['slug']) }}" class="host-outline-pill btn-press">Buka Kelola Peserta &amp; Presensi</a>
                 <button type="button" id="tombolSelesaiCheckin"
-                        class="btn-press rounded-full bg-[#75000F] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#52000A]">
+                        class="host-primary-button btn-press">
                     Selesai
                 </button>
             </div>
@@ -1697,7 +1741,7 @@
                     btn.classList.toggle('is-active', isSelected);
                     btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
                 });
-                if (chart && total && detail) requestAnimationFrame(renderRevenue);
+                if (chart && total && detail) { syncDates(); requestAnimationFrame(renderRevenue); }
             }
 
             segButtons.forEach((btn) => {
@@ -1712,8 +1756,8 @@
                 if (chart && total && detail) requestAnimationFrame(renderRevenue);
             });
 
-            document.getElementById('closeRevenue').addEventListener('click', () => modal.close());
-            document.getElementById('doneRevenue').addEventListener('click', () => modal.close());
+            ['closeRevenue', 'doneRevenue'].forEach((id) =>
+                document.getElementById(id).addEventListener('click', () => modal.close()));
             modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
             modal.addEventListener('close', () => {
                 document.body.style.overflow = previousOverflow;
@@ -1721,20 +1765,80 @@
             });
 
             if (!chart || !total || !detail) return;
-            const series = @json($incomeBuckets);
+            const history = {{ \Illuminate\Support\Js::from($incomeHistory) }};
+            const today = {{ \Illuminate\Support\Js::from($incomeToday) }};
+            const yearSelect = document.getElementById('revenueYear');
+            const monthSelect = document.getElementById('revenueMonth');
+            const weekSelect = document.getElementById('revenueWeek');
+            const shortMonths = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+            const dayNames = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+            const date = (y,m,d) => new Date(Date.UTC(y,m-1,d));
+            const key = d => d.toISOString().slice(0,10);
+            const addDays = (d,n) => date(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()+n);
+            const monday = d => addDays(d,-((d.getUTCDay()+6)%7));
+            const todayDate = new Date(today+'T00:00:00Z');
+            const currentYear = todayDate.getUTCFullYear();
+            const currentMonth = todayDate.getUTCMonth()+1;
+            function options(select, entries, preferred) {
+                select.replaceChildren(...entries.map(([value,label]) => new Option(label,String(value))));
+                if (entries.some(([value]) => String(value) === String(preferred))) select.value = String(preferred);
+            }
+            function syncDates(resetWeek = false) {
+                const y = Number(yearSelect.value);
+                const maxMonth = y === currentYear ? currentMonth : 12;
+                const preferredMonth = Number(monthSelect.value) || currentMonth;
+                options(monthSelect, Array.from({length:maxMonth},(_,i)=>[i+1,namaBulan[i]]), Math.min(preferredMonth,maxMonth));
+                const m = Number(monthSelect.value);
+                const last = date(y,m+1,0);
+                const weeks = [];
+                let start = monday(date(y,m,1));
+                while (key(start) <= key(last) && key(start) <= today) {
+                    const end = addDays(start,6);
+                    weeks.push([key(start), `${start.getUTCDate()} ${shortMonths[start.getUTCMonth()]} – ${end.getUTCDate()} ${shortMonths[end.getUTCMonth()]}`]);
+                    start = addDays(start,7);
+                }
+                const preferred = resetWeek && y === currentYear && m === currentMonth ? key(monday(todayDate)) : weekSelect.value;
+                options(weekSelect,weeks,preferred);
+                weekSelect.hidden = activePeriod !== 'week';
+                monthSelect.hidden = activePeriod === 'year';
+            }
+            function bucket(label,start,end) {
+                let value = null;
+                if (key(start) <= today) {
+                    value = 0;
+                    for (let d = start; key(d) <= key(end) && key(d) <= today; d = addDays(d,1)) value += Number(history[key(d)] || 0);
+                }
+                const fmt = d => `${d.getUTCDate()} ${shortMonths[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+                return {label, detail: fmt(start)+(key(start)===key(end)?'':' – '+fmt(end)),value};
+            }
+            function selectedData() {
+                const y = Number(yearSelect.value), m = Number(monthSelect.value);
+                if (activePeriod === 'week') {
+                    const start = new Date(weekSelect.value+'T00:00:00Z');
+                    return dayNames.map((label,i)=>bucket(label,addDays(start,i),addDays(start,i)));
+                }
+                if (activePeriod === 'month') {
+                    return [1,8,15,22].map((day,i)=>bucket('Minggu '+(i+1),date(y,m,day),i===3?date(y,m+1,0):date(y,m,day+6)));
+                }
+                return shortMonths.map((label,i)=>bucket(label,date(y,i+1,1),date(y,i+2,0)));
+            }
+            syncDates(true);
+            yearSelect.addEventListener('change',()=>{syncDates(true);renderRevenue();});
+            monthSelect.addEventListener('change',()=>{syncDates(true);renderRevenue();});
+            weekSelect.addEventListener('change',renderRevenue);
             const rupiah = v => 'Rp ' + Number(v).toLocaleString('id-ID', { maximumFractionDigits: 0 });
             const ns = 'http://www.w3.org/2000/svg';
 
             function element(name, attrs, label) {
                 const node = document.createElementNS(ns, name);
-                Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+                Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
                 if (label !== undefined) node.textContent = label;
                 chart.appendChild(node);
                 return node;
             }
 
             function renderRevenue() {
-                const data = series[activePeriod] || [];
+                const data = selectedData();
                 if (!data.length) return;
                 chart.replaceChildren();
 
@@ -1743,35 +1847,37 @@
                 const compact = W < 440;
                 chart.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
-                const left = compact ? 48 : 58;
+                const left = compact ? 66 : 78;
                 const right = W - 20;
                 const top = 14;
                 const bottom = H - 28;
 
-                const values = data.map(d => Number(d.value));
-                const sumVal = values.reduce((a, b) => a + b, 0);
-                const peak = Math.max(0, ...values);
-                const avgVal = values.length ? Math.round(sumVal / values.length) : 0;
+                const values = data.map(d => d.value);
+                const elapsed = values.filter(v => v !== null);
+                const sumVal = elapsed.reduce((a, b) => a + b, 0);
+                const peak = Math.max(0, ...elapsed);
+                const avgVal = elapsed.length ? Math.round(sumVal / elapsed.length) : 0;
 
                 total.textContent = rupiah(sumVal);
                 if (peakEl) peakEl.textContent = rupiah(peak);
                 if (avgEl) avgEl.textContent = rupiah(avgVal);
 
-                const raw = Math.max(1, peak / 4);
+                const raw = peak === 0 ? 250000 : Math.max(1, peak / 4);
                 const power = 10 ** Math.floor(Math.log10(raw));
-                const step = ([1, 2, 5, 10].find(n => n * power >= raw) || 10) * power;
+                const step = peak === 0 ? 250000 : ([1, 2, 5, 10].find(n => n * power >= raw) || 10) * power;
                 const max = step * 4;
                 const font = compact ? 10 : 11;
 
                 const denom = Math.max(1, data.length - 1);
                 const points = values.map((v, i) => [
                     left + i * (right - left) / denom,
-                    bottom - (v / max) * (bottom - top)
+                    v === null ? null : bottom - (v / max) * (bottom - top)
                 ]);
 
-                detail.textContent = peak === 0
+                const defaultDetail = peak === 0
                     ? 'Belum ada pembayaran berhasil pada periode ini.'
                     : 'Arahkan atau klik titik grafik untuk melihat rincian nominal.';
+                detail.textContent = defaultDetail;
 
                 const defs = element('defs', {});
                 const grad = document.createElementNS(ns, 'linearGradient');
@@ -1815,8 +1921,22 @@
                         fill: '#79545C',
                         'font-size': font,
                         'font-weight': '600'
-                    }, axis(i * step));
+                    }, 'Rp ' + axis(i * step));
                 }
+
+                // Grid vertikal untuk seluruh periode, termasuk periode mendatang.
+                points.forEach(([x]) => {
+                    element('line', {
+                        x1: x, x2: x, y1: top, y2: bottom,
+                        stroke: '#EBDDE0', 'stroke-dasharray': '4 4'
+                    });
+                });
+
+                // Sumbu Y dan X tetap terlihat meskipun belum ada transaksi.
+                element('path', {
+                    d: `M${left} ${top}V${bottom}H${right}`,
+                    fill: 'none', stroke: '#9B2C4A', 'stroke-width': '1.2'
+                });
 
                 const guideLine = element('line', {
                     x1: left,
@@ -1829,27 +1949,20 @@
                     opacity: '0'
                 });
 
-                const path = 'M' + points.map(p => p.join(' ')).join('L');
-                element('path', {
-                    d: `${path}L${points[points.length - 1][0]} ${bottom}L${points[0][0]} ${bottom}Z`,
-                    fill: 'url(#fomoRevenueGrad)'
-                });
-                element('path', {
-                    d: path,
-                    fill: 'none',
-                    stroke: '#75000F',
-                    'stroke-width': '2.5',
-                    'stroke-linejoin': 'round',
-                    'stroke-linecap': 'round'
-                });
-
-                const markerCount = Math.min(data.length, Math.max(3, Math.min(6, Math.floor((right - left) / 64) + 1)));
-                const markerIndices = new Set(Array.from({ length: markerCount }, (_, j) =>
-                    markerCount === 1 ? 0 : Math.round(j * (data.length - 1) / (markerCount - 1))));
+                const plotted = points.filter(p => p[1] !== null);
+                if (plotted.length > 1) {
+                    const path = 'M' + plotted.map(p => p.join(' ')).join('L');
+                    element('path', {
+                        d: `${path}L${plotted[plotted.length-1][0]} ${bottom}L${plotted[0][0]} ${bottom}Z`,
+                        fill: 'url(#fomoRevenueGrad)'
+                    });
+                    element('path', {d:path,fill:'none',stroke:'#75000F','stroke-width':'2.5','stroke-linejoin':'round','stroke-linecap':'round'});
+                }
+                const spacing = (right-left)/denom;
+                const labelStride = activePeriod === 'month' ? 1 : Math.max(1,Math.ceil(25/spacing));
 
                 points.forEach(([x, y], i) => {
-                    const visible = markerIndices.has(i);
-                    if (visible) {
+                    if (i % labelStride === 0 || i === data.length-1) {
                         element('text', {
                             x,
                             y: bottom + 18,
@@ -1860,12 +1973,13 @@
                         }, data[i].label);
                     }
 
+                    if (y === null) return;
                     const dot = element('circle', {
                         cx: x,
                         cy: y,
-                        r: visible ? 4.5 : 3.5,
-                        fill: visible ? '#FFFFFF' : 'transparent',
-                        stroke: visible ? '#75000F' : 'transparent',
+                        r: 4.5,
+                        fill: '#FFFFFF',
+                        stroke: '#75000F',
                         'stroke-width': 2.2,
                         tabindex: 0,
                         role: 'button',
@@ -1889,9 +2003,10 @@
 
                     const reset = () => {
                         guideLine.setAttribute('opacity', '0');
-                        dot.setAttribute('fill', visible ? '#FFFFFF' : 'transparent');
-                        dot.setAttribute('stroke', visible ? '#75000F' : 'transparent');
-                        dot.setAttribute('r', visible ? '4.5' : '3.5');
+                        detail.textContent = defaultDetail;
+                        dot.setAttribute('fill', '#FFFFFF');
+                        dot.setAttribute('stroke', '#75000F');
+                        dot.setAttribute('r', '4.5');
                     };
 
                     dot.addEventListener('pointerenter', show);

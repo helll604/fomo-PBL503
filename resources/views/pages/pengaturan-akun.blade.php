@@ -374,6 +374,9 @@
         </div>
     </main>
 
+    {{-- ================= FOOTER ================= --}}
+    @include('partials.footer-tamu')
+
     {{-- ================= MODAL EDIT FOTO ================= --}}
     <div id="bottomSheet" class="account-modal" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle" hidden>
         <div class="account-modal-content">

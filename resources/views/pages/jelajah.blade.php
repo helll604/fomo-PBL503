@@ -166,7 +166,7 @@
                 <div class="relative overflow-hidden">
                     <img src="{{ $e->gambar_url ?: asset('images/logo-fomo.png') }}"
                          alt="{{ $e->title }}"
-                         class="aspect-[16/9] w-full bg-[#FBD5DD] object-cover transition duration-300 hover:scale-105"
+                         class="aspect-[16/9] w-full bg-[#FBD5DD] {{ $e->gambar_url ? 'object-cover' : 'object-contain p-6' }} transition duration-300 hover:scale-105"
                          onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';this.classList.remove('object-cover');this.classList.add('object-contain','p-6');">
 
                     @if ($e->isEnded())
@@ -283,9 +283,9 @@
                     @endphp
 
                     <article class="min-w-0 overflow-hidden rounded-xl bg-white shadow-[0_3px_12px_rgba(117,0,15,.08)] transition md:rounded-2xl md:shadow-lg md:shadow-[#75000F]/5 md:hover:shadow-xl md:hover:shadow-[#75000F]/10">
-                        <div class="relative">
+                        <div class="relative overflow-hidden">
                             <img src="{{ $r->gambar_url ?: asset('images/logo-fomo.png') }}" alt="{{ $r->title }}"
-                                 class="aspect-[16/10] w-full bg-[#FBD5DD] object-cover"
+                                 class="aspect-[16/10] w-full bg-[#FBD5DD] {{ $r->gambar_url ? 'object-cover' : 'object-contain p-6' }}"
                                  onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';this.classList.remove('object-cover');this.classList.add('object-contain','p-6');">
 
                             @if ($r->isEnded())

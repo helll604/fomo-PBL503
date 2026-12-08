@@ -89,9 +89,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .host-card {
+            background: #FFFFFF;
+            border: 1px solid #EBC7D0;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(117, 0, 15, .045);
+        }
+    </style>
 </head>
 
-<body class="min-h-screen bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#3B0A12] antialiased">
+<body class="min-h-screen bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
     {{-- NAVBAR PENYELENGGARA --}}
     @include('penyelenggara.navbar-penyelenggara', [
@@ -133,11 +141,11 @@
 
                 </div>
 
-                <h1 class="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-[#75000F] sm:text-3xl">
+                <h1 class="mt-3 text-xl font-extrabold leading-tight tracking-tight text-[#75000F] sm:text-2xl">
                     {{ $judul }}
                 </h1>
 
-                <p class="mt-2 text-xs text-[#9B2C4A]">
+                <p class="mt-2 text-xs text-[#79545C]">
                     Pratinjau detail kegiatan yang telah dipublikasikan.
                 </p>
             </div>
@@ -183,14 +191,14 @@
         <section class="mt-6 grid gap-4 md:grid-cols-3">
 
             {{-- TANGGAL --}}
-            <div class="flex items-start gap-3 rounded-2xl border border-[#FBD5DD] bg-white p-5">
+            <div class="host-card flex items-start gap-3 p-5">
 
                 <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFE1E4] text-[#75000F]">
                     {!! $svg('kalender', 'h-5 w-5') !!}
                 </div>
 
                 <div class="min-w-0">
-                    <p class="text-[10px] font-semibold text-[#9B2C4A]">
+                    <p class="text-[10px] font-semibold text-[#79545C]">
                         Tanggal Kegiatan
                     </p>
 
@@ -202,14 +210,14 @@
             </div>
 
             {{-- WAKTU --}}
-            <div class="flex items-start gap-3 rounded-2xl border border-[#FBD5DD] bg-white p-5">
+            <div class="host-card flex items-start gap-3 p-5">
 
                 <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFE1E4] text-[#75000F]">
                     {!! $svg('jam', 'h-5 w-5') !!}
                 </div>
 
                 <div class="min-w-0">
-                    <p class="text-[10px] font-semibold text-[#9B2C4A]">
+                    <p class="text-[10px] font-semibold text-[#79545C]">
                         Waktu Kegiatan
                     </p>
 
@@ -224,14 +232,14 @@
             </div>
 
             {{-- LOKASI --}}
-            <div class="flex items-start gap-3 rounded-2xl border border-[#FBD5DD] bg-white p-5">
+            <div class="host-card flex items-start gap-3 p-5">
 
                 <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFE1E4] text-[#75000F]">
                     {!! $svg('lokasi', 'h-5 w-5') !!}
                 </div>
 
                 <div class="min-w-0">
-                    <p class="text-[10px] font-semibold text-[#9B2C4A]">
+                    <p class="text-[10px] font-semibold text-[#79545C]">
                         {{ $format === 'online' ? 'Tautan Acara' : 'Lokasi Kegiatan' }}
                     </p>
 
@@ -251,9 +259,9 @@
             <div class="space-y-6">
 
                 {{-- TENTANG ACARA --}}
-                <section class="rounded-2xl border border-[#FBD5DD] bg-white p-5 sm:p-7">
+                <section class="host-card p-5 sm:p-7">
 
-                    <h2 class="flex items-center gap-2 text-base font-extrabold text-[#75000F]">
+                    <h2 class="flex items-center gap-2 text-base font-extrabold tracking-tight text-[#75000F]">
                         Tentang Kegiatan
                     </h2>
 
@@ -265,12 +273,12 @@
 
                 {{-- RUNDOWN AGENDA --}}
                 @if (count($agenda) > 0)
-                <section class="rounded-2xl border border-[#FBD5DD] bg-white p-5 sm:p-7">
+                <section class="host-card p-5 sm:p-7">
 
-                    <h2 class="text-base font-extrabold text-[#75000F]">
+                    <h2 class="text-base font-extrabold tracking-tight text-[#75000F]">
                         {{ $k instanceof \App\Models\Event ? $k->sectionLabel('agenda', 'Rundown Agenda Acara') : 'Rundown Agenda Acara' }}
                     </h2>
-                    <p class="mt-1 text-xs text-[#9B2C4A]">
+                    <p class="mt-1 text-xs text-[#79545C]">
                         Susunan kegiatan selama acara berlangsung.
                     </p>
                     <div class="mt-5 space-y-3">
@@ -293,7 +301,7 @@
                                         {{ $item['judul'] ?? 'Agenda ' . ($index + 1) }}
                                     </p>
 
-                                    <p class="mt-1 text-xs leading-relaxed text-[#9B2C4A]">
+                                    <p class="mt-1 text-xs leading-relaxed text-[#79545C]">
                                         {{ $item['desc'] ?? $item['deskripsi'] ?? '' }}
                                     </p>
 
@@ -303,7 +311,7 @@
 
                         @empty
 
-                            <div class="rounded-xl bg-[#FFF0F1] p-5 text-center text-xs text-[#9B2C4A]">
+                            <div class="rounded-xl bg-[#FFF0F1] p-5 text-center text-xs text-[#79545C]">
                                 Belum ada rundown agenda yang ditambahkan.
                             </div>
 
@@ -316,13 +324,13 @@
 
                 {{-- PEMBICARA --}}
                 @if (count($pembicara) > 0)
-                <section class="rounded-2xl border border-[#FBD5DD] bg-white p-5 sm:p-7">
+                <section class="host-card p-5 sm:p-7">
 
-                    <h2 class="text-base font-extrabold text-[#75000F]">
+                    <h2 class="text-base font-extrabold tracking-tight text-[#75000F]">
                         {{ $k instanceof \App\Models\Event ? $k->sectionLabel('speakers', 'Pembicara & Mentor') : 'Pembicara & Mentor' }}
                     </h2>
 
-                    <p class="mt-1 text-xs text-[#9B2C4A]">
+                    <p class="mt-1 text-xs text-[#79545C]">
                         Orang-orang yang akan berbagi ilmu dalam kegiatan ini.
                     </p>
 
@@ -359,7 +367,7 @@
                                         {{ $item['peran'] ?? $item['jabatan'] ?? '' }}
                                     </p>
 
-                                    <p class="mt-2 text-[11px] leading-relaxed text-[#9B2C4A]">
+                                    <p class="mt-2 text-[11px] leading-relaxed text-[#79545C]">
                                         {{ $item['desc'] ?? $item['bio'] ?? '' }}
                                     </p>
 
@@ -369,7 +377,7 @@
 
                         @empty
 
-                            <div class="rounded-xl bg-[#FFF0F1] p-5 text-center text-xs text-[#9B2C4A] sm:col-span-2">
+                            <div class="rounded-xl bg-[#FFF0F1] p-5 text-center text-xs text-[#79545C] sm:col-span-2">
                                 Belum ada pembicara yang ditambahkan.
                             </div>
 
@@ -382,13 +390,13 @@
 
                 {{-- PERLENGKAPAN --}}
                 @if (count($perlengkapan) > 0)
-                <section class="rounded-2xl border border-[#FBD5DD] bg-white p-5 sm:p-7">
+                <section class="host-card p-5 sm:p-7">
 
-                    <h2 class="text-base font-extrabold text-[#75000F]">
+                    <h2 class="text-base font-extrabold tracking-tight text-[#75000F]">
                         {{ $k instanceof \App\Models\Event ? $k->sectionLabel('requirements', 'Hal yang Perlu Disiapkan') : 'Perlengkapan & Persiapan' }}
                     </h2>
 
-                    <p class="mt-1 text-xs text-[#9B2C4A]">
+                    <p class="mt-1 text-xs text-[#79545C]">
                         Hal-hal yang perlu dipersiapkan peserta sebelum mengikuti kegiatan.
                     </p>
 
@@ -407,7 +415,7 @@
                                         {{ $item['nama'] ?? '-' }}
                                     </p>
 
-                                    <p class="mt-1 text-[11px] leading-relaxed text-[#9B2C4A]">
+                                    <p class="mt-1 text-[11px] leading-relaxed text-[#79545C]">
                                         {{ $item['ket'] ?? '' }}
                                     </p>
                                 </div>
@@ -416,7 +424,7 @@
 
                         @empty
 
-                            <div class="rounded-xl bg-[#FFF0F1] p-5 text-center text-xs text-[#9B2C4A]">
+                            <div class="rounded-xl bg-[#FFF0F1] p-5 text-center text-xs text-[#79545C]">
                                 Tidak ada perlengkapan khusus yang ditambahkan.
                             </div>
 
@@ -433,7 +441,7 @@
             <aside class="space-y-5 lg:sticky lg:top-6">
 
                 {{-- TIKET DAN KUOTA --}}
-                <section class="overflow-hidden rounded-2xl border border-[#FBD5DD] bg-white shadow-sm">
+                <section class="host-card overflow-hidden">
 
                     <div class="bg-[#75000F] p-5 text-white">
 
@@ -473,30 +481,30 @@
                                 </div>
                             </div>
 
-                            <div class="mt-2 flex justify-between text-[10px] text-[#9B2C4A]">
+                            <div class="mt-2 flex justify-between text-[10px] text-[#79545C]">
                                 <span>{{ $persentase }}% terisi</span>
                                 <span>{{ $sisaSlot }} slot tersisa</span>
                             </div>
                         </div>
 
-                        <div class="space-y-3 border-t border-[#FBD5DD] pt-4">
+                        <div class="space-y-3 border-t border-[#EBC7D0] pt-4">
 
                             <div class="flex items-center justify-between text-xs">
-                                <span class="text-[#9B2C4A]">Format kegiatan</span>
+                                <span class="text-[#79545C]">Format kegiatan</span>
                                 <span class="font-bold text-[#4A0510]">
                                     {{ ucfirst($format) }}
                                 </span>
                             </div>
 
                             <div class="flex items-center justify-between text-xs">
-                                <span class="text-[#9B2C4A]">Visibilitas</span>
+                                <span class="text-[#79545C]">Visibilitas</span>
                                 <span class="font-bold text-[#4A0510]">
                                     {{ $visibilitas === 'publik' ? 'Publik' : 'Privat' }}
                                 </span>
                             </div>
 
                             <div class="flex items-center justify-between text-xs">
-                                <span class="text-[#9B2C4A]">Pendaftaran ditutup</span>
+                                <span class="text-[#79545C]">Pendaftaran ditutup</span>
                                 <span class="font-bold text-[#4A0510]">
                                     {{ $tanggalPenutupan }}
                                 </span>
@@ -509,7 +517,7 @@
                 </section>
 
                 {{-- LOKASI --}}
-                <section class="rounded-2xl border border-[#FBD5DD] bg-white p-5">
+                <section class="host-card p-5">
 
                     <h2 class="text-sm font-extrabold text-[#75000F]">
                         {{ $format === 'online' ? 'Tautan Acara' : 'Lokasi Kegiatan' }}
@@ -534,7 +542,7 @@
                         <a href="{{ $mapsUrl }}"
                            target="_blank"
                            rel="noopener noreferrer"
-                           class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#FBD5DD] py-3 text-xs font-bold text-[#75000F] transition hover:bg-[#FFF0F1]">
+                           class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#EBC7D0] py-3 text-xs font-bold text-[#75000F] transition hover:bg-[#FFF0F1]">
                             Buka Google Maps
                             {!! $svg('panah-kanan', 'h-3.5 w-3.5') !!}
                         </a>
@@ -554,7 +562,7 @@
                 </section>
 
                 {{-- KONTAK PENYELENGGARA --}}
-                <section class="rounded-2xl border border-[#FBD5DD] bg-white p-5">
+                <section class="host-card p-5">
 
                     <h2 class="text-sm font-extrabold text-[#75000F]">
                         Penyelenggara
@@ -564,7 +572,7 @@
                         {{ $penyelenggara }}
                     </p>
 
-                    <p class="mt-1 text-[11px] text-[#9B2C4A]">
+                    <p class="mt-1 text-[11px] text-[#79545C]">
                         Penyelenggara kegiatan FOMO
                     </p>
 
@@ -578,7 +586,7 @@
                     @endif
 
                     @if($sosmed)
-                        <p class="mt-3 break-all text-center text-[11px] text-[#9B2C4A]">
+                        <p class="mt-3 break-all text-center text-[11px] text-[#79545C]">
                             {{ $sosmed }}
                         </p>
                     @endif

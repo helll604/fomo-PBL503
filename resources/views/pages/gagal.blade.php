@@ -93,24 +93,7 @@
     </main>
 
     {{-- FOOTER --}}
-    <footer class="bg-[#75000F] text-white">
-        <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-8 px-6 pt-10 md:flex-row md:justify-between md:px-[6%]">
-            <div>
-                <img src="{{ asset('images/logo-fomo.png') }}" alt="FOMO" class="h-6 w-auto brightness-0 invert">
-                <p class="mt-2 text-xs text-[#FBD5DD]">Platform Kegiatan Komunitas</p>
-            </div>
-            <div class="text-xs text-[#FBD5DD] md:text-right">
-                <ul class="flex flex-wrap items-center gap-x-6 gap-y-1 md:justify-end">
-                    <li><a href="#" class="hover:text-white">Perusahaan</a></li>
-                    <li><a href="#" class="hover:text-white">Syarat &amp; Ketentuan</a></li>
-                    <li><a href="#" class="hover:text-white">Kebijakan Privasi</a></li>
-                </ul>
-            </div>
-        </div>
-        <p class="mx-auto w-full max-w-[1800px] px-6 py-8 text-xs text-[#FBD5DD] md:px-[6%]">
-            © {{ date('Y') }} FOMO Inc. Hak cipta dilindungi.
-        </p>
-    </footer>
+    @include('partials.footer-tamu')
 
 </body>
 </html>

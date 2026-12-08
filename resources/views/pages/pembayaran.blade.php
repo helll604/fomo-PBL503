@@ -52,6 +52,8 @@
         </div>
     </main>
 
+    @include('partials.footer-tamu')
+
     <script type="text/javascript">
     document.getElementById('pay-button').onclick = function () {
         snap.pay('{{ $snapToken }}', {

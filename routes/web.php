@@ -4,6 +4,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use App\Support\PublicStorageSync;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EarlyAccessController;
 use App\Http\Controllers\EventController;
@@ -18,6 +20,17 @@ use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PrototypeController;
+
+Route::get('/media/{path}', function (string $path) {
+    $clean = PublicStorageSync::normalizeRelativePath($path);
+    if (!$clean || !Storage::disk('public')->exists($clean)) {
+        abort(404);
+    }
+
+    PublicStorageSync::syncToPublic($clean);
+
+    return Storage::disk('public')->response($clean);
+})->where('path', '.*')->name('public.media');
 
 Route::get('/register', function () {
     return view('auth.role');

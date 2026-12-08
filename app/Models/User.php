@@ -6,6 +6,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use App\Support\PublicStorageSync;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -61,16 +62,6 @@ class User extends Authenticatable
      */
     public function getAvatarUrlAttribute(): ?string
     {
-        if (blank($this->avatar)) {
-            return null;
-        }
-
-        if (str_starts_with($this->avatar, 'http://') || str_starts_with($this->avatar, 'https://')) {
-            return $this->avatar;
-        }
-
-        $path = $this->avatarStoragePath();
-
-        return $path ? asset('storage/' . $path) : null;
+        return PublicStorageSync::resolveUrl($this->avatar, 'avatars', ['images']);
     }
 }

@@ -8,6 +8,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.2.1/build/css/intlTelInput.css">
+    <style>
+        .iti { width: 100%; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .iti__selected-dial-code { color: #75000F; font-weight: 600; font-size: 12px; }
+        .iti__dropdown-content { z-index: 10000; border: 1px solid #FBD5DD; border-radius: 12px; background: white; color: #3B0A12; font-size: 13px; box-shadow: 0 12px 30px #75000f20; }
+        .iti__search-input { padding: 10px; border: 1px solid #FBD5DD; color: #3B0A12; outline: none; }
+        .iti__highlight { background: #FFF0F3; }
+        .iti__selected-country { border-radius: 12px 0 0 12px; }
+        .iti__country-list { max-height: 240px; }
+    </style>
 </head>
 <body class="relative flex min-h-screen items-center justify-center
              overflow-x-hidden bg-gradient-to-br
@@ -30,10 +41,10 @@
     </div>
 
     {{-- CARD UTAMA --}}
-    <div class="relative z-10 w-full max-w-lg
-                overflow-hidden rounded-3xl
+    <div class="relative z-10 w-full max-w-2xl
+                rounded-3xl
                 border border-white/80
-                bg-white/80
+                bg-white/95
                 shadow-[0_20px_60px_rgba(139,10,31,0.12)]
                 backdrop-blur-xl">
 
@@ -50,7 +61,7 @@
                     Daftar ke FOMO
                 </h1>
                 <p class="mt-1 text-sm text-[#B5546A]">
-                    Daftar untuk temukan dan ikuti kegiatan seru di sekitarmu.
+                    Buat akun penyelenggara untuk mengelola kegiatan dan menjangkau lebih banyak peserta.
                 </p>
             </div>
 
@@ -135,27 +146,17 @@
                         @enderror
                     </div>
 
-                    <div>
-                        <label class="mb-1 block text-sm font-semibold text-[#3B0A12]">
+                    <div class="min-w-0">
+                        <label for="inputWhatsapp" class="mb-1 block text-sm font-semibold text-[#3B0A12]">
                             Nomor WhatsApp Aktif
                         </label>
-                        <div class="relative">
-                            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                                <svg class="h-5 w-5 text-[#E58BA0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                          d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
-                                </svg>
-                            </div>
-                            <input type="text"
-                                   name="whatsapp"
-                                   value="{{ old('whatsapp', session('registration_data.whatsapp')) }}"
-                                   placeholder="+62 812-3456-7890"
-                                   class="w-full rounded-xl border border-[#FBD5DD]
-                                          bg-white py-2.5 pl-10 pr-4
-                                          text-sm text-[#3B0A12]
-                                          placeholder:text-[#F0A9B8]
-                                          focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
-                        </div>
+                        <input type="tel" id="inputWhatsapp" name="whatsapp"
+                               value="{{ old('whatsapp', session('registration_data.whatsapp')) }}"
+                               inputmode="tel" autocomplete="tel" required
+                               placeholder="81234567890"
+                               class="w-full rounded-xl border border-[#FBD5DD] bg-white py-2.5 pr-3 text-sm text-[#3B0A12] placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
+                        <p id="waInfo" class="mt-1 text-[10px] text-[#79545C]">Pilih negara dan masukkan nomor.</p>
+                        <p id="waError" class="mt-1 hidden text-[11px] text-red-600" aria-live="polite"></p>
                         @error('whatsapp')
                             <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                         @enderror
@@ -232,7 +233,7 @@
                             <input type="password"
                                    name="password"
                                    id="password"
-                                   value="{{ old('password') }}"
+                                   
                                    autocomplete="new-password"
                                    readonly
                                    onfocus="this.removeAttribute('readonly');"
@@ -265,7 +266,7 @@
                             <input type="password"
                                    name="password_confirmation"
                                    id="password_confirmation"
-                                   value="{{ old('password_confirmation') }}"
+                                   
                                    autocomplete="new-password"
                                    readonly
                                    onfocus="this.removeAttribute('readonly');"
@@ -449,6 +450,73 @@
                 });
             }
         });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.2.1/build/js/intlTelInput.min.js"></script>
+    <script>
+        (() => {
+            const wa = document.getElementById('inputWhatsapp');
+            const info = document.getElementById('waInfo');
+            const error = document.getElementById('waError');
+            const form = wa.closest('form');
+            let ready = false;
+            const fail = (message) => {
+                error.textContent = message;
+                error.classList.remove('hidden');
+                wa.setCustomValidity(message);
+            };
+            const clear = () => {
+                error.textContent = '';
+                error.classList.add('hidden');
+                wa.setCustomValidity('');
+            };
+            wa.setCustomValidity('Validasi nomor sedang dimuat.');
+            if (!window.intlTelInput) {
+                fail('Kode negara gagal dimuat. Muat ulang halaman.');
+                return;
+            }
+            // Nomor lama tanpa tanda + diasumsikan nomor Indonesia.
+            const previous = wa.value.trim().replace(/[\s().-]/g, '');
+            if (/^62[0-9]+$/.test(previous)) wa.value = '+' + previous;
+            const iti = window.intlTelInput(wa, {
+                initialCountry: 'id',
+                separateDialCode: true,
+                showFlags: true,
+                countrySearch: true,
+                strictMode: true,
+                formatAsYouType: false,
+                formatOnDisplay: false,
+                autoPlaceholder: 'aggressive',
+                validationNumberTypes: ['MOBILE'],
+                dropdownContainer: document.body,
+                loadUtils: () => import('https://cdn.jsdelivr.net/npm/intl-tel-input@25.2.1/build/js/utils.js'),
+                i18n: { searchPlaceholder: 'Cari negara atau kode...', zeroSearchResults: 'Negara tidak ditemukan' }
+            });
+            const updateInfo = () => {
+                const country = iti.getSelectedCountryData();
+                info.textContent = country.name ? country.name + ' (+' + country.dialCode + ')' : 'Pilih kode negara.';
+            };
+            function validate() {
+                if (!ready) { fail('Validasi nomor belum siap.'); return false; }
+                if (!wa.value.trim() || !iti.isValidNumber() || !/^\+[1-9][0-9]{1,14}$/.test(iti.getNumber())) {
+                    fail('Masukkan nomor seluler yang valid sesuai negara.');
+                    return false;
+                }
+                clear();
+                return true;
+            }
+            iti.promise.then(() => { ready = true; clear(); updateInfo(); }).catch(() => fail('Validasi gagal dimuat. Muat ulang halaman.'));
+            wa.addEventListener('input', () => { if (ready) clear(); });
+            wa.addEventListener('countrychange', () => { if (ready) clear(); updateInfo(); });
+            wa.addEventListener('blur', () => { if (ready && wa.value.trim()) validate(); });
+            form.addEventListener('submit', (event) => {
+                if (!validate()) { event.preventDefault(); wa.reportValidity(); }
+            });
+            form.addEventListener('formdata', (event) => {
+                if (ready && iti.isValidNumber()) event.formData.set('whatsapp', iti.getNumber());
+            });
+            updateInfo();
+        })();
     </script>
 </body>
 </html>

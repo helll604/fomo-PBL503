@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\PublicStorageSync;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -112,10 +113,8 @@ class AdminProfileController extends Controller
         $userModel = auth()->user();
         $oldPath   = $userModel?->avatarStoragePath();
         $path      = $request->file('photo')->store('avatars', 'public');
-
-        if ($oldPath && Storage::disk('public')->exists($oldPath)) {
-            Storage::disk('public')->delete($oldPath);
-        }
+        PublicStorageSync::syncToPublic($path);
+        PublicStorageSync::delete($oldPath);
 
         DB::table('users')->where('id', auth()->id())->update(['avatar' => $path, 'updated_at' => now()]);
 
@@ -133,10 +132,7 @@ class AdminProfileController extends Controller
 
         $userModel = auth()->user();
         $oldPath   = $userModel?->avatarStoragePath();
-
-        if ($oldPath && Storage::disk('public')->exists($oldPath)) {
-            Storage::disk('public')->delete($oldPath);
-        }
+        PublicStorageSync::delete($oldPath);
 
         DB::table('users')->where('id', auth()->id())->update(['avatar' => null, 'updated_at' => now()]);
 

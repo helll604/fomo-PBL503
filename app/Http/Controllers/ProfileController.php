@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\PublicStorageSync;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -66,6 +67,7 @@ class ProfileController extends Controller
         if ($request->hasFile('avatar')) {
             $this->deleteOldAvatar($user);
             $user->avatar = $request->file('avatar')->store('avatars', 'public');
+            PublicStorageSync::syncToPublic($user->avatar);
         } elseif ($request->input('hapus_foto') === '1') {
             $this->deleteOldAvatar($user);
             $user->avatar = null;
@@ -89,11 +91,7 @@ class ProfileController extends Controller
 
     private function deleteOldAvatar(\App\Models\User $user): void
     {
-        $oldPath = $user->avatarStoragePath();
-
-        if ($oldPath && Storage::disk('public')->exists($oldPath)) {
-            Storage::disk('public')->delete($oldPath);
-        }
+        PublicStorageSync::delete($user->avatarStoragePath());
     }
 
     public function destroy(Request $request): RedirectResponse
