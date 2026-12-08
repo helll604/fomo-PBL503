@@ -94,6 +94,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
+        .host-card { background: #FFFFFF; border: 1px solid #EBC7D0; border-radius: 20px; box-shadow: 0 6px 20px rgba(117, 0, 15, .045); }
         @keyframes modalMasuk {
             from { opacity: 0; transform: translateY(12px) scale(.97); }
             to { opacity: 1; transform: translateY(0) scale(1); }
@@ -101,7 +102,7 @@
     </style>
 </head>
 
-<body class="flex min-h-screen flex-col bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#3B0A12] antialiased">
+<body class="flex min-h-screen flex-col bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'kegiatan'])
 
@@ -116,14 +117,14 @@
         {{-- Judul halaman --}}
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-                <h1 class="text-xl font-extrabold leading-tight tracking-tight text-[#75000F] sm:text-2xl md:text-[32px]">Kegiatan Saya</h1>
+                <h1 class="text-xl font-extrabold leading-tight tracking-tight text-[#75000F] sm:text-2xl">Kegiatan Saya</h1>
                 <p class="mt-1.5 max-w-lg text-xs leading-relaxed text-[#79545C]">
                     Kelola jadwal, penjualan tiket, kuota peserta, dan laporan analitik komunitasmu dalam satu dasbor terpadu.
                 </p>
             </div>
 
             <a href="{{ route('penyelenggara.kegiatan-baru') }}"
-               class="inline-flex items-center gap-2 rounded-full bg-[#720011] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5a000d]">
+               class="inline-flex items-center gap-2 rounded-full bg-[#75000F] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5E000C]">
                 {!! $ikon('plus', 'h-3.5 w-3.5', '2.4') !!}
                 Buat Kegiatan Baru
             </a>
@@ -133,7 +134,7 @@
         <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
             <div class="inline-flex w-fit items-center gap-1 rounded-full bg-[#FFF8F7] p-1 shadow-sm">
                 <button type="button" data-tab="aktif"
-                    class="inline-flex items-center gap-1.5 rounded-full bg-[#720011] px-4 py-2 text-xs font-semibold text-white transition">
+                    class="inline-flex items-center gap-1.5 rounded-full bg-[#75000F] px-4 py-2 text-xs font-semibold text-white transition">
                     Aktif ({{ count($aktif) }})
                 </button>
 
@@ -149,12 +150,12 @@
                         {!! $ikon('cari', 'h-3.5 w-3.5', '2') !!}
                     </span>
                     <input type="text" id="kolomCari" placeholder="Cari nama kegiatan..."
-                        class="w-full rounded-full border border-transparent bg-white py-2 pl-9 pr-4 text-[11px] text-[#75000F] outline-none transition placeholder:text-[#79545C]/70 focus:border-[#720011]/40 sm:w-[240px]">
+                        class="w-full rounded-full border border-transparent bg-white py-2 pl-9 pr-4 text-[11px] text-[#75000F] outline-none transition placeholder:text-[#79545C]/70 focus:border-[#75000F]/40 sm:w-[240px]">
                 </label>
 
                 <label class="relative block">
                     <select id="urutkan"
-                        class="appearance-none rounded-full border border-transparent bg-white py-2 pl-4 pr-9 text-[11px] font-semibold text-[#75000F] outline-none transition focus:border-[#720011]/40">
+                        class="appearance-none rounded-full border border-transparent bg-white py-2 pl-4 pr-9 text-[11px] font-semibold text-[#75000F] outline-none transition focus:border-[#75000F]/40">
                         <option value="tanggal">Tanggal Terdekat</option>
                         <option value="peserta">Peserta Terbanyak</option>
                         <option value="nama">Nama (A–Z)</option>
@@ -205,7 +206,7 @@
                                     {{ $e['kategori'] }}
                                 </span>
 
-                                <span class="absolute bottom-3 left-3 rounded-full bg-[#720011] px-3 py-1 text-[10px] font-bold text-white">
+                                <span class="absolute bottom-3 left-3 rounded-full bg-[#75000F] px-3 py-1 text-[10px] font-bold text-white">
                                     {{ $e['harga_teks'] }}
                                 </span>
 
@@ -255,7 +256,7 @@
                                     </div>
 
                                     <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#FFE3E3]">
-                                        <div class="h-full rounded-full {{ $hampirPenuh ? 'bg-[#A43B60]' : 'bg-[#720011]' }}"
+                                        <div class="h-full rounded-full {{ $hampirPenuh ? 'bg-[#A43B60]' : 'bg-[#75000F]' }}"
                                             style="width: {{ $persen($e['terdaftar'], $e['kuota']) }}%">
                                         </div>
                                     </div>
@@ -288,7 +289,7 @@
                                             data-url="{{ $urlEvent }}"
                                             data-url-edit="{{ route('penyelenggara.kegiatan.edit', $e['slug']) }}"
                                             data-url-peserta="{{ route('penyelenggara.kegiatan.peserta', $e['slug']) }}"
-                                            class="inline-flex items-center gap-1.5 rounded-full bg-[#720011] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#5a000d]">
+                                            class="inline-flex items-center gap-1.5 rounded-full bg-[#75000F] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#5E000C]">
                                             {!! $ikon('roda', 'h-3.5 w-3.5') !!}
                                             Kelola Kegiatan
                                         </button>
@@ -305,7 +306,7 @@
                                             {{-- Tombol Pencairan hanya untuk event berbayar --}}
                                             @if ($e['harga'] > 0)
                                                 <a href="{{ route('penyelenggara.pendapatan') }}"
-                                                    class="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-[#720011] px-3 py-2 text-[10px] font-semibold text-white transition hover:bg-[#5a000d]">
+                                                    class="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-[#75000F] px-3 py-2 text-[10px] font-semibold text-white transition hover:bg-[#5E000C]">
                                                     Pencairan
                                                 </a>
                                             @endif
@@ -318,7 +319,7 @@
                     @endforeach
                 </div>
 
-                <p data-kosong class="hidden rounded-2xl bg-white p-8 text-center text-sm text-[#79545C] shadow-sm">
+                <p data-kosong class="hidden host-card p-8 text-center text-sm text-[#79545C]">
                     Tidak ada kegiatan yang sesuai dengan pencarianmu.
                 </p>
             </div>
@@ -418,7 +419,7 @@
 
                     <button type="button" id="btnHapus"
                         class="flex w-full items-center gap-4 rounded-2xl bg-[#FFE3E3] px-5 py-4 text-left transition hover:bg-[#FFD3D3]">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#720011] text-white">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#75000F] text-white">
                             {!! $ikon('sampah', 'h-[18px] w-[18px]') !!}
                         </span>
                         <span class="min-w-0 flex-1">
@@ -431,7 +432,7 @@
 
                     <div class="mt-auto pt-6">
                         <button type="button" id="btnSelesaikan"
-                            class="w-full rounded-full bg-[#720011] py-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(114,0,17,0.25)] transition hover:bg-[#5a000d]">
+                            class="w-full rounded-full bg-[#75000F] py-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(114,0,17,0.25)] transition hover:bg-[#5E000C]">
                             Selesaikan Kegiatan
                         </button>
                     </div>
@@ -462,7 +463,7 @@
                 akan dihapus selamanya dari platform FOMO.
             </p>
 
-            <div class="mt-5 flex items-start gap-3 rounded-xl border border-[#FFD0D5] bg-[#FFF1F0] px-4 py-3">
+            <div class="mt-5 flex items-start gap-3 rounded-xl border border-[#EBC7D0] bg-[#FFF1F0] px-4 py-3">
                 <span class="mt-0.5 shrink-0 text-[#E11D2E]">
                     {!! $ikon('peringatan', 'h-4 w-4', '2') !!}
                 </span>
@@ -473,7 +474,7 @@
 
             <div class="mt-6 grid grid-cols-2 gap-3">
                 <button type="button" data-tutup-hapus
-                    class="rounded-full border border-[#F5C6D0] bg-white py-3 text-xs font-semibold transition hover:bg-[#FFF1F0]">
+                    class="rounded-full border border-[#EBC7D0] bg-white py-3 text-xs font-semibold transition hover:bg-[#FFF1F0]">
                     Batal
                 </button>
                 <button type="button" id="btnYaHapus"
@@ -510,7 +511,7 @@
                 presensi ditutup, dan rekapitulasi data kehadiran otomatis dikirim.
             </p>
 
-            <dl class="mt-5 divide-y divide-[#FFD0D5] overflow-hidden rounded-2xl border border-[#FFD0D5] bg-[#FFF1F0] text-xs">
+            <dl class="mt-5 divide-y divide-[#FFD0D5] overflow-hidden rounded-2xl border border-[#EBC7D0] bg-[#FFF1F0] text-xs">
                 <div class="flex items-start justify-between gap-6 px-4 py-3">
                     <dt class="shrink-0 text-[#79545C]">Event</dt>
                     <dd id="selesaiEvent" class="text-right font-bold"></dd>
@@ -536,11 +537,11 @@
 
             <div class="mt-6 grid grid-cols-2 gap-3">
                 <button type="button" data-tutup-selesai
-                    class="rounded-full border border-[#F5C6D0] bg-white py-3 text-xs font-semibold transition hover:bg-[#FFF1F0]">
+                    class="rounded-full border border-[#EBC7D0] bg-white py-3 text-xs font-semibold transition hover:bg-[#FFF1F0]">
                     Batal
                 </button>
                 <button type="button" id="btnYaSelesai"
-                    class="rounded-full bg-[#720011] py-3 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(114,0,17,0.25)] transition hover:bg-[#5a000d]">
+                    class="rounded-full bg-[#75000F] py-3 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(114,0,17,0.25)] transition hover:bg-[#5E000C]">
                     Ya, Selesaikan Kegiatan
                 </button>
             </div>
@@ -549,7 +550,7 @@
 
     {{-- Toast --}}
     <div id="toast"
-        class="pointer-events-none fixed bottom-6 left-1/2 z-[70] hidden -translate-x-1/2 rounded-full bg-[#720011] px-5 py-2.5 text-xs font-semibold text-white shadow-lg">
+        class="pointer-events-none fixed bottom-6 left-1/2 z-[70] hidden -translate-x-1/2 rounded-full bg-[#75000F] px-5 py-2.5 text-xs font-semibold text-white shadow-lg">
     </div>
 
     <script>
@@ -559,7 +560,7 @@
         const kolomCari = document.getElementById('kolomCari');
         const urutkan = document.getElementById('urutkan');
 
-        const kelasTabAktif = ['bg-[#720011]', 'text-white', 'shadow-sm'];
+        const kelasTabAktif = ['bg-[#75000F]', 'text-white', 'shadow-sm'];
         const kelasTabNonaktif = ['text-[#75000F]'];
 
         let tabAktif = 'aktif';

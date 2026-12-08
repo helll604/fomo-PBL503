@@ -24,3 +24,8 @@
     .reveal { opacity: 1; }
     .reveal.is-visible { animation: none; }
 }
+
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
