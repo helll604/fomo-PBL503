@@ -3,8 +3,8 @@
 
     // Kelas bersama (diselaraskan dengan palet form login)
     $kelasLabel = 'mb-1.5 block text-[13px] font-semibold text-[#3B0A12]';
-    $kelasSub = 'mb-1 block text-[10px] font-medium text-[#B5546A]';
-    $kelasInput = 'w-full rounded-xl border border-[#FBD5DD] bg-white px-4 py-3 text-xs text-[#3B0A12] outline-none transition placeholder:text-[#F0A9B8] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20';
+    $kelasSub = 'mb-1 block text-[10px] font-medium text-[#79545C]';
+    $kelasInput = 'w-full rounded-xl border border-[#FBD5DD] bg-white px-4 py-3 text-sm text-[#3B0A12] outline-none transition placeholder:text-[#826E74] focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20';
     $kelasError = 'mt-1.5 text-[11px] font-semibold text-[#B4002B]';
 
     // Ikon (SVG outline)
@@ -55,6 +55,100 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        #formKegiatan [hidden] { display:none !important; }
+        .create-event { max-width:1240px; width:100%; margin:0 auto; padding:32px 24px 48px; }
+        #formKegiatan { display:block; }
+        #formKegiatan.event-ready { display:grid; grid-template-columns:245px minmax(0,1fr); gap:24px; align-items:start; margin-top:24px; }
+        .event-sidebar { position:sticky; top:105px; border:1px solid #EBDDE0; border-radius:18px; background:white; padding:22px 14px; }
+        .event-sidebar-title { font-size:14px; font-weight:800; color:#75000F; padding:0 10px; margin-bottom:16px; }
+        .event-steps { display:grid; gap:6px; }
+        .event-step { display:flex; align-items:center; gap:11px; width:100%; padding:12px 10px; text-align:left; font-size:13px; font-weight:700; color:#79545C; border-radius:10px; border:1px solid transparent; }
+        .step-number { display:grid; place-items:center; width:32px; height:32px; flex-shrink:0; border-radius:50%; background:#F8EDF0; color:#75000F; font-size:11px; }
+        .event-step[aria-current="step"] { background:#FFF0F2; color:#75000F; border-color:#EBC7D0; }
+        .event-step[aria-current="step"] .step-number { background:#75000F; color:white; }
+        .event-step:disabled { opacity:1; color:#79545C; cursor:not-allowed; }
+        .step-status { font-size:12px; color:#79545C; margin:18px 10px 0; padding-top:14px; border-top:1px solid #F1DFE3; }
+        .event-content { min-width:0; border:1px solid #EBDDE0; border-radius:20px; background:white; padding:28px 32px; box-shadow:0 8px 28px #75000F08; }
+        .event-panel-header { padding-bottom:18px; border-bottom:1px solid #EBDDE0; margin-bottom:22px; }
+        .event-panel-header h2 { font-size:23px; font-weight:700; color:#75000F; letter-spacing:-.025em; }
+        .event-panel-header p { font-size:13px; color:#79545C; margin-top:5px; }
+        .event-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:start; }
+        .event-fields > * { min-width:0; grid-column:1/-1; }
+        [data-event-panel="0"] .event-fields > div:nth-of-type(-n+2) { grid-column:auto; }
+        [data-event-panel="0"] .event-fields > div:nth-of-type(3) { grid-column:1; }
+        [data-event-panel="0"] .event-fields > div:nth-of-type(4) { grid-column:2; }
+        #formKegiatan #deskripsi { min-height:190px; height:190px; }
+        #formKegiatan #dropzone { min-height:190px; padding:16px; }
+        [data-event-panel="2"] .event-fields > div:nth-of-type(2) { grid-column:1/-1; }
+        .event-fields input,.event-fields textarea,.event-fields select { max-width:100%; }
+        .event-fields input:not([type="radio"]):not([type="checkbox"]):not([type="file"]), .event-fields textarea,.event-fields select { font-size:13px; }
+        .event-fields input:focus,.event-fields textarea:focus,.event-fields select:focus { border-color:#75000F; }
+        [data-event-panel="3"] .event-fields { display:block; overflow-wrap:anywhere; }
+        [data-event-panel="3"] .event-fields > div { margin-top:0; padding-top:0; border-top:0; }
+        .event-actions { display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-top:24px; padding-top:18px; border-top:1px solid #EBDDE0; flex-wrap:wrap; }
+        .event-secondary,.event-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 22px; border-radius:10px; font-size:13px; font-weight:700; }
+        .event-secondary { border:1px solid #EBC7D0; color:#75000F; background:white; }
+        .event-primary { background:#75000F; color:white; }
+        .event-primary:hover { background:#52000A; }
+        .event-action-hint { margin-right:auto; font-size:12px; color:#79545C; }
+        .event-step:focus-visible,.event-primary:focus-visible,.event-secondary:focus-visible { outline:2px solid #9B2C4A; outline-offset:3px; }
+        @media(max-width:900px) { #formKegiatan.event-ready { grid-template-columns:1fr; gap:14px; } .event-sidebar { position:static; padding:14px; } .event-steps { grid-template-columns:repeat(4,minmax(0,1fr)); } .event-step { flex-direction:column; text-align:center; gap:6px; padding:8px 4px; font-size:11px; } .event-sidebar-title { margin-bottom:8px; } .step-status { margin-top:10px; padding-top:10px; } }
+        @media(max-width:600px) { .create-event { padding:20px 14px 32px; } .event-content { padding:20px 16px; border-radius:16px; } .event-fields { grid-template-columns:1fr; gap:16px; } [data-event-panel="0"] .event-fields > div:nth-of-type(n) { grid-column:1/-1; } .event-panel-header h2 { font-size:19px; } .event-actions { gap:8px; } .event-action-hint { width:100%; order:-1; } .event-primary,.event-secondary { flex:1; } }
+        /* Perataan input dan warna teks */
+        .event-fields input::placeholder, .event-fields textarea::placeholder { color:#826E74; opacity:1; }
+        .event-fields input, .event-fields select, .event-fields textarea { color:#3B0A12; }
+        [data-event-panel="0"] .event-fields > div:nth-of-type(1) > div:first-child,
+        [data-event-panel="0"] .event-fields > div:nth-of-type(3) > div:first-child { min-height:20px; align-items:center; }
+        [data-event-panel="0"] .event-fields > div:nth-of-type(2) > label,
+        [data-event-panel="0"] .event-fields > div:nth-of-type(4) > label { min-height:20px; margin-bottom:6px; }
+        [data-event-panel="0"] #judul, [data-event-panel="0"] #kategori { height:46px; }
+        .schedule-grid { display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:14px; align-items:start; }
+        .schedule-grid > div { min-width:0; }
+        .schedule-grid input { min-height:46px; }
+        .schedule-date { width:100%; min-height:46px; height:46px; box-sizing:border-box; border:1px solid #EBDDE0; border-radius:12px; padding:10px 14px; background:#fff; color:#3B0A12; font:inherit; font-size:13px; cursor:pointer; }
+        .schedule-date:focus { border-color:#75000F; outline:2px solid #75000F20; outline-offset:1px; }
+        .schedule-date:disabled { background:#F8F4F5; color:#79545C; cursor:not-allowed; opacity:1; }
+        .schedule-date::-webkit-calendar-picker-indicator { cursor:pointer; }
+        .deadline-grid { display:grid; grid-template-columns:1.2fr 2fr; gap:14px; align-items:end; }
+        .deadline-grid > div { min-width:0; }
+        .deadline-hint { color:#79545C; font-size:12px; line-height:1.6; padding-bottom:12px; }
+        @media(max-width:700px) { .deadline-grid { grid-template-columns:1fr; gap:6px; } .deadline-hint { padding-bottom:0; } }
+
+        #durasiKegiatan:empty { display:none; }
+        @media(max-width:700px) { .schedule-grid { grid-template-columns:1fr 1fr; } .schedule-grid > div:first-child { grid-column:1/-1; } }
+        @media(max-width:380px) { .schedule-grid { grid-template-columns:1fr; } }
+
+        .time-open { width:100%; min-height:46px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px; border:1px solid #EBDDE0; border-radius:12px; background:white; color:#3B0A12; font-size:13px; text-align:left; }
+        .time-open:hover { border-color:#75000F; }
+        .time-open:focus-visible,.time-dialog button:focus-visible,.time-wheel:focus-visible { outline:2px solid #9B2C4A; outline-offset:2px; }
+        .time-open[hidden],.time-native[hidden] { display:none!important; }
+        .time-native.wheel-enabled { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+        .time-dialog { position:fixed; inset:0; margin:auto; width:min(360px,calc(100% - 32px)); max-height:90dvh; overflow:auto; border:1px solid #EBDDE0; border-radius:22px; padding:24px; background:white; color:#3B0A12; box-shadow:0 20px 60px #3B0A122b; }
+        .time-dialog:not([open]) { display:none; }
+        .time-dialog::backdrop { background:#3B0A1266; }
+        .time-dialog h3 { font-size:19px; font-weight:800; color:#75000F; }
+        .time-dialog p { font-size:12px; color:#79545C; margin-top:5px; }
+        .wheel-labels,.wheel-body { display:grid; grid-template-columns:1fr 20px 1fr; text-align:center; align-items:center; }
+        .wheel-labels { margin-top:22px; font-size:12px; color:#79545C; }
+        .wheel-body { position:relative; margin:8px 0 14px; }
+        .wheel-body::before { content:''; position:absolute; inset:48px 0; border-radius:12px; background:#FFF0F2; pointer-events:none; }
+        .time-wheel { position:relative; height:144px; overflow-y:auto; scroll-snap-type:y mandatory; scrollbar-width:none; padding:48px 0; overscroll-behavior:contain; touch-action:pan-y; }
+        .time-wheel::-webkit-scrollbar { display:none; }
+        .wheel-option { display:block; width:100%; height:48px; scroll-snap-align:center; font-size:26px; font-weight:600; color:#927D83; font-variant-numeric:tabular-nums; }
+        .wheel-option[aria-selected="true"] { color:#75000F; font-weight:800; }
+        .wheel-colon { position:relative; color:#75000F; font-size:25px; font-weight:800; }
+        .wheel-actions { display:flex; gap:10px; margin-top:20px; }
+        .wheel-actions button { flex:1; }
+        @media(max-width:600px) { .time-dialog { margin:auto auto 0; width:100%; border-radius:22px 22px 0 0; padding-bottom:calc(24px + env(safe-area-inset-bottom)); } }
+        /* Tipografi halaman: konsisten tanpa mengubah layout */
+        .create-event, .time-dialog { font-family:'Plus Jakarta Sans',sans-serif; }
+        .create-event button, .create-event input, .create-event select, .create-event textarea,
+        .time-dialog button { font-family:inherit; }
+        .create-event .event-page-title { color:#75000F; font-weight:800; }
+        .create-event .event-back { color:#75000F; font-weight:600; }
+        .create-event .event-page-description { color:#79545C; }
+    </style>
 </head>
 
 {{-- Palet: maroon #720011 | latar #FFE9EB | kolom isian #FFEDEE | chip pink #FFE3E3 --}}
@@ -63,14 +157,14 @@
     {{-- NAVBAR --}}
     @include('penyelenggara.navbar-penyelenggara', ['menuAktif' => 'kegiatan'])
 
-    <main class="mx-auto w-full max-w-[832px] flex-1 px-4 py-5 sm:px-6 sm:py-8">
+    <main class="create-event flex-1">
         <a href="{{ route('penyelenggara.kegiatan') }}"
-           class="inline-flex items-center gap-2 text-xs font-semibold transition hover:underline">
+           class="event-back inline-flex items-center gap-2 text-xs font-semibold text-[#75000F] transition hover:underline">
             {!! $ikon('kembali', 'h-3.5 w-3.5', '2') !!}
             Kembali
         </a>
-        <h1 class="mt-4 text-xl font-extrabold leading-tight tracking-tight sm:mt-5 sm:text-2xl md:text-[32px]">Buat Kegiatan Baru</h1>
-        <p class="mt-1.5 max-w-xl text-xs leading-relaxed text-[#720011]/80">
+        <h1 class="event-page-title mt-4 text-xl font-extrabold leading-tight tracking-tight text-[#75000F] sm:mt-5 sm:text-2xl md:text-[32px]">Buat Kegiatan Baru</h1>
+        <p class="event-page-description mt-1.5 max-w-xl text-xs leading-relaxed text-[#79545C]">
             Lengkapi detail informasi acara, kuota peserta, dan tiket untuk mulai mengundang komunitasmu.
         </p>
 
@@ -82,48 +176,69 @@
 
         {{-- ===== FORM ===== --}}
         <form action="{{ route('penyelenggara.kegiatan.simpan') }}" method="POST" enctype="multipart/form-data" id="formKegiatan"
-              class="mt-5 rounded-2xl bg-white p-4 shadow-[0_10px_30px_rgba(114,0,17,0.06)] sm:mt-6 sm:rounded-3xl sm:p-8">
+              class="event-form">
             @csrf
 
-            <div class="space-y-7">
-                <div class="border-b border-[#FFE3E3] pb-4">
-                    <span class="inline-flex items-center rounded-full bg-[#720011] px-3 py-1 text-[10px] font-extrabold tracking-wider text-white">
-                        INFORMASI WAJIB (*)
-                    </span>
-                    <p class="mt-1.5 text-[11px] text-[#720011]/80">Lengkapi seluruh informasi utama kegiatan di bawah ini sebelum dipublikasikan.</p>
-                </div>
-
+            <aside class="event-sidebar" id="eventSidebar" hidden>
+                <p class="event-sidebar-title">Pengaturan kegiatan</p>
+            <nav class="event-steps" id="eventSteps" aria-label="Tahapan pembuatan kegiatan" hidden>
+                <button type="button" data-event-step="0" class="event-step"><span class="step-number">01</span><span>Informasi kegiatan</span></button>
+                <button type="button" data-event-step="1" class="event-step"><span class="step-number">02</span><span>Lokasi & jadwal</span></button>
+                <button type="button" data-event-step="2" class="event-step"><span class="step-number">03</span><span>Tiket & publikasi</span></button>
+                <button type="button" data-event-step="3" class="event-step"><span class="step-number">04</span><span>Detail tambahan</span></button>
+            </nav>
+            <div class="step-status" id="eventStepStatus" hidden aria-live="polite"></div>
+            </aside>
+            <div class="event-content">
+            <section class="event-panel" data-event-panel="0" aria-labelledby="eventPanelTitle0">
+                <header class="event-panel-header"><h2 id="eventPanelTitle0" tabindex="-1">Informasi kegiatan</h2><p>Judul, kategori, deskripsi dan banner.</p></header>
+                <div class="event-fields">
                 {{-- 1. Judul --}}
                 <div>
                     <div class="flex items-end justify-between gap-3">
                         <label for="judul" class="{{ $kelasLabel }} !mb-0">Judul Kegiatan <span>*</span></label>
-                        <span class="text-[10px] text-[#720011]/80"><span id="hitungJudul">0</span> / 80 karakter</span>
+                        <span class="text-[10px] text-[#79545C]"><span id="hitungJudul">0</span> / 80 karakter</span>
                     </div>
                     <input type="text" id="judul" name="judul" maxlength="80" required
                            value="{{ old('judul') }}"
-                           placeholder="Meetup Komunitas Kreatif: Sesi Kolaborasi & Portofolio Review"
+                           placeholder="Masukkan judul kegiatan"
                            class="{{ $kelasInput }} mt-1.5">
                     @error('judul') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                 </div>
-
+                {{-- 10. Kategori --}}
+                <div>
+                    <label for="kategori" class="{{ $kelasLabel }}">Kategori Kegiatan <span>*</span></label>
+                    
+                    <div class="relative">
+                        <select id="kategori" name="kategori" required
+                                class="{{ $kelasInput }} appearance-none pr-10">
+                            @foreach ($daftarKategori as $kat)
+                                <option value="{{ $kat }}" {{ old('kategori', 'Kreatif & Gaya Hidup') === $kat ? 'selected' : '' }}>{{ $kat }}</option>
+                            @endforeach
+                        </select>
+                        <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2">
+                            <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+                        </span>
+                    </div>
+                    <p class="mt-2 text-[10px] text-[#79545C]">Label "Gratis" ditampilkan otomatis berdasarkan pilihan biaya tiket.</p>
+                    @error('kategori') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
+                </div>
                 {{-- 2. Deskripsi --}}
                 <div>
                     <div class="flex items-end justify-between gap-3">
                         <label for="deskripsi" class="{{ $kelasLabel }} !mb-0">Deskripsi Kegiatan <span>*</span></label>
-                        <span class="hidden text-right text-[10px] text-[#720011]/80 sm:block">Jelaskan konsep, agenda, dan hal menarik dari kegiatanmu.</span>
+                        
                     </div>
-                    <textarea id="deskripsi" name="deskripsi" rows="8" required
-                              placeholder="Kumpul santai kolaborasi desainer, seniman, dan penggiat visual untuk berbagi proyek masa depan. Di sesi kali ini kita akan mengulas tren tipografi lokal, bedah portofolio bersama mentor industri, serta networking terbuka sambil menikmati sajian kopi dari barista lokal."
-                              class="{{ $kelasInput }} mt-1.5 min-h-[160px] resize-y leading-relaxed sm:min-h-[250px]">{{ old('deskripsi') }}</textarea>
+                    <textarea id="deskripsi" name="deskripsi" rows="4" required
+                              class="{{ $kelasInput }} mt-1.5 min-h-[110px] resize-y leading-relaxed">{{ old('deskripsi') }}</textarea>
                     @error('deskripsi') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                 </div>
-
                 {{-- 3. Foto banner --}}
                 <div>
                     <label class="{{ $kelasLabel }}">Foto Banner Kegiatan <span>*</span></label>
 
                     <div id="dropzone"
-                         class="flex min-h-[220px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#FBD5DD] bg-[#FFF5F7]/70 px-6 py-8 text-center transition">
+                         class="flex min-h-[180px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#FBD5DD] bg-[#FFF5F7]/70 px-6 py-8 text-center transition">
 
                         <img id="bannerPratinjau" src="" alt="Pratinjau banner"
                              class="mb-4 hidden max-h-[200px] w-full max-w-md rounded-xl object-cover">
@@ -133,7 +248,7 @@
                         </span>
 
                         <p id="bannerJudul" class="mt-4 text-sm font-bold">Unggah Foto Kegiatan</p>
-                        <p id="bannerKet" class="mt-1 text-[10px] text-[#720011]/80">Format PNG, JPG atau WEBP (Maksimal 5MB, rasio rekomendasi 16:9)</p>
+                        <p id="bannerKet" class="mt-1 text-[10px] text-[#79545C]">Format PNG, JPG atau WEBP (Maksimal 5MB, rasio rekomendasi 16:9)</p>
 
                         <button type="button" id="btnBanner"
                                 class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[11px] font-semibold shadow-sm transition hover:bg-[#FFF8F7]">
@@ -146,7 +261,11 @@
 
                     <p id="pesanBanner" class="{{ $kelasError }} {{ $errors->has('banner') ? '' : 'hidden' }}">{{ $errors->first('banner') }}</p>
                 </div>
-
+                </div>
+            </section>
+            <section class="event-panel" data-event-panel="1" aria-labelledby="eventPanelTitle1">
+                <header class="event-panel-header"><h2 id="eventPanelTitle1" tabindex="-1">Lokasi & jadwal</h2><p>Atur format, tempat, waktu dan batas pendaftaran.</p></header>
+                <div class="event-fields">
                 {{-- 4. Format kegiatan --}}
                 <div>
                     <label class="{{ $kelasLabel }}">Format Kegiatan <span>*</span></label>
@@ -161,7 +280,7 @@
                                 </span>
                                 <span>
                                     <span class="block text-xs font-bold">Offline (Tatap Muka)</span>
-                                    <span class="block text-[10px] text-[#720011]/80">Berkumpul di lokasi fisik bersama</span>
+                                    <span class="block text-[10px] text-[#79545C]">Berkumpul di lokasi fisik bersama</span>
                                 </span>
                             </div>
                             <span class="absolute right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-[#720011] text-white peer-checked:flex">
@@ -178,7 +297,7 @@
                                 </span>
                                 <span>
                                     <span class="block text-xs font-bold">Online (Virtual)</span>
-                                    <span class="block text-[10px] text-[#720011]/80">Akses via Zoom, Meet, atau live stream</span>
+                                    <span class="block text-[10px] text-[#79545C]">Akses via Zoom, Meet, atau live stream</span>
                                 </span>
                             </div>
                             <span class="absolute right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-[#720011] text-white peer-checked:flex">
@@ -188,12 +307,11 @@
                     </div>
                     @error('format_kegiatan') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                 </div>
-
                 {{-- 5. Lokasi / tautan + detail patokan --}}
                 <div>
                     <label for="lokasi" id="labelLokasi" class="{{ $kelasLabel }}">Alamat Lokasi &amp; Nama Tempat <span>*</span></label>
                     <div class="relative">
-                        <span id="ikonLokasi" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011]">
+                        <span id="ikonLokasi" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#75000F]">
                             {!! $ikon('pin', 'h-4 w-4') !!}
                         </span>
                         <input type="text" id="lokasi" name="lokasi" required autocomplete="off"
@@ -213,53 +331,107 @@
                         @error('detail_lokasi') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                     </div>
                 </div>
-
                 {{-- 6. Jadwal & Batas Pendaftaran --}}
                 <div>
                     <label class="{{ $kelasLabel }}">Jadwal Pelaksanaan <span>*</span></label>
 
-                    <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="schedule-grid">
                         <div>
-                            <span class="{{ $kelasSub }}">Tanggal Pelaksanaan</span>
-                            <div class="relative">
-                                <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011]">
-                                    {!! $ikon('kalender', 'h-4 w-4') !!}
-                                </span>
-                                <input type="text" name="tanggal" required value="{{ old('tanggal') }}" placeholder="Pilih tanggal"
-                                    onfocus="this.type='date'; try { this.showPicker(); } catch (e) {}"
-                                    onblur="if (!this.value) this.type='text'"
-                                    class="{{ $kelasInput }} pl-11 [&::-webkit-calendar-picker-indicator]:hidden">
-                            </div>
+                            <label for="tanggal" class="{{ $kelasLabel }}">Tanggal Pelaksanaan</label>
+                            <input type="date" id="tanggal" name="tanggal" required value="{{ old('tanggal') }}" class="{{ $kelasInput }} schedule-date" onclick="try { this.showPicker(); } catch(e) {}">
                             @error('tanggal') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                         </div>
-
-                        <div>
-                            <span class="{{ $kelasSub }}">Waktu Mulai &amp; Selesai</span>
-                            <div class="flex flex-wrap items-center gap-2 rounded-xl border border-[#FBD5DD] bg-white px-3 py-2.5 transition focus-within:border-[#8B0A1F] focus-within:ring-2 focus-within:ring-[#8B0A1F]/20 sm:flex-nowrap sm:px-4">
-                                <span class="text-[#720011]">{!! $ikon('jam', 'h-4 w-4 shrink-0') !!}</span>
-                                <input type="time" name="waktu_mulai" required value="{{ old('waktu_mulai') }}" aria-label="Waktu mulai"
-                                       class="min-w-0 flex-1 bg-transparent py-1 text-xs text-[#4A0510] outline-none">
-                                <span class="text-xs text-[#720011]/60">-</span>
-                                <input type="time" name="waktu_selesai" required value="{{ old('waktu_selesai') }}" aria-label="Waktu selesai"
-                                       class="min-w-0 flex-1 bg-transparent py-1 text-xs text-[#4A0510] outline-none">
-                                <span class="shrink-0 text-[10px] font-semibold text-[#720011]/70">WIB</span>
+                        @foreach (['waktu_mulai' => 'Waktu Mulai', 'waktu_selesai' => 'Waktu Selesai'] as $field => $label)
+                            <div>
+                                <label for="{{ $field }}" class="{{ $kelasLabel }}">{{ $label }} (WIB)</label>
+                                <input type="time" id="{{ $field }}" name="{{ $field }}" step="60" required value="{{ old($field) }}" class="{{ $kelasInput }} time-native">
+                                <button type="button" class="time-open" data-time-field="{{ $field }}" aria-haspopup="dialog" aria-controls="fomoTimeDialog" hidden>
+                                    <span data-time-text>Pilih jam</span>{!! $ikon('jam', 'h-4 w-4') !!}
+                                </button>
+                                @error($field) <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                             </div>
-                            @error('waktu_mulai') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
-                            @error('waktu_selesai') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
-                        </div>
+                        @endforeach
                     </div>
+                    <p id="durasiKegiatan" class="mt-2 text-xs text-[#75000F]" aria-live="polite"></p>
+                    
 
                     {{-- Batas pendaftaran tepat di bawah jadwal pelaksanaan --}}
-                    <div class="mt-4 rounded-2xl border border-[#FBD5DD] bg-[#FFF5F7]/70 p-4">
-                        <label for="tutup" class="{{ $kelasLabel }} !mb-1">Batas Pendaftaran <span>*</span></label>
-                        <span class="{{ $kelasSub }}">Tanggal Penutupan Pendaftaran</span>
-                        <input type="date" id="tutup" name="tutup" required value="{{ old('tutup') }}" aria-label="Tanggal penutupan pendaftaran"
-                               class="{{ $kelasInput }} bg-white">
-                        <p class="mt-2 text-[10px] text-[#720011]/80">Setelah tanggal ini berakhir, peserta tidak dapat mendaftar lagi. Maksimal sama dengan tanggal jadwal pelaksanaan.</p>
+                    <div class="mt-4 border-t border-[#EBDDE0] pt-4">
+                        <div class="deadline-grid">
+                            <div>
+                                <label for="tutup" class="{{ $kelasLabel }}">Batas Pendaftaran <span>*</span></label>
+                                <input type="date" id="tutup" name="tutup" required value="{{ old('tutup') }}" aria-label="Tanggal penutupan pendaftaran" aria-describedby="deadlineHint"
+                                       class="{{ $kelasInput }} schedule-date" onclick="try { this.showPicker(); } catch(e) {}">
+                            </div>
+                            <p id="deadlineHint" class="deadline-hint" aria-live="polite">Pilih tanggal kegiatan terlebih dahulu.</p>
+                        </div>
                         @error('tutup') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                     </div>
                 </div>
+                </div>
+            </section>
+            <section class="event-panel" data-event-panel="2" aria-labelledby="eventPanelTitle2">
+                <header class="event-panel-header"><h2 id="eventPanelTitle2" tabindex="-1">Tiket & publikasi</h2><p>Tentukan biaya, kuota dan visibilitas kegiatan.</p></header>
+                <div class="event-fields">
+                {{-- 8. Biaya & tiket --}}
+                <div>
+                    <label class="{{ $kelasLabel }}">Biaya &amp; Tiket Masuk <span>*</span></label>
 
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="biaya" value="gratis" class="peer sr-only"
+                                   {{ old('biaya', 'gratis') === 'gratis' ? 'checked' : '' }}>
+                            <div class="rounded-full border-2 border-[#720011] bg-white py-3 text-center text-xs font-bold text-[#75000F] transition peer-checked:bg-[#720011] peer-checked:text-white">
+                                Gratis (Rp 0)
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer">
+                            <input type="radio" name="biaya" value="berbayar" class="peer sr-only"
+                                   {{ old('biaya') === 'berbayar' ? 'checked' : '' }}>
+                            <div class="rounded-full border-2 border-[#720011] bg-white py-3 text-center text-xs font-bold text-[#75000F] transition peer-checked:bg-[#720011] peer-checked:text-white">
+                                Berbayar (Tiket FOMO Pay)
+                            </div>
+                        </label>
+                    </div>
+
+                  {{-- Pengaturan rekening & harga tiket (muncul kalau Berbayar) --}}
+                  <div id="blokHarga" class="mt-4 hidden rounded-2xl bg-[#FFE9EB] p-5">
+                    <p class="flex items-center gap-2 text-[13px] font-bold text-[#75000F]">
+                        {!! $ikon('uang', 'h-4 w-4') !!}
+                        Pengaturan Rekening &amp; Harga Tiket
+                    </p>
+                    <label for="harga" class="{{ $kelasSub }} mt-4">Harga Tiket per Peserta <span>*</span></label>
+                    <div class="flex items-center gap-3 rounded-xl bg-white px-4 py-3.5">
+                        <span class="text-xs font-bold text-[#75000F]">Rp</span>
+                        <input type="number" id="harga" name="harga" min="1000" step="500"
+                        value="{{ old('harga') }}" placeholder="50000"
+                        class="min-w-0 flex-1 bg-transparent text-xs text-[#3B0A12] outline-none placeholder:text-[#826E74]">
+                    </div>
+                    @error('harga') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
+                    <div class="mt-4 flex items-start gap-2.5 rounded-xl bg-[#FFE3E3] px-4 py-3 text-[11px] leading-relaxed text-[#75000F]">
+                        <span class="mt-0.5 shrink-0">{!! $ikon('info', 'h-3.5 w-3.5') !!}</span>
+                        <p>Dana tiket akan ditampung sementara oleh sistem FOMO dan otomatis dicairkan ke rekening host H+1 setelah acara terlaksana.</p>
+                    </div>
+                </div>
+                </div>
+                {{-- 9. Kuota --}}
+                <div>
+                    <label for="kuota" class="{{ $kelasLabel }}">Kuota Peserta <span>*</span></label>
+                    <div class="flex items-center gap-3">
+                        <div class="relative w-36">
+                            <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#75000F]">
+                                {!! $ikon('peserta', 'h-4 w-4') !!}
+                            </span>
+                            <input type="number" id="kuota" name="kuota" min="1" required
+                                   value="{{ old('kuota', 50) }}"
+                                   class="{{ $kelasInput }} pl-11">
+                        </div>
+                        <span class="text-[11px] text-[#79545C]">Orang</span>
+                    </div>
+                    <p class="mt-2 text-[10px] text-[#79545C]">Batas maksimal peserta yang dapat mendaftar sebelum status registrasi otomatis berubah menjadi "Sold Out".</p>
+                    @error('kuota') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
+                </div>
                 {{-- 7. Visibilitas --}}
                 <div>
                     <label class="{{ $kelasLabel }}">Visibilitas Kegiatan <span>*</span></label>
@@ -270,7 +442,7 @@
                                    {{ old('visibilitas', 'publik') === 'publik' ? 'checked' : '' }}>
                             <div class="h-full rounded-xl border-2 border-[#FBD5DD] bg-white p-3.5 pr-10 transition peer-checked:border-[#8B0A1F] peer-checked:bg-[#FFF5F7]/60">
                                 <p class="flex items-center gap-2 text-xs font-bold">{!! $ikon('globe', 'h-3.5 w-3.5') !!} Publik</p>
-                                <p class="mt-1.5 text-[10px] leading-relaxed text-[#720011]/80">Tampil di halaman Jelajah FOMO &amp; dapat dicari oleh siapa saja di direktori komunitas.</p>
+                                <p class="mt-1.5 text-[10px] leading-relaxed text-[#79545C]">Tampil di halaman Jelajah FOMO &amp; dapat dicari oleh siapa saja di direktori komunitas.</p>
                             </div>
                             <span class="absolute right-3 top-3.5 hidden h-5 w-5 items-center justify-center rounded-full bg-[#720011] text-white peer-checked:flex">
                                 {!! $ikon('cek', 'h-3 w-3', '3') !!}
@@ -282,7 +454,7 @@
                                    {{ old('visibilitas') === 'privat' ? 'checked' : '' }}>
                             <div class="h-full rounded-xl border-2 border-[#FBD5DD] bg-white p-3.5 pr-10 transition peer-checked:border-[#8B0A1F] peer-checked:bg-[#FFF5F7]/60">
                                 <p class="flex items-center gap-2 text-xs font-bold">{!! $ikon('gembok', 'h-3.5 w-3.5') !!} Privat</p>
-                                <p class="mt-1.5 text-[10px] leading-relaxed text-[#720011]/80">Hanya bisa diakses oleh orang yang memiliki tautan langsung (cocok untuk gathering internal).</p>
+                                <p class="mt-1.5 text-[10px] leading-relaxed text-[#79545C]">Hanya bisa diakses oleh orang yang memiliki tautan langsung (cocok untuk gathering internal).</p>
                             </div>
                             <span class="absolute right-3 top-3.5 hidden h-5 w-5 items-center justify-center rounded-full bg-[#720011] text-white peer-checked:flex">
                                 {!! $ikon('cek', 'h-3 w-3', '3') !!}
@@ -290,86 +462,11 @@
                         </label>
                     </div>
                 </div>
-
-                {{-- 8. Biaya & tiket --}}
-                <div>
-                    <label class="{{ $kelasLabel }}">Biaya &amp; Tiket Masuk <span>*</span></label>
-
-                    <div class="grid gap-3 sm:grid-cols-2">
-                        <label class="cursor-pointer">
-                            <input type="radio" name="biaya" value="gratis" class="peer sr-only"
-                                   {{ old('biaya', 'gratis') === 'gratis' ? 'checked' : '' }}>
-                            <div class="rounded-full border-2 border-[#720011] bg-white py-3 text-center text-xs font-bold text-[#720011] transition peer-checked:bg-[#720011] peer-checked:text-white">
-                                Gratis (Rp 0)
-                            </div>
-                        </label>
-
-                        <label class="cursor-pointer">
-                            <input type="radio" name="biaya" value="berbayar" class="peer sr-only"
-                                   {{ old('biaya') === 'berbayar' ? 'checked' : '' }}>
-                            <div class="rounded-full border-2 border-[#720011] bg-white py-3 text-center text-xs font-bold text-[#720011] transition peer-checked:bg-[#720011] peer-checked:text-white">
-                                Berbayar (Tiket FOMO Pay)
-                            </div>
-                        </label>
-                    </div>
-
-                  {{-- Pengaturan rekening & harga tiket (muncul kalau Berbayar) --}}
-                  <div id="blokHarga" class="mt-4 hidden rounded-2xl bg-[#FFE9EB] p-5">
-                    <p class="flex items-center gap-2 text-[13px] font-bold text-[#720011]">
-                        {!! $ikon('uang', 'h-4 w-4') !!}
-                        Pengaturan Rekening &amp; Harga Tiket
-                    </p>
-                    <label for="harga" class="{{ $kelasSub }} mt-4">Harga Tiket per Peserta <span>*</span></label>
-                    <div class="flex items-center gap-3 rounded-xl bg-white px-4 py-3.5">
-                        <span class="text-xs font-bold text-[#720011]">Rp</span>
-                        <input type="number" id="harga" name="harga" min="1000" step="500"
-                        value="{{ old('harga') }}" placeholder="50000"
-                        class="min-w-0 flex-1 bg-transparent text-xs text-[#4A0510] outline-none placeholder:text-[#C98A95]">
-                    </div>
-                    @error('harga') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
-                    <div class="mt-4 flex items-start gap-2.5 rounded-xl bg-[#FFE3E3] px-4 py-3 text-[11px] leading-relaxed text-[#720011]">
-                        <span class="mt-0.5 shrink-0">{!! $ikon('info', 'h-3.5 w-3.5') !!}</span>
-                        <p>Dana tiket akan ditampung sementara oleh sistem FOMO dan otomatis dicairkan ke rekening host H+1 setelah acara terlaksana.</p>
-                    </div>
                 </div>
-
-                {{-- 9. Kuota --}}
-                <div>
-                    <label for="kuota" class="{{ $kelasLabel }}">Kuota Peserta <span>*</span></label>
-                    <div class="flex items-center gap-3">
-                        <div class="relative w-36">
-                            <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#720011]">
-                                {!! $ikon('peserta', 'h-4 w-4') !!}
-                            </span>
-                            <input type="number" id="kuota" name="kuota" min="1" required
-                                   value="{{ old('kuota', 50) }}"
-                                   class="{{ $kelasInput }} pl-11">
-                        </div>
-                        <span class="text-[11px] text-[#720011]/80">Orang</span>
-                    </div>
-                    <p class="mt-2 text-[10px] text-[#720011]/80">Batas maksimal peserta yang dapat mendaftar sebelum status registrasi otomatis berubah menjadi "Sold Out".</p>
-                    @error('kuota') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
-                </div>
-
-                {{-- 10. Kategori --}}
-                <div>
-                    <label class="{{ $kelasLabel }}">Kategori Kegiatan <span>*</span></label>
-                    <span class="{{ $kelasSub }}">Kategori</span>
-                    <div class="relative">
-                        <select name="kategori" required
-                                class="{{ $kelasInput }} appearance-none pr-10">
-                            @foreach ($daftarKategori as $kat)
-                                <option value="{{ $kat }}" {{ old('kategori', 'Kreatif & Gaya Hidup') === $kat ? 'selected' : '' }}>{{ $kat }}</option>
-                            @endforeach
-                        </select>
-                        <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2">
-                            <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
-                        </span>
-                    </div>
-                    <p class="mt-2 text-[10px] text-[#720011]/80">Label "Gratis" ditampilkan otomatis berdasarkan pilihan biaya tiket.</p>
-                    @error('kategori') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
-                </div>
-
+            </section>
+            <section class="event-panel" data-event-panel="3" aria-labelledby="eventPanelTitle3">
+                <header class="event-panel-header"><h2 id="eventPanelTitle3" tabindex="-1">Detail tambahan</h2><p>Lengkapi informasi opsional jika diperlukan.</p></header>
+                <div class="event-fields">
                 {{-- Bagian B: Detail Tambahan Opsional --}}
                 @include('penyelenggara.partials.form-opsional-kegiatan', [
                     'initAgenda' => old('agenda', []),
@@ -377,15 +474,19 @@
                     'initPerlengkapan' => old('perlengkapan', []),
                     'initLabels' => [],
                 ])
-            </div>
-
+                </div>
+            </section>
             {{-- Publish --}}
-            <div class="mt-8 flex justify-end border-t border-[#FFE3E3] pt-6">
-                <button type="submit"
+            <div class="event-actions">
+                <button type="button" id="eventPrev" class="event-secondary" hidden>Kembali</button>
+                <span class="event-action-hint" id="eventActionHint" hidden>* Kolom wajib diisi</span>
+                <button type="button" id="eventNext" class="event-primary" hidden>Lanjut {!! $ikon('panah', 'h-4 w-4') !!}</button>
+                <button type="submit" id="eventPublish"
                         class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#8B0A1F] to-[#6B0716] px-6 py-3 text-xs font-semibold text-white shadow-lg shadow-[#8B0A1F]/25 transition hover:opacity-95">
                     Publish Kegiatan
                     {!! $ikon('panah', 'h-3.5 w-3.5', '2') !!}
                 </button>
+            </div>
             </div>
         </form>
     </main>
@@ -505,5 +606,157 @@
         });
     </script>
     @include('penyelenggara.partials.script-lokasi-kegiatan')
+    <script>
+        (() => {
+            const form = document.getElementById('formKegiatan');
+            const mulai = form.elements.waktu_mulai, selesai = form.elements.waktu_selesai;
+            const durasi = document.getElementById('durasiKegiatan');
+            const tanggal = form.elements.tanggal, tutup = form.elements.tutup;
+            const deadlineHint = document.getElementById('deadlineHint');
+            function syncDeadline(resetInvalid = false) {
+                // Gunakan tanggal WIB, bukan UTC atau zona waktu browser.
+                const parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Jakarta', year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date());
+                const part = type => parts.find(p => p.type === type).value;
+                const today = `${part('year')}-${part('month')}-${part('day')}`;
+                tanggal.min = today;
+                tutup.min = today;
+                tutup.max = tanggal.value || '';
+                tutup.disabled = !tanggal.value || tanggal.value < today;
+                if (resetInvalid && tutup.value && (!tanggal.value || tutup.value > tanggal.value || tutup.value < today)) tutup.value = '';
+                tutup.setCustomValidity(!tutup.disabled && tutup.value && tutup.value > tanggal.value ? 'Batas pendaftaran tidak boleh setelah tanggal kegiatan.' : '');
+                deadlineHint.textContent = tutup.disabled ? 'Pilih tanggal kegiatan yang valid terlebih dahulu.' : 'Pendaftaran ditutup paling lambat pada tanggal kegiatan.';
+            }
+            tanggal.addEventListener('input', () => syncDeadline(true));
+            tutup.addEventListener('input', () => syncDeadline());
+            syncDeadline();
+            function syncDurasi() {
+                selesai.setCustomValidity(''); durasi.textContent = '';
+                if (!mulai.value || !selesai.value) return;
+                const menit = v => { const [h,m] = v.split(':').map(Number); return h*60+m; };
+                const d = menit(selesai.value)-menit(mulai.value);
+                if (d <= 0) { selesai.setCustomValidity('Waktu selesai harus setelah waktu mulai.'); durasi.textContent = 'Waktu selesai harus setelah waktu mulai.'; }
+                else durasi.textContent = `Durasi: ${Math.floor(d/60)} jam ${d%60} menit`;
+            }
+            [mulai,selesai].forEach(el=>el.addEventListener('input',syncDurasi)); syncDurasi();
+            const panels = [...form.querySelectorAll('[data-event-panel]')];
+            const buttons = [...form.querySelectorAll('[data-event-step]')];
+            const nav = document.getElementById('eventSteps');
+            const status = document.getElementById('eventStepStatus');
+            const prev = document.getElementById('eventPrev');
+            const next = document.getElementById('eventNext');
+            const publish = document.getElementById('eventPublish');
+            const hint = document.getElementById('eventActionHint');
+            const errorKeys = @json($errors->keys());
+            const errorGroups = [['judul','kategori','deskripsi','banner'],['format_kegiatan','lokasi','detail_lokasi','tanggal','waktu_mulai','waktu_selesai','tutup'],['biaya','harga','kuota','visibilitas']];
+            let current = 0, unlocked = 0;
+            function show(index, focus = false) {
+                current = index; unlocked = Math.max(unlocked,index);
+                panels.forEach((panel,i) => panel.hidden = i !== index);
+                buttons.forEach((button,i) => {
+                    if(i === index) button.setAttribute('aria-current','step');
+                    else button.removeAttribute('aria-current');
+                    button.disabled = i > unlocked;
+                });
+                status.textContent = `Langkah ${index + 1} dari ${panels.length}`;
+                prev.hidden = index === 0; next.hidden = index === panels.length - 1;
+                publish.hidden = index !== panels.length - 1;
+                if(focus) panels[index].querySelector('h2').focus();
+            }
+            function validate(index) {
+                for(const field of panels[index].querySelectorAll('input,select,textarea')) {
+                    if(field.willValidate && !field.checkValidity()) {
+                        field.reportValidity(); return false;
+                    }
+                }
+                if(index === 0 && !document.getElementById('inputBanner').files.length) {
+                    tampilkanPesanBanner('Foto banner kegiatan wajib diunggah.');
+                    document.getElementById('btnBanner').focus(); return false;
+                }
+                return true;
+            }
+            next.addEventListener('click', () => { if(validate(current)) show(current+1,true); });
+            prev.addEventListener('click', () => show(current-1,true));
+            buttons.forEach((button,i) => button.addEventListener('click', () => {
+                if(i <= current || validate(current)) show(i,true);
+            }));
+            form.addEventListener('invalid', event => {
+                const index = panels.findIndex(panel => panel.contains(event.target));
+                if(index >= 0 && panels[index].hidden) show(index);
+            },true);
+            form.addEventListener('submit', event => {
+                if(current < panels.length-1) { event.preventDefault(); if(validate(current)) show(current+1,true); return; }
+                if(!document.getElementById('inputBanner').files.length) {
+                    event.preventDefault(); show(0); document.getElementById('btnBanner').focus();
+                }
+            });
+            nav.hidden = status.hidden = hint.hidden = false;
+            document.getElementById('eventSidebar').hidden = false;
+            form.classList.add('event-ready');
+            let initial = 0;
+            if(errorKeys.length) {
+                const match = errorGroups.findIndex(group => errorKeys.some(key => group.includes(key.split('.')[0])));
+                initial = match < 0 ? 3 : match;
+                unlocked = panels.length-1;
+            }
+            show(initial);
+        })();
+    </script>
+    <dialog id="fomoTimeDialog" class="time-dialog" aria-labelledby="wheelTitle">
+        <h3 id="wheelTitle">Pilih waktu</h3>
+        <p>Geser jam dan menit untuk memilih waktu (WIB).</p>
+        <div class="wheel-labels"><span>Jam</span><span></span><span>Menit</span></div>
+        <div class="wheel-body">
+            <div class="time-wheel" id="wheelHour" role="listbox" aria-label="Jam" tabindex="0"></div>
+            <span class="wheel-colon">:</span>
+            <div class="time-wheel" id="wheelMinute" role="listbox" aria-label="Menit" tabindex="0"></div>
+        </div>
+        <p id="wheelSelection" aria-live="polite" style="text-align:center"></p>
+        <div class="wheel-actions">
+            <button type="button" id="wheelCancel" class="event-secondary">Batal</button>
+            <button type="button" id="wheelSave" class="event-primary">Simpan</button>
+        </div>
+    </dialog>
+    <script>
+    (() => {
+        const dialog = document.getElementById('fomoTimeDialog');
+        if (!dialog || typeof dialog.showModal !== 'function') return;
+        const hour = document.getElementById('wheelHour'), minute = document.getElementById('wheelMinute');
+        const title = document.getElementById('wheelTitle'), selection = document.getElementById('wheelSelection');
+        const pad = n => String(n).padStart(2,'0');
+        let target, trigger;
+        const index = el => Math.max(0,Math.min(el.children.length-1,Math.round(el.scrollTop/48)));
+        function sync() {
+            [hour,minute].forEach(el => Array.from(el.children).forEach((option,i) => option.setAttribute('aria-selected',String(i===index(el)))));
+            selection.textContent = pad(index(hour))+':'+pad(index(minute))+' WIB';
+        }
+        function move(el,i) { el.scrollTop = Math.max(0,Math.min(el.children.length-1,i))*48; sync(); }
+        [[hour,24],[minute,60]].forEach(([el,count]) => {
+            for(let i=0;i<count;i++) {
+                const option=document.createElement('button'); option.type='button'; option.className='wheel-option';
+                option.setAttribute('role','option'); option.setAttribute('aria-selected','false'); option.tabIndex=-1;
+                option.textContent=pad(i); option.addEventListener('click',()=>move(el,i)); el.append(option);
+            }
+            el.addEventListener('scroll',sync,{passive:true});
+            el.addEventListener('keydown',e=>{const delta={ArrowUp:-1,ArrowDown:1,PageUp:-5,PageDown:5}[e.key]; if(delta){e.preventDefault();move(el,index(el)+delta);} else if(e.key==='Home'||e.key==='End'){e.preventDefault();move(el,e.key==='Home'?0:count-1);}});
+        });
+        document.querySelectorAll('[data-time-field]').forEach(btn=>{
+            const input=document.getElementById(btn.dataset.timeField);
+            const refresh=()=>{btn.querySelector('[data-time-text]').textContent=input.value?input.value.slice(0,5)+' WIB':'Pilih jam';};
+            input.classList.add('wheel-enabled'); input.tabIndex=-1; btn.hidden=false; refresh();
+            input.addEventListener('input',refresh);
+            input.addEventListener('invalid',()=>{requestAnimationFrame(()=>btn.focus());});
+            btn.addEventListener('click',()=>{
+                target=input; trigger=btn; title.textContent=input.name==='waktu_mulai'?'Waktu mulai':'Waktu selesai';
+                const [h,m]=(input.value||'09:00').split(':').map(Number);
+                dialog.showModal(); move(hour,h); move(minute,m); hour.focus({preventScroll:true});
+            });
+        });
+        document.getElementById('wheelCancel').addEventListener('click',()=>dialog.close());
+        document.getElementById('wheelSave').addEventListener('click',()=>{
+            if(target){target.value=pad(index(hour))+':'+pad(index(minute));target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));} dialog.close();
+        });
+        dialog.addEventListener('close',()=>trigger?.focus());
+    })();
+    </script>
 </body>
 </html>

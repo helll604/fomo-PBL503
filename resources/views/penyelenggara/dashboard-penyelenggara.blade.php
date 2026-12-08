@@ -1,4 +1,7 @@
 @php
+    // Status registrasi yang dihitung sebagai peserta (dipakai di beberapa query)
+    $statusPeserta = ['terdaftar', 'hadir', 'menunggu_pembayaran'];
+
     // 1. Ambil semua event milik penyelenggara ini
     $eventQuery = \App\Models\Event::where('organizer_id', auth()->id());
 
@@ -8,13 +11,9 @@
     // Hitung total peserta terdaftar di semua event penyelenggara ini
     $eventIds = (clone $eventQuery)->pluck('id');
     $totalPeserta = \App\Models\Registration::whereIn('event_id', $eventIds)
-        ->whereIn('status', ['terdaftar', 'hadir', 'menunggu_pembayaran'])
+        ->whereIn('status', $statusPeserta)
         ->count();
-    $totalHadir = \App\Models\Registration::whereIn('event_id', $eventIds)
-        ->where('status', 'hadir')
-        ->count();
-    $totalHariIni = (clone $eventQuery)->whereDate('start_at', \Carbon\Carbon::today())->count();
-    
+
     // Pendapatan bruto pembayaran berhasil; query baca saja.
     // Skema mengacu pada migration payments di arsip project FOMO.
     $incomeAvailable = \Illuminate\Support\Facades\Schema::hasTable('payments')
@@ -40,7 +39,6 @@
     ])->all();
     $incomeToday = $incomeNow->toDateString();
     $incomeYear = (int) $incomeNow->year;
-    $incomeMonth = (int) $incomeNow->month;
     $incomeFirstYear = $incomeDaily->isEmpty() ? $incomeYear
         : min($incomeYear, (int) substr((string) $incomeDaily->min('payment_day'), 0, 4));
     $incomeYears = range($incomeYear, $incomeFirstYear);
@@ -51,23 +49,22 @@
         'aktif'      => $totalEventAktif,
         'peserta'    => $totalPeserta,
         'pendapatan' => $totalPendapatan,
-        'hari_ini'   => $totalHariIni,
-        'baru'       => 0,
-        'hadir'      => $totalHadir,
     ];
 
     // 3. Ambil Event Hari Ini (Opsional)
     $eventHariIni = (clone $eventQuery)->whereDate('start_at', \Carbon\Carbon::today())->first();
-    $terisiHariIni = $eventHariIni
-        ? \App\Models\Registration::where('event_id', $eventHariIni->id)
-            ->whereIn('status', ['terdaftar', 'hadir', 'menunggu_pembayaran'])
-            ->count()
-        : 0;
-    $checkinHariIni = $eventHariIni
-        ? \App\Models\Registration::where('event_id', $eventHariIni->id)
-            ->where('status', 'hadir')
-            ->count()
-        : 0;
+    $terisiHariIni = 0;
+    $checkinHariIni = 0;
+    if ($eventHariIni) {
+        // Satu query untuk total terisi & total hadir
+        $perStatus = \App\Models\Registration::where('event_id', $eventHariIni->id)
+            ->whereIn('status', $statusPeserta)
+            ->selectRaw('status, COUNT(*) AS total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+        $terisiHariIni  = (int) $perStatus->sum();
+        $checkinHariIni = (int) ($perStatus['hadir'] ?? 0);
+    }
     $todayEvent = $eventHariIni ? [
         'slug'     => $eventHariIni->share_slug,
         'title'    => $eventHariIni->title,
@@ -433,9 +430,8 @@
             background: #75000F;
             color: #FFFFFF;
         }
+        /* background & border sudah diatur class Tailwind di elemennya */
         .revenue-stat-primary #panelKalender {
-            background: #FFFFFF;
-            border: 1px solid #EBC7D0;
             left: auto;
             right: 0;
             color: #4A0510;
@@ -1539,9 +1535,7 @@
             </div>
 
             @php
-                $persenCheckin = $todayEvent['terisi'] > 0
-                    ? min(100, (int) round(($todayEvent['checkin'] / $todayEvent['terisi']) * 100))
-                    : 0;
+                $persenCheckin = $barWidth($todayEvent['checkin'], $todayEvent['terisi']);
             @endphp
 
             <div class="mt-5 grid grid-cols-2 gap-3">
@@ -1720,8 +1714,8 @@
                 if (chart && total && detail) requestAnimationFrame(renderRevenue);
             });
 
-            document.getElementById('closeRevenue').addEventListener('click', () => modal.close());
-            document.getElementById('doneRevenue').addEventListener('click', () => modal.close());
+            ['closeRevenue', 'doneRevenue'].forEach((id) =>
+                document.getElementById(id).addEventListener('click', () => modal.close()));
             modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
             modal.addEventListener('close', () => {
                 document.body.style.overflow = previousOverflow;
@@ -1734,7 +1728,6 @@
             const yearSelect = document.getElementById('revenueYear');
             const monthSelect = document.getElementById('revenueMonth');
             const weekSelect = document.getElementById('revenueWeek');
-            const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
             const shortMonths = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
             const dayNames = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
             const date = (y,m,d) => new Date(Date.UTC(y,m-1,d));
@@ -1752,7 +1745,7 @@
                 const y = Number(yearSelect.value);
                 const maxMonth = y === currentYear ? currentMonth : 12;
                 const preferredMonth = Number(monthSelect.value) || currentMonth;
-                options(monthSelect, Array.from({length:maxMonth},(_,i)=>[i+1,monthNames[i]]), Math.min(preferredMonth,maxMonth));
+                options(monthSelect, Array.from({length:maxMonth},(_,i)=>[i+1,namaBulan[i]]), Math.min(preferredMonth,maxMonth));
                 const m = Number(monthSelect.value);
                 const last = date(y,m+1,0);
                 const weeks = [];
@@ -1796,7 +1789,7 @@
 
             function element(name, attrs, label) {
                 const node = document.createElementNS(ns, name);
-                Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+                Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
                 if (label !== undefined) node.textContent = label;
                 chart.appendChild(node);
                 return node;
@@ -1839,9 +1832,10 @@
                     v === null ? null : bottom - (v / max) * (bottom - top)
                 ]);
 
-                detail.textContent = peak === 0
+                const defaultDetail = peak === 0
                     ? 'Belum ada pembayaran berhasil pada periode ini.'
                     : 'Arahkan atau klik titik grafik untuk melihat rincian nominal.';
+                detail.textContent = defaultDetail;
 
                 const defs = element('defs', {});
                 const grad = document.createElementNS(ns, 'linearGradient');
@@ -1926,7 +1920,6 @@
                 const labelStride = activePeriod === 'month' ? 1 : Math.max(1,Math.ceil(25/spacing));
 
                 points.forEach(([x, y], i) => {
-                    const visible = true;
                     if (i % labelStride === 0 || i === data.length-1) {
                         element('text', {
                             x,
@@ -1942,9 +1935,9 @@
                     const dot = element('circle', {
                         cx: x,
                         cy: y,
-                        r: visible ? 4.5 : 3.5,
-                        fill: visible ? '#FFFFFF' : 'transparent',
-                        stroke: visible ? '#75000F' : 'transparent',
+                        r: 4.5,
+                        fill: '#FFFFFF',
+                        stroke: '#75000F',
                         'stroke-width': 2.2,
                         tabindex: 0,
                         role: 'button',
@@ -1968,10 +1961,10 @@
 
                     const reset = () => {
                         guideLine.setAttribute('opacity', '0');
-                        detail.textContent = peak === 0 ? 'Belum ada pembayaran berhasil pada periode ini.' : 'Arahkan atau klik titik grafik untuk melihat rincian nominal.';
-                        dot.setAttribute('fill', visible ? '#FFFFFF' : 'transparent');
-                        dot.setAttribute('stroke', visible ? '#75000F' : 'transparent');
-                        dot.setAttribute('r', visible ? '4.5' : '3.5');
+                        detail.textContent = defaultDetail;
+                        dot.setAttribute('fill', '#FFFFFF');
+                        dot.setAttribute('stroke', '#75000F');
+                        dot.setAttribute('r', '4.5');
                     };
 
                     dot.addEventListener('pointerenter', show);
