@@ -61,10 +61,10 @@
 
         {{-- 4 KARTU RINGKASAN --}}
         <section class="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 lg:grid-cols-4">
-            <div class="min-w-0 rounded-2xl bg-[#75000F] border border-[#EBC7D0] rounded-[20px] p-4 text-white shadow-[0_6px_20px_rgba(117,0,15,0.12)] sm:p-5">
-                <p class="text-[10px] font-semibold text-[#FFDEE2] sm:text-[11px]">Saldo Dapat Ditarik</p>
+            <div class="host-card min-w-0 p-4 sm:p-5">
+                <p class="text-[10px] font-semibold text-[#79545C] sm:text-[11px]">Saldo Dapat Ditarik</p>
                 <p class="mt-1.5 break-words text-base font-extrabold tracking-tight sm:mt-2 sm:text-2xl" id="saldoTersediaText">{{ $rp($saldo) }}</p>
-                <p class="mt-1 text-[9px] text-[#FFDEE2] sm:text-[10px]">Min. tarik Rp 10.000</p>
+                <p class="mt-1 text-[9px] text-[#79545C] sm:text-[10px]">Min. tarik Rp 10.000</p>
             </div>
 
             <div class="host-card min-w-0 p-4 sm:p-5">

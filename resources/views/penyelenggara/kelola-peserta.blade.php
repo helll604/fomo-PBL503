@@ -164,7 +164,7 @@
                                 Semua (<span data-count="semua">{{ $semuaCount }}</span>)
                             </button>
                             <button type="button" data-filter="belum" class="rounded-full bg-gray-100 px-3.5 py-1.5 text-xs font-semibold text-[#79545C] transition hover:bg-gray-200/70">
-                                {{ $isSelesai ? 'Tidak Hadir' : 'Belum Hadir' }} (<span data-count="belum">{{ $belum }}</span>)
+                                {{ $isSelesai ? 'Tidak Hadir' : 'Tidak Hadir' }} (<span data-count="belum">{{ $belum }}</span>)
                             </button>
                             <button type="button" data-filter="sudah" class="rounded-full bg-gray-100 px-3.5 py-1.5 text-xs font-semibold text-[#79545C] transition hover:bg-gray-200/70">
                                 Hadir (<span data-count="sudah">{{ $sudah }}</span>)
