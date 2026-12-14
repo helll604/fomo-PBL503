@@ -106,57 +106,28 @@
         'menuAktif' => 'kegiatan'
     ])
 
-    <main class="mx-auto w-full max-w-[1280px] px-4 pb-10 pt-5 sm:px-6 sm:pb-14 sm:pt-8 lg:px-12">
-        <a href="{{ route('penyelenggara.kegiatan') }}"
-           class="inline-flex items-center gap-2 text-xs font-semibold text-[#75000F] transition hover:underline">
+   
+<main class="mx-auto w-full max-w-[1280px] px-4 pb-10 pt-2 sm:px-6 sm:pb-14 sm:pt-0 lg:px-12">
 
-            <svg class="h-4 w-4" fill="none" stroke="currentColor"
-                 stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M15 18l-6-6 6-6"/>
-            </svg>
-            Kembali ke Kegiatan Saya
-        </a>
+    {{-- JUDUL HALAMAN --}}
+    <div class="mt-2 flex flex-wrap items-start justify-between gap-4">
+        <div>
+            <h1 class="text-xl font-extrabold leading-tight tracking-tight text-[#75000F] sm:text-2xl">
+                {{ $judul }}
+            </h1>
 
-        {{-- JUDUL HALAMAN --}}
-        <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
-
-            <div>
-                <div class="flex flex-wrap items-center gap-2">
-
-                    <span class="rounded-full bg-[#FBD5DD] px-3 py-1 text-[10px] font-bold text-[#75000F]">
-                        {{ $kategori }}
-                    </span>
-
-                    <span class="rounded-full px-3 py-1 text-[10px] font-bold
-                        {{ $status === 'aktif'
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-gray-100 text-gray-600' }}">
-                        {{ ucfirst($status) }}
-                    </span>
-
-                    <span class="rounded-full bg-white px-3 py-1 text-[10px] font-semibold text-[#75000F]">
-                        {{ $visibilitas === 'publik' ? 'Publik' : 'Privat / Link' }}
-                    </span>
-
-                </div>
-
-                <h1 class="mt-3 text-xl font-extrabold leading-tight tracking-tight text-[#75000F] sm:text-2xl">
-                    {{ $judul }}
-                </h1>
-
-                <p class="mt-2 text-xs text-[#79545C]">
-                    Pratinjau detail kegiatan yang telah dipublikasikan.
-                </p>
-            </div>
-
-            <a href="{{ route('penyelenggara.kegiatan') }}"
-               class="inline-flex items-center gap-2 rounded-full border border-[#75000F]/20 bg-white px-5 py-2.5 text-xs font-bold text-[#75000F] transition hover:bg-[#FFF0F1]">
-                Kegiatan Saya
-                {!! $svg('panah-kanan', 'h-3.5 w-3.5') !!}
-            </a>
-
+            <p class="mt-2 text-xs text-[#79545C]">
+                Pratinjau detail kegiatan yang telah dipublikasikan.
+            </p>
         </div>
+
+        <a href="{{ route('penyelenggara.kegiatan') }}"
+           class="inline-flex items-center gap-2 rounded-full border border-[#75000F]/20 bg-white px-5 py-2.5 text-xs font-bold text-[#75000F] transition hover:bg-[#FFF0F1]">
+            Kegiatan Saya
+            {!! $svg('panah-kanan', 'h-3.5 w-3.5') !!}
+        </a>
+    </div>
+
 
         {{-- BANNER KEGIATAN --}}
         <section class="relative mt-7 overflow-hidden rounded-3xl bg-[#FBD5DD] shadow-sm">
@@ -592,16 +563,7 @@
                     @endif
 
                 </section>
-
-                {{-- AKSI PENYELENGGARA --}}
-                <a href="{{ route('penyelenggara.kegiatan') }}"
-                   class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#75000F] py-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#5A000B]">
-                    {!! $svg('panah', 'h-4 w-4 rotate-180') !!}
-                    Kembali ke Kegiatan Saya
-                </a>
-
             </aside>
-
         </div>
 
     </main>

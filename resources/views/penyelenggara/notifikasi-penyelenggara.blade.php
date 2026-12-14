@@ -39,6 +39,33 @@
             border-radius: 20px;
             box-shadow: 0 6px 20px rgba(117, 0, 15, .045);
         }
+        /* Warna notifikasi mengikuti status baca dari database. */
+        .fomo-notif-row {
+            background: #FFFFFF;
+            transition: background .2s ease;
+            border-bottom: 1px solid #F1E3E6;
+        }
+        .fomo-notif-row[data-baru="1"] { background: #FFF1F3; }
+        .fomo-notif-row[data-baru="0"]:hover { background: #FAF7F8; }
+        .fomo-notif-row[data-baru="1"]:hover { background: #FCE9ED; }
+        .fomo-notif-icon {
+            background: #F5F3F4;
+            color: #927D83;
+            transition: background .2s ease, color .2s ease;
+        }
+        .fomo-notif-row[data-baru="1"] .fomo-notif-icon {
+            background: #FCE1E7;
+            color: #75000F;
+        }
+        .fomo-notif-title { color: #4A0510; font-weight: 500; }
+        .fomo-notif-row[data-baru="1"] .fomo-notif-title {
+            color: #75000F;
+            font-weight: 700;
+        }
+        .fomo-notif-row.is-last-visible { border-bottom: 0; }
+        @media (prefers-reduced-motion: reduce) {
+            .fomo-notif-row, .fomo-notif-icon { transition: none; }
+        }
     </style>
 </head>
 
@@ -55,15 +82,10 @@
             <div class="max-w-xl">
                 <h1 class="text-xl font-extrabold leading-tight tracking-tight text-[#75000F] sm:text-2xl">Notifikasi</h1>
                 <p class="mt-2 text-xs leading-relaxed text-[#9B2C4A] sm:text-sm">
-                    Pantau pembaruan status pencairan dana, progres event, aktivitas peserta, dan aksi operasional komunitasmu secara real-time.
+                    Pembaruan kegiatan, peserta, dan pencairan dana dalam satu tempat.
                 </p>
             </div>
 
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-stretch">
-                <button type="button" id="tandaiSemua"
-                    class="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-[#EBC7D0] bg-white px-5 py-3 text-sm font-semibold text-[#75000F] shadow-sm transition hover:bg-[#FFF8F7]">
-                    {!! $ikon('cek-ganda', 'h-4 w-4', '2') !!}
-                    Tandai Semua Dibaca
                 </button>
             </div>
         </section>
@@ -92,57 +114,43 @@
                     Peserta &amp; Ekspor ({{ $hitung('peserta') }})
                 </button>
             </div>
-
-            <label class="relative flex items-center gap-2 text-[11px]">
-                <span class="text-[#75000F]/70">Periode:</span>
-                <span class="relative">
-                    <select id="urutkan"
-                        class="appearance-none rounded-full border border-[#EBC7D0] bg-white py-1.5 pl-3.5 pr-8 text-[11px] font-semibold text-[#75000F] outline-none focus:border-[#75000F]/40">
-                        <option value="terbaru">Terbaru</option>
-                        <option value="terlama">Terlama</option>
-                    </select>
-                    <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
-                        {!! $ikon('panah-bawah', 'h-3 w-3', '2.4') !!}
-                    </span>
-                </span>
-            </label>
         </div>
 
         {{-- Daftar notifikasi --}}
-        <div id="daftar" class="mt-5 space-y-3">
+        <div id="daftar" class="host-card mt-5 overflow-hidden">
             @foreach ($notifikasi as $n)
                 <article data-notif
                     data-kategori="{{ $n['kategori'] }}"
                     data-menit="{{ $n['menit'] }}"
                     data-baru="{{ $n['baru'] ? 1 : 0 }}"
-                    class="host-card flex gap-4 p-5">
+                    class="fomo-notif-row flex gap-3 p-4 sm:gap-4 sm:px-6 sm:py-5">
 
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $n['warna_ikon'] }}">
+                    <span class="fomo-notif-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
                         {!! $ikon($n['ikon'], 'h-5 w-5') !!}
                     </span>
 
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold {{ $n['warna_label'] }}">
+                                <span class="text-[11px] font-semibold text-[#79545C]">
                                     {{ $n['label'] }}
                                 </span>
                                 <span class="text-[10px] text-[#75000F]/60">{{ $n['waktu'] }}</span>
                             </div>
 
                             <span data-tanda-baru
-                                class="{{ $n['baru'] ? '' : 'hidden' }} rounded-full bg-[#FFE3E3] px-2.5 py-0.5 text-[10px] font-bold text-[#C4161C]">
-                                Baru
+                                class="{{ $n['baru'] ? '' : 'hidden' }} h-2 w-2 shrink-0 rounded-full bg-[#75000F]">
+                                <span class="sr-only">Belum dibaca</span>
                             </span>
                         </div>
 
-                        <h2 class="mt-2 text-sm font-bold leading-snug">{{ $n['judul'] }}</h2>
+                        <h2 class="fomo-notif-title mt-2 text-sm leading-snug">{{ $n['judul'] }}</h2>
 
-                        <p class="mt-1 text-xs leading-relaxed text-[#75000F]/75">{!! $n['isi'] !!}</p>
+                        <p class="mt-1 text-xs leading-relaxed text-[#79545C]">{{ html_entity_decode(strip_tags($n['isi']), ENT_QUOTES, 'UTF-8') }}</p>
 
                         @if ($n['aksi'])
                             <a href="{{ $n['aksi']['url'] }}"
-                                class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#75000F] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#5a000d]">
+                                class="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#75000F] transition hover:underline">
                                 {!! $ikon('rekap', 'h-3.5 w-3.5') !!}
                                 {{ $n['aksi']['teks'] }}
                             </a>
@@ -207,7 +215,12 @@
                 daftar.appendChild(k);
             });
 
+            kartu.forEach(k => k.classList.remove('is-last-visible'));
+            const terlihat = kartu.filter(k => !k.classList.contains('hidden'));
+            terlihat[terlihat.length - 1]?.classList.add('is-last-visible');
+
             kosong.classList.toggle('hidden', tampil !== 0);
+            daftar.classList.toggle('hidden', tampil === 0);
         }
 
         chips.forEach(chip => {
@@ -240,7 +253,7 @@
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 }
             })
-            .then(res => res.json())
+            .then(res => { if (!res.ok) throw new Error('Gagal memperbarui notifikasi'); return res.json(); })
             .then(data => {
                 if (data.success) {
                     // Jika database sukses diupdate, baru sembunyikan di layar
@@ -250,10 +263,11 @@
                     });
 
                     hitungBaru();
+                    document.querySelectorAll('[data-host-notif-badge]').forEach(el => el.hidden = true);
                     tampilToast('Semua notifikasi ditandai sudah dibaca');
                 }
             })
-            .catch(err => console.error(err));
+            .catch(() => tampilToast('Notifikasi gagal diperbarui. Coba lagi.'));
         });
 
         document.querySelectorAll('[data-unduh]').forEach(btn => {
