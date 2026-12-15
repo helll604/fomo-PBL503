@@ -21,32 +21,31 @@
     </style>
 </head>
 <body class="relative flex min-h-screen items-center justify-center
-             overflow-x-hidden bg-gradient-to-br
-             from-[#FFE4EA] via-[#FFD6DF] to-[#FFE9EE]
+             overflow-x-hidden bg-[#FFF5F5]
              px-4 py-10 font-['Plus_Jakarta_Sans']
-             text-[#3B0A12] antialiased">
+             text-[#3B0A12] antialiased"
+      style="background-image: radial-gradient(rgba(139, 10, 31, 0.085) 1.5px, transparent 1.5px); background-size: 22px 22px;">
 
     {{-- BUBBLE DEKORASI BACKGROUND --}}
     <div class="pointer-events-none absolute -left-20 top-10
                 h-96 w-96 rounded-full
-                bg-[#EFA0B1]/70 blur-2xl">
+                bg-[#FFD6DF]/50 blur-2xl">
     </div>
     <div class="pointer-events-none absolute -right-20 top-[45%]
                 h-[420px] w-[420px] rounded-full
-                bg-[#EFA0B1]/70 blur-2xl">
+                bg-[#FFD6DF]/50 blur-2xl">
     </div>
     <div class="pointer-events-none absolute -bottom-20 left-[30%]
                 h-72 w-72 rounded-full
-                bg-[#FFB3C1]/50 blur-2xl">
+                bg-[#FFD6DF]/40 blur-2xl">
     </div>
 
     {{-- CARD UTAMA --}}
     <div class="relative z-10 w-full max-w-2xl
                 rounded-3xl
-                border border-white/80
-                bg-white/95
-                shadow-[0_20px_60px_rgba(139,10,31,0.12)]
-                backdrop-blur-xl">
+                border border-[#FBD5DD]/70
+                bg-[#FFF8F7]
+                shadow-[0_20px_60px_rgba(139,10,31,0.12)]">
 
         <div class="pointer-events-none absolute -right-10 -top-10
                     h-36 w-36 rounded-full

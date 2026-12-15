@@ -12,18 +12,19 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 {{-- Mengubah overflow-hidden menjadi overflow-y-auto agar bisa di-scroll jika layar kecil --}}
-<body class="relative min-h-screen overflow-x-hidden overflow-y-auto bg-gradient-to-br from-[#FFE4EA] via-[#FFD6DF] to-[#FFE9EE] font-['Plus_Jakarta_Sans'] antialiased">
+<body class="relative min-h-screen overflow-x-hidden overflow-y-auto bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] antialiased"
+      style="background-image: radial-gradient(rgba(139, 10, 31, 0.085) 1.5px, transparent 1.5px); background-size: 22px 22px;">
 
     {{-- Blob dekorasi kiri atas --}}
     <div class="pointer-events-none fixed -left-20 -top-16
                 h-96 w-96 rounded-full
-                bg-[#EFA0B1]/70 blur-2xl">
+                bg-[#FFD6DF]/50 blur-2xl">
     </div>
 
     {{-- Blob dekorasi kanan bawah --}}
     <div class="pointer-events-none fixed -bottom-16 -right-20
                 h-[420px] w-[420px] rounded-full
-                bg-[#EFA0B1]/70 blur-2xl">
+                bg-[#FFD6DF]/50 blur-2xl">
     </div>
     
     {{-- Konten utama --}}
@@ -31,7 +32,7 @@
 
         {{-- Tombol kembali --}}
         <a href="{{ route('home') }}"
-           class="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-xs font-medium text-[#8B0A1F] shadow-sm transition hover:bg-white">
+           class="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-[#FBD5DD]/70 bg-[#FFF8F7] px-3 py-1.5 text-xs font-medium text-[#8B0A1F] shadow-sm transition hover:bg-white">
             <svg class="h-3.5 w-3.5"
                  fill="none"
                  stroke="currentColor"
@@ -45,10 +46,9 @@
         </a>
 
         {{-- Card login / register --}}
-        <div class="rounded-3xl border border-white/80
-                    bg-white/75 p-5 sm:p-8
-                    shadow-[0_20px_60px_rgba(139,10,31,0.12)]
-                    backdrop-blur-xl">
+        <div class="rounded-3xl border border-[#FBD5DD]/70
+                    bg-[#FFF8F7] p-5 sm:p-8
+                    shadow-[0_20px_60px_rgba(139,10,31,0.12)]">
 
             @yield('content')
 

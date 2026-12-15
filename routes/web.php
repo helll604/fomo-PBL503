@@ -120,6 +120,7 @@ Route::get('/event/{slug}/gagal', function (string $slug) {
 // Pembayaran Midtrans
 Route::get('/pembayaran/{slug}', [EventController::class, 'halamanPembayaran'])->name('pembayaran');
 Route::post('/pembayaran/selesai/{slug}', [EventController::class, 'simpanPendaftaranMidtrans'])->name('pembayaran.selesai');
+Route::post('/pembayaran/webhook', [EventController::class, 'handleMidtransWebhook'])->name('pembayaran.webhook');
 
 // Tiket Saya
 Route::get('/tiket-saya', [RegistrationController::class, 'index'])->name('tiket.saya');

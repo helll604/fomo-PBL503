@@ -545,6 +545,13 @@
         #cara-kerja, #premiumMembership, #kegiatanPilihan { scroll-margin-top: 110px; }
 
         /* ================= TABLET ================= */
+        .fomo-claim-success { padding-top: 12px; text-align: center; }
+        .fomo-claim-success[hidden] { display: none; }
+        .fomo-claim-success-icon { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 20px; border-radius: 50%; background: linear-gradient(135deg, #75000F, #D45378); color: #fff; box-shadow: 0 10px 24px #75000F30; animation: fomoClaimPop .45s cubic-bezier(.2,1.4,.4,1); }
+        .fomo-claim-success .fomo-claim-modal-title { font-size: 22px; }
+        .fomo-claim-success .fomo-claim-submit { margin-top: 26px; }
+        @keyframes fomoClaimPop { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
+        @media (prefers-reduced-motion: reduce) { .fomo-claim-success-icon { animation: none; } }
         @media (max-width: 1023px) {
             /* cara kerja */
             .fomo-how-section { padding: 45px 0 55px; }
@@ -1303,22 +1310,37 @@
         <dialog id="fomoClaimModal" aria-labelledby="fomoClaimModalTitle" aria-describedby="fomoClaimModalDesc">
             <div class="fomo-claim-modal-content">
                 <button type="button" id="fomoCloseClaim" class="fomo-claim-close" aria-label="Tutup popup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-                <div class="fomo-claim-modal-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 6v3m0 3v1m0 3v2"/></svg></div>
-                <h2 id="fomoClaimModalTitle" class="fomo-claim-modal-title">Gabung Lebih Awal dengan FOMO</h2>
-                <p id="fomoClaimModalDesc" class="fomo-claim-modal-desc">Daftarkan email aktifmu untuk mendapatkan informasi peluncuran dan kesempatan mengakses FOMO lebih awal.</p>
-                <form id="fomoClaimForm" class="fomo-claim-form" method="POST" action="{{ route('early-access.store') }}">
-                    @csrf
-                    <label for="fomoClaimEmail" class="fomo-claim-label">Alamat Email</label>
-                    <div class="fomo-claim-input-wrap">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 6l9 7 9-7"/></svg>
-                        <input type="email" id="fomoClaimEmail" name="email" class="fomo-claim-input" placeholder="nama@email.com" autocomplete="email" maxlength="254" required>
+
+                {{-- TAMPILAN FORM --}}
+                <div id="fomoClaimFormView">
+                    <div class="fomo-claim-modal-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 6v3m0 3v1m0 3v2"/></svg></div>
+                    <h2 id="fomoClaimModalTitle" class="fomo-claim-modal-title">Gabung Lebih Awal dengan FOMO</h2>
+                    <p id="fomoClaimModalDesc" class="fomo-claim-modal-desc">Daftarkan email aktifmu untuk mendapatkan informasi peluncuran dan kesempatan mengakses FOMO lebih awal.</p>
+                    <form id="fomoClaimForm" class="fomo-claim-form" method="POST" action="{{ route('early-access.store') }}">
+                        @csrf
+                        <label for="fomoClaimEmail" class="fomo-claim-label">Alamat Email</label>
+                        <div class="fomo-claim-input-wrap">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 6l9 7 9-7"/></svg>
+                            <input type="email" id="fomoClaimEmail" name="email" class="fomo-claim-input" placeholder="nama@email.com" autocomplete="email" maxlength="254" required>
+                        </div>
+                        <label class="fomo-claim-consent"><input type="checkbox" id="fomoClaimConsent" name="marketing_consent" value="1"><span>Saya bersedia menerima informasi peluncuran, kabar terbaru, dan penawaran dari FOMO.</span></label>
+                        <p id="fomoClaimFeedback" class="fomo-claim-feedback" role="status" aria-live="polite" hidden></p>
+                        <button type="submit" id="fomoClaimSubmit" class="fomo-claim-submit">Gabung Sekarang <span class="[&>svg]:h-4 [&>svg]:w-4">{!! $featuredIcon('arrow') !!}</span></button>
+                    </form>
+                </div>
+
+                {{-- TAMPILAN BERHASIL --}}
+                <div id="fomoClaimSuccess" class="fomo-claim-success" role="status" aria-live="polite" hidden>
+                    <div class="fomo-claim-success-icon" aria-hidden="true">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
                     </div>
-                    <label class="fomo-claim-consent"><input type="checkbox" id="fomoClaimConsent" name="marketing_consent" value="1"><span>Saya bersedia menerima informasi peluncuran, kabar terbaru, dan penawaran dari FOMO.</span></label>
-                    <p id="fomoClaimFeedback" class="fomo-claim-feedback" role="status" aria-live="polite" hidden></p>
-                    <button type="submit" id="fomoClaimSubmit" class="fomo-claim-submit">Gabung Sekarang <span class="[&>svg]:h-4 [&>svg]:w-4">{!! $featuredIcon('arrow') !!}</span></button>
-                </form>
+                    <h2 class="fomo-claim-modal-title">Terima kasih telah bergabung!</h2>
+                    <p id="fomoClaimSuccessMsg" class="fomo-claim-modal-desc">Kamu berhasil terdaftar di Early Access FOMO. Kami akan mengabarimu lewat email saat FOMO siap diluncurkan.</p>
+                    <button type="button" id="fomoClaimDone" class="fomo-claim-submit">Tutup</button>
+                </div>
             </div>
         </dialog>
+
         <script>
             (() => {
                 const modal = document.getElementById('fomoClaimModal');
@@ -1331,8 +1353,11 @@
                 const feedback = document.getElementById('fomoClaimFeedback');
                 const countEl = document.getElementById('fomoClaimCount');
                 const avatarsEl = document.getElementById('fomoClaimAvatars');
-                if (!modal || !open || !close || !form || !email || !feedback || !submitBtn) return;
-
+                const formView = document.getElementById('fomoClaimFormView');
+                const successView = document.getElementById('fomoClaimSuccess');
+                const successMsg = document.getElementById('fomoClaimSuccessMsg');
+                const doneBtn = document.getElementById('fomoClaimDone');
+                if (!modal || !open || !close || !form || !email || !feedback || !submitBtn || !formView || !successView || !doneBtn) return;
                 const defaultSubmitHtml = submitBtn.innerHTML;
                 let previousOverflow = '';
 
@@ -1341,6 +1366,18 @@
                     feedback.classList.remove('is-success', 'is-error');
                     if (type) feedback.classList.add(type === 'ok' ? 'is-success' : 'is-error');
                     feedback.hidden = false;
+                }
+
+                function showSuccess(message) {
+                    if (message && successMsg) successMsg.textContent = message;
+                    formView.hidden = true;
+                    successView.hidden = false;
+                    doneBtn.focus({ preventScroll: true });
+                }
+
+                function showForm() {
+                    successView.hidden = true;
+                    formView.hidden = false;
                 }
 
                 function updateSocialBanner(count, avatars) {
@@ -1364,11 +1401,13 @@
                     if (modal.open) return;
                     previousOverflow = document.body.style.overflow;
                     feedback.hidden = true;
+                    showForm();
                     modal.showModal();
                     document.body.style.overflow = 'hidden';
                     email.focus({ preventScroll: true });
                 });
                 close.addEventListener('click', () => modal.close());
+                doneBtn.addEventListener('click', () => modal.close());
                 modal.addEventListener('close', () => {
                     document.body.style.overflow = previousOverflow;
                     open.focus({ preventScroll: true });
@@ -1405,8 +1444,7 @@
                         const data = await res.json().catch(() => ({}));
 
                         if (res.ok && data.success) {
-                            setFeedback(data.message || 'Terima kasih! Kamu berhasil terdaftar di Early Access FOMO.', 'ok');
-                            updateSocialBanner(data.count, data.avatars);
+                            showSuccess(data.message || 'Kamu berhasil terdaftar di Early Access FOMO. Kami akan mengabarimu lewat email saat FOMO siap diluncurkan.');                            updateSocialBanner(data.count, data.avatars);
                             if (!data.already_registered) {
                                 email.value = '';
                                 if (consent) consent.checked = false;

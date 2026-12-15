@@ -11,29 +11,28 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="relative flex min-h-screen items-center justify-center
-             overflow-x-hidden overflow-y-auto bg-gradient-to-br
-             from-[#FFE4EA] via-[#FFD6DF] to-[#FFE9EE]
-             px-4 py-8 sm:py-10 font-['Plus_Jakarta_Sans'] antialiased">
+             overflow-x-hidden overflow-y-auto bg-[#FFF5F5]
+             px-4 py-8 sm:py-10 font-['Plus_Jakarta_Sans'] antialiased"
+      style="background-image: radial-gradient(rgba(139, 10, 31, 0.085) 1.5px, transparent 1.5px); background-size: 22px 22px;">
 
     {{-- Blob dekorasi kiri atas --}}
     <div class="pointer-events-none absolute -left-20 -top-16
                 h-96 w-96 rounded-full
-                bg-[#EFA0B1]/70 blur-2xl">
+                bg-[#FFD6DF]/50 blur-2xl">
     </div>
 
     {{-- Blob dekorasi kanan bawah --}}
     <div class="pointer-events-none absolute -bottom-16 -right-20
                 h-[420px] w-[420px] rounded-full
-                bg-[#EFA0B1]/70 blur-2xl">
+                bg-[#FFD6DF]/50 blur-2xl">
     </div>
 
     {{-- Card pilih peran --}}
-    <div class="relative z-10 w-full max-w-[410px]
+    <div class="relative z-10 w-full max-w-[430px]
                 overflow-hidden rounded-[28px]
-                border border-white/80
-                bg-[#FFF8F7]/90 px-5 py-8 sm:px-8 sm:py-12
-                shadow-[0_20px_60px_rgba(139,10,31,0.15)]
-                backdrop-blur-xl">
+                border border-[#FBD5DD]/70
+                bg-[#FFF8F7] px-4 py-6 sm:px-8 sm:py-10
+                shadow-[0_20px_60px_rgba(139,10,31,0.12)]">
 
         {{-- Bubble dekorasi di dalam card --}}
         <div class="pointer-events-none absolute -right-10 -top-10
@@ -65,9 +64,9 @@
 
             <form method="GET"
                   action="{{ route('register.form') }}"
-                  class="mt-8">
+                  class="mt-6 sm:mt-8">
 
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
 
                     {{-- Pilihan Peserta --}}
                     <label class="relative block cursor-pointer">
@@ -79,7 +78,7 @@
                             checked>
 
                         <div class="h-full rounded-2xl border-2
-                                    border-transparent bg-[#FFEDEE] p-4
+                                    border-transparent bg-[#FFEDEE] p-3 sm:p-4
                                     transition
                                     peer-checked:border-[#75000F]
                                     peer-checked:bg-[#FFE4E6]
@@ -87,9 +86,9 @@
                                     peer-focus-visible:ring-[#75000F]
                                     peer-focus-visible:ring-offset-2">
 
-                            <div class="flex h-10 w-10 items-center justify-center
+                            <div class="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center
                                         rounded-full bg-white text-[#75000F]">
-                                <svg class="h-5 w-5" fill="none"
+                                <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none"
                                      stroke="currentColor" stroke-width="1.8"
                                      viewBox="0 0 24 24">
                                     <path stroke-linecap="round"
@@ -97,25 +96,25 @@
                                           d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0"/>
                                 </svg>
                             </div>
-                            <h2 class="mt-4 text-base font-bold text-[#4A0510]">
+                            <h2 class="mt-2.5 sm:mt-4 text-sm sm:text-base font-bold text-[#4A0510]">
                                 Peserta
                             </h2>
-                            <p class="mt-1 text-xs leading-snug text-[#9B2C4A]">
+                            <p class="mt-1 text-[11px] sm:text-xs leading-snug text-[#9B2C4A]">
                                 Cari dan ikuti event seru di sekitarmu.
                             </p>
-                            <p class="mt-3 text-xs font-semibold text-[#4A0510]">
+                            <p class="mt-2.5 sm:mt-3 text-[11px] sm:text-xs font-semibold text-[#4A0510]">
                                 Eksplorasi →
                             </p>
                         </div>
                         {{-- Indikator pilihan Peserta --}}
-                        <div class="pointer-events-none absolute right-4 top-4
-                                    flex h-5 w-5 items-center justify-center
+                        <div class="pointer-events-none absolute right-2.5 top-2.5 sm:right-4 sm:top-4
+                                    flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center
                                     rounded-full bg-[#FBD5DD] text-transparent
                                     transition
                                     peer-checked:bg-[#75000F]
                                     peer-checked:text-white">
 
-                            <svg class="h-3 w-3" fill="none"
+                            <svg class="h-2.5 w-2.5 sm:h-3 sm:w-3" fill="none"
                                  stroke="currentColor" stroke-width="3"
                                  viewBox="0 0 24 24">
                                 <path stroke-linecap="round"
@@ -134,7 +133,7 @@
                             class="peer sr-only">
 
                         <div class="h-full rounded-2xl border-2
-                                    border-transparent bg-[#FFEDEE] p-4
+                                    border-transparent bg-[#FFEDEE] p-3 sm:p-4
                                     transition
                                     peer-checked:border-[#75000F]
                                     peer-checked:bg-[#FFE4E6]
@@ -142,9 +141,9 @@
                                     peer-focus-visible:ring-[#75000F]
                                     peer-focus-visible:ring-offset-2">
 
-                            <div class="flex h-10 w-10 items-center justify-center
+                            <div class="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center
                                         rounded-full bg-white text-[#75000F]">
-                                <svg class="h-5 w-5" fill="none"
+                                <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none"
                                      stroke="currentColor" stroke-width="1.8"
                                      viewBox="0 0 24 24">
                                     <path stroke-linecap="round"
@@ -153,22 +152,22 @@
                                 </svg>
                             </div>
 
-                            <h2 class="mt-4 text-base font-bold text-[#4A0510]">
+                            <h2 class="mt-2.5 sm:mt-4 text-sm sm:text-base font-bold text-[#4A0510]">
                                 Penyelenggara
                             </h2>
 
-                            <p class="mt-1 text-xs leading-snug text-[#9B2C4A]">
+                            <p class="mt-1 text-[11px] sm:text-xs leading-snug text-[#9B2C4A]">
                                 Buat dan kelola event untuk komunitasmu.
                             </p>
 
-                            <p class="mt-3 text-xs font-semibold text-[#4A0510]">
+                            <p class="mt-2.5 sm:mt-3 text-[11px] sm:text-xs font-semibold text-[#4A0510]">
                                 Kelola Event →
                             </p>
                         </div>
 
                         {{-- Indikator pilihan Penyelenggara --}}
-                        <div class="pointer-events-none absolute right-4 top-4
-                                    flex h-5 w-5 items-center justify-center
+                        <div class="pointer-events-none absolute right-2.5 top-2.5 sm:right-4 sm:top-4
+                                    flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center
                                     rounded-full bg-[#FBD5DD] text-transparent
                                     transition
                                     peer-checked:bg-[#75000F]

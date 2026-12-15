@@ -9,13 +9,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#FFE9EB] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased min-h-screen flex items-center justify-center p-4 py-10">
+<body class="bg-[#FFF5F5] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased min-h-screen flex items-center justify-center p-4 py-10"
+      style="background-image: radial-gradient(rgba(139, 10, 31, 0.085) 1.5px, transparent 1.5px); background-size: 22px 22px;">
 
     {{-- Overlay gelap transparan di background (opsional, untuk efek modal) --}}
-    <div class="fixed inset-0 bg-black/20 backdrop-blur-sm z-0"></div>
+    <div class="fixed inset-0 bg-black/15 z-0"></div>
 
     {{-- Card Modal --}}
-    <div class="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden p-5 sm:p-8 text-center">
+    <div class="relative z-10 w-full max-w-md bg-[#FFF8F7] border border-[#FBD5DD]/70 rounded-3xl shadow-2xl overflow-hidden p-5 sm:p-8 text-center">
         
         {{-- Ikon Mahkota & Centang --}}
         <div class="relative w-20 h-20 mx-auto mb-4">
