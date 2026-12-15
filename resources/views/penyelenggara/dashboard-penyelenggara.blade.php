@@ -78,41 +78,53 @@
     ] : null; // Kalau nggak ada event hari ini, set null
 
     // 4. Ambil 2 Event Terbaru untuk "Kegiatan Kamu"
-    $events = (clone $eventQuery)->orderBy('created_at', 'desc')->take(2)->get()->map(function ($e) {
-        $pendaftar = \App\Models\Registration::with('user')
-            ->where('event_id', $e->id)
-            ->whereIn('status', ['terdaftar', 'hadir'])
-            ->get();
+    // Waktu acuan H-7 dihitung sekali (tanggal kalender WIB, bukan pembulatan jam).
+    $reminderNow = \Carbon\Carbon::now('Asia/Jakarta');
 
-        $avatarList = $pendaftar->take(3)->map(function ($reg) {
-            $nama = $reg->user->name ?? 'P';
-            $kata = explode(' ', trim($nama));
+    $events = (clone $eventQuery)->orderBy('created_at', 'desc')->take(2)->get()->map(function ($e) use ($reminderNow) {
+        $pendaftarQuery = \App\Models\Registration::where('event_id', $e->id)
+            ->whereIn('status', ['terdaftar', 'hadir']);
+
+        // Cukup hitung total + ambil 3 pendaftar untuk avatar (tidak load semua baris)
+        $jumlahPendaftar = (clone $pendaftarQuery)->count();
+        $avatarList = (clone $pendaftarQuery)->with('user')->orderBy('id')->take(3)->get()->map(function ($reg) {
+            $kata = explode(' ', trim($reg->user->name ?? 'P'));
             return strtoupper(substr($kata[0], 0, 1) . (isset($kata[1]) ? substr($kata[1], 0, 1) : ''));
         })->toArray();
 
-        $lainnya = max(0, $pendaftar->count() - 3);
+        $reminderStart = $e->start_at ? $e->start_at->copy()->setTimezone('Asia/Jakarta') : null;
+        $reminderDays = $reminderStart ? (int) $reminderNow->copy()->startOfDay()->diffInDays($reminderStart->copy()->startOfDay(), false) : null;
+        $belumMulai = $reminderStart && $reminderStart->gt($reminderNow);
+        $isPublished = $e->status === 'published';
+        $reminderEligible = $isPublished && $belumMulai && $reminderDays >= 0 && $reminderDays <= 7 && $jumlahPendaftar > 0;
+        $reminderHint = !$isPublished ? 'Kegiatan belum aktif' :
+            (!$belumMulai ? 'Kegiatan sudah dimulai / selesai' :
+            ($reminderDays > 7 ? 'Aktif mulai H-7' : ($jumlahPendaftar === 0 ? 'Belum ada peserta terkonfirmasi' : 'Pengingat tersedia')));
+        $reminderLabel = ($isPublished && $belumMulai && $reminderDays >= 0)
+            ? ($reminderDays === 0 ? 'Hari H' : 'H-' . $reminderDays)
+            : null;
 
         return [
             'status'   => ucfirst($e->status ?? 'draft'),
             'date'     => $e->start_at->translatedFormat('l, d M Y'),
             'title'    => $e->title,
-            'terisi'   => $pendaftar->count(),
+            'terisi'   => $jumlahPendaftar,
             'kuota'    => $e->quota,
             'image'    => $e->gambar_url ?: asset('images/logo-fomo.png'),
             'avatars'  => $avatarList,
-            'lainnya'  => $lainnya,
+            'lainnya'  => max(0, $jumlahPendaftar - 3),
+            'reminder_eligible' => $reminderEligible,
+            'reminder_hint'     => $reminderHint,
+            'reminder_label'    => $reminderLabel,
+            'reminder_count'    => $jumlahPendaftar,
+            'reminder_date'     => $reminderStart ? $reminderStart->translatedFormat('d F Y') . ' • ' . $reminderStart->format('H:i') . ' WIB' : '',
+            'reminder_start'    => $reminderStart ? $reminderStart->getTimestamp() : 0,
         ];
     })->toArray();
 
-    // 5. Alat Host
-    $tools = [
-        ['ikon' => 'baru',     'title' => 'Buat Kegiatan Baru',               'desc' => 'Siapkan informasi acara, jadwal, batas daftar, dan kuota kegiatanmu.', 'cta' => 'Mulai Buat Kegiatan',   'href' => route('penyelenggara.kegiatan-baru')],
-        ['ikon' => 'kalender', 'title' => 'Kegiatan Saya',                    'desc' => 'Pantau status acara aktif atau selesai, edit detail, dan atur tautan.', 'cta' => 'Buka Kegiatan Saya',    'href' => route('penyelenggara.kegiatan')],
-        ['ikon' => 'peserta',  'title' => 'Kelola Peserta & Rekap Presensi',  'desc' => 'Cek daftar peserta, catat presensi cepat, lihat rekap, dan ekspor CSV.', 'cta' => 'Buka Kelola Peserta',   'href' => route('penyelenggara.peserta')],
-    ];
-
     $persen = fn ($a, $b) => $b > 0 ? round($a / $b * 100) : 0;
     $barWidth = fn ($a, $b) => max(0, min(100, $persen($a, $b)));
+    $persenCheckin = $todayEvent ? $barWidth($todayEvent['checkin'], $todayEvent['terisi']) : 0;
     $namaHost = auth()->user()->name ?? 'Penyelenggara';
     $fallback = asset('images/logo-fomo.png');
     $maskotTiki = asset('images/tiki.png');
@@ -123,8 +135,6 @@
         'dompet'   => 'M3 7a2 2 0 012-2h13a2 2 0 012 2v2M3 7v10a2 2 0 002 2h14a2 2 0 002-2v-2m0-6h-4a2 2 0 100 4h4V9z',
         'pin'      => 'M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z',
         'tiket'    => 'M4 5h16v4a3 3 0 000 6v4H4v-4a3 3 0 000-6V5z',
-        'baru'     => 'M12 3v4M12 17v4M3 12h4M17 12h4M12 8l1.5 3.5L17 13l-3.5 1.5L12 18l-1.5-3.5L7 13l3.5-1.5L12 8z',
-        'qr'       => 'M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3m1 0h3m-7 4h3m1-4v4',
         'cek'      => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
     ];
 
@@ -151,11 +161,11 @@
         'Prioritas tampilan event di hasil pencarian',
     ];
 
-    $footerSocials = [
-        'Instagram' => 'M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4zM16 12a4 4 0 11-8 0 4 4 0 018 0zM17.5 6.5h.01',
-        'TikTok'    => 'M14 3v13a4 4 0 11-4-4M14 3c0 4 3 6 7 6',
-        'Email'     => 'M3 5h18v14H3zM3 6l9 7 9-7',
-    ];
+    // Profil banner
+    $bannerUser = auth()->user();
+    $bannerProfile = $bannerUser->organizerProfile;
+    $bannerName = $bannerProfile->organization_name ?? $namaHost;
+    $bannerVerified = ($bannerProfile->verification_status ?? 'pending') === 'terverifikasi';
 @endphp
 
 <!DOCTYPE html>
@@ -189,7 +199,6 @@
         .stagger-2 { animation-delay: .09s; }
         .stagger-3 { animation-delay: .14s; }
         .stagger-4 { animation-delay: .19s; }
-        .stagger-5 { animation-delay: .24s; }
 
         .btn-press { transition: transform .14s ease, background-color .2s ease, box-shadow .2s ease; }
         .btn-press:active { transform: scale(.97); }
@@ -198,7 +207,8 @@
         @media (prefers-reduced-motion: reduce) {
             .anim-fade-up, .anim-fade-in, .anim-pop-in, .anim-slide-down,
             .btn-press, .progress-fill, .fomo-mascot, .fomo-verified-check,
-            .modern-stat, .modern-event-card, .modern-tool-card, .fomo-plan-card {
+            .modern-stat, .modern-event-card, .fomo-plan-card,
+            .revenue-dialog[open], .fomo-reminder-dialog[open] {
                 animation: none !important;
                 transition: none !important;
             }
@@ -331,6 +341,26 @@
         .host-small-button:hover {
             background: #52000A;
             border-color: #52000A;
+            transform: translateY(-1px);
+        }
+        .host-outline-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            border: 1px solid #EBC7D0;
+            font-size: 12px;
+            font-weight: 700;
+            color: #75000F;
+            box-shadow: 0 2px 8px rgba(117, 0, 15, .04);
+            transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .15s ease;
+        }
+        .host-outline-pill:hover {
+            background: #75000F;
+            border-color: #75000F;
+            color: #FFFFFF;
             transform: translateY(-1px);
         }
 
@@ -466,26 +496,6 @@
             border-color: #75000F;
             color: #FFFFFF;
         }
-        .host-outline-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 16px;
-            border-radius: 999px;
-            background: #FFFFFF;
-            border: 1px solid #EBC7D0;
-            font-size: 12px;
-            font-weight: 700;
-            color: #75000F;
-            box-shadow: 0 2px 8px rgba(117, 0, 15, .04);
-            transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .15s ease;
-        }
-        .host-outline-pill:hover {
-            background: #75000F;
-            border-color: #75000F;
-            color: #FFFFFF;
-            transform: translateY(-1px);
-        }
 
         /* ================= MODAL & GRAFIK PENDAPATAN MODERN ================= */
         .revenue-dialog {
@@ -578,6 +588,10 @@
             opacity: .45;
             cursor: not-allowed;
         }
+        /* Dropdown periode grafik */
+        .revenue-date-filters { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; width: 100%; }
+        .revenue-date-filters select { max-width: 100%; min-width: 0; padding: 6px 9px; border: 1px solid #EBC7D0; border-radius: 9px; background: #FFFFFF; color: #75000F; font-size: 11px; }
+        .revenue-date-filters select[hidden] { display: none; }
         .revenue-meta-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -677,7 +691,7 @@
             margin-top: 18px;
         }
 
-        /* ================= KEGIATAN KAMU & ALAT HOST ================= */
+        /* ================= KEGIATAN KAMU ================= */
         .modern-today-card {
             border: 1px solid #EBC7D0;
             border-left: 4px solid #75000F;
@@ -736,83 +750,31 @@
             gap: 12px;
             border-top: 1px solid #F3E4E8;
         }
-        .modern-tool-grid {
-            display: grid;
-            grid-template-columns: repeat(1, minmax(0, 1fr));
-            gap: 16px;
+
+        /* ================= PENGINGAT PESERTA ================= */
+        .modern-event-footer.fomo-reminder-footer { flex-direction: column; align-items: stretch; gap: 10px; }
+        .fomo-reminder-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .fomo-reminder-actions .host-small-button, .fomo-reminder-button {
+            min-height: 36px; padding: 7px 10px; text-align: center; line-height: 1.35;
         }
-        @media (min-width: 640px) {
-            .modern-tool-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 18px;
-            }
+        .fomo-reminder-button {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            border: 1px solid #75000F; background: #FFFFFF; color: #75000F;
+            border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+            transition: background-color .2s, color .2s;
         }
-        @media (min-width: 1024px) {
-            .modern-tool-grid {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                gap: 20px;
-            }
-        }
-        .modern-tool-card {
-            display: flex;
-            flex-direction: column;
-            padding: 22px;
-            border: 1px solid #EBC7D0;
-            border-radius: 20px;
-            background: #FFFFFF;
-            box-shadow: 0 6px 20px rgba(117, 0, 15, .04);
-            transition: transform .22s cubic-bezier(.22, 1, .36, 1), box-shadow .22s ease, border-color .22s ease;
-        }
-        .modern-tool-card:hover {
-            transform: translateY(-3px);
-            border-color: #75000F;
-            box-shadow: 0 12px 26px rgba(117, 0, 15, .08);
-        }
-        .modern-tool-top {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-        .modern-tool-icon {
-            display: flex;
-            height: 44px;
-            width: 44px;
-            flex-shrink: 0;
-            align-items: center;
-            justify-content: center;
-            border-radius: 12px;
-            background: #FFF0F2;
-            color: #75000F;
-            transition: background-color .2s ease, color .2s ease;
-        }
-        .modern-tool-card:hover .modern-tool-icon {
-            background: #75000F;
-            color: #FFFFFF;
-        }
-        .modern-tool-footer {
-            margin-top: 18px;
-            padding-top: 14px;
-            border-top: 1px solid #F3E4E8;
-        }
-        .modern-tool-cta {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            padding: 10px 18px;
-            border-radius: 999px;
-            background: #75000F;
-            color: #FFFFFF;
-            font-size: 12px;
-            font-weight: 700;
-            box-shadow: 0 6px 14px rgba(117, 0, 15, .16);
-            transition: background-color .2s ease, transform .15s ease, box-shadow .2s ease;
-        }
-        .modern-tool-card:hover .modern-tool-cta {
-            background: #52000A;
-            box-shadow: 0 8px 18px rgba(117, 0, 15, .24);
-        }
+        .fomo-reminder-button:hover:not(:disabled) { background: #75000F; color: #FFFFFF; }
+        .fomo-reminder-button:disabled { background: #F4F4F5; color: #71717A; border-color: #E4E4E7; cursor: not-allowed; }
+        .fomo-reminder-hint { font-size: 10px; color: #79545C; text-align: right; line-height: 1.5; }
+        .fomo-reminder-countdown { font-size: 11px; color: #79545C; font-weight: 700; white-space: nowrap; }
+        .fomo-reminder-dialog { position: fixed; inset: 0; margin: auto; width: min(384px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; border: 0; border-radius: 24px; padding: 24px; background: #FFFFFF; color: #4A0510; box-shadow: 0 24px 60px #0003; }
+        .fomo-reminder-dialog:not([open]) { display: none; }
+        .fomo-reminder-dialog::backdrop { background: rgba(0, 0, 0, .4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+        .fomo-reminder-dialog[open] { animation: popIn .22s ease-out both; }
+        .fomo-reminder-dialog textarea { width: 100%; min-height: 110px; resize: vertical; border: 1px solid #EBC7D0; border-radius: 12px; padding: 12px; font-size: 12px; line-height: 1.6; }
+        .fomo-reminder-dialog textarea:focus { outline: 2px solid #75000F; outline-offset: 1px; }
+        .fomo-reminder-dialog .fomo-reminder-send:disabled { background: #F4F4F5; color: #71717A; box-shadow: none; cursor: not-allowed; transform: none; }
+        @media (max-width: 360px) { .fomo-reminder-actions { grid-template-columns: 1fr; } .fomo-reminder-dialog { padding: 18px; } }
 
         /* ================= UPGRADE PLAN PENYELENGGARA ================= */
         .fomo-plan-section {
@@ -1099,10 +1061,6 @@
             .fomo-profile-banner { padding: 12px; gap: 8px; }
             .fomo-profile-info h1 { font-size: 19px; }
         }
-        /* Dropdown periode grafik saja */
-        .revenue-date-filters { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:6px; width:100%; }
-        .revenue-date-filters select { max-width:100%; min-width:0; padding:6px 9px; border:1px solid #EBC7D0; border-radius:9px; background:#FFFFFF; color:#75000F; font-size:11px; }
-        .revenue-date-filters select[hidden] { display:none; }
     </style>
 </head>
 
@@ -1125,12 +1083,6 @@
         @endif
 
         {{-- PROFILE BANNER + TIKI --}}
-        @php
-            $bannerUser = auth()->user();
-            $bannerProfile = $bannerUser->organizerProfile;
-            $bannerName = $bannerProfile->organization_name ?? $namaHost;
-            $bannerVerified = ($bannerProfile->verification_status ?? 'pending') === 'terverifikasi';
-        @endphp
         <section class="anim-fade-up stagger-1 fomo-profile-banner" aria-label="Profil penyelenggara">
             <svg class="fomo-profile-wave" viewBox="0 0 650 180" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0 180Q200 65 395 145T650 80V180Z" fill="#BF5270" opacity=".35"/>
@@ -1144,7 +1096,7 @@
                 <h1>{{ $bannerName }}</h1>
                 <p class="fomo-email">{{ $bannerUser->email }}</p>
 
-                <span class="fomo-verified {{ $bannerVerified ? 'is-verified' : 'is-pending' }}">
+                <span class="fomo-verified">
                     @if ($bannerVerified)
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path fill="#75000F" d="M12 1l4 2 4 1 1 4 2 4-2 4-1 4-4 1-4 2-4-2-4-1-1-4-2-4 2-4 1-4 4-1z"/>
@@ -1178,8 +1130,9 @@
                         <div class="revenue-stat-head">
                             <p>Kegiatan Aktif</p>
                             <div class="relative">
+                                {{-- ukuran & warna tombol diatur CSS #tombolKalender --}}
                                 <button type="button" id="tombolKalender" aria-label="Buka kalender" aria-expanded="false"
-                                        class="btn-press flex h-9 w-9 items-center justify-center rounded-xl transition">
+                                        class="btn-press flex items-center justify-center transition">
                                     {!! $ikon('kalender', 'h-4 w-4') !!}
                                 </button>
 
@@ -1303,7 +1256,12 @@
 
                         <div class="modern-event-body">
                             <div class="min-w-0">
-                                <p class="text-[11px] font-semibold text-[#9B2C4A]">{{ $event['date'] }}</p>
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-[11px] font-semibold text-[#9B2C4A]">{{ $event['date'] }}</p>
+                                    @if ($event['reminder_label'])
+                                        <span class="fomo-reminder-countdown">{{ $event['reminder_label'] }}</span>
+                                    @endif
+                                </div>
                                 <h3 class="mt-1 break-words text-base font-extrabold leading-snug text-[#75000F]">{{ $event['title'] }}</h3>
 
                                 <div class="mt-3.5 flex items-center justify-between text-xs font-semibold text-[#4A0510]">
@@ -1320,7 +1278,7 @@
                                 </div>
                             </div>
 
-                            <div class="modern-event-footer flex-wrap">
+                            <div class="modern-event-footer fomo-reminder-footer">
                                 <div class="flex items-center">
                                     @if (count($event['avatars']) > 0)
                                         @foreach ($event['avatars'] as $i => $inisial)
@@ -1337,9 +1295,18 @@
                                     @endif
                                 </div>
 
-                                <a href="{{ route('penyelenggara.kegiatan') }}" class="host-small-button">
-                                    Kelola Kegiatan
-                                </a>
+                                <div class="fomo-reminder-actions">
+                                    <a href="{{ route('penyelenggara.kegiatan') }}" class="host-small-button">Kelola Kegiatan</a>
+                                    <button type="button" class="fomo-reminder-button" data-reminder-open
+                                        data-title="{{ $event['title'] }}" data-date="{{ $event['reminder_date'] }}"
+                                        data-count="{{ $event['reminder_count'] }}" data-start="{{ $event['reminder_start'] }}"
+                                        aria-haspopup="dialog" aria-controls="fomoReminderDialog" title="{{ $event['reminder_hint'] }}"
+                                        @disabled(!$event['reminder_eligible'])>
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4M3 4l2-2m16 2-2-2"/></svg>
+                                        Ingatkan
+                                    </button>
+                                </div>
+                                <p class="fomo-reminder-hint" data-reminder-hint>{{ $event['reminder_hint'] }}</p>
                             </div>
                         </div>
                     </article>
@@ -1348,35 +1315,6 @@
                         Kamu belum membuat kegiatan apa pun.
                     </div>
                 @endforelse
-            </div>
-        </section>
-
-        {{-- PINTASAN ALAT HOST --}}
-        <section class="anim-fade-up stagger-5 relative z-0">
-            <div class="mb-4">
-                <h2 class="text-xl font-extrabold tracking-tight text-[#75000F] sm:text-2xl">Pintasan Alat Host</h2>
-                <p class="mt-0.5 text-xs text-[#79545C]">Akses cepat fitur utama untuk pengelolaan kegiatanmu.</p>
-            </div>
-
-            <div class="modern-tool-grid">
-                @foreach ($tools as $tool)
-                    <a href="{{ $tool['href'] }}" class="modern-tool-card">
-                        <div class="modern-tool-top">
-                            <div class="modern-tool-icon">
-                                {!! $ikon($tool['ikon'], 'h-5 w-5') !!}
-                            </div>
-                            <h3 class="text-sm font-extrabold leading-snug text-[#75000F]">{{ $tool['title'] }}</h3>
-                        </div>
-
-                        <p class="mt-3 flex-1 text-xs leading-relaxed text-[#79545C]">{{ $tool['desc'] }}</p>
-
-                        <div class="modern-tool-footer">
-                            <span class="modern-tool-cta btn-press">
-                                <span>{{ $tool['cta'] }}</span>
-                            </span>
-                        </div>
-                    </a>
-                @endforeach
             </div>
         </section>
 
@@ -1464,7 +1402,7 @@
                     </ul>
 
                     <button type="button" disabled class="fomo-plan-btn fomo-plan-btn-pro">
-                        Upgrade ke Pro 
+                        Upgrade ke Pro
                     </button>
                 </div>
             </div>
@@ -1476,8 +1414,7 @@
         <div class="revenue-dialog-inner">
             <header class="revenue-modal-header">
                 <div>
-                    
-                    <h2 id="revenueModalTitle" class="mt-2">Pendapatan Tiket</h2>
+                    <h2 id="revenueModalTitle">Pendapatan Tiket</h2>
                     <p>Pantau performa dan tren pendapatan dari kegiatanmu.</p>
                 </div>
                 <button type="button" id="closeRevenue"
@@ -1501,7 +1438,7 @@
                         </p>
                     </div>
 
-                    <div class="revenue-segmented" role="group" aria-label="Filter periode pendapatan" data-active-period="month">
+                    <div class="revenue-segmented" role="group" aria-label="Filter periode pendapatan">
                         <button type="button" class="revenue-seg-btn" data-period="week" @disabled(!$incomeAvailable)>Minggu</button>
                         <button type="button" class="revenue-seg-btn is-active" data-period="month" aria-pressed="true" @disabled(!$incomeAvailable)>Bulan</button>
                         <button type="button" class="revenue-seg-btn" data-period="year" @disabled(!$incomeAvailable)>Tahun</button>
@@ -1564,56 +1501,76 @@
                 <button type="button" id="tutupCheckin" aria-label="Tutup pop-up"
                         class="btn-press absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[#FFDEE2] text-[#75000F] transition hover:bg-[#FFC9CE] sm:right-5 sm:top-5">✕</button>
 
-            <div class="mb-6 pr-10">
-                <span class="inline-flex rounded-full bg-[#FFDEE2] px-3 py-1 text-[10px] font-bold text-[#75000F]">KEGIATAN HARI INI</span>
-                <h2 class="mt-3 text-xl font-extrabold text-[#75000F]">Kelola Absen &amp; Check-in</h2>
-                <p class="mt-1 text-xs text-[#75000F]/60">Data kehadiran tersinkron langsung dengan rekap presensi kegiatan.</p>
-            </div>
-
-            <div class="rounded-xl bg-[#FFF5F5] p-4">
-                <h3 class="text-sm font-bold text-[#75000F]">{{ $todayEvent['title'] }}</h3>
-                <p class="mt-2 text-xs text-[#75000F]/70">{{ $todayEvent['date'] }}</p>
-                <p class="mt-1 text-xs text-[#75000F]/70">{{ $todayEvent['location'] }}</p>
-            </div>
-
-            @php
-                $persenCheckin = $barWidth($todayEvent['checkin'], $todayEvent['terisi']);
-            @endphp
-
-            <div class="mt-5 grid grid-cols-2 gap-3">
-                <div class="rounded-xl border border-[#FFDEE2] p-4">
-                    <p class="text-[11px] text-[#75000F]/60">Total Terdaftar</p>
-                    <p class="mt-2 text-2xl font-extrabold text-[#75000F]">{{ $todayEvent['terisi'] }}</p>
-                    <p class="text-[10px] text-[#75000F]/60">Peserta</p>
+                <div class="mb-6 pr-10">
+                    <span class="inline-flex rounded-full bg-[#FFDEE2] px-3 py-1 text-[10px] font-bold text-[#75000F]">KEGIATAN HARI INI</span>
+                    <h2 class="mt-3 text-xl font-extrabold text-[#75000F]">Kelola Absen &amp; Check-in</h2>
+                    <p class="mt-1 text-xs text-[#75000F]/60">Data kehadiran tersinkron langsung dengan rekap presensi kegiatan.</p>
                 </div>
-                <div class="rounded-xl border border-[#FFDEE2] p-4">
-                    <p class="text-[11px] text-[#75000F]/60">Sudah Check-in</p>
-                    <p class="mt-2 text-2xl font-extrabold text-green-700">{{ $todayEvent['checkin'] }}</p>
-                    <p class="text-[10px] text-[#75000F]/60">Peserta</p>
-                </div>
-            </div>
 
-            <div class="mt-5">
-                <div class="mb-2 flex justify-between text-xs font-semibold text-[#75000F]">
-                    <span>Progres Kehadiran</span>
-                    <span>{{ $persenCheckin }}%</span>
+                <div class="rounded-xl bg-[#FFF5F5] p-4">
+                    <h3 class="text-sm font-bold text-[#75000F]">{{ $todayEvent['title'] }}</h3>
+                    <p class="mt-2 text-xs text-[#75000F]/70">{{ $todayEvent['date'] }}</p>
+                    <p class="mt-1 text-xs text-[#75000F]/70">{{ $todayEvent['location'] }}</p>
                 </div>
-                <div class="h-2.5 overflow-hidden rounded-full bg-[#FFDEE2]">
-                    <div class="progress-fill h-full rounded-full bg-[#75000F]"
-                         style="width: {{ $persenCheckin }}%"></div>
-                </div>
-            </div>
 
-            <div class="mt-7 flex flex-wrap items-center justify-end gap-3">
-                <a href="{{ route('penyelenggara.kegiatan.peserta', $todayEvent['slug']) }}" class="host-outline-pill btn-press">Buka Kelola Peserta &amp; Presensi</a>
-                <button type="button" id="tombolSelesaiCheckin"
-                        class="host-primary-button btn-press">
-                    Selesai
-                </button>
-            </div>
+                <div class="mt-5 grid grid-cols-2 gap-3">
+                    <div class="rounded-xl border border-[#FFDEE2] p-4">
+                        <p class="text-[11px] text-[#75000F]/60">Total Terdaftar</p>
+                        <p class="mt-2 text-2xl font-extrabold text-[#75000F]">{{ $todayEvent['terisi'] }}</p>
+                        <p class="text-[10px] text-[#75000F]/60">Peserta</p>
+                    </div>
+                    <div class="rounded-xl border border-[#FFDEE2] p-4">
+                        <p class="text-[11px] text-[#75000F]/60">Sudah Check-in</p>
+                        <p class="mt-2 text-2xl font-extrabold text-green-700">{{ $todayEvent['checkin'] }}</p>
+                        <p class="text-[10px] text-[#75000F]/60">Peserta</p>
+                    </div>
+                </div>
+
+                <div class="mt-5">
+                    <div class="mb-2 flex justify-between text-xs font-semibold text-[#75000F]">
+                        <span>Progres Kehadiran</span>
+                        <span>{{ $persenCheckin }}%</span>
+                    </div>
+                    <div class="h-2.5 overflow-hidden rounded-full bg-[#FFDEE2]">
+                        <div class="progress-fill h-full rounded-full bg-[#75000F]"
+                             style="width: {{ $persenCheckin }}%"></div>
+                    </div>
+                </div>
+
+                <div class="mt-7 flex flex-wrap items-center justify-end gap-3">
+                    <a href="{{ route('penyelenggara.kegiatan.peserta', $todayEvent['slug']) }}" class="host-outline-pill btn-press">Buka Kelola Peserta &amp; Presensi</a>
+                    <button type="button" id="tombolSelesaiCheckin" class="host-primary-button btn-press">
+                        Selesai
+                    </button>
+                </div>
             </div>
         </div>
     @endif
+
+    {{-- POPUP INGATKAN PESERTA --}}
+    <dialog id="fomoReminderDialog" class="fomo-reminder-dialog" aria-labelledby="fomoReminderTitle">
+        <div class="flex items-start gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFF0F2] text-[#75000F]">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4M3 4l2-2m16 2-2-2"/></svg>
+            </span>
+            <div class="min-w-0 flex-1"><h2 id="fomoReminderTitle" class="text-lg font-extrabold text-[#75000F]">Ingatkan Peserta</h2><p class="mt-0.5 text-[11px] text-[#79545C]">Kirim pengingat kegiatanmu.</p></div>
+            <button type="button" id="fomoReminderClose" aria-label="Tutup pengingat" class="shrink-0 p-1 text-[#71717A] hover:text-[#75000F]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="my-4 border-t border-[#F1DFE3]"></div>
+        <div class="rounded-xl bg-[#FFF5F5] p-3 text-xs leading-relaxed text-[#79545C]">
+            <p id="fomoReminderEvent" class="break-words text-sm font-bold text-[#75000F]"></p>
+            <p class="mt-1 flex items-center gap-2">{!! $ikon('kalender', 'h-4 w-4') !!}<span id="fomoReminderDate"></span></p>
+            <p class="mt-1 flex items-center gap-2">{!! $ikon('peserta', 'h-4 w-4') !!}<span id="fomoReminderCount"></span></p>
+        </div>
+        <label for="fomoReminderMessage" class="mb-2 mt-4 block text-xs font-bold text-[#75000F]">Pesan Pengingat</label>
+        <textarea id="fomoReminderMessage" maxlength="1000" rows="4"></textarea>
+        <p class="mt-2 text-[11px] leading-relaxed text-[#79545C]">Pesan ditujukan kepada peserta terkonfirmasi melalui notifikasi FOMO.</p>
+        <div class="mt-4 grid grid-cols-[1fr_2fr] gap-2">
+            <button type="button" id="fomoReminderCancel" class="host-outline-pill justify-center">Batal</button>
+            <button type="button" class="host-primary-button fomo-reminder-send" disabled title="Endpoint pengiriman belum terhubung"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>Kirim Pengingat</button>
+        </div>
+        <p class="mt-2 text-center text-[10px] text-[#79545C]" role="status">Pratinjau frontend. Pengiriman belum terhubung.</p>
+    </dialog>
 
     {{-- FOOTER --}}
     @include('penyelenggara.partials.footer-penyelenggara')
@@ -1621,6 +1578,27 @@
     <script>
         const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
+        // ================= HELPER DIALOG (dipakai modal pendapatan & pengingat) =================
+        function bukaDialog(dialog) {
+            dialog.dataset.prevOverflow = document.body.style.overflow;
+            dialog.showModal();
+            document.body.style.overflow = 'hidden';
+        }
+        function pasangDialog(dialog, tombolTutup, onClose) {
+            tombolTutup.forEach((el) => el.addEventListener('click', () => dialog.close()));
+            // Klik di luar kotak dialog (backdrop) menutup dialog
+            dialog.addEventListener('click', (e) => {
+                if (e.target !== dialog) return;
+                const r = dialog.getBoundingClientRect();
+                if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+            });
+            dialog.addEventListener('close', () => {
+                document.body.style.overflow = dialog.dataset.prevOverflow || '';
+                if (onClose) onClose();
+            });
+        }
+
+        // ================= KALENDER =================
         const tombolKalender = document.getElementById('tombolKalender');
         const panelKalender  = document.getElementById('panelKalender');
         const judulBulan     = document.getElementById('judulBulan');
@@ -1669,33 +1647,29 @@
             renderKalender();
         });
 
-        // POP-UP CHECK-IN
-        const tombolCheckin        = document.getElementById('tombolCheckin');
-        const modalCheckin         = document.getElementById('modalCheckin');
-        const tutupCheckin         = document.getElementById('tutupCheckin');
-        const tombolSelesaiCheckin = document.getElementById('tombolSelesaiCheckin');
-
+        // ================= POP-UP CHECK-IN =================
+        const tombolCheckin = document.getElementById('tombolCheckin');
+        const modalCheckin  = document.getElementById('modalCheckin');
         let checkinPreviousOverflow = '';
+
         function bukaModalCheckin() {
-            if (!tombolCheckin || !modalCheckin) return;
             checkinPreviousOverflow = document.body.style.overflow;
             modalCheckin.classList.remove('hidden');
             modalCheckin.classList.add('flex');
             document.body.style.overflow = 'hidden';
         }
         function tutupModalCheckin() {
-            if (!tombolCheckin || !modalCheckin) return;
             modalCheckin.classList.add('hidden');
             modalCheckin.classList.remove('flex');
             document.body.style.overflow = checkinPreviousOverflow;
             tombolCheckin.focus();
         }
 
+        // tombolCheckin & modalCheckin hanya ada kalau ada event hari ini
         if (tombolCheckin && modalCheckin) {
             tombolCheckin.addEventListener('click', bukaModalCheckin);
-            tutupCheckin.addEventListener('click', tutupModalCheckin);
-            tombolSelesaiCheckin.addEventListener('click', tutupModalCheckin);
-
+            document.getElementById('tutupCheckin').addEventListener('click', tutupModalCheckin);
+            document.getElementById('tombolSelesaiCheckin').addEventListener('click', tutupModalCheckin);
             modalCheckin.addEventListener('click', (e) => {
                 if (e.target === modalCheckin) tutupModalCheckin();
             });
@@ -1708,63 +1682,67 @@
         });
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                tutupKalender();
-                if (modalCheckin && !modalCheckin.classList.contains('hidden')) {
-                    tutupModalCheckin();
-                }
-            }
+            if (e.key !== 'Escape') return;
+            tutupKalender();
+            if (modalCheckin && !modalCheckin.classList.contains('hidden')) tutupModalCheckin();
         });
 
-        // Grafik SVG native modern dengan filter Minggu / Bulan / Tahun
+        // ================= POPUP INGATKAN PESERTA =================
         (() => {
+            const dialog = document.getElementById('fomoReminderDialog');
+            let trigger = null;
+
+            document.querySelectorAll('[data-reminder-open]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    if (button.disabled || dialog.open) return;
+                    // Event sudah mulai sejak halaman dibuka → nonaktifkan tombol
+                    if (Date.now() >= Number(button.dataset.start) * 1000) {
+                        button.disabled = true;
+                        button.closest('.modern-event-footer').querySelector('[data-reminder-hint]').textContent = 'Kegiatan sudah dimulai / selesai';
+                        return;
+                    }
+                    trigger = button;
+                    document.getElementById('fomoReminderEvent').textContent = button.dataset.title;
+                    document.getElementById('fomoReminderDate').textContent = button.dataset.date;
+                    document.getElementById('fomoReminderCount').textContent = button.dataset.count + ' peserta terkonfirmasi';
+                    document.getElementById('fomoReminderMessage').value = 'Halo! Jangan lupa menghadiri kegiatan ' + button.dataset.title + '. Sampai bertemu di acara!';
+                    bukaDialog(dialog);
+                });
+            });
+
+            pasangDialog(
+                dialog,
+                [document.getElementById('fomoReminderClose'), document.getElementById('fomoReminderCancel')],
+                () => { if (trigger) trigger.focus(); }
+            );
+        })();
+
+        // ================= MODAL & GRAFIK PENDAPATAN =================
+        (() => {
+            const modal = document.getElementById('revenueModal');
+            const trigger = document.getElementById('openRevenue');
+            const chart = document.getElementById('revenueChart'); // null kalau data pembayaran belum tersedia
+
+            trigger.addEventListener('click', () => {
+                if (modal.open) return;
+                bukaDialog(modal);
+                if (chart) requestAnimationFrame(renderRevenue);
+            });
+            pasangDialog(
+                modal,
+                [document.getElementById('closeRevenue'), document.getElementById('doneRevenue')],
+                () => trigger.focus()
+            );
+
+            // Tanpa data pembayaran, grafik & filter tidak ada → selesai di sini
             const chart = document.getElementById('revenueChart');
-            const segGroup = document.querySelector('.revenue-segmented');
+            if (!chart) return;
+
             const segButtons = Array.from(document.querySelectorAll('.revenue-seg-btn'));
             const total = document.getElementById('revenueTotal');
             const peakEl = document.getElementById('revenuePeak');
             const avgEl = document.getElementById('revenueAvg');
             const detail = document.getElementById('revenueDetail');
-            const modal = document.getElementById('revenueModal');
-            const trigger = document.getElementById('openRevenue');
-            let previousOverflow = '';
-            let activePeriod = 'month';
-
-            if (!modal || !trigger) return;
-
-            function setPeriod(nextPeriod) {
-                if (!['week', 'month', 'year'].includes(nextPeriod)) return;
-                activePeriod = nextPeriod;
-                if (segGroup) segGroup.dataset.activePeriod = nextPeriod;
-                segButtons.forEach((btn) => {
-                    const isSelected = btn.dataset.period === nextPeriod;
-                    btn.classList.toggle('is-active', isSelected);
-                    btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-                });
-                if (chart && total && detail) { syncDates(); requestAnimationFrame(renderRevenue); }
-            }
-
-            segButtons.forEach((btn) => {
-                btn.addEventListener('click', () => setPeriod(btn.dataset.period));
-            });
-
-            trigger.addEventListener('click', () => {
-                if (modal.open) return;
-                previousOverflow = document.body.style.overflow;
-                modal.showModal();
-                document.body.style.overflow = 'hidden';
-                if (chart && total && detail) requestAnimationFrame(renderRevenue);
-            });
-
-            ['closeRevenue', 'doneRevenue'].forEach((id) =>
-                document.getElementById(id).addEventListener('click', () => modal.close()));
-            modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
-            modal.addEventListener('close', () => {
-                document.body.style.overflow = previousOverflow;
-                trigger.focus();
-            });
-
-            if (!chart || !total || !detail) return;
             const history = {{ \Illuminate\Support\Js::from($incomeHistory) }};
             const today = {{ \Illuminate\Support\Js::from($incomeToday) }};
             const yearSelect = document.getElementById('revenueYear');
@@ -1772,62 +1750,64 @@
             const weekSelect = document.getElementById('revenueWeek');
             const shortMonths = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
             const dayNames = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
-            const date = (y,m,d) => new Date(Date.UTC(y,m-1,d));
-            const key = d => d.toISOString().slice(0,10);
-            const addDays = (d,n) => date(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()+n);
-            const monday = d => addDays(d,-((d.getUTCDay()+6)%7));
-            const todayDate = new Date(today+'T00:00:00Z');
+            const ns = 'http://www.w3.org/2000/svg';
+            let activePeriod = 'month';
+
+            const date = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
+            const key = (d) => d.toISOString().slice(0, 10);
+            const addDays = (d, n) => date(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate() + n);
+            const monday = (d) => addDays(d, -((d.getUTCDay() + 6) % 7));
+            const rupiah = (v) => 'Rp ' + Number(v).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+            const todayDate = new Date(today + 'T00:00:00Z');
             const currentYear = todayDate.getUTCFullYear();
-            const currentMonth = todayDate.getUTCMonth()+1;
+            const currentMonth = todayDate.getUTCMonth() + 1;
+
             function options(select, entries, preferred) {
-                select.replaceChildren(...entries.map(([value,label]) => new Option(label,String(value))));
+                select.replaceChildren(...entries.map(([value, label]) => new Option(label, String(value))));
                 if (entries.some(([value]) => String(value) === String(preferred))) select.value = String(preferred);
             }
+
             function syncDates(resetWeek = false) {
                 const y = Number(yearSelect.value);
                 const maxMonth = y === currentYear ? currentMonth : 12;
                 const preferredMonth = Number(monthSelect.value) || currentMonth;
-                options(monthSelect, Array.from({length:maxMonth},(_,i)=>[i+1,namaBulan[i]]), Math.min(preferredMonth,maxMonth));
+                options(monthSelect, Array.from({ length: maxMonth }, (_, i) => [i + 1, namaBulan[i]]), Math.min(preferredMonth, maxMonth));
                 const m = Number(monthSelect.value);
-                const last = date(y,m+1,0);
+                const last = date(y, m + 1, 0);
                 const weeks = [];
-                let start = monday(date(y,m,1));
+                let start = monday(date(y, m, 1));
                 while (key(start) <= key(last) && key(start) <= today) {
-                    const end = addDays(start,6);
+                    const end = addDays(start, 6);
                     weeks.push([key(start), `${start.getUTCDate()} ${shortMonths[start.getUTCMonth()]} – ${end.getUTCDate()} ${shortMonths[end.getUTCMonth()]}`]);
-                    start = addDays(start,7);
+                    start = addDays(start, 7);
                 }
                 const preferred = resetWeek && y === currentYear && m === currentMonth ? key(monday(todayDate)) : weekSelect.value;
-                options(weekSelect,weeks,preferred);
+                options(weekSelect, weeks, preferred);
                 weekSelect.hidden = activePeriod !== 'week';
                 monthSelect.hidden = activePeriod === 'year';
             }
-            function bucket(label,start,end) {
+
+            function bucket(label, start, end) {
                 let value = null;
                 if (key(start) <= today) {
                     value = 0;
-                    for (let d = start; key(d) <= key(end) && key(d) <= today; d = addDays(d,1)) value += Number(history[key(d)] || 0);
+                    for (let d = start; key(d) <= key(end) && key(d) <= today; d = addDays(d, 1)) value += Number(history[key(d)] || 0);
                 }
-                const fmt = d => `${d.getUTCDate()} ${shortMonths[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
-                return {label, detail: fmt(start)+(key(start)===key(end)?'':' – '+fmt(end)),value};
+                const fmt = (d) => `${d.getUTCDate()} ${shortMonths[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+                return { label, detail: fmt(start) + (key(start) === key(end) ? '' : ' – ' + fmt(end)), value };
             }
+
             function selectedData() {
                 const y = Number(yearSelect.value), m = Number(monthSelect.value);
                 if (activePeriod === 'week') {
-                    const start = new Date(weekSelect.value+'T00:00:00Z');
-                    return dayNames.map((label,i)=>bucket(label,addDays(start,i),addDays(start,i)));
+                    const start = new Date(weekSelect.value + 'T00:00:00Z');
+                    return dayNames.map((label, i) => bucket(label, addDays(start, i), addDays(start, i)));
                 }
                 if (activePeriod === 'month') {
-                    return [1,8,15,22].map((day,i)=>bucket('Minggu '+(i+1),date(y,m,day),i===3?date(y,m+1,0):date(y,m,day+6)));
+                    return [1, 8, 15, 22].map((day, i) => bucket('Minggu ' + (i + 1), date(y, m, day), i === 3 ? date(y, m + 1, 0) : date(y, m, day + 6)));
                 }
-                return shortMonths.map((label,i)=>bucket(label,date(y,i+1,1),date(y,i+2,0)));
+                return shortMonths.map((label, i) => bucket(label, date(y, i + 1, 1), date(y, i + 2, 0)));
             }
-            syncDates(true);
-            yearSelect.addEventListener('change',()=>{syncDates(true);renderRevenue();});
-            monthSelect.addEventListener('change',()=>{syncDates(true);renderRevenue();});
-            weekSelect.addEventListener('change',renderRevenue);
-            const rupiah = v => 'Rp ' + Number(v).toLocaleString('id-ID', { maximumFractionDigits: 0 });
-            const ns = 'http://www.w3.org/2000/svg';
 
             function element(name, attrs, label) {
                 const node = document.createElementNS(ns, name);
@@ -1852,19 +1832,19 @@
                 const top = 14;
                 const bottom = H - 28;
 
-                const values = data.map(d => d.value);
-                const elapsed = values.filter(v => v !== null);
+                const values = data.map((d) => d.value);
+                const elapsed = values.filter((v) => v !== null);
                 const sumVal = elapsed.reduce((a, b) => a + b, 0);
                 const peak = Math.max(0, ...elapsed);
                 const avgVal = elapsed.length ? Math.round(sumVal / elapsed.length) : 0;
 
                 total.textContent = rupiah(sumVal);
-                if (peakEl) peakEl.textContent = rupiah(peak);
-                if (avgEl) avgEl.textContent = rupiah(avgVal);
+                peakEl.textContent = rupiah(peak);
+                avgEl.textContent = rupiah(avgVal);
 
                 const raw = peak === 0 ? 250000 : Math.max(1, peak / 4);
                 const power = 10 ** Math.floor(Math.log10(raw));
-                const step = peak === 0 ? 250000 : ([1, 2, 5, 10].find(n => n * power >= raw) || 10) * power;
+                const step = peak === 0 ? 250000 : ([1, 2, 5, 10].find((n) => n * power >= raw) || 10) * power;
                 const max = step * 4;
                 const font = compact ? 10 : 11;
 
@@ -1886,19 +1866,16 @@
                 grad.setAttribute('y1', '0');
                 grad.setAttribute('x2', '0');
                 grad.setAttribute('y2', '1');
-                const stop1 = document.createElementNS(ns, 'stop');
-                stop1.setAttribute('offset', '0%');
-                stop1.setAttribute('stop-color', '#75000F');
-                stop1.setAttribute('stop-opacity', '0.24');
-                const stop2 = document.createElementNS(ns, 'stop');
-                stop2.setAttribute('offset', '100%');
-                stop2.setAttribute('stop-color', '#FFDEE2');
-                stop2.setAttribute('stop-opacity', '0.02');
-                grad.appendChild(stop1);
-                grad.appendChild(stop2);
+                [['0%', '#75000F', '0.24'], ['100%', '#FFDEE2', '0.02']].forEach(([offset, color, opacity]) => {
+                    const stop = document.createElementNS(ns, 'stop');
+                    stop.setAttribute('offset', offset);
+                    stop.setAttribute('stop-color', color);
+                    stop.setAttribute('stop-opacity', opacity);
+                    grad.appendChild(stop);
+                });
                 defs.appendChild(grad);
 
-                const axis = v => v >= 1000000
+                const axis = (v) => v >= 1000000
                     ? (v / 1000000).toLocaleString('id-ID') + ' jt'
                     : v >= 1000
                         ? (v / 1000).toLocaleString('id-ID') + ' rb'
@@ -1907,20 +1884,14 @@
                 for (let i = 0; i <= 4; i++) {
                     const y = bottom - i * (bottom - top) / 4;
                     element('line', {
-                        x1: left,
-                        x2: right,
-                        y1: y,
-                        y2: y,
+                        x1: left, x2: right, y1: y, y2: y,
                         stroke: '#EBDDE0',
                         'stroke-dasharray': i === 0 ? 'none' : '4 4'
                     });
                     element('text', {
-                        x: left - 8,
-                        y: y + 4,
-                        'text-anchor': 'end',
-                        fill: '#79545C',
-                        'font-size': font,
-                        'font-weight': '600'
+                        x: left - 8, y: y + 4,
+                        'text-anchor': 'end', fill: '#79545C',
+                        'font-size': font, 'font-weight': '600'
                     }, 'Rp ' + axis(i * step));
                 }
 
@@ -1939,56 +1910,45 @@
                 });
 
                 const guideLine = element('line', {
-                    x1: left,
-                    x2: left,
-                    y1: top,
-                    y2: bottom,
-                    stroke: '#9B2C4A',
-                    'stroke-width': '1',
-                    'stroke-dasharray': '3 3',
-                    opacity: '0'
+                    x1: left, x2: left, y1: top, y2: bottom,
+                    stroke: '#9B2C4A', 'stroke-width': '1',
+                    'stroke-dasharray': '3 3', opacity: '0'
                 });
 
-                const plotted = points.filter(p => p[1] !== null);
+                const plotted = points.filter((p) => p[1] !== null);
                 if (plotted.length > 1) {
-                    const path = 'M' + plotted.map(p => p.join(' ')).join('L');
+                    const path = 'M' + plotted.map((p) => p.join(' ')).join('L');
                     element('path', {
-                        d: `${path}L${plotted[plotted.length-1][0]} ${bottom}L${plotted[0][0]} ${bottom}Z`,
+                        d: `${path}L${plotted[plotted.length - 1][0]} ${bottom}L${plotted[0][0]} ${bottom}Z`,
                         fill: 'url(#fomoRevenueGrad)'
                     });
-                    element('path', {d:path,fill:'none',stroke:'#75000F','stroke-width':'2.5','stroke-linejoin':'round','stroke-linecap':'round'});
+                    element('path', { d: path, fill: 'none', stroke: '#75000F', 'stroke-width': '2.5', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
                 }
-                const spacing = (right-left)/denom;
-                const labelStride = activePeriod === 'month' ? 1 : Math.max(1,Math.ceil(25/spacing));
+
+                const spacing = (right - left) / denom;
+                const labelStride = activePeriod === 'month' ? 1 : Math.max(1, Math.ceil(25 / spacing));
 
                 points.forEach(([x, y], i) => {
-                    if (i % labelStride === 0 || i === data.length-1) {
+                    if (i % labelStride === 0 || i === data.length - 1) {
                         element('text', {
-                            x,
-                            y: bottom + 18,
-                            'text-anchor': 'middle',
-                            fill: '#79545C',
-                            'font-size': compact ? 9 : font,
-                            'font-weight': '600'
+                            x, y: bottom + 18,
+                            'text-anchor': 'middle', fill: '#79545C',
+                            'font-size': compact ? 9 : font, 'font-weight': '600'
                         }, data[i].label);
                     }
 
                     if (y === null) return;
+                    const keterangan = (data[i].detail || data[i].label) + ': ' + rupiah(values[i]);
                     const dot = element('circle', {
-                        cx: x,
-                        cy: y,
-                        r: 4.5,
-                        fill: '#FFFFFF',
-                        stroke: '#75000F',
-                        'stroke-width': 2.2,
-                        tabindex: 0,
-                        role: 'button',
-                        'aria-label': (data[i].detail || data[i].label) + ': ' + rupiah(values[i]),
+                        cx: x, cy: y, r: 4.5,
+                        fill: '#FFFFFF', stroke: '#75000F', 'stroke-width': 2.2,
+                        tabindex: 0, role: 'button',
+                        'aria-label': keterangan,
                         class: 'revenue-point'
                     });
 
                     const tip = document.createElementNS(ns, 'title');
-                    tip.textContent = (data[i].detail || data[i].label) + ': ' + rupiah(values[i]);
+                    tip.textContent = keterangan;
                     dot.appendChild(tip);
 
                     const show = () => {
@@ -2014,7 +1974,7 @@
                     dot.addEventListener('focus', show);
                     dot.addEventListener('blur', reset);
                     dot.addEventListener('click', show);
-                    dot.addEventListener('keydown', e => {
+                    dot.addEventListener('keydown', (e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
                             show();
@@ -2023,7 +1983,25 @@
                 });
             }
 
+            function setPeriod(nextPeriod) {
+                activePeriod = nextPeriod;
+                segButtons.forEach((btn) => {
+                    const isSelected = btn.dataset.period === nextPeriod;
+                    btn.classList.toggle('is-active', isSelected);
+                    btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+                });
+                syncDates();
+                requestAnimationFrame(renderRevenue);
+            }
+
+            segButtons.forEach((btn) => btn.addEventListener('click', () => setPeriod(btn.dataset.period)));
+            yearSelect.addEventListener('change', () => { syncDates(true); renderRevenue(); });
+            monthSelect.addEventListener('change', () => { syncDates(true); renderRevenue(); });
+            weekSelect.addEventListener('change', renderRevenue);
             window.addEventListener('resize', () => { if (modal.open) renderRevenue(); });
+
+            syncDates(true);
+            window.renderRevenue = renderRevenue;
         })();
     </script>
 </body>
