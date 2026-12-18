@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @include('partials.favicon')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Jelajah Event - FOMO</title>
@@ -266,8 +267,8 @@
                     $kategoriUtama = $r->categories->first();
                     $badgeKategori = $kategoriUtama ? $kategoriUtama->name : 'Lainnya';
 
-                    // Dummy follower count (nanti bisa dari tabel registrations)
-                    $hadir = rand(20, 100);
+                    // Hitung peserta terdaftar dari tabel registrations
+                    $hadir = $r->registrations()->whereIn('status', ['terdaftar', 'hadir'])->count();
                 @endphp
 
                 <article class="group overflow-hidden rounded-2xl bg-white shadow-lg shadow-[#75000F]/5 transition hover:shadow-xl hover:shadow-[#75000F]/10">

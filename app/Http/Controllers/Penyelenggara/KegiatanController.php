@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Penyelenggara;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Models\OrganizerProfile;
 use App\Support\PublicStorageSync;
 use App\Services\ParticipantNotificationService;
 use Illuminate\Http\Request;
@@ -355,7 +356,6 @@ class KegiatanController extends Controller
     public function updateProfil(Request $request)
     {
         $user = Auth::user();
-        $profil = $user->organizerProfile; 
 
         $request->validate([
             'nama_penyelenggara' => 'required|string|max:255',
@@ -383,18 +383,21 @@ class KegiatanController extends Controller
 
         $user->update(['avatar' => $avatarPath]);
 
-        $profil->update([
-            'organization_name' => $request->nama_penyelenggara,
-            'pic_name'          => $request->penanggung_jawab,
-            'whatsapp'          => $request->whatsapp,
-            'address'           => $request->alamat,
-            'bank_type'         => $request->bank,
-            'bank_account'      => $request->nomor_rekening,
-            'account_name'      => $request->penanggung_jawab,
-            'bio'               => $request->bio,
-            'instagram'         => $request->instagram,
-            'website'           => $request->website,
-        ]);
+        OrganizerProfile::updateOrCreate(
+            ['user_id' => $user->id],
+            [
+                'organization_name' => $request->nama_penyelenggara,
+                'pic_name'          => $request->penanggung_jawab,
+                'whatsapp'          => $request->whatsapp,
+                'address'           => $request->alamat,
+                'bank_type'         => $request->bank,
+                'bank_account'      => $request->nomor_rekening,
+                'account_name'      => $request->penanggung_jawab,
+                'bio'               => $request->bio,
+                'instagram'         => $request->instagram,
+                'website'           => $request->website,
+            ]
+        );
 
         return redirect()->back()->with('sukses', 'Profil berhasil diperbarui!');
     }
@@ -678,5 +681,87 @@ class KegiatanController extends Controller
         }
 
         return [trim($locationDetail), ''];
+    }
+
+    public function selesaikan(Request $request, string $slug)
+    {
+        $user = Auth::user();
+        if (!$user || !in_array($user->role, ['penyelenggara', 'organizer'], true)) {
+            abort(403);
+        }
+
+        $event = Event::where('share_slug', $slug)
+            ->where('organizer_id', $user->id)
+            ->firstOrFail();
+
+        if ($event->status !== 'selesai') {
+            $event->update([
+                'status' => 'selesai',
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kegiatan berhasil ditandai selesai.',
+            'status' => $event->status,
+        ]);
+    }
+
+    public function destroy(Request $request, string $slug)
+    {
+        $user = Auth::user();
+        if (!$user || !in_array($user->role, ['penyelenggara', 'organizer'], true)) {
+            abort(403);
+        }
+
+        $event = Event::where('share_slug', $slug)
+            ->where('organizer_id', $user->id)
+            ->firstOrFail();
+
+        $adaPeserta = $event->registrations()
+            ->whereIn('status', ['terdaftar', 'hadir', 'menunggu_pembayaran'])
+            ->exists();
+
+        if ($adaPeserta) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak dapat dihapus: sudah ada peserta terdaftar.',
+            ], 422);
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($event) {
+            $regIds = $event->registrations()->pluck('id');
+            if ($regIds->isNotEmpty()) {
+                if (\Illuminate\Support\Facades\Schema::hasTable('notifications')) {
+                    \Illuminate\Support\Facades\DB::table('notifications')->whereIn('registration_id', $regIds)->delete();
+                }
+                if (\Illuminate\Support\Facades\Schema::hasTable('payments')) {
+                    $paymentIds = \Illuminate\Support\Facades\DB::table('payments')->whereIn('registration_id', $regIds)->pluck('id');
+                    if ($paymentIds->isNotEmpty() && \Illuminate\Support\Facades\Schema::hasTable('payment_webhooks')) {
+                        \Illuminate\Support\Facades\DB::table('payment_webhooks')->whereIn('payment_id', $paymentIds)->delete();
+                    }
+                    \Illuminate\Support\Facades\DB::table('payments')->whereIn('registration_id', $regIds)->delete();
+                }
+                $event->registrations()->delete();
+            }
+
+            if (\Illuminate\Support\Facades\Schema::hasTable('event_categories')) {
+                \Illuminate\Support\Facades\DB::table('event_categories')->where('event_id', $event->id)->delete();
+            }
+
+            PublicStorageSync::delete($event->imageStoragePath());
+            foreach ($event->speakers ?? [] as $speaker) {
+                if (!empty($speaker['foto'])) {
+                    PublicStorageSync::delete(Event::speakerPhotoStoragePath($speaker['foto']));
+                }
+            }
+
+            $event->delete();
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kegiatan berhasil dihapus.',
+        ]);
     }
 }

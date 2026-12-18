@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @include('partials.favicon')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pilih Peran - FOMO</title>
@@ -28,9 +29,9 @@
     </div>
 
     {{-- Card pilih peran --}}
-    <div class="relative z-10 w-full max-w-[430px]
+    <div class="relative z-10 w-full max-w-[410px]
                 overflow-hidden rounded-[28px]
-                border border-[#FBD5DD]/70
+                border border-white/80
                 bg-[#FFF8F7] px-4 py-6 sm:px-8 sm:py-10
                 shadow-[0_20px_60px_rgba(139,10,31,0.12)]">
 

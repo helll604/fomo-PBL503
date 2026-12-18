@@ -127,6 +127,7 @@
 <html lang="id">
 
 <head>
+    @include('partials.favicon')
     <meta charset="utf-8">
 
     <meta name="viewport"

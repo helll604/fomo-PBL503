@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @include('partials.favicon')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Daftar Penyelenggara - FOMO</title>
@@ -43,7 +44,7 @@
     {{-- CARD UTAMA --}}
     <div class="relative z-10 w-full max-w-2xl
                 rounded-3xl
-                border border-[#FBD5DD]/70
+                border border-white/80
                 bg-[#FFF8F7]
                 shadow-[0_20px_60px_rgba(139,10,31,0.12)]">
 

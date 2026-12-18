@@ -81,7 +81,13 @@
     // Waktu acuan H-7 dihitung sekali (tanggal kalender WIB, bukan pembulatan jam).
     $reminderNow = \Carbon\Carbon::now('Asia/Jakarta');
 
-    $events = (clone $eventQuery)->orderBy('created_at', 'desc')->take(2)->get()->map(function ($e) use ($reminderNow) {
+    $events = (clone $eventQuery)
+        ->orderByRaw("CASE WHEN status = 'published' THEN 0 WHEN status = 'selesai' THEN 1 ELSE 2 END")
+        ->orderBy('start_at', 'asc')
+        ->orderBy('created_at', 'desc')
+        ->take(2)
+        ->get()
+        ->map(function ($e) use ($reminderNow) {
         $pendaftarQuery = \App\Models\Registration::where('event_id', $e->id)
             ->whereIn('status', ['terdaftar', 'hadir']);
 
@@ -105,7 +111,7 @@
             : null;
 
         return [
-            'status'   => ucfirst($e->status ?? 'draft'),
+            'status'   => $e->status === 'published' ? 'Aktif' : ucfirst($e->status ?? 'draft'),
             'date'     => $e->start_at->translatedFormat('l, d M Y'),
             'title'    => $e->title,
             'terisi'   => $jumlahPendaftar,
@@ -171,6 +177,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @include('partials.favicon')
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FOMO - Dasbor Event Saya (Host)</title>

@@ -42,6 +42,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @include('partials.favicon')
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FOMO - Buat Kegiatan Baru</title>
@@ -264,24 +265,42 @@
                         </div>
 
                         {{-- Kategori --}}
+                        @php
+                            $kategoriDipilih = old('kategori', in_array(request('kategori'), $daftarKategori, true) ? request('kategori') : 'Kreatif & Gaya Hidup');
+                            $hypeKategori = \App\Services\CategoryInterestService::getTrendingCategories(3);
+                        @endphp
                         <div>
                             <label for="kategori" class="{{ $kelasLabel }}">Kategori Kegiatan <span>*</span></label>
                             <div class="relative">
                                 <select id="kategori" name="kategori" required
                                         class="{{ $kelasInput }} appearance-none pr-10">
                                     @foreach ($daftarKategori as $kat)
-                                        <option value="{{ $kat }}" {{ old('kategori', 'Kreatif & Gaya Hidup') === $kat ? 'selected' : '' }}>{{ $kat }}</option>
+                                        <option value="{{ $kat }}" {{ $kategoriDipilih === $kat ? 'selected' : '' }}>{{ $kat }}</option>
                                     @endforeach
                                 </select>
                                 <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2">
                                     <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
                                 </span>
                             </div>
-                            <div id="blokKategoriLainnya" class="mt-3" @if(old('kategori') !== 'Lainnya') hidden @endif>
+                            @if ($hypeKategori->isNotEmpty())
+                                <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[10px] font-bold text-[#75000F]">Sedang Hype:</span>
+                                    @foreach ($hypeKategori as $hype)
+                                        @if (in_array($hype->name, $daftarKategori, true))
+                                            <button type="button"
+                                                    onclick="const s=document.getElementById('kategori'); s.value=@json($hype->name); s.dispatchEvent(new Event('change'));"
+                                                    class="rounded-full border border-[#F2D5DD] bg-[#FFF0F3] px-2.5 py-0.5 text-[10px] font-semibold text-[#75000F] transition hover:bg-[#FFE1E8]">
+                                                {{ $hype->name }} ({{ $hype->hype_score }})
+                                            </button>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            @endif
+                            <div id="blokKategoriLainnya" class="mt-3" @if($kategoriDipilih !== 'Lainnya') hidden @endif>
                                 <label for="kategori_lainnya" class="{{ $kelasLabel }}">Nama Kategori <span>*</span></label>
                                 <input type="text" id="kategori_lainnya" name="kategori_lainnya" maxlength="80"
                                        value="{{ old('kategori_lainnya') }}" placeholder="Masukkan nama kategori"
-                                       class="{{ $kelasInput }}" @if(old('kategori') === 'Lainnya') required @else disabled @endif>
+                                       class="{{ $kelasInput }}" @if($kategoriDipilih === 'Lainnya') required @else disabled @endif>
                                 @error('kategori_lainnya') <p class="{{ $kelasError }}">{{ $message }}</p> @enderror
                             </div>
                             <p class="mt-2 text-[10px] text-[#79545C]">Label "Gratis" ditampilkan otomatis berdasarkan pilihan biaya tiket.</p>

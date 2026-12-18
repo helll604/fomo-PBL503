@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @include('partials.favicon')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') - FOMO</title>
@@ -32,7 +33,7 @@
 
         {{-- Tombol kembali --}}
         <a href="{{ route('home') }}"
-           class="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-[#FBD5DD]/70 bg-[#FFF8F7] px-3 py-1.5 text-xs font-medium text-[#8B0A1F] shadow-sm transition hover:bg-white">
+           class="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/80 bg-[#FFF8F7] px-3 py-1.5 text-xs font-medium text-[#8B0A1F] shadow-sm transition hover:bg-white">
             <svg class="h-3.5 w-3.5"
                  fill="none"
                  stroke="currentColor"
@@ -46,7 +47,7 @@
         </a>
 
         {{-- Card login / register --}}
-        <div class="rounded-3xl border border-[#FBD5DD]/70
+        <div class="rounded-3xl border border-white/80
                     bg-[#FFF8F7] p-5 sm:p-8
                     shadow-[0_20px_60px_rgba(139,10,31,0.12)]">
 

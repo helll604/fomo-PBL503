@@ -61,6 +61,7 @@
 <html lang="id">
 
 <head>
+    @include('partials.favicon')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Tiket Saya - FOMO</title>
@@ -547,21 +548,32 @@
 
                                 {{-- REGISTRASI --}}
                                 <div class="ticket-registration">
-                                    <div class="registration-box">
-                                        <div class="min-w-0">
-                                            <p class="registration-label">KODE REGISTRASI</p>
-                                            <p class="registration-code">{{ $tiket->registration_code }}</p>
+                                    @if ($isWaitlistTiket)
+                                        <div class="registration-box">
+                                            <div class="min-w-0">
+                                                <p class="registration-label">STATUS ANTREAN</p>
+                                                <p class="mt-0.5 text-xs font-semibold text-amber-800">
+                                                    Menunggu slot tersedia. Kode registrasi terbit setelah dikonfirmasi.
+                                                </p>
+                                            </div>
                                         </div>
+                                    @else
+                                        <div class="registration-box">
+                                            <div class="min-w-0">
+                                                <p class="registration-label">KODE REGISTRASI</p>
+                                                <p class="registration-code">{{ $tiket->registration_code }}</p>
+                                            </div>
 
-                                        <button type="button"
-                                                data-salin="{{ $tiket->registration_code }}"
-                                                aria-label="Salin kode registrasi"
-                                                title="Salin kode"
-                                                class="copy-button">
-                                            <span data-ikon-salin>{!! $ticketIcon('copy', 'h-4 w-4') !!}</span>
-                                            <span data-ikon-ok class="hidden text-[#26734D]">{!! $ticketIcon('check', 'h-4 w-4') !!}</span>
-                                        </button>
-                                    </div>
+                                            <button type="button"
+                                                    data-salin="{{ $tiket->registration_code }}"
+                                                    aria-label="Salin kode registrasi"
+                                                    title="Salin kode"
+                                                    class="copy-button">
+                                                <span data-ikon-salin>{!! $ticketIcon('copy', 'h-4 w-4') !!}</span>
+                                                <span data-ikon-ok class="hidden text-[#26734D]">{!! $ticketIcon('check', 'h-4 w-4') !!}</span>
+                                            </button>
+                                        </div>
+                                    @endif
 
                                     <a href="{{ $url }}" class="ticket-detail-button">
                                         Lihat Detail Tiket

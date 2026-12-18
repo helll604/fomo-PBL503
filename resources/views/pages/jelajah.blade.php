@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @include('partials.favicon')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Jelajah Event - FOMO</title>
@@ -187,9 +188,18 @@
                     {{-- INFO: urutan mobile (judul dulu) dan desktop (tanggal dulu) diatur pakai order --}}
                     <div class="flex min-w-0 flex-1 flex-col pb-3 md:flex-none md:pb-0">
 
-                        <h2 class="order-1 mb-2 line-clamp-2 min-h-9 text-[13px] font-bold leading-[1.4] text-[#4A0510] md:order-2 md:mb-0 md:mt-3 md:line-clamp-none md:min-h-0 md:text-base md:leading-6">
-                            {{ $e->title }}
+                        <h2 class="order-1 mb-1 line-clamp-2 min-h-9 text-[13px] font-bold leading-[1.4] text-[#4A0510] md:order-2 md:mb-0 md:mt-3 md:line-clamp-none md:min-h-0 md:text-base md:leading-6">
+                            <a href="{{ route('event.detail', $e->share_slug) }}" class="transition hover:text-[#75000F] hover:underline">
+                                {{ $e->title }}
+                            </a>
                         </h2>
+
+                        @if ($e->organizer)
+                            <a href="{{ route('organizer.profile', ['id' => $e->organizer->id]) }}"
+                               class="order-2 mb-1.5 inline-flex w-fit max-w-full items-center gap-1 truncate text-[10px] font-semibold text-[#75000F] hover:underline md:order-3 md:mt-1 md:mb-0 md:text-[11px]">
+                                {{ $e->organizer->organizerProfile?->organization_name ?? $e->organizer->name }}
+                            </a>
+                        @endif
 
                         <p class="order-2 flex min-w-0 items-center gap-[5px] text-[11px] leading-normal text-[#9B2C4A] md:order-1 md:items-start md:gap-2 md:font-medium">
                             <svg class="size-3 shrink-0 md:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -314,7 +324,17 @@
                                 {{ $r->start_at->translatedFormat('l, d M • H:i') }} WIB
                             </p>
 
-                            <h3 class="mt-2 line-clamp-2 text-xs font-bold text-[#4A0510] md:text-base">{{ $r->title }}</h3>
+                            <h3 class="mt-2 line-clamp-2 text-xs font-bold text-[#4A0510] md:text-base">
+                                <a href="{{ route('event.detail', $r->share_slug) }}" class="transition hover:text-[#75000F] hover:underline">
+                                    {{ $r->title }}
+                                </a>
+                            </h3>
+                            @if ($r->organizer)
+                                <a href="{{ route('organizer.profile', ['id' => $r->organizer->id]) }}"
+                                   class="mt-1 inline-block max-w-full truncate text-[10px] font-semibold text-[#75000F] hover:underline md:text-[11px]">
+                                    {{ $r->organizer->organizerProfile?->organization_name ?? $r->organizer->name }}
+                                </a>
+                            @endif
 
                             {{-- Desktop saja --}}
                             <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-[#9B2C4A] max-md:hidden">{{ $r->description }}</p>

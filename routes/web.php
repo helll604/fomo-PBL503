@@ -51,6 +51,7 @@ Route::get('/', function () {
 })->name('home');
 Route::get('/jelajah', [EventController::class, 'index'])->name('jelajah');
 Route::get('/jelajah/{slug}', [EventController::class, 'show'])->name('event.detail');
+Route::get('/penyelenggara-profil/{id}', [EventController::class, 'organizerProfile'])->name('organizer.profile');
 Route::post('/early-access', [EarlyAccessController::class, 'store'])
     ->middleware('throttle:15,1')
     ->name('early-access.store');
@@ -106,10 +107,32 @@ Route::post('/event/{slug}/daftar', [EventController::class, 'prosesDaftar'])->n
 
 // Halaman Pendaftaran Berhasil/Gagal
 Route::get('/event/{slug}/berhasil', function (string $slug) {
-    if (session('user.role') !== 'peserta') return redirect()->route('login');
-    $kode = session("pendaftaran.$slug");
-    if (!$kode) return redirect()->route('event.daftar', ['slug' => $slug]);
-    return view('pages.berhasil', ['slug' => $slug, 'kode' => $kode]);
+    $authUser = auth()->user();
+    $role = $authUser?->role ?? session('user.role');
+    if ($role !== 'peserta') {
+        return redirect()->route('login');
+    }
+
+    $eventModel = \App\Models\Event::where('share_slug', $slug)->firstOrFail();
+    $userId = $authUser?->id ?? session('user.id');
+
+    $registration = $userId
+        ? \App\Models\Registration::where('event_id', $eventModel->id)
+            ->where('user_id', $userId)
+            ->first()
+        : null;
+
+    $kode = $registration?->registration_code ?? session("pendaftaran.$slug");
+    if (!$kode) {
+        return redirect()->route('event.daftar', ['slug' => $slug]);
+    }
+
+    return view('pages.berhasil', [
+        'slug' => $slug,
+        'kode' => $kode,
+        'eventModel' => $eventModel,
+        'registration' => $registration,
+    ]);
 })->name('event.berhasil');
 
 Route::get('/event/{slug}/gagal', function (string $slug) {
@@ -251,6 +274,12 @@ Route::middleware('auth')
 
         // Kirim Pengingat Acara ke Peserta (Website & Email)
         Route::post('/kegiatan/{slug}/ingatkan', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'ingatkanPeserta'])->name('kegiatan.ingatkan');
+
+        // Tandai Kegiatan Selesai
+        Route::post('/kegiatan/{slug}/selesai', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'selesaikan'])->name('kegiatan.selesai');
+
+        // Hapus Kegiatan
+        Route::delete('/kegiatan/{slug}', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'destroy'])->name('kegiatan.hapus');
 
         // Halaman Pendapatan & Penarikan Dana
         Route::get('/pendapatan', [\App\Http\Controllers\Penyelenggara\PendapatanController::class, 'index'])->name('pendapatan');

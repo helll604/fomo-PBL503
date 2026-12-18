@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @include('partials.favicon')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pendaftaran Berhasil - FOMO</title>
@@ -16,7 +17,7 @@
     <div class="fixed inset-0 bg-black/15 z-0"></div>
 
     {{-- Card Modal --}}
-    <div class="relative z-10 w-full max-w-md bg-[#FFF8F7] border border-[#FBD5DD]/70 rounded-3xl shadow-2xl overflow-hidden p-5 sm:p-8 text-center">
+    <div class="relative z-10 w-full max-w-md bg-[#FFF8F7] border border-white/80 rounded-3xl shadow-2xl overflow-hidden p-5 sm:p-8 text-center">
         
         {{-- Ikon Mahkota & Centang --}}
         <div class="relative w-20 h-20 mx-auto mb-4">

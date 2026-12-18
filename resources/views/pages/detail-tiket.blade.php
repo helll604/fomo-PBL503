@@ -46,6 +46,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @include('partials.favicon')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Detail Tiket - FOMO</title>
@@ -131,27 +132,42 @@
                     <div class="absolute inset-x-3 top-0 border-t border-dashed border-[#DDBBC4] before:absolute before:-left-[22px] before:-top-2.5 before:size-5 before:rounded-full before:bg-[#FFF5F5] after:absolute after:-right-[22px] after:-top-2.5 after:size-5 after:rounded-full after:bg-[#FFF5F5] lg:hidden"></div>
 
                     <section class="rounded-2xl border border-[#F2DFE4] bg-[#FFF5F5] p-5 text-center sm:p-6">
-                        <div class="mx-auto flex size-14 items-center justify-center rounded-full bg-[#FFE4E6] text-[#75000F]">
+                        <div class="mx-auto flex size-14 items-center justify-center rounded-full {{ $tiket->status === 'waitinglist' ? 'bg-amber-100 text-amber-800' : 'bg-[#FFE4E6] text-[#75000F]' }}">
                             {!! $icon('ticket', 'h-7 w-7') !!}
                         </div>
 
-                        <p class="mt-4 text-[10px] font-bold tracking-[.15em] text-[#9B2C4A]">KODE REGISTRASI UNIK</p>
+                        @if ($tiket->status === 'waitinglist')
+                            <p class="mt-4 text-[10px] font-bold tracking-[.15em] text-amber-800">WAITING LIST</p>
 
-                        <div class="mt-3 rounded-xl border border-dashed border-[#DFB7C1] bg-white px-3 py-5">
-                            <p class="text-[25px] font-extrabold tracking-[.06em] text-[#75000F] [overflow-wrap:anywhere] max-[360px]:text-[21px] max-[360px]:tracking-[.04em] md:text-[27px] lg:text-[length:clamp(18px,2vw,27px)]">
-                                {{ $tiket->registration_code }}
+                            <div class="mt-3 rounded-xl border border-dashed border-amber-300 bg-white px-4 py-5">
+                                <p class="text-sm font-bold text-[#4A0510]">Menunggu Slot Tersedia</p>
+                                <p class="mt-1.5 text-xs leading-relaxed text-[#79545C]">
+                                    Kode registrasi resmi belum diterbitkan karena kamu masih berada dalam daftar tunggu.
+                                </p>
+                            </div>
+
+                            <p class="mt-4 text-[11px] leading-relaxed text-[#9B2C4A]">
+                                Kode registrasi akan muncul otomatis setelah slot tersedia dan pendaftaranmu dikonfirmasi.
                             </p>
-                        </div>
+                        @else
+                            <p class="mt-4 text-[10px] font-bold tracking-[.15em] text-[#9B2C4A]">KODE REGISTRASI UNIK</p>
 
-                        <button type="button" id="btnSalin" class="{{ $outline }} mt-3" aria-label="Salin kode registrasi">
-                            <span id="ikonSalin">{!! $icon('copy', 'h-4 w-4') !!}</span>
-                            <span id="ikonBerhasil" class="hidden">{!! $icon('check', 'h-4 w-4') !!}</span>
-                            <span id="teksSalin" aria-live="polite">Salin Kode</span>
-                        </button>
+                            <div class="mt-3 rounded-xl border border-dashed border-[#DFB7C1] bg-white px-3 py-5">
+                                <p class="text-[25px] font-extrabold tracking-[.06em] text-[#75000F] [overflow-wrap:anywhere] max-[360px]:text-[21px] max-[360px]:tracking-[.04em] md:text-[27px] lg:text-[length:clamp(18px,2vw,27px)]">
+                                    {{ $tiket->registration_code }}
+                                </p>
+                            </div>
 
-                        <p class="mt-4 text-[11px] leading-relaxed text-[#9B2C4A]">
-                            Simpan kode ini dan tunjukkan kepada panitia saat memasuki acara.
-                        </p>
+                            <button type="button" id="btnSalin" class="{{ $outline }} mt-3" aria-label="Salin kode registrasi">
+                                <span id="ikonSalin">{!! $icon('copy', 'h-4 w-4') !!}</span>
+                                <span id="ikonBerhasil" class="hidden">{!! $icon('check', 'h-4 w-4') !!}</span>
+                                <span id="teksSalin" aria-live="polite">Salin Kode</span>
+                            </button>
+
+                            <p class="mt-4 text-[11px] leading-relaxed text-[#9B2C4A]">
+                                Simpan kode ini dan tunjukkan kepada panitia saat memasuki acara.
+                            </p>
+                        @endif
                     </section>
                 </div>
 

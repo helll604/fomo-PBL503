@@ -31,6 +31,7 @@
             'waitinglist' => $waitinglist->count(),
             'kuota' => $event->quota,
             'hadir' => $event->registrations->where('status', 'hadir')->count(),
+            'penjualan' => 'Rp ' . number_format($event->ticket_type === 'gratis' ? 0 : ($event->registrations->whereIn('status', ['terdaftar', 'hadir'])->count() * (float) $event->price), 0, ',', '.'),
             'avatar' => $avatarList,
             'lainnya' => $lainnya,
             'gambar' => $event->gambar_url ?: asset('images/logo-fomo.png'),
@@ -78,6 +79,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @include('partials.favicon')
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FOMO - Kegiatan Saya</title>
@@ -338,6 +340,7 @@
                                     </a>
                                     @if ($kunciTab === 'aktif')
                                         <button type="button" data-kelola
+                                            data-slug="{{ $e['slug'] }}"
                                             data-judul="{{ $e['judul'] }}"
                                             data-gambar="{{ $gambarUrl }}"
                                             data-tanggal="{{ $e['tanggal'] }}"
@@ -349,6 +352,8 @@
                                             data-url-share="{{ route('event.detail', ['slug' => $e['slug']]) }}"
                                             data-url-edit="{{ route('penyelenggara.kegiatan.edit', $e['slug']) }}"
                                             data-url-peserta="{{ route('penyelenggara.kegiatan.peserta', $e['slug']) }}"
+                                            data-url-selesai="{{ route('penyelenggara.kegiatan.selesai', $e['slug']) }}"
+                                            data-url-hapus="{{ route('penyelenggara.kegiatan.hapus', $e['slug']) }}"
                                             class="fomo-event-primary" aria-label="Kelola Kegiatan" title="Kelola Kegiatan" aria-haspopup="dialog" aria-controls="modalKelola">
                                             {!! $ikon('roda', 'h-5 w-5') !!}
                                         </button>
@@ -951,17 +956,44 @@
             bukaModal(modalHapus);
         });
 
-        $('btnYaHapus').addEventListener('click', () => {
+        $('btnYaHapus').addEventListener('click', async () => {
             if (!kegiatanDipilih) return;
 
-            tutupModal(modalHapus);
-
             if (blokirHapusJikaAdaPeserta && Number(kegiatanDipilih.terdaftar) > 0) {
+                tutupModal(modalHapus);
                 tampilToast('Tidak dapat dihapus: sudah ada peserta terdaftar');
                 return;
             }
 
-            tampilToast('Simulasi hapus: belum tersambung database');
+            const btn = $('btnYaHapus');
+            const labelAwal = btn.textContent.trim();
+            btn.disabled = true;
+            btn.textContent = 'Menghapus...';
+
+            try {
+                const res = await fetch(kegiatanDipilih.urlHapus, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': @json(csrf_token())
+                    }
+                });
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || 'Gagal menghapus kegiatan.');
+                }
+
+                tutupModal(modalHapus);
+                tampilToast(data.message || 'Kegiatan berhasil dihapus');
+                setTimeout(() => window.location.reload(), 600);
+            } catch (err) {
+                tutupModal(modalHapus);
+                tampilToast(err.message || 'Terjadi kesalahan saat menghapus kegiatan');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = labelAwal;
+            }
         });
 
         // Selesaikan kegiatan
@@ -983,9 +1015,39 @@
             bukaModal(modalSelesai);
         });
 
-        $('btnYaSelesai').addEventListener('click', () => {
-            tutupModal(modalSelesai);
-            tampilToast('Simulasi selesai: belum tersambung database');
+        $('btnYaSelesai').addEventListener('click', async () => {
+            if (!kegiatanDipilih) return;
+
+            const btn = $('btnYaSelesai');
+            const labelAwal = btn.textContent.trim();
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+
+            try {
+                const res = await fetch(kegiatanDipilih.urlSelesai, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': @json(csrf_token())
+                    }
+                });
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || 'Gagal menyelesaikan kegiatan.');
+                }
+
+                tutupModal(modalSelesai);
+                tampilToast(data.message || 'Kegiatan berhasil ditandai selesai');
+                setTimeout(() => window.location.reload(), 600);
+            } catch (err) {
+                tutupModal(modalSelesai);
+                tampilToast(err.message || 'Terjadi kesalahan saat menyelesaikan kegiatan');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = labelAwal;
+            }
         });
     </script>
     @include('penyelenggara.partials.popup-sukses')

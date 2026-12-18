@@ -101,6 +101,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @include('partials.favicon')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ $event->title }} - FOMO</title>
@@ -168,6 +169,9 @@
                             @if ($gratis)
                                 <span class="rounded-full bg-[#75000F] px-3 py-1.5 text-[10px] font-bold text-white sm:text-xs">Gratis</span>
                             @endif
+                            @if ($event->visibility === 'privat')
+                                <span class="rounded-full bg-[#4A0510]/90 px-3 py-1.5 text-[10px] font-bold text-white shadow-sm sm:text-xs">Event Privat · Khusus Undangan</span>
+                            @endif
                         </div>
                     </div>
 
@@ -180,23 +184,54 @@
 
                         <div class="mt-5 flex items-center gap-3 border-b border-[#F3E2E6] pb-5">
                             @php
-                                $orgName = $event->organizer?->organizerProfile?->organization_name ?? $event->organizer?->name ?? 'Organizer FOMO';
+                                $orgProfile = $event->organizer?->organizerProfile;
+                                $orgName = $orgProfile?->organization_name ?? $event->organizer?->name ?? 'Organizer FOMO';
                                 $orgInit = mb_strtoupper(mb_substr($orgName, 0, 2));
+                                $orgVerified = ($orgProfile?->verification_status ?? '') === 'terverifikasi';
+                                $orgBio = trim((string) ($orgProfile?->bio ?? ''));
+                                $orgIgRaw = trim((string) ($orgProfile?->instagram ?? ''));
+                                $orgWebRaw = trim((string) ($orgProfile?->website ?? ''));
+                                $orgIgUrl = $orgIgRaw !== ''
+                                    ? (preg_match('/^https?:\/\//i', $orgIgRaw) ? $orgIgRaw : 'https://instagram.com/' . ltrim($orgIgRaw, '@/'))
+                                    : null;
+                                $orgWebUrl = $orgWebRaw !== ''
+                                    ? (preg_match('/^https?:\/\//i', $orgWebRaw) ? $orgWebRaw : 'https://' . $orgWebRaw)
+                                    : null;
                             @endphp
-                            <span class="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#75000F] to-[#D45378] text-xs font-bold text-white">
-                                {{ $orgInit }}
-                                @if ($event->organizer?->avatar_url)
-                                    <img src="{{ $event->organizer->avatar_url }}"
-                                        alt="{{ $orgName }}"
-                                        class="absolute inset-0 size-full object-cover"
-                                        onerror="this.remove()">
-                                @endif
-                            </span>
+                            @if ($event->organizer)
+                                <a href="{{ route('organizer.profile', ['id' => $event->organizer->id]) }}"
+                                   title="Lihat profil {{ $orgName }}"
+                                   class="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#75000F] to-[#D45378] text-xs font-bold text-white transition hover:opacity-90">
+                                    {{ $orgInit }}
+                                    @if ($event->organizer?->avatar_url)
+                                        <img src="{{ $event->organizer->avatar_url }}"
+                                            alt="{{ $orgName }}"
+                                            class="absolute inset-0 size-full object-cover"
+                                            onerror="this.remove()">
+                                    @endif
+                                </a>
+                            @else
+                                <span class="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#75000F] to-[#D45378] text-xs font-bold text-white">
+                                    {{ $orgInit }}
+                                </span>
+                            @endif
                             <div class="min-w-0">
                                 <p class="text-[10px] text-[#9B2C4A]">Diselenggarakan oleh</p>
-                                <p class="text-sm font-bold">
-                                    {{ $orgName }}
-                                </p>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    @if ($event->organizer)
+                                        <a href="{{ route('organizer.profile', ['id' => $event->organizer->id]) }}"
+                                           class="truncate text-sm font-bold text-[#4A0510] transition hover:text-[#75000F] hover:underline">
+                                            {{ $orgName }}
+                                        </a>
+                                    @else
+                                        <p class="text-sm font-bold">{{ $orgName }}</p>
+                                    @endif
+                                    @if ($orgVerified)
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-[#E9F9EE] px-2 py-0.5 text-[10px] font-bold text-[#1E8A4C]">
+                                            Terverifikasi
+                                        </span>
+                                    @endif
+                                </div>
                             </div>
                         </div>
 

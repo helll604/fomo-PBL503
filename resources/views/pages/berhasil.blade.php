@@ -1,34 +1,26 @@
 @php
-    // Data dummy (sama dengan halaman detail & konfirmasi). Nanti pindahkan ke controller/model.
-    $semua = [
-        ['kategori' => 'Pengembangan Diri', 'waktu' => 'Sabtu, 4 Okt 2025 • 15:00 WIB', 'judul' => 'Kelas Komunitas Kreatif: Sesi Kolaborasi & Portofolio Review', 'title' => 'meetup-komunitas-kreatif', 'harga' => 0],
-        ['kategori' => 'Karier & Bisnis', 'waktu' => 'Minggu, 5 Okt 2025 • 09:30 WIB', 'judul' => 'Workshop UMKM digital', 'title' => 'workshop-umkm-digital', 'harga' => 75000],
-        ['kategori' => 'Lainnya', 'waktu' => 'Jumat, 10 Okt 2025 • 19:30 WIB', 'judul' => 'Malam musik komunitas', 'title' => 'malam-musik-komunitas', 'harga' => 50000],
-        ['kategori' => 'Edukasi & Soft Skills', 'waktu' => 'Sabtu, 11 Okt 2025 • 10:00 WIB', 'judul' => 'Sesi Berbagi Desain & Kopi', 'title' => 'sesi-desain-kopi', 'harga' => 0],
-        ['kategori' => 'Lainnya', 'waktu' => 'Minggu, 12 Okt 2025 • 11:00 WIB', 'judul' => 'Festival Kuliner & Budaya Lokal', 'title' => 'festival-kuliner', 'harga' => 25000],
-        ['kategori' => 'Lainnya', 'waktu' => 'Sabtu, 18 Okt 2025 • 17:00 WIB', 'judul' => 'Akustik Indie Senja', 'title' => 'akustik-indie-senja', 'harga' => 60000],
-    ];
+    $eventModel = $eventModel ?? \App\Models\Event::where('share_slug', $slug)->firstOrFail();
+    $waktuTampil = $eventModel->start_at
+        ? \Carbon\Carbon::parse($eventModel->start_at)->translatedFormat('l, d M Y • H:i') . ' WIB'
+        : '-';
+    $lokasi = $eventModel->location_detail
+        ?: ($eventModel->location_type === 'online' ? 'Online' : 'Lihat Detail Event');
+    $gratis = $eventModel->ticket_type === 'gratis' || (float) $eventModel->price <= 0;
 
-    $event = collect($semua)->first(
-        fn ($e) => \Illuminate\Support\Str::slug($e['title']) === $slug
-    );
+    $authUser = auth()->user();
+    $userSession = session('user');
+    $nama = $authUser?->name ?? data_get($userSession, 'nama') ?? 'Peserta FOMO';
+    $email = $authUser?->email ?? data_get($userSession, 'email') ?? '-';
 
-    abort_if(! $event, 404);
-
-    $lokasi = 'Kroma Creative Hub, Batam';
-    $gratis = $event['harga'] === 0;
-
-    // Data peserta dari session
-    $user = session('user');
-    $nama = data_get($user, 'nama') ?? 'Peserta FOMO';
-    $email = data_get($user, 'email') ?? '-';
-
-    // $kode dikirim dari route (mis. "8B2NL4")
-    $kodeTampil = '#FOMO-' . $kode;
+    $kodeBersih = ltrim((string) $kode, '#');
+    $kodeTampil = str_starts_with($kodeBersih, 'FOMO-') || str_starts_with($kodeBersih, 'WL-')
+        ? '#' . $kodeBersih
+        : '#FOMO-' . $kodeBersih;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @include('partials.favicon')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pendaftaran Berhasil - FOMO</title>
@@ -125,7 +117,7 @@
 
                     <div class="mt-4 border-t border-[#E8BFC5] pt-4">
                         <h2 class="max-w-md text-[17px] font-bold leading-snug text-[#75000F]">
-                            {{ $event['judul'] }}
+                            {{ $eventModel->title }}
                         </h2>
 
                         <ul class="mt-3 space-y-2 text-sm text-[#9B2C4A]">
@@ -133,7 +125,7 @@
                                 <svg class="h-4 w-4 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>
                                 </svg>
-                                {{ $event['waktu'] }}
+                                {{ $waktuTampil }}
                             </li>
                             <li class="flex items-center gap-2.5">
                                 <svg class="h-4 w-4 shrink-0 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">

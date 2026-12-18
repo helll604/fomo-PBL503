@@ -22,6 +22,9 @@ class OrganizerProfile extends Model
         'bank_type',
         'bank_account',
         'account_name',
+        'bio',
+        'instagram',
+        'website',
         'verification_status',
         'verified_at',
     ];

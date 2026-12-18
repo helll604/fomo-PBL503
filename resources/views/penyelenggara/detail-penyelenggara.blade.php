@@ -78,6 +78,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @include('partials.favicon')
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -203,18 +204,18 @@
             </div>
 
             {{-- LOKASI --}}
-            <div class="host-card flex items-start gap-3 p-5">
+            <div class="host-card flex min-w-0 items-start gap-3 p-5">
 
                 <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFE1E4] text-[#75000F]">
                     {!! $svg('lokasi', 'h-5 w-5') !!}
                 </div>
 
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                     <p class="text-[10px] font-semibold text-[#79545C]">
                         {{ $format === 'online' ? 'Tautan Acara' : 'Lokasi Kegiatan' }}
                     </p>
 
-                    <p class="mt-1 break-words text-sm font-bold text-[#4A0510]">
+                    <p class="mt-1 break-all text-sm font-bold text-[#4A0510]">
                         {{ $lokasi }}
                     </p>
                 </div>
@@ -227,7 +228,7 @@
         <div class="mt-7 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_350px]">
 
             {{-- KOLOM KIRI --}}
-            <div class="space-y-6">
+            <div class="min-w-0 space-y-6">
 
                 {{-- TENTANG ACARA --}}
                 <section class="host-card p-5 sm:p-7">
@@ -474,7 +475,7 @@
                                 </span>
                             </div>
 
-                            <div class="flex items-center justify-between text-xs">
+-                            <div class="flex items-center justify-between text-xs">
                                 <span class="text-[#79545C]">Pendaftaran ditutup</span>
                                 <span class="font-bold text-[#4A0510]">
                                     {{ $tanggalPenutupan }}

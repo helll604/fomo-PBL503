@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @include('partials.favicon')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Verifikasi OTP - FOMO</title>
@@ -19,11 +20,11 @@
             $role = session('registration_data.role', 'peserta');
         @endphp
         <a href="{{ $role === 'penyelenggara' ? route('register.organizer') : route('register.form') }}"
-        class="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#FBD5DD]/70 bg-[#FFF8F7] px-3 py-1.5 text-xs font-medium text-[#8B0A1F] shadow-sm transition hover:bg-white">
+        class="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-[#FFF8F7] px-3 py-1.5 text-xs font-medium text-[#8B0A1F] shadow-sm transition hover:bg-white">
             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             Kembali ke halaman Daftar
         </a>
-        <div class="rounded-3xl border border-[#FBD5DD]/70 bg-[#FFF8F7] p-5 sm:p-8 shadow-[0_20px_60px_rgba(139,10,31,0.12)]">
+        <div class="rounded-3xl border border-white/80 bg-[#FFF8F7] p-5 sm:p-8 shadow-[0_20px_60px_rgba(139,10,31,0.12)]">
             <h1 class="text-2xl font-bold text-[#8B0A1F]">Masukkan kode OTP</h1>
             <p class="mt-1.5 text-sm leading-relaxed text-[#B5546A]">
                 Kode 6 digit sudah dikirim ke

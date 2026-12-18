@@ -8,6 +8,7 @@ use App\Models\Event;
 use App\Models\Payment;
 use App\Models\Registration;
 use App\Models\User;
+use App\Services\CategoryInterestService;
 use App\Services\MidtransService;
 use App\Services\ParticipantNotificationService;
 use Illuminate\Http\Request;
@@ -25,6 +26,7 @@ class EventController extends Controller
 
         $events = Event::with('categories')
             ->whereIn('status', ['published', 'selesai'])
+            ->where(fn ($q) => $q->where('visibility', 'publik')->orWhereNull('visibility'))
             ->orderByRaw("CASE WHEN status = 'published' THEN 0 ELSE 1 END")
             ->orderBy('start_at', 'asc')
             ->limit(3)
@@ -38,8 +40,9 @@ class EventController extends Controller
             return view('pages.landing-guest', compact('events', 'claimCount', 'claimAvatars'));
         }
 
-        $rekomendasi = Event::with('categories')
+        $rekomendasi = Event::with(['categories', 'organizer.organizerProfile'])
             ->whereIn('status', ['published', 'selesai'])
+            ->where(fn ($q) => $q->where('visibility', 'publik')->orWhereNull('visibility'))
             ->whereNotIn('id', $events->pluck('id'))
             ->orderByRaw("CASE WHEN status = 'published' THEN 0 ELSE 1 END")
             ->orderBy('start_at', 'asc')
@@ -61,8 +64,9 @@ class EventController extends Controller
     {
         Event::syncExpiredEvents();
 
-        $query = Event::with('categories')
-            ->whereIn('status', ['published', 'selesai']);
+        $query = Event::with(['categories', 'organizer.organizerProfile'])
+            ->whereIn('status', ['published', 'selesai'])
+            ->where(fn ($q) => $q->where('visibility', 'publik')->orWhereNull('visibility'));
 
         if ($request->filled('keyword')) {
             $keyword = $request->keyword;
@@ -85,6 +89,11 @@ class EventController extends Controller
         }
 
         if ($request->filled('kategori')) {
+            CategoryInterestService::recordFilterInterest(
+                $this->resolvePesertaUser(),
+                $request->string('kategori')->toString()
+            );
+
             $query->whereHas('categories', function ($q) use ($request) {
                 $q->where('slug', $request->kategori);
             });
@@ -96,8 +105,9 @@ class EventController extends Controller
             ->get();
         $categories = Category::orderBy('id')->get();
         
-        $rekomendasi = Event::with('categories')
+        $rekomendasi = Event::with(['categories', 'organizer.organizerProfile'])
             ->whereIn('status', ['published', 'selesai'])
+            ->where(fn ($q) => $q->where('visibility', 'publik')->orWhereNull('visibility'))
             ->orderByRaw("CASE WHEN status = 'published' THEN 0 ELSE 1 END")
             ->inRandomOrder()
             ->limit(3)
@@ -105,6 +115,31 @@ class EventController extends Controller
 
         return view('pages.jelajah', compact('events', 'categories', 'rekomendasi'));
     } 
+
+    public function organizerProfile(int $id)
+    {
+        Event::syncExpiredEvents();
+
+        $organizer = User::with('organizerProfile')
+            ->whereIn('role', ['penyelenggara', 'organizer'])
+            ->findOrFail($id);
+
+        $profile = $organizer->organizerProfile;
+
+        $events = Event::with('categories')
+            ->where('organizer_id', $organizer->id)
+            ->whereIn('status', ['published', 'selesai'])
+            ->where(fn ($q) => $q->where('visibility', 'publik')->orWhereNull('visibility'))
+            ->orderByRaw("CASE WHEN status = 'published' THEN 0 ELSE 1 END")
+            ->orderBy('start_at', 'asc')
+            ->get();
+
+        $totalParticipants = Registration::whereIn('event_id', $events->pluck('id'))
+            ->whereIn('status', ['terdaftar', 'hadir'])
+            ->count();
+
+        return view('pages.profil-penyelenggara', compact('organizer', 'profile', 'events', 'totalParticipants'));
+    }
 
     // 1. Fungsi untuk halaman Detail Event
     public function show(string $slug)
@@ -253,6 +288,8 @@ class EventController extends Controller
                 ]);
             }
 
+            CategoryInterestService::recordEventRegistrationInterest($user, $event);
+
             ParticipantNotificationService::sendTicketNotification($registration);
 
             return redirect()->route('tiket.saya')
@@ -283,6 +320,8 @@ class EventController extends Controller
         }
 
         $event->syncQuotaState();
+
+        CategoryInterestService::recordEventRegistrationInterest($user, $event);
 
         ParticipantNotificationService::sendTicketNotification($registration);
 
@@ -689,6 +728,7 @@ class EventController extends Controller
         $event->syncQuotaState();
 
         if (!$wasRegistered) {
+            CategoryInterestService::recordEventRegistrationInterest($registration->user, $event);
             ParticipantNotificationService::sendTicketNotification($registration);
         }
     }
