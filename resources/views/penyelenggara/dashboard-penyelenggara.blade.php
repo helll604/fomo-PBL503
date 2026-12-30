@@ -189,7 +189,6 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
-        /* ================= ANIMASI & INTERAKSI ================= */
         @keyframes fadeUp    { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeIn    { from { opacity: 0; } to { opacity: 1; } }
         @keyframes popIn     { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }

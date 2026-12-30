@@ -1,19 +1,45 @@
 @php
     $login = Auth::check();
 
-    /* ===== KATEGORI ===== */
-    $categories = [
-        ['name' => 'Olahraga',  'slug' => 'olahraga',  'desc' => 'Temukan berbagai aktivitas olahraga dan kebugaran yang seru.',
-         'icon' => 'M6 4v16M3 8v8M18 4v16M21 8v8M6 12h12'],
-        ['name' => 'Kreatif',   'slug' => 'kreatif',   'desc' => 'Eksplorasi kreativitas melalui workshop seni dan keterampilan.',
-         'icon' => 'M12 3a9 9 0 100 18h1.5a1.5 1.5 0 001-2.6 1.5 1.5 0 011-2.6H18a3 3 0 003-3 10 10 0 00-9-9.8ZM7.5 12h.01M9 7.5h.01M14 7h.01M17 11h.01'],
-        ['name' => 'Musik',     'slug' => 'musik',     'desc' => 'Nikmati konser, festival, dan berbagai kegiatan musik favoritmu.',
-         'icon' => 'M9 18V5l12-2v13M9 18a3 3 0 11-3-3h3M21 16a3 3 0 11-3-3h3M9 9l12-2'],
-        ['name' => 'Teknologi', 'slug' => 'teknologi', 'desc' => 'Tingkatkan wawasan melalui seminar dan workshop teknologi.',
-         'icon' => 'M4 4h16v13H4zM4 17l-2 4h20l-2-4M9 8l-2 3 2 3M15 8l2 3-2 3'],
-        ['name' => 'Komunitas', 'slug' => 'komunitas', 'desc' => 'Bertemu teman baru dan berbagi pengalaman bersama komunitas.',
-         'icon' => 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M13 7a4 4 0 11-8 0 4 4 0 018 0zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75'],
+   /* ===== KATEGORI ===== */
+    $categoryStyles = [
+    'Teknologi & Teknik' => [
+        'desc' => 'Eksplorasi teknologi, inovasi, dan keterampilan teknik.',
+        'icon' => 'M4 4h16v13H4zM4 17l-2 4h20l-2-4M9 8l-2 3 2 3M15 8l2 3-2 3',
+    ],
+
+    'Karier & Bisnis' => [
+        'desc' => 'Kembangkan karier dan wawasan dalam dunia bisnis.',
+        'icon' => 'M3 7h18v14H3zM8 7V3h8v4M3 12h18M10 12v3h4v-3',
+    ],
+
+    'Kreatif & Gaya Hidup' => [
+        'desc' => 'Eksplorasi kreativitas, seni, dan gaya hidup.',
+        'icon' => 'M12 3a9 9 0 100 18h1.5a1.5 1.5 0 001-2.6 1.5 1.5 0 011-2.6H18a3 3 0 003-3 10 10 0 00-9-9.8ZM7.5 12h.01M9 7.5h.01M14 7h.01M17 11h.01',
+    ],
+
+    'Edukasi & Soft Skills' => [
+        'desc' => 'Tingkatkan pengetahuan dan keterampilan pengembangan diri.',
+        'icon' => 'M2 10l10-5 10 5-10 5-10-5M6 12v5l6 3 6-3v-5M22 10v7',
+    ],
+
+    'Lainnya' => [
+        'desc' => 'Temukan berbagai kegiatan menarik lainnya.',
+        'icon' => 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    ],
+];
+
+$categories = $categories->map(function ($category) use ($categoryStyles) {
+    $style = $categoryStyles[$category->name]
+        ?? $categoryStyles['Lainnya'];
+
+    return [
+        'name' => $category->name,
+        'slug' => $category->slug,
+        'desc' => $style['desc'],
+        'icon' => $style['icon'],
     ];
+});
 
     /* ===== BAGAIMANA FOMO BEKERJA ===== */
     $langkahFomo = [
@@ -255,7 +281,11 @@
             border: 1px solid #F1DFE3; border-radius: 18px; background: #FFFFFF;
             box-shadow: 0 8px 25px rgba(117, 0, 15, .07);
             transition: transform .3s, box-shadow .3s;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
         }
+
         .featured-card:hover { transform: translateY(-6px); box-shadow: 0 14px 35px rgba(117, 0, 15, .13); }
         .featured-poster { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate; transform: translateZ(0); background: #FBD5DD; }
         .featured-poster img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
@@ -274,7 +304,7 @@
             min-height: 48px; margin-bottom: 15px; color: #4A0510;
             font-size: 17px; font-weight: 800; line-height: 1.45;
         }
-        .featured-event-title a:hover { color: #75000F; }
+        .featured-card:hover .featured-event-title { color: #75000F; }
         .featured-meta {
             display: flex; align-items: center; gap: 8px; min-width: 0; margin-top: 8px;
             color: #9B2C4A; font-size: 12px; line-height: 1.6;
@@ -510,11 +540,12 @@
             font-size: 12px;
             font-weight: 800;
             cursor: not-allowed;
+            transition: background .25s, color .25s, border-color .25s;
         }
         .fomo-plan-btn-free {
             background: #FFF5F5;
             border: 1px solid #EBC7D0;
-            color: #9B2C4A;
+            color: #75000F;
         }
         .fomo-plan-btn-pro {
             background: #FFF5F5;
@@ -525,7 +556,7 @@
 
         .fomo-plan-top { flex-wrap: wrap; }
         a.fomo-plan-btn { display: block; text-align: center; cursor: pointer; }
-        a.fomo-plan-btn:hover { background: #FFDEE2; }
+        a.fomo-plan-btn:hover { background: #75000F; color: #FFFFFF; }
         @media (max-width: 1023px) {
             .fomo-plan-section { padding: 40px 5% 55px; }
         }
@@ -902,7 +933,7 @@
         <div class="featured-container">
             <div class="featured-header">
                 <div>
-                    <h2 class="featured-heading">Kegiatan Pilihan Minggu Ini</h2>
+                    <h2 class="featured-heading">Rekomendasi Minggu Ini</h2>
                     <p class="featured-description">
                         Temukan kegiatan menarik dan ciptakan pengalaman baru bersama FOMO.
                     </p>
@@ -926,9 +957,8 @@
                         $gambarAcara = $event->gambar_url;
                     @endphp
 
-                    <article class="featured-card">
-
-                        <a href="{{ $detailUrl }}" class="featured-poster">
+                    <a href="{{ $detailUrl }}" class="featured-card">
+                        <div class="featured-poster">
                             <img src="{{ $gambarAcara ?: asset('images/logo-fomo.png') }}"
                                  alt="{{ $event->title }}"
                                  loading="lazy"
@@ -941,14 +971,14 @@
                                 </div>
                             @endif
                             <span class="featured-category z-20">{{ $kategoriEvent }}</span>
-                        </a>
+                            </div>
 
                         <div class="featured-content">
 
                             <div class="featured-info">
 
                                 <h3 class="featured-event-title">
-                                    <a href="{{ $detailUrl }}">{{ $event->title }}</a>
+                                   {{ $event->title }}
                                 </h3>
 
                                 <p class="featured-meta">
@@ -972,15 +1002,9 @@
                                     <p>Biaya Tiket</p>
                                     <strong>{{ $hargaEvent }}</strong>
                                 </div>
-
-                                <a href="{{ $detailUrl }}" class="featured-detail-button">
-                                    Detail {!! $featuredIcon('arrow') !!}
-                                </a>
-                            </div>
-
                         </div>
-
-                    </article>
+                    </div>
+                    </a>
 
                 @empty
 

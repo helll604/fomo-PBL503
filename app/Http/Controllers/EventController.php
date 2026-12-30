@@ -37,7 +37,9 @@ class EventController extends Controller
             $claimCount = $hasClaimsTable ? EarlyAccessClaim::count() : 0;
             $claimAvatars = $hasClaimsTable ? EarlyAccessClaim::latestAvatars() : [];
 
-            return view('pages.landing-guest', compact('events', 'claimCount', 'claimAvatars'));
+            $categories = Category::orderBy('id')->get();
+
+            return view('pages.landing-guest', compact('events', 'claimCount', 'claimAvatars', 'categories'));
         }
 
         $rekomendasi = Event::with(['categories', 'organizer.organizerProfile'])

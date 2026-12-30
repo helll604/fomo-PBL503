@@ -6,146 +6,629 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Jelajah Event - FOMO</title>
 
+    @includeIf('partials.favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-[#FFF8F7] font-['Plus_Jakarta_Sans'] text-[#4A0510] antialiased">
 
+    <style>
+        /* Warna FOMO dan tata letak halaman Jelajah. */
+        body.fomo-jelajah-page {
+            background: #FFF5F5;
+            color: #75000F;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .fomo-explore {
+            --brand: #75000F;
+            --page: #FFF5F5;
+            --surface: #FFFFFF;
+            --muted: #9B2C4A;
+            --icon: #FFF0F2;
+            --border: #EBC7D0;
+            --soft-border: #F3DDE2;
+            --card-gap: 24px;
+            width: 100%;
+            max-width: 1480px;
+            margin: 0 auto;
+            /* Memberi ruang bagi navbar FOMO yang sudah ada. */
+            padding: 100px 56px 48px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--brand);
+            font-weight: 400;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .fomo-explore *,
+        .fomo-explore *::before,
+        .fomo-explore *::after { box-sizing: border-box; font-family: inherit; }
+
+        .fomo-explore [hidden] { display: none !important; }
+        .fomo-explore h1, .fomo-explore h2, .fomo-explore h3,
+        .fomo-explore p { margin: 0; }
+        .fomo-explore a { text-decoration: none; }
+        .fomo-explore button { font: inherit; cursor: pointer; }
+        .fomo-explore button:disabled { opacity: .4; cursor: default; }
+        .fomo-explore :is(a, button, [tabindex]):focus-visible {
+            outline: 2px solid var(--muted);
+            outline-offset: 3px;
+        }
+        .fomo-explore svg {
+            width: 17px;
+            height: 17px;
+            flex: 0 0 auto;
+        }
+
+        /* FILTER */
+        .fomo-explore .event-filters {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            overflow-x: auto;
+            padding: 4px 2px 8px;
+            scrollbar-width: none;
+            overscroll-behavior-inline: contain;
+        }
+
+        .fomo-explore .event-filters::-webkit-scrollbar,
+        .fomo-explore .event-carousel::-webkit-scrollbar {
+            display: none;
+        }
+
+        .fomo-explore .filter-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            min-height: 35px;
+            padding: 7px 15px;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            color: var(--muted);
+            background: var(--surface);
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 1.4;
+            white-space: nowrap;
+            transition: color .15s, border-color .15s, background .15s;
+        }
+
+        .fomo-explore .filter-pill:hover {
+            border-color: var(--border);
+        }
+
+        .fomo-explore .filter-pill.is-active {
+            background: var(--brand);
+            border-color: var(--brand);
+            color: var(--surface);
+        }
+
+        /* SECTION */
+        .fomo-explore .event-section {
+            margin: 28px 0 34px;
+        }
+
+        .fomo-explore .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .fomo-explore .section-heading h2 {
+            color: var(--brand);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(26px, 2.5vw, 36px);
+            font-weight: 800;
+            line-height: 1.3;
+            letter-spacing: -.025em;
+        }
+
+        .fomo-explore .carousel-controls {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            gap: 8px;
+        }
+
+        .fomo-explore .carousel-arrow {
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            background: var(--surface);
+            color: var(--brand);
+            transition: background .15s, color .15s, border-color .15s;
+        }
+
+        .fomo-explore .carousel-arrow:not(:disabled):hover {
+            background: var(--brand);
+            border-color: var(--brand);
+            color: var(--surface);
+        }
+
+        /* CAROUSEL: dipakai untuk Terpopuler dan Kegiatan Berakhir. */
+        .fomo-explore .event-carousel {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: calc((100% - 2 * var(--card-gap)) / 3);
+            align-items: stretch;
+            gap: var(--card-gap);
+            min-width: 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 2px 0 8px;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            overscroll-behavior-inline: contain;
+        }
+
+        /* GRID: Jelajahi Semua Kegiatan — semua card tampil, tanpa geser & tanpa panah. */
+        .fomo-explore .event-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-items: stretch;
+            gap: var(--card-gap);
+            min-width: 0;
+        }
+
+        .fomo-explore .event-carousel.is-empty,
+        .fomo-explore .event-grid.is-empty {
+            display: block;
+            overflow: visible;
+        }
+
+        @media (pointer: fine) {
+            .fomo-explore .event-carousel.is-draggable { cursor: grab; }
+            .fomo-explore .event-carousel.is-dragging,
+            .fomo-explore .event-carousel.is-dragging * {
+                cursor: grabbing !important;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+            .fomo-explore .event-carousel.is-dragging {
+                scroll-behavior: auto;
+                scroll-snap-type: none;
+            }
+        }
+
+        /* EVENT CARD */
+        .fomo-explore a.event-card {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            overflow: hidden;
+            scroll-snap-align: start;
+            border: 1px solid var(--soft-border);
+            border-radius: 12px;
+            background: var(--surface);
+            color: var(--brand);
+            cursor: pointer;
+            -webkit-user-drag: none;
+            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .fomo-explore a.event-card:hover {
+            border-color: var(--border);
+            box-shadow: 0 4px 12px rgba(117, 0, 15, .055);
+        }
+
+        .fomo-explore a.event-card:active {
+            transform: scale(.98);
+            box-shadow: 0 2px 6px rgba(117, 0, 15, .08);
+        }
+
+        .fomo-explore .event-poster {
+            position: relative;
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            background: var(--icon);
+        }
+
+        .fomo-explore .event-poster img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            -webkit-user-drag: none;
+        }
+
+        .fomo-explore .event-poster .object-cover { object-fit: cover; }
+        .fomo-explore .event-poster .object-contain {
+            object-fit: contain;
+            padding: 24px;
+        }
+
+        .fomo-explore .event-category {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            max-width: calc(100% - 24px);
+            padding: 6px 13px;
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--brand);
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 1px 4px rgba(117, 0, 15, .12);
+        }
+
+        .fomo-explore .event-ended {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            padding: 4px 9px;
+            border-radius: 6px;
+            background: #6F6F6F;
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 400;
+        }
+
+        .fomo-explore .event-content {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 0;
+            gap: 6px;
+            padding: 14px 16px 15px;
+        }
+
+        .fomo-explore .event-meta {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 400;
+            line-height: 1.45;
+        }
+
+        .fomo-explore .event-meta svg {
+            width: 13px;
+            height: 13px;
+            margin-top: 1px;
+        }
+
+        /* Hanya judul card yang bold. */
+        .fomo-explore .event-title {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            color: var(--brand);
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.4;
+            letter-spacing: -.02em;
+            overflow-wrap: anywhere;
+        }
+
+        .fomo-explore .event-desc {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            min-height: 36px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .fomo-explore .event-price {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            margin-top: auto;
+            padding-top: 9px;
+            line-height: 1.45;
+        }
+
+        .fomo-explore .price-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 400;
+        }
+
+        .fomo-explore .price-value {
+            color: var(--brand);
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .fomo-explore .event-empty {
+            padding: 20px 0;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        /* CARD ABU-ABU untuk kegiatan yang sudah berakhir. */
+        .fomo-explore a.event-card.is-ended {
+            background: #F2F2F2;
+            border-color: #DEDEDE;
+            color: #8C8C8C;
+        }
+
+        .fomo-explore a.event-card.is-ended:hover {
+            border-color: #DEDEDE;
+            box-shadow: none;
+        }
+
+        .fomo-explore .is-ended .event-poster { background: #E4E4E4; }
+        .fomo-explore .is-ended .event-poster img {
+            filter: grayscale(1);
+            opacity: .7;
+        }
+
+        .fomo-explore .is-ended .event-category {
+            background: #EDEDED;
+            color: #8C8C8C;
+        }
+
+        .fomo-explore .is-ended .event-title { color: #6F6F6F; }
+
+        .fomo-explore .is-ended .event-meta,
+        .fomo-explore .is-ended .event-desc,
+        .fomo-explore .is-ended .price-label,
+        .fomo-explore .is-ended .price-value {
+            color: #8C8C8C;
+        }
+
+        /* TOMBOL KEGIATAN BERAKHIR: tanpa ikon; maroon saat dibuka. */
+        .fomo-explore .past-toggle-wrap {
+            display: flex;
+            justify-content: center;
+            margin: 3px 0 28px;
+        }
+
+        .fomo-explore .past-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 10px 22px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--brand);
+            font-size: 12px;
+            font-weight: 400;
+            text-align: center;
+            transition: background .15s, color .15s, border-color .15s;
+        }
+
+        .fomo-explore .past-toggle:hover {
+            background: var(--icon);
+        }
+
+        .fomo-explore .past-toggle[aria-expanded="true"],
+        .fomo-explore .past-toggle[aria-expanded="true"]:hover {
+            background: var(--brand);
+            border-color: var(--brand);
+            color: var(--surface);
+        }
+
+        /* MOBILE — 2 card terlihat. */
+        @media (max-width: 700px) {
+            .fomo-explore {
+                --card-gap: 12px;
+                padding: 84px 16px 36px;
+            }
+
+            .fomo-explore .event-filters { gap: 7px; }
+            .fomo-explore .filter-pill {
+                min-height: 34px;
+                padding: 7px 12px;
+                font-size: 11px;
+            }
+
+            .fomo-explore .event-section { margin: 20px 0 27px; }
+            .fomo-explore .section-heading { gap: 8px; margin-bottom: 12px; }
+            .fomo-explore .section-heading h2 { font-size: 16px; }
+            .fomo-explore .carousel-controls { gap: 6px; }
+            .fomo-explore .carousel-arrow { width: 34px; height: 34px; }
+
+            .fomo-explore .event-carousel {
+                grid-auto-columns: calc((100% - var(--card-gap)) / 2);
+            }
+
+            .fomo-explore .event-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .fomo-explore .event-content { padding: 10px; }
+            .fomo-explore .event-title { font-size: 13px; }
+            .fomo-explore .event-meta { font-size: 10px; gap: 4px; }
+            .fomo-explore .event-desc { font-size: 11px; min-height: 33px; }
+            .fomo-explore .price-label { font-size: 10px; }
+            .fomo-explore .price-value { font-size: 13px; }
+            .fomo-explore .event-category {
+                top: 8px;
+                left: 8px;
+                max-width: calc(100% - 16px);
+                font-size: 10px;
+                padding: 4px 9px;
+            }
+        }
+
+        @media (max-width: 390px) {
+            .fomo-explore {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+            .fomo-explore .section-heading h2 { font-size: 16px; }
+            .fomo-explore .carousel-arrow { width: 30px; height: 30px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .fomo-explore *,
+            .fomo-explore *::before,
+            .fomo-explore *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="fomo-jelajah-page antialiased">
+
+{{-- Navbar asli FOMO: tidak mengubah role peserta ataupun role tamu. --}}
 @include(session('user.role') === 'peserta' ? 'partials.navbar-peserta' : 'partials.navbar-guest')
 
 @php
-    // Kelas input untuk panel filter mobile
-    $inp = 'w-full min-w-0 rounded-lg border border-[#F2C6CE] bg-[#FFF8F7] px-3 py-2.5 text-xs text-[#75000F] outline-none focus:ring-0';
-    $lbl = 'text-[11px] font-semibold text-[#75000F]';
-
-    $tiket    = request('tiket');
+    $tiket = request('tiket', request('ticket_type'));
     $kategori = request('kategori');
+    $categories = $categories ?? collect();
 
-    // Chip filter: [label, url, aktif?]
-    $chips = collect([['Semua', route('jelajah', request()->except(['kategori', 'tiket'])), !$tiket && !$kategori]])
-        ->merge(collect(['gratis' => 'Gratis', 'berbayar' => 'Berbayar'])->map(fn ($l, $v) => [
-            $l, route('jelajah', array_merge(request()->except('tiket'), $tiket === $v ? [] : ['tiket' => $v])), $tiket === $v,
-        ])->values())
-        ->merge($categories->map(fn ($c) => [
-            $c->name, route('jelajah', array_merge(request()->except('kategori'), $kategori === $c->slug ? [] : ['kategori' => $c->slug])), $kategori === $c->slug,
-        ])->values());
+    $logo = asset('images/logo-fomo.png');
+    $onerror = "this.onerror=null;this.src=" . json_encode($logo) . ";this.classList.remove('object-cover');this.classList.add('object-contain');";
 
-    // Filter aktif: key = nama parameter, value = label
-    $filterAktif = collect([
-        'keyword'  => request('keyword') ? 'Kata Kunci: "' . request('keyword') . '"' : null,
-        'lokasi'   => request('lokasi') ? 'Lokasi: ' . request('lokasi') : null,
-        'tanggal'  => request('tanggal') ? 'Tanggal: ' . \Carbon\Carbon::parse(request('tanggal'))->format('d M Y') : null,
-        'tiket'    => $tiket ? 'Tiket: ' . ucfirst($tiket) : null,
-        'kategori' => $kategori ? 'Kategori: ' . ($categories->firstWhere('slug', $kategori)->name ?? $kategori) : null,
-    ])->filter();
+    $gambarSrc = fn ($event) => $event->gambar_url ?: $logo;
+    $gambarClass = fn ($event) => $event->gambar_url ? 'object-cover' : 'object-contain';
+    $harga = fn ($event) => $event->ticket_type === 'gratis'
+        ? 'Gratis'
+        : 'Rp ' . number_format($event->price, 0, ',', '.');
+
+    $badgeKategori = function ($event) use ($kategori) {
+        $first = $event->categories->first()->name ?? 'Lainnya';
+
+        return $kategori
+            ? ($event->categories->firstWhere('slug', $kategori)->name ?? $first)
+            : $first;
+    };
+
+    $eventMendatang = $events->reject(fn ($event) => $event->isEnded())
+        ->sortBy('start_at')
+        ->values();
+
+    $eventBerakhir = $events->filter(fn ($event) => $event->isEnded())
+        ->sortByDesc('start_at')
+        ->values();
+
+    $eventTerpopuler = ($rekomendasi ?? collect())
+        ->reject(fn ($event) => $event->isEnded())
+        ->filter(function ($event) use ($tiket, $kategori) {
+            $sesuaiTiket = !$tiket || $event->ticket_type === $tiket;
+            $sesuaiKategori = !$kategori || $event->categories->contains('slug', $kategori);
+            return $sesuaiTiket && $sesuaiKategori;
+        })
+        ->values();
+
+    // 'carousel' => true: bisa digeser + panah. false: grid biasa, semua card tampil.
+    $bagianEvent = [
+        [
+            'id' => 'terpopuler',
+            'judul' => 'Terpopuler Pekan Ini',
+            'data' => $eventTerpopuler,
+            'carousel' => true,
+            'kosong' => 'Belum ada kegiatan terpopuler pada kategori ini.',
+        ],
+        [
+            'id' => 'mendatang',
+            'judul' => 'Jelajahi Semua Kegiatan',
+            'data' => $eventMendatang,
+            'carousel' => false,
+            'kosong' => 'Belum ada kegiatan yang berlangsung pada kategori ini.',
+        ],
+        [
+            'id' => 'berakhir',
+            'judul' => 'Kegiatan yang Sudah Berakhir',
+            'data' => $eventBerakhir,
+            'carousel' => false,
+            'kosong' => 'Belum ada kegiatan yang sudah berakhir.',
+        ],
+    ];
 @endphp
 
-<main class="mx-auto w-full max-w-[1800px] px-3.5 pb-8 pt-20 max-[360px]:px-2.5 md:px-[6%] md:pb-16 md:pt-28">
+<main class="fomo-explore">
 
-    {{-- ================= SEARCH & FILTER (MOBILE) ================= --}}
-    <form action="{{ route('jelajah') }}" method="GET" class="md:hidden">
-        <input type="hidden" name="kategori" value="{{ $kategori }}">
+    {{-- ========== FILTER KATEGORI DAN HARGA ========== --}}
+    @if (session('user.role') === 'peserta')
+    <nav class="event-filters" aria-label="Filter kegiatan">
+        <a href="{{ route('jelajah') }}"
+           class="filter-pill {{ !$tiket && !$kategori ? 'is-active' : '' }}"
+           @if(!$tiket && !$kategori) aria-current="true" @endif>
+            Semua
+        </a>
 
-        <div class="flex h-[42px] items-center gap-2.5 rounded-full border border-[#F2C6CE] bg-white px-3.5">
-            <button type="submit" aria-label="Cari event" class="flex shrink-0 items-center justify-center p-0 text-[#75000F]">
-                <svg class="size-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m16 16 4 4"/>
-                </svg>
-            </button>
+        <a href="{{ route('jelajah', ['tiket' => 'gratis']) }}"
+           class="filter-pill {{ $tiket === 'gratis' && !$kategori ? 'is-active' : '' }}"
+           @if($tiket === 'gratis' && !$kategori) aria-current="true" @endif>
+            Gratis
+        </a>
 
-            <input type="text" name="keyword" value="{{ request('keyword') }}"
-                   placeholder="Cari kegiatan favoritmu..." aria-label="Cari kegiatan"
-                   autocomplete="off" enterkeyhint="search"
-                   class="w-0 min-w-0 flex-1 border-0 bg-transparent p-0 text-xs text-[#75000F] shadow-none outline-none ring-0 placeholder:text-[#AD7685] focus:ring-0">
+        <a href="{{ route('jelajah', ['tiket' => 'berbayar']) }}"
+           class="filter-pill {{ $tiket === 'berbayar' && !$kategori ? 'is-active' : '' }}"
+           @if($tiket === 'berbayar' && !$kategori) aria-current="true" @endif>
+            Berbayar
+        </a>
 
-            <button type="button" id="filterToggle" aria-label="Buka filter" aria-controls="mobileFilterPanel" aria-expanded="false"
-                    class="flex shrink-0 items-center justify-center p-0 text-[#75000F]">
-                <svg class="size-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-                    <path d="M4 6h16M4 12h16M4 18h16M9 3v6M15 9v6M9 15v6"/>
-                </svg>
-            </button>
-        </div>
-
-        <div id="mobileFilterPanel" class="mt-2.5 hidden flex-col gap-2.5 rounded-2xl border border-[#F2C6CE] bg-white p-4 shadow-[0_5px_20px_rgba(117,0,15,.07)]">
-            <div class="mb-[5px] flex items-center justify-between text-sm font-bold text-[#75000F]">
-                <h3>Filter Kegiatan</h3>
-                <button type="button" id="closeFilter" aria-label="Tutup filter">
-                    <svg class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
-                    </svg>
-                </button>
-            </div>
-
-           <label for="mobileLokasi" class="{{ $lbl }}">Lokasi</label>
-
-            <div class="relative">
-                <input id="mobileLokasi"
-                    type="text"
-                    name="lokasi"
-                    value="{{ request('lokasi') }}"
-                    placeholder="Kota atau lokasi"
-                    autocomplete="off"
-                    class="{{ $inp }}">
-
-                <div id="saran-lokasi"
-                    class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-60 overflow-y-auto rounded-xl border border-[#F5C6D0] bg-white py-2 shadow-xl">
-                </div>
-            </div>
-            <label for="mobileTanggal" class="{{ $lbl }}">Tanggal</label>
-            <input id="mobileTanggal" type="date" name="tanggal" value="{{ request('tanggal') }}" class="{{ $inp }}">
-
-            <label for="mobileTiket" class="{{ $lbl }}">Jenis Tiket</label>
-            <select id="mobileTiket" name="tiket" class="{{ $inp }}">
-                <option value="">Semua Tiket</option>
-                <option value="gratis" @selected($tiket === 'gratis')>Gratis</option>
-                <option value="berbayar" @selected($tiket === 'berbayar')>Berbayar</option>
-            </select>
-
-            <div class="mt-2 flex gap-2.5 text-xs font-semibold">
-                <a href="{{ route('jelajah') }}" class="rounded-full border border-[#75000F] px-5 py-2.5 text-[#75000F]">Reset</a>
-                <button type="submit" class="flex-1 rounded-full bg-[#75000F] p-2.5 text-white">Terapkan Filter</button>
-            </div>
-        </div>
-    </form>
-
-    {{-- ================= FILTER KATEGORI ================= --}}
-    <div class="mt-3.5 flex gap-[7px] overflow-x-auto pb-[5px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mt-5 md:flex-wrap md:gap-2 md:overflow-visible md:pb-0">
-        @foreach ($chips as [$label, $url, $active])
-            <a href="{{ $url }}" class="shrink-0 whitespace-nowrap rounded-full border px-[13px] py-[7px] text-[11px] font-semibold transition md:px-4 md:py-2 md:text-xs {{ $active ? 'border-[#75000F] bg-[#75000F] text-white' : 'border-white bg-white text-[#75000F] hover:border-[#75000F]' }}">
-                {{ $label }}
+        @foreach ($categories as $category)
+            <a href="{{ route('jelajah', ['kategori' => $category->slug]) }}"
+               class="filter-pill {{ $kategori === $category->slug ? 'is-active' : '' }}"
+               @if($kategori === $category->slug) aria-current="true" @endif>
+                {{ $category->name }}
             </a>
         @endforeach
-    </div>
+    </nav>
+    @else
+        @php
+            $kategoriAktif = $kategori
+                ? $categories->firstWhere('slug', $kategori)
+                : null;
 
-    {{-- ================= FILTER AKTIF ================= --}}
-    @if ($filterAktif->isNotEmpty())
-        <div class="mt-3 flex flex-wrap items-center gap-2">
-            <span class="text-[11px] font-semibold text-[#9B2C4A]">Filter Aktif:</span>
+            $tiketAktif = in_array($tiket, ['gratis', 'berbayar'], true);
+        @endphp
 
-            @foreach ($filterAktif as $key => $label)
-                <a href="{{ route('jelajah', request()->except($key)) }}"
-                   class="inline-flex items-center gap-1.5 rounded-full bg-[#FBD5DD] px-3 py-1 text-[11px] font-semibold text-[#75000F] transition hover:bg-[#F6BBCF]">
-                    {{ $label }}
-                    <svg class="size-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </a>
-            @endforeach
+        @if ($tiketAktif || $kategoriAktif)
+            <nav class="event-filters" aria-label="Filter aktif">
 
-            <a href="{{ route('jelajah') }}" class="text-[11px] font-semibold text-[#75000F] underline">Hapus Semua</a>
-        </div>
+                @if ($tiketAktif)
+                    <a href="{{ route('jelajah', request()->except(['tiket', 'ticket_type', 'page'])) }}"
+                       class="filter-pill is-active"
+                       aria-label="Hapus filter {{ ucfirst($tiket) }}">
+                        {{ ucfirst($tiket) }} &nbsp;<span aria-hidden="true">×</span>
+                    </a>
+                @endif
+
+                @if ($kategoriAktif)
+                    <a href="{{ route('jelajah', request()->except(['kategori', 'page'])) }}"
+                       class="filter-pill is-active"
+                       aria-label="Hapus filter {{ $kategoriAktif->name }}">
+                        {{ $kategoriAktif->name }} &nbsp;<span aria-hidden="true">×</span>
+                    </a>
+                @endif
+
+            </nav>
+        @endif
     @endif
 
-    {{-- ================= JUDUL ================= --}}
-    <div class="mt-6 flex flex-col gap-2 md:mt-10 md:flex-row md:items-end md:justify-between md:gap-3">
-        <div>
-            <h1 class="mt-1 text-2xl font-extrabold leading-[1.3] text-[#75000F] md:text-4xl md:leading-10">Jelajahi Semua Event</h1>
-            <p class="mt-2 text-[11px] text-[#9B2C4A] md:text-sm">Temukan kegiatan menarik sesuai minatmu.</p>
-        </div>
+    {{-- ========== TERPOPULER, SEMUA KEGIATAN, DAN SUDAH BERAKHIR ========== --}}
+    @foreach ($bagianEvent as $bagian)
+        @php
+            $isBerakhir = $bagian['id'] === 'berakhir';
+            $isCarousel = $bagian['carousel'];
+        @endphp
 
+<<<<<<< Updated upstream
         <p class="flex items-center gap-2 text-[11px] text-[#9B2C4A] md:text-xs">
             <span class="size-2 rounded-full bg-[#75000F]"></span>
             Menampilkan <span class="font-bold">{{ $events->count() }}</span> event
@@ -275,37 +758,108 @@
                         Reset Filter & Pencarian
                     </a>
                 </div>
+=======
+        @if ($isBerakhir)
+            <div class="past-toggle-wrap">
+                <button type="button"
+                        id="toggleEventBerakhir"
+                        class="past-toggle"
+                        aria-expanded="false"
+                        aria-controls="section-berakhir">
+                    <span id="teksEventBerakhir">Lihat Kegiatan yang Sudah Berakhir</span>
+                </button>
+>>>>>>> Stashed changes
             </div>
-        @endforelse
-    </div>
+        @endif
 
-    {{-- ================= REKOMENDASI EVENT ================= --}}
-    @if ($rekomendasi->isNotEmpty())
-        <section class="mt-8 md:mt-16">
-            <p class="text-[10px] font-bold tracking-widest text-[#9B2C4A]">ALTERNATIF PILIHAN</p>
-            <h2 class="mt-1 text-xl font-extrabold text-[#75000F] md:text-3xl">Kegiatan Terpopuler Pekan Ini</h2>
+        <section class="event-section"
+                 id="section-{{ $bagian['id'] }}"
+                 aria-labelledby="heading-{{ $bagian['id'] }}"
+                 @if($isBerakhir) hidden @endif>
 
-            <div class="mt-4 grid grid-cols-2 gap-3 max-[360px]:gap-[9px] md:mt-6 md:gap-6 lg:grid-cols-3">
-                @foreach ($rekomendasi as $r)
-                    @php
-                        $badge = $r->categories->first()->name ?? 'Lainnya';
-                        $badge = $kategori ? ($r->categories->firstWhere('slug', $kategori)->name ?? $badge) : $badge;
-                    @endphp
+            <div class="section-heading">
+                <h2 id="heading-{{ $bagian['id'] }}">{{ $bagian['judul'] }}</h2>
 
-                    <article class="min-w-0 overflow-hidden rounded-xl bg-white shadow-[0_3px_12px_rgba(117,0,15,.08)] transition md:rounded-2xl md:shadow-lg md:shadow-[#75000F]/5 md:hover:shadow-xl md:hover:shadow-[#75000F]/10">
-                        <div class="relative overflow-hidden">
-                            <img src="{{ $r->gambar_url ?: asset('images/logo-fomo.png') }}" alt="{{ $r->title }}"
-                                 class="aspect-[16/10] w-full bg-[#FBD5DD] {{ $r->gambar_url ? 'object-cover' : 'object-contain p-6' }}"
-                                 onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';this.classList.remove('object-cover');this.classList.add('object-contain','p-6');">
+                {{-- Panah hanya ada di section carousel, dan hanya muncul jika card bisa digeser. --}}
+                @if ($isCarousel)
+                    <div class="carousel-controls" data-carousel-controls hidden>
+                        <button type="button"
+                                class="carousel-arrow"
+                                data-carousel-prev
+                                aria-label="Geser kegiatan ke kiri"
+                                aria-controls="carousel-{{ $bagian['id'] }}">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m15 18-6-6 6-6"/>
+                            </svg>
+                        </button>
 
-                            @if ($r->isEnded())
-                                <div class="absolute inset-0 z-10 flex items-center justify-center bg-black/45">
-                                    <span class="rounded-full bg-[#FFF7EC] px-4 py-1.5 text-xs font-bold text-[#4A0510] shadow-md">
-                                        Event Berakhir
-                                    </span>
-                                </div>
+                        <button type="button"
+                                class="carousel-arrow"
+                                data-carousel-next
+                                aria-label="Geser kegiatan ke kanan"
+                                aria-controls="carousel-{{ $bagian['id'] }}">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m9 18 6-6-6-6"/>
+                            </svg>
+                        </button>
+                    </div>
+                @endif
+            </div>
+
+            <div class="{{ $isCarousel ? 'event-carousel' : 'event-grid' }} {{ $bagian['data']->isEmpty() ? 'is-empty' : '' }}"
+                 id="carousel-{{ $bagian['id'] }}"
+                 @if($isCarousel) data-carousel @endif
+                 role="region"
+                 aria-label="{{ $bagian['judul'] }}"
+                 @if($isCarousel && $bagian['data']->isNotEmpty()) tabindex="0" @endif>
+
+                @forelse ($bagian['data'] as $event)
+                    <a href="{{ route('event.detail', $event->share_slug) }}"
+                       class="event-card {{ $isBerakhir ? 'is-ended' : '' }}"
+                       aria-label="Lihat detail {{ $event->title }}"
+                       draggable="false">
+
+                        <div class="event-poster">
+                            <img src="{{ $gambarSrc($event) }}"
+                                 alt="{{ $event->title }}"
+                                 class="{{ $gambarClass($event) }}"
+                                 loading="lazy"
+                                 draggable="false"
+                                 onerror="{{ $onerror }}">
+
+                            <span class="event-category">
+                                {{ $badgeKategori($event) }}
+                            </span>
+
+                            @if ($isBerakhir)
+                                <span class="event-ended">Sudah berakhir</span>
+                            @endif
+                        </div>
+
+                        <div class="event-content">
+
+                            <p class="event-meta">
+                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="5" width="18" height="16" rx="2"/>
+                                    <path d="M8 3v4M16 3v4M3 11h18"/>
+                                </svg>
+                                <span>
+                                    {{ $event->start_at
+                                        ? $event->start_at->translatedFormat('l, d M Y • H:i') . ' WIB'
+                                        : 'Tanggal belum tersedia' }}
+                                </span>
+                            </p>
+
+                            <h3 class="event-title">{{ $event->title }}</h3>
+
+                            @if (filled($event->description))
+                                <p class="event-desc">{{ strip_tags($event->description) }}</p>
                             @endif
 
+<<<<<<< Updated upstream
                             <span class="absolute left-1.5 top-1.5 z-20 max-w-[calc(100%-12px)] truncate rounded-full bg-white/95 px-1.5 py-1 text-[8px] font-bold text-[#75000F] shadow-sm md:left-3 md:top-3 md:max-w-none md:px-3 md:text-[10px]">
                                 {{ $badge }}
                             </span>
@@ -346,166 +900,208 @@
                                     <span class="flex size-6 items-center justify-center rounded-full border-2 border-white bg-[#F6BBCF] text-[9px] font-bold text-[#75000F]">B</span>
                                 </div>
                                 <span class="text-[11px] font-medium text-[#9B2C4A]">+{{ rand(20, 100) }} hadir</span>
+=======
+                            <div class="event-price">
+                                <span class="price-label">Biaya tiket</span>
+                                <span class="price-value">{{ $harga($event) }}</span>
+>>>>>>> Stashed changes
                             </div>
+
                         </div>
-                    </article>
-                @endforeach
+                    </a>
+                @empty
+                    <p class="event-empty">{{ $bagian['kosong'] }}</p>
+                @endforelse
+
             </div>
         </section>
-    @endif
-
-    {{-- ================= AJAKAN KOMUNITAS ================= --}}
-    <section class="mt-7 flex flex-col gap-4 rounded-2xl bg-white/80 p-4 sm:flex-row sm:items-center sm:justify-between md:mt-12 md:p-7">
-        <div class="flex items-center gap-4">
-            <div class="flex shrink-0 -space-x-3">
-                <span class="flex size-10 items-center justify-center rounded-full border-2 border-white bg-[#F6BBCF] text-[11px] font-bold text-[#75000F]">RS</span>
-                <span class="flex size-10 items-center justify-center rounded-full border-2 border-white bg-[#4A0510] text-[11px] font-bold text-white">AM</span>
-                <span class="flex size-10 items-center justify-center rounded-full border-2 border-white bg-[#75000F] text-[11px] font-bold text-white">ON</span>
-            </div>
-            <div>
-                <p class="text-sm font-bold text-[#4A0510]">Temukan Komunitasmu</p>
-                <p class="mt-1 text-xs text-[#9B2C4A]">Temukan kegiatan baru dan perluas relasimu.</p>
-            </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3">
-            <span class="text-xs text-[#9B2C4A]">Punya inisiatif event sendiri?</span>
-            <a href="{{ route('login') }}" class="rounded-full bg-[#75000F] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5E000C]">Buat Event</a>
-        </div>
-    </section>
-
+    @endforeach
 </main>
 
-{{-- ================= FOOTER ================= --}}
+{{-- Footer asli FOMO. --}}
 @include('partials.footer-tamu')
 
 <script>
-    (() => {
-        const toggle = document.getElementById('filterToggle');
-        const panel = document.getElementById('mobileFilterPanel');
+document.addEventListener('DOMContentLoaded', () => {
+    const root = document.querySelector('.fomo-explore');
+    if (!root) return;
 
-        const setOpen = open => {
-            panel.classList.toggle('hidden', !open);
-            panel.classList.toggle('flex', open);
-            toggle.setAttribute('aria-expanded', open);
-            toggle.setAttribute('aria-label', open ? 'Tutup filter' : 'Buka filter');
+    const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const refreshers = [];
+
+    /*
+     * CAROUSEL — hanya untuk section yang punya [data-carousel]
+     * (Terpopuler & Kegiatan Berakhir). Jelajahi Semua Kegiatan memakai grid biasa.
+     * - Desktop: panah atau klik-tahan-geser dengan mouse.
+     * - Mobile: swipe bawaan browser.
+     * - Klik tanpa menggeser tetap membuka detail event.
+     */
+    root.querySelectorAll('[data-carousel]').forEach(carousel => {
+        const section = carousel.closest('.event-section');
+        const controls = section.querySelector('[data-carousel-controls]');
+        const prev = section.querySelector('[data-carousel-prev]');
+        const next = section.querySelector('[data-carousel-next]');
+
+        if (!controls || !prev || !next) return;
+
+        const maxScroll = () => Math.max(0, carousel.scrollWidth - carousel.clientWidth);
+
+        const updateNavigation = () => {
+            const max = maxScroll();
+            controls.hidden = max <= 2;
+            carousel.classList.toggle('is-draggable', max > 2);
+            prev.disabled = carousel.scrollLeft <= 2;
+            next.disabled = carousel.scrollLeft >= max - 2;
         };
 
-        toggle.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
-        document.getElementById('closeFilter').addEventListener('click', () => { setOpen(false); toggle.focus(); });
-        document.addEventListener('keydown', e => e.key === 'Escape' && setOpen(false));
-    })();
-</script>
-        <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const input = document.getElementById('mobileLokasi');
-            const dropdown = document.getElementById('saran-lokasi');
+        const cardStep = () => {
+            const card = carousel.querySelector('.event-card');
 
-            if (!input || !dropdown) return;
+            if (!card) return 0;
 
-            let timer;
-            let controller;
+            const gap = parseFloat(getComputedStyle(carousel).columnGap) || 0;
+            return card.getBoundingClientRect().width + gap;
+        };
 
-            input.addEventListener('input', () => {
-                clearTimeout(timer);
+        const move = direction => {
+            const step = cardStep();
+            if (!step) return;
 
-                if (controller) controller.abort();
-
-                const keyword = input.value.trim();
-
-                dropdown.replaceChildren();
-                dropdown.classList.add('hidden');
-
-                if (keyword.length < 2) return;
-
-                timer = setTimeout(async () => {
-                    controller = new AbortController();
-
-                    dropdown.textContent = 'Mencari lokasi...';
-                    dropdown.classList.remove('hidden');
-
-                    try {
-                        const url = new URL('https://photon.komoot.io/api/');
-                        url.searchParams.set('q', keyword);
-                        url.searchParams.set('limit', '6');
-
-                        const response = await fetch(url, {
-                            signal: controller.signal
-                        });
-
-                        if (!response.ok) {
-                            throw new Error('Gagal mencari lokasi');
-                        }
-
-                        const result = await response.json();
-
-                        dropdown.replaceChildren();
-
-                        result.features.forEach(feature => {
-                            const p = feature.properties || {};
-                            const name = p.name || p.city || p.district;
-
-                            if (!name) return;
-
-                            const detail = [
-                                p.city !== name ? p.city : null,
-                                p.state,
-                                p.country
-                            ].filter((v, i, arr) =>
-                                v && arr.indexOf(v) === i
-                            ).join(', ');
-
-                            const button = document.createElement('button');
-                            button.type = 'button';
-                            button.className =
-                                'block w-full px-4 py-3 text-left hover:bg-[#FFF0F2]';
-
-                            const title = document.createElement('span');
-                            title.className =
-                                'block text-xs font-bold text-[#4A0510]';
-                            title.textContent = name;
-
-                            const subtitle = document.createElement('span');
-                            subtitle.className =
-                                'mt-1 block text-[11px] text-[#9B2C4A]';
-                            subtitle.textContent = detail;
-
-                            button.append(title, subtitle);
-
-                            button.addEventListener('click', () => {
-                                input.value = name;
-                                dropdown.classList.add('hidden');
-                                dropdown.replaceChildren();
-                            });
-
-                            dropdown.appendChild(button);
-                        });
-
-                        if (!dropdown.children.length) {
-                            dropdown.textContent = 'Lokasi tidak ditemukan.';
-                        }
-
-                    } catch (error) {
-                        if (error.name === 'AbortError') return;
-
-                        dropdown.textContent =
-                            'Saran lokasi tidak tersedia. Coba lagi.';
-                    }
-                }, 500);
+            carousel.scrollBy({
+                left: direction * step,
+                behavior: reduceMotion() ? 'auto' : 'smooth'
             });
+        };
 
-            document.addEventListener('click', event => {
-                if (!dropdown.contains(event.target) && event.target !== input) {
-                    dropdown.classList.add('hidden');
-                }
-            });
+        let drag = null;
+        let suppressClickUntil = 0;
 
-            input.addEventListener('keydown', event => {
-                if (event.key === 'Escape') {
-                    dropdown.classList.add('hidden');
-                }
-            });
+        carousel.addEventListener('dragstart', event => event.preventDefault());
+
+        carousel.addEventListener('pointerdown', event => {
+            if (event.pointerType !== 'mouse' || event.button !== 0 || maxScroll() <= 2) {
+                return;
+            }
+
+            drag = {
+                id: event.pointerId,
+                startX: event.clientX,
+                startScroll: carousel.scrollLeft,
+                active: false
+            };
         });
+
+        const onPointerMove = event => {
+            if (!drag || event.pointerId !== drag.id) return;
+
+            const distance = event.clientX - drag.startX;
+
+            if (!drag.active) {
+                if (Math.abs(distance) < 6) return;
+
+                drag.active = true;
+                carousel.classList.add('is-dragging');
+
+                try {
+                    carousel.setPointerCapture(event.pointerId);
+                } catch (_) {
+                    // Listener window tetap menangani pointer apabila capture gagal.
+                }
+            }
+
+            event.preventDefault();
+            carousel.scrollLeft = drag.startScroll - distance;
+        };
+
+        const endDrag = event => {
+            if (!drag || (event && event.pointerId != null && event.pointerId !== drag.id)) {
+                return;
+            }
+
+            const { id, active } = drag;
+            drag = null;
+
+            const current = carousel.scrollLeft;
+            const step = cardStep();
+            const max = maxScroll();
+
+            carousel.classList.remove('is-dragging');
+
+            if (carousel.hasPointerCapture(id)) carousel.releasePointerCapture(id);
+
+            if (!active) return;
+
+            suppressClickUntil = performance.now() + 250;
+
+            if (!Number.isFinite(step) || step <= 0) return;
+
+            const target = Math.max(0, Math.min(max, Math.round(current / step) * step));
+
+            carousel.scrollTo({
+                left: Math.abs(max - current) < Math.abs(target - current) ? max : target,
+                behavior: reduceMotion() ? 'auto' : 'smooth'
+            });
+
+            updateNavigation();
+        };
+
+        window.addEventListener('pointermove', onPointerMove, { passive: false });
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
+        window.addEventListener('blur', () => endDrag(null));
+
+        carousel.addEventListener('click', event => {
+            if (performance.now() < suppressClickUntil) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        }, true);
+
+        prev.addEventListener('click', () => move(-1));
+        next.addEventListener('click', () => move(1));
+
+        carousel.addEventListener('scroll', updateNavigation, { passive: true });
+
+        carousel.addEventListener('keydown', event => {
+            if (event.target !== carousel) return;
+
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                move(event.key === 'ArrowLeft' ? -1 : 1);
+            }
+        });
+
+        window.addEventListener('resize', updateNavigation);
+        window.addEventListener('load', updateNavigation);
+
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(updateNavigation).observe(carousel);
+        }
+
+        refreshers.push(updateNavigation);
+        updateNavigation();
+    });
+
+    // Buka/tutup bagian kegiatan yang sudah berakhir.
+    const toggle = root.querySelector('#toggleEventBerakhir');
+    const past = root.querySelector('#section-berakhir');
+    const toggleText = root.querySelector('#teksEventBerakhir');
+
+    if (toggle && past && toggleText) {
+        toggle.addEventListener('click', () => {
+            const open = past.hidden;
+
+            past.hidden = !open;
+            toggle.setAttribute('aria-expanded', String(open));
+
+            toggleText.textContent = open
+                ? 'Sembunyikan Kegiatan yang Sudah Berakhir'
+                : 'Lihat Kegiatan yang Sudah Berakhir';
+
+            requestAnimationFrame(() => refreshers.forEach(refresh => refresh()));
+        });
+    }
+});
 </script>
 </body>
 </html>
