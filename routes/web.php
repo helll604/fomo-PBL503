@@ -16,6 +16,7 @@ use App\Http\Controllers\AdminParticipantController;
 use App\Http\Controllers\AdminHostController;
 use App\Http\Controllers\AdminNotificationController;
 use App\Http\Controllers\AdminProfileController;
+use App\Http\Controllers\AdminBroadcastController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
@@ -191,6 +192,9 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/notifikasi/{id}/buka', [AdminNotificationController::class, 'open'])->whereNumber('id')->name('admin.notifications.open');
     Route::post('/admin/notifikasi/baca-semua', [AdminNotificationController::class, 'readAll'])->name('admin.notifications.readall');
 
+    Route::get('/admin/pengumuman', [AdminBroadcastController::class, 'index'])->name('admin.broadcasts');
+    Route::post('/admin/pengumuman/kirim', [AdminBroadcastController::class, 'send'])->name('admin.broadcasts.send');
+    
     // Profil admin
     Route::get('/admin/profil', [AdminProfileController::class, 'index'])->name('admin.profile');
     Route::post('/admin/profil', [AdminProfileController::class, 'update'])->name('admin.profile.update');

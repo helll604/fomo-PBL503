@@ -34,6 +34,9 @@
      'active' => (
     request()->routeIs('admin.hosts*') ||
     request()->routeIs('admin.organizers.review')) && !$fromNotifications],
+    ['label' => 'Pengumuman',    'icon' => 'mail',
+     'href' => \Illuminate\Support\Facades\Route::has('admin.broadcasts') ? route('admin.broadcasts') : '#',
+     'active' => request()->routeIs('admin.broadcasts*')],
     ['label' => 'Notifikasi',    'icon' => 'bell',
      'href' => \Illuminate\Support\Facades\Route::has('admin.notifications') ? route('admin.notifications') : '#',
      'active' => request()->routeIs('admin.notifications*') || $fromNotifications,
