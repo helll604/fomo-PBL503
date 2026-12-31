@@ -56,6 +56,11 @@
         .fomo-faq-panel { max-height:calc(100dvh - 165px); }
         .fomo-faq-btn { width:46px; height:46px; font-size:20px; }
     }
+    .fomo-faq-btn { animation:fomo-pantul 1.4s ease-in-out infinite; }
+.fomo-faq-btn:hover,
+.fomo-faq-btn[aria-expanded="true"] { animation:none; }
+@keyframes fomo-pantul { 50% { transform:translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .fomo-faq-btn { animation:none; } }
 </style>
 
 <script>
