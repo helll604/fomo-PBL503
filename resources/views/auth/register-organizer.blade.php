@@ -403,11 +403,18 @@
                 {{-- TEKS KETENTUAN --}}
                 <p class="mt-5 text-center text-[11px]
                           leading-relaxed text-[#9B2C4A]">
-                    Dengan mendaftar, kamu menyetujui
-                    <a href="#" class="font-bold text-[#75000F] underline">Ketentuan Penyelenggara FOMO</a>
-                    dan
-                    <a href="#" class="font-bold text-[#75000F] underline">Kebijakan Privasi</a>.
+                    
+Dengan mendaftar, kamu menyetujui
+<a href="#" class="fomo-policy-link" data-policy-open="terms">
+    Syarat dan Ketentuan
+</a>
+serta
+<a href="#" class="fomo-policy-link" data-policy-open="privacy">
+    Kebijakan Privasi
+</a>.
+
                 </p>
+                @include('components.policy-modal')
             </form>
 
             {{-- LINK LOGIN --}}

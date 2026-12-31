@@ -103,6 +103,18 @@
                               d="M5 12h14m0 0l-6-6m6 6l-6 6"/>
                     </svg>
                 </button>
+                {{-- Teks persetujuan --}}
+<p class="text-center text-[11px] leading-relaxed text-[#B5546A]">
+    Dengan mendaftar, kamu menyetujui
+    <a href="#" class="fomo-policy-link" data-policy-open>Syarat dan Ketentuan</a>
+    serta
+    <a href="#" class="fomo-policy-link" data-policy-open>Kebijakan Privasi</a>.
+</p>
+
+{{-- Pop-up kebijakan, harus di dalam form --}}
+<div style="margin: 0;">
+    <x-policy-modal />
+</div>
             </form>
 
             {{-- Pemisah --}}

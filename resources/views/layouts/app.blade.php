@@ -40,5 +40,6 @@
             </main>
 
         </div>
+         @include('partials.faq')
     </body>
 </html>

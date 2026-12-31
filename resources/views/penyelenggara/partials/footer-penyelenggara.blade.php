@@ -1,11 +1,3 @@
-@php
-    $footerSocials = [
-        'Instagram' => 'M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4zM16 12a4 4 0 11-8 0 4 4 0 018 0zM17.5 6.5h.01',
-        'TikTok'    => 'M14 3v13a4 4 0 11-4-4M14 3c0 4 3 6 7 6',
-        'Email'     => 'M3 5h18v14H3zM3 6l9 7 9-7',
-    ];
-@endphp
-
 <style>
     #footerFomo { background: #FFF5F5; font-family: 'Plus Jakarta Sans', sans-serif; }
     #footerFomo .footer-title { margin-bottom: 12px; color: #75000F; font-size: 14px; font-weight: 700; }
@@ -34,16 +26,10 @@
                     dengan komunitas favoritmu bersama FOMO.
                 </p>
 
-                <div class="mt-3.5 flex items-center gap-4 text-[#75000F]">
-                    @foreach ($footerSocials as $name => $path)
-                        <span title="{{ $name }}" aria-label="{{ $name }}">
-                            <svg viewBox="0 0 24 24" class="h-[17px] w-[17px]" fill="none" stroke="currentColor"
-                                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="{{ $path }}"/>
-                            </svg>
-                        </span>
-                    @endforeach
-                </div>
+                @include('partials.footer-socials', [
+                    'wrapperClass' => 'mt-3.5 flex items-center gap-4 text-[#75000F]',
+                    'iconClass' => 'h-[17px] w-[17px]',
+                ])
             </div>
 
             <div>
@@ -59,10 +45,10 @@
             <div>
                 <h3 class="footer-title">Informasi</h3>
                 <ul class="footer-links">
-                    <li><span>Bantuan</span></li>
+                    <li><a href="{{ route('faq') }}">Bantuan / FAQ</a></li>
                     <li><a href="{{ route('penyelenggara.dashboard') }}#section-membership">Membership Penyelenggara</a></li>
-                    <li><span>Kebijakan Privasi</span></li>
-                    <li><span>Syarat &amp; Ketentuan</span></li>
+                    <li><a href="{{ route('privacy') }}">Kebijakan Privasi</a></li>
+                    <li><a href="{{ route('terms') }}">Syarat &amp; Ketentuan</a></li>
                 </ul>
             </div>
         </div>
@@ -75,3 +61,5 @@
         </div>
     </div>
 </footer>
+
+@include('partials.faq')

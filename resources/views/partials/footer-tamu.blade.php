@@ -1,12 +1,6 @@
 @php
     $footerLogin = Auth::check() || session('user.role') === 'peserta';
     $footerIsHome = request()->routeIs('home');
-
-    $footerSocials = [
-        'Instagram' => 'M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4zM16 12a4 4 0 11-8 0 4 4 0 018 0zM17.5 6.5h.01',
-        'TikTok'    => 'M14 3v13a4 4 0 11-4-4M14 3c0 4 3 6 7 6',
-        'Email'     => 'M3 5h18v14H3zM3 6l9 7 9-7',
-    ];
 @endphp
 
 <style>
@@ -21,10 +15,13 @@
         #footerFomo .footer-links { gap: 11px; }
         #footerFomo .footer-links a,
         #footerFomo .footer-links span { font-size: 11px; }
+        #footerFomo a {position: relative;z-index: 120;pointer-events: auto;}
+        
     }
+
 </style>
 
-<footer id="footerFomo" class="border-t border-[#EBC7D0] bg-[#FFF5F5]">
+<footer id="footerFomo" class="border-t border-[#EBC7D0] bg-[#FFF5F5] pb-[76px] lg:pb-0">
     <div class="mx-auto max-w-[1800px] px-5 py-7 md:px-[7.5%] lg:py-10">
         <div class="grid grid-cols-2 gap-x-5 gap-y-6 lg:grid-cols-[2fr_1fr_1fr] lg:gap-12">
 
@@ -40,16 +37,7 @@
                     dengan komunitas favoritmu bersama FOMO.
                 </p>
 
-                <div class="mt-4 flex items-center gap-4 text-[#75000F]">
-                    @foreach ($footerSocials as $name => $path)
-                        <span title="{{ $name }}" aria-label="{{ $name }}">
-                            <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor"
-                                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="{{ $path }}"/>
-                            </svg>
-                        </span>
-                    @endforeach
-                </div>
+                @include('partials.footer-socials')
             </div>
 
             <div>
@@ -69,8 +57,10 @@
                 <ul class="footer-links">
                     <li><a href="{{ $footerIsHome ? '#cara-kerja' : route('home') . '#cara-kerja' }}">Cara Kerja FOMO</a></li>
                     <li><a href="{{ $footerIsHome ? '#premiumMembership' : route('home') . '#premiumMembership' }}">Premium Membership</a></li>
-                    <li><span>Kebijakan Privasi</span></li>
-                    <li><span>Syarat &amp; Ketentuan</span></li>
+                    <li><a href="{{ route('faq') }}">FAQ / Bantuan</a></li>
+                    <li><a href="{{ route('privacy') }}">Kebijakan Privasi</a></li>
+                    <li><a href="{{ route('terms') }}">Syarat &amp; Ketentuan</a></li>
+  
                 </ul>
             </div>
 
@@ -84,3 +74,5 @@
         </div>
     </div>
 </footer>
+
+@include('partials.faq')

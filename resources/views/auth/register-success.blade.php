@@ -82,7 +82,7 @@
 
         <p class="text-[11px] text-[#9B2C4A] mb-6">
             Ada kebutuhan mendesak? Hubungi kami di<br>
-            <a href="mailto:bantuan@fomo.id" class="font-bold underline text-[#4A0510]">bantuan@fomo.id</a>
+            <a href="mailto:fomobatam@gmail.com" class="font-bold underline text-[#4A0510]">fomobatam@gmail.com</a>
         </p>
 
         {{-- Tombol Kembali ke Beranda --}}

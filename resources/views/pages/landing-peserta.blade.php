@@ -113,14 +113,6 @@
         'Priority Waitlist',
         'Notifikasi Personalisasi',
     ];
-
-    /* ================= FOOTER ================= */
-
-    $socials = [
-        'Instagram' => 'M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4zM16 12a4 4 0 11-8 0 4 4 0 018 0zM17.5 6.5h.01',
-        'TikTok' => 'M14 3v13a4 4 0 11-4-4M14 3c0 4 3 6 7 6',
-        'Email' => 'M3 5h18v14H3zM3 6l9 7 9-7',
-    ];
 @endphp
 
 <!DOCTYPE html>
@@ -1864,7 +1856,7 @@
     {{-- ================= FOOTER ================= --}}
 
     <footer id="footerFomo"
-            class="border-t border-[#EBC7D0] bg-[#FFF5F5]">
+            class="border-t border-[#EBC7D0] bg-[#FFF5F5] pb-[76px] lg:pb-0">
 
         <div class="mx-auto max-w-[1800px] px-5 py-7 md:px-[7.5%] lg:py-10">
 
@@ -1895,30 +1887,7 @@
 
                     </p>
 
-                    <div class="mt-4 flex items-center gap-4 text-[#75000F]">
-
-                        @foreach ($socials as $name => $path)
-
-                            <span title="{{ $name }}"
-                                  aria-label="{{ $name }}">
-
-                                <svg viewBox="0 0 24 24"
-                                     class="h-[18px] w-[18px]"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.7"
-                                     stroke-linecap="round"
-                                     stroke-linejoin="round">
-
-                                    <path d="{{ $path }}"/>
-
-                                </svg>
-
-                            </span>
-
-                        @endforeach
-
-                    </div>
+                    @include('partials.footer-socials')
 
                 </div>
 
@@ -1987,11 +1956,15 @@
                         </li>
 
                         <li>
-                            <span>Kebijakan Privasi</span>
+                            <a href="{{ route('faq') }}">FAQ / Bantuan</a>
                         </li>
 
                         <li>
-                            <span>Syarat &amp; Ketentuan</span>
+                            <a href="{{ route('privacy') }}">Kebijakan Privasi</a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('terms') }}">Syarat &amp; Ketentuan</a>
                         </li>
 
                     </ul>
@@ -2028,5 +2001,6 @@
 
     {{-- ================= JAVASCRIPT BANNER ================= --}}
 
+    @include('partials.faq')
 </body>
 </html>

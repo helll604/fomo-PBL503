@@ -294,7 +294,7 @@ Route::middleware('auth')
 
         // Notifikasi Penyelenggara
         Route::get('/notifikasi', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'notifikasi'])->name('notifikasi');
-        
+       
         // TAMBAHKAN INI:
         Route::post('/notifikasi/baca-semua', [\App\Http\Controllers\Penyelenggara\KegiatanController::class, 'bacaSemuaNotifikasi'])->name('notifikasi.baca-semua');
     });
@@ -342,6 +342,10 @@ Route::middleware('auth')
             Route::get('/notifikasi', [PrototypeController::class, 'adminNotifikasi'])->name('notifikasi');
             Route::get('/profil', [PrototypeController::class, 'adminProfil'])->name('profil');
             Route::get('/event/{id}', [PrototypeController::class, 'adminDetailKegiatan'])->name('event-detail');
-            Route::get('/organizer-review/{id}', [PrototypeController::class, 'adminOrganizerReview'])->name('organizer-review');
-        });
-    });
+            Route::get('/organizer-review/{id}', [PrototypeController::class, 'adminOrganizerReview'])->name('organizer-review'); 
+            });
+            });
+            // Kebijakan Privasi, Syarat Ketentuan, & FAQ
+Route::view('/kebijakan-privasi', 'legal.privacy')->name('privacy');
+Route::view('/syarat-ketentuan', 'legal.terms')->name('terms');
+Route::view('/faq', 'legal.faq')->name('faq');

@@ -369,7 +369,7 @@
      aria-modal="true"
      aria-labelledby="mobileProfileTitle"
      hidden
-     class="fixed inset-0 z-[150] hidden items-end justify-center bg-[#4A0510]/25 backdrop-blur-[3px] max-lg:flex max-lg:[&[hidden]]:hidden">
+     class="fixed inset-0 z-[150] hidden items-end justify-center bg-[#4A0510]/25 backdrop-blur-[3px] max-lg:[&:not([hidden])]:flex">
 
     <div class="max-h-[85dvh] w-full max-w-[520px] animate-[profileSlide_.25s_ease-out] overflow-y-auto rounded-t-3xl bg-white px-5 pb-[calc(24px+env(safe-area-inset-bottom,0px))] pt-6 shadow-[0_-10px_40px_rgba(117,0,15,.12)] motion-reduce:animate-none">
 
