@@ -454,23 +454,27 @@
             background: #75000F;
             color: #FFFFFF;
         }
-        .revenue-stat-primary { position: relative; z-index: 20; }
+        .revenue-stat-primary { position: relative; z-index: 20; cursor: pointer; }
+        .revenue-stat-primary:focus-visible { outline: 2px solid #75000F; outline-offset: 3px; }
         .revenue-stat-primary #tombolKalender {
             width: 36px;
             height: 36px;
             border-radius: 10px;
             background: #FFF0F2;
             color: #75000F;
+            cursor: pointer;
+            transition: background-color .2s ease, color .2s ease;
         }
+        .modern-stat:hover #tombolKalender,
         .revenue-stat-primary #tombolKalender:hover {
             background: #75000F;
             color: #FFFFFF;
         }
-        /* background & border sudah diatur class Tailwind di elemennya */
         .revenue-stat-primary #panelKalender {
             left: auto;
             right: 0;
             color: #4A0510;
+            cursor: default;
         }
 
         .revenue-trigger {
@@ -594,7 +598,6 @@
             opacity: .45;
             cursor: not-allowed;
         }
-        /* Dropdown periode grafik */
         .revenue-date-filters { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; width: 100%; }
         .revenue-date-filters select { max-width: 100%; min-width: 0; padding: 6px 9px; border: 1px solid #EBC7D0; border-radius: 9px; background: #FFFFFF; color: #75000F; font-size: 11px; }
         .revenue-date-filters select[hidden] { display: none; }
@@ -1132,11 +1135,10 @@
                 </div>
 
                 <div class="revenue-stats">
-                    <article class="modern-stat revenue-stat-primary">
+                    <article id="cardKalender" class="modern-stat revenue-stat-primary" tabindex="0" role="button" aria-label="Kegiatan Aktif, klik untuk buka kalender">
                         <div class="revenue-stat-head">
                             <p>Kegiatan Aktif</p>
                             <div class="relative">
-                                {{-- ukuran & warna tombol diatur CSS #tombolKalender --}}
                                 <button type="button" id="tombolKalender" aria-label="Buka kalender" aria-expanded="false"
                                         class="btn-press flex items-center justify-center transition">
                                     {!! $ikon('kalender', 'h-4 w-4') !!}
@@ -1333,7 +1335,6 @@
             </div>
 
             <div class="fomo-plan-grid">
-                {{-- ================= CARD FREE ================= --}}
                 <div class="fomo-plan-card fomo-plan-free">
                     <div class="fomo-plan-top">
                         <div>
@@ -1371,7 +1372,6 @@
                     </button>
                 </div>
 
-                {{-- ================= CARD PRO ================= --}}
                 <div class="fomo-plan-card fomo-plan-pro">
                     <div class="fomo-plan-top">
                         <div>
@@ -1584,7 +1584,6 @@
     <script>
         const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
-        // ================= HELPER DIALOG (dipakai modal pendapatan & pengingat) =================
         function bukaDialog(dialog) {
             dialog.dataset.prevOverflow = document.body.style.overflow;
             dialog.showModal();
@@ -1592,7 +1591,6 @@
         }
         function pasangDialog(dialog, tombolTutup, onClose) {
             tombolTutup.forEach((el) => el.addEventListener('click', () => dialog.close()));
-            // Klik di luar kotak dialog (backdrop) menutup dialog
             dialog.addEventListener('click', (e) => {
                 if (e.target !== dialog) return;
                 const r = dialog.getBoundingClientRect();
@@ -1605,6 +1603,7 @@
         }
 
         // ================= KALENDER =================
+        const cardKalender   = document.getElementById('cardKalender');
         const tombolKalender = document.getElementById('tombolKalender');
         const panelKalender  = document.getElementById('panelKalender');
         const judulBulan     = document.getElementById('judulBulan');
@@ -1637,10 +1636,23 @@
             tombolKalender.setAttribute('aria-expanded', 'false');
         }
 
-        tombolKalender.addEventListener('click', () => {
+        function toggleKalender() {
             const buka = panelKalender.classList.toggle('hidden') === false;
             tombolKalender.setAttribute('aria-expanded', buka ? 'true' : 'false');
             if (buka) renderKalender();
+        }
+
+        cardKalender.addEventListener('click', (e) => {
+            if (panelKalender.contains(e.target)) return;
+            toggleKalender();
+        });
+
+        cardKalender.addEventListener('keydown', (e) => {
+            if (e.target !== cardKalender) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleKalender();
+            }
         });
 
         document.getElementById('bulanPrev').addEventListener('click', () => {
@@ -1671,7 +1683,6 @@
             tombolCheckin.focus();
         }
 
-        // tombolCheckin & modalCheckin hanya ada kalau ada event hari ini
         if (tombolCheckin && modalCheckin) {
             tombolCheckin.addEventListener('click', bukaModalCheckin);
             document.getElementById('tutupCheckin').addEventListener('click', tutupModalCheckin);
@@ -1682,7 +1693,7 @@
         }
 
         document.addEventListener('click', (e) => {
-            if (!panelKalender.contains(e.target) && !tombolKalender.contains(e.target)) {
+            if (!cardKalender.contains(e.target)) {
                 tutupKalender();
             }
         });
@@ -1701,7 +1712,6 @@
             document.querySelectorAll('[data-reminder-open]').forEach((button) => {
                 button.addEventListener('click', () => {
                     if (button.disabled || dialog.open) return;
-                    // Event sudah mulai sejak halaman dibuka → nonaktifkan tombol
                     if (Date.now() >= Number(button.dataset.start) * 1000) {
                         button.disabled = true;
                         button.closest('.modern-event-footer').querySelector('[data-reminder-hint]').textContent = 'Kegiatan sudah dimulai / selesai';
@@ -1727,7 +1737,7 @@
         (() => {
             const modal = document.getElementById('revenueModal');
             const trigger = document.getElementById('openRevenue');
-            const chart = document.getElementById('revenueChart'); // null kalau data pembayaran belum tersedia
+            const chart = document.getElementById('revenueChart');
 
             trigger.addEventListener('click', () => {
                 if (modal.open) return;
@@ -1740,8 +1750,6 @@
                 () => trigger.focus()
             );
 
-            // Tanpa data pembayaran, grafik & filter tidak ada → selesai di sini
-            const chart = document.getElementById('revenueChart');
             if (!chart) return;
 
             const segButtons = Array.from(document.querySelectorAll('.revenue-seg-btn'));
@@ -1806,7 +1814,9 @@
             function selectedData() {
                 const y = Number(yearSelect.value), m = Number(monthSelect.value);
                 if (activePeriod === 'week') {
+                    if (!weekSelect.value) return [];
                     const start = new Date(weekSelect.value + 'T00:00:00Z');
+                    if (Number.isNaN(start.getTime())) return [];
                     return dayNames.map((label, i) => bucket(label, addDays(start, i), addDays(start, i)));
                 }
                 if (activePeriod === 'month') {
@@ -1901,7 +1911,6 @@
                     }, 'Rp ' + axis(i * step));
                 }
 
-                // Grid vertikal untuk seluruh periode, termasuk periode mendatang.
                 points.forEach(([x]) => {
                     element('line', {
                         x1: x, x2: x, y1: top, y2: bottom,
@@ -1909,7 +1918,6 @@
                     });
                 });
 
-                // Sumbu Y dan X tetap terlihat meskipun belum ada transaksi.
                 element('path', {
                     d: `M${left} ${top}V${bottom}H${right}`,
                     fill: 'none', stroke: '#9B2C4A', 'stroke-width': '1.2'

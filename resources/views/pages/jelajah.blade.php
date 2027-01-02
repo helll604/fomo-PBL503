@@ -628,137 +628,6 @@
             $isCarousel = $bagian['carousel'];
         @endphp
 
-<<<<<<< Updated upstream
-        <p class="flex items-center gap-2 text-[11px] text-[#9B2C4A] md:text-xs">
-            <span class="size-2 rounded-full bg-[#75000F]"></span>
-            Menampilkan <span class="font-bold">{{ $events->count() }}</span> event
-        </p>
-    </div>
-
-    {{-- ================= DAFTAR EVENT ================= --}}
-    <div id="daftarEvent" class="mt-4 grid grid-cols-2 gap-3 max-[360px]:gap-[9px] md:mt-6 md:gap-6 lg:grid-cols-3">
-        @forelse ($events as $e)
-            @php
-                $badgeE = $kategori
-                    ? ($e->categories->firstWhere('slug', $kategori)->name ?? 'Umum')
-                    : ($e->categories->first()->name ?? 'Umum');
-            @endphp
-
-            <article class="flex h-full min-w-0 flex-col overflow-hidden rounded-xl bg-white shadow-[0_3px_12px_rgba(117,0,15,.09)] transition duration-300 md:block md:h-auto md:rounded-2xl md:shadow-lg md:shadow-[#75000F]/10 md:hover:-translate-y-1 md:hover:shadow-xl">
-
-                {{-- POSTER --}}
-                <div class="relative overflow-hidden">
-                    <img src="{{ $e->gambar_url ?: asset('images/logo-fomo.png') }}"
-                         alt="{{ $e->title }}"
-                         class="aspect-[16/9] w-full bg-[#FBD5DD] {{ $e->gambar_url ? 'object-cover' : 'object-contain p-6' }} transition duration-300 hover:scale-105"
-                         onerror="this.onerror=null;this.src='{{ asset('images/logo-fomo.png') }}';this.classList.remove('object-cover');this.classList.add('object-contain','p-6');">
-
-                    @if ($e->isEnded())
-                        <div class="absolute inset-0 z-10 flex items-center justify-center bg-black/45">
-                            <span class="rounded-full bg-[#FFF7EC] px-4 py-1.5 text-xs font-bold text-[#4A0510] shadow-md">
-                                Event Berakhir
-                            </span>
-                        </div>
-                    @endif
-
-                    <span class="absolute left-[7px] top-[7px] z-20 max-w-[calc(100%-14px)] truncate rounded-full bg-[#FFF5F5]/95 px-[7px] py-1 text-[8px] font-semibold text-[#75000F] md:left-3 md:top-3 md:max-w-none md:px-3 md:py-1.5 md:text-xs">
-                        {{ $badgeE }}
-                    </span>
-                </div>
-
-                <div class="flex flex-1 flex-col p-2.5 max-[360px]:p-2 md:block md:p-5">
-
-                    {{-- INFO: urutan mobile (judul dulu) dan desktop (tanggal dulu) diatur pakai order --}}
-                    <div class="flex min-w-0 flex-1 flex-col pb-3 md:flex-none md:pb-0">
-
-                        <h2 class="order-1 mb-1 line-clamp-2 min-h-9 text-[13px] font-bold leading-[1.4] text-[#4A0510] md:order-2 md:mb-0 md:mt-3 md:line-clamp-none md:min-h-0 md:text-base md:leading-6">
-                            <a href="{{ route('event.detail', $e->share_slug) }}" class="transition hover:text-[#75000F] hover:underline">
-                                {{ $e->title }}
-                            </a>
-                        </h2>
-
-                        @if ($e->organizer)
-                            <a href="{{ route('organizer.profile', ['id' => $e->organizer->id]) }}"
-                               class="order-2 mb-1.5 inline-flex w-fit max-w-full items-center gap-1 truncate text-[10px] font-semibold text-[#75000F] hover:underline md:order-3 md:mt-1 md:mb-0 md:text-[11px]">
-                                {{ $e->organizer->organizerProfile?->organization_name ?? $e->organizer->name }}
-                            </a>
-                        @endif
-
-                        <p class="order-2 flex min-w-0 items-center gap-[5px] text-[11px] leading-normal text-[#9B2C4A] md:order-1 md:items-start md:gap-2 md:font-medium">
-                            <svg class="size-3 shrink-0 md:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <rect x="3" y="5" width="18" height="16" rx="2"/>
-                                <path stroke-linecap="round" d="M8 3v4M16 3v4M3 11h18"/>
-                            </svg>
-                            <svg class="mt-0.5 hidden size-3.5 shrink-0 md:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <circle cx="12" cy="12" r="9"/>
-                                <path stroke-linecap="round" d="M12 7v5l3 2"/>
-                            </svg>
-                            <span class="truncate md:hidden">{{ $e->start_at->translatedFormat('d M Y') }}</span>
-                            <span class="hidden md:inline">{{ $e->start_at->translatedFormat('l, d M Y • H:i') }} WIB</span>
-                        </p>
-
-                        {{-- Lokasi (mobile saja) --}}
-                        <p class="order-3 mt-[5px] flex min-w-0 items-center gap-[5px] text-[11px] leading-normal text-[#9B2C4A] md:hidden">
-                            <svg class="size-3 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1116 0z"/>
-                                <circle cx="12" cy="10" r="2.5"/>
-                            </svg>
-                            <span class="truncate" title="{{ $e->location_detail }}">{{ $e->location_detail ?: 'Lokasi belum tersedia' }}</span>
-                        </p>
-
-                        {{-- Deskripsi (desktop saja) --}}
-                        <p class="order-3 mt-2 line-clamp-2 text-xs leading-relaxed text-[#9B2C4A] max-md:hidden">{{ $e->description }}</p>
-                    </div>
-
-                    {{-- HARGA & DETAIL --}}
-                    <div class="mt-auto flex flex-wrap items-end justify-between gap-1.5 border-t border-[#FCE3E8] pt-2.5 md:mt-5 md:flex-nowrap md:gap-3 md:pt-4">
-                        <div>
-                            <p class="text-[10px] text-[#9B2C4A]">Biaya Tiket</p>
-                            <p class="mt-1 whitespace-nowrap text-xs font-extrabold text-[#75000F] max-[360px]:text-[11px] md:text-sm md:font-bold md:text-[#4A0510]">
-                                {{ $e->ticket_type === 'gratis' ? 'Gratis' : 'Rp ' . number_format($e->price, 0, ',', '.') }}
-                            </p>
-                        </div>
-
-                        <a href="{{ route('event.detail', $e->share_slug) }}"
-                           class="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#75000F] px-[11px] py-2 text-[11px] font-semibold text-white transition hover:bg-[#5E000C] max-[360px]:px-[9px] max-[360px]:py-[7px] max-[360px]:text-[10px] md:rounded-full md:px-4 md:py-2.5 md:text-xs">
-                            Detail
-                            <svg class="hidden size-3.5 md:block" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6"/>
-                            </svg>
-                        </a>
-                    </div>
-                </div>
-            </article>
-        @empty
-            <div class="col-span-full rounded-2xl bg-white px-4 py-8 text-center shadow-[0_10px_40px_rgba(117,0,15,0.06)] md:px-6 md:py-20">
-                <div class="relative mx-auto mb-5 flex size-20 items-center justify-center rounded-full bg-[#FBD5DD]/50">
-                    <div class="flex size-16 items-center justify-center rounded-full bg-[#FBD5DD]">
-                        <svg class="size-8 text-[#E58BA0]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                            <rect x="3" y="5" width="18" height="16" rx="2"/>
-                            <path stroke-linecap="round" d="M8 3v4M16 3v4M3 11h18M9 16l6-6M9 10l6 6"/>
-                        </svg>
-                    </div>
-                    <div class="absolute bottom-0 right-0 flex size-7 items-center justify-center rounded-full bg-[#FBD5DD] shadow-sm">
-                        <svg class="size-3.5 text-[#75000F]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m16 16 4 4"/>
-                        </svg>
-                    </div>
-                </div>
-
-                <h3 class="text-xl font-bold text-[#75000F]">Belum ada kegiatan yang cocok</h3>
-                <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#9B2C4A]">
-                    Coba ubah kata kunci atau sesuaikan filter pencarianmu untuk menemukan acara komunitas lainnya.
-                </p>
-
-                <div class="mt-8 flex items-center justify-center">
-                    <a href="{{ route('jelajah') }}" class="inline-flex items-center gap-2 rounded-full bg-[#FBD5DD] px-6 py-3 text-sm font-semibold text-[#75000F] transition hover:bg-[#F6BBCF]">
-                        <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5m-5 0a8 8 0 111 9"/>
-                        </svg>
-                        Reset Filter & Pencarian
-                    </a>
-                </div>
-=======
         @if ($isBerakhir)
             <div class="past-toggle-wrap">
                 <button type="button"
@@ -768,7 +637,6 @@
                         aria-controls="section-berakhir">
                     <span id="teksEventBerakhir">Lihat Kegiatan yang Sudah Berakhir</span>
                 </button>
->>>>>>> Stashed changes
             </div>
         @endif
 
@@ -859,52 +727,9 @@
                                 <p class="event-desc">{{ strip_tags($event->description) }}</p>
                             @endif
 
-<<<<<<< Updated upstream
-                            <span class="absolute left-1.5 top-1.5 z-20 max-w-[calc(100%-12px)] truncate rounded-full bg-white/95 px-1.5 py-1 text-[8px] font-bold text-[#75000F] shadow-sm md:left-3 md:top-3 md:max-w-none md:px-3 md:text-[10px]">
-                                {{ $badge }}
-                            </span>
-
-                            <span class="absolute bottom-1.5 right-1.5 z-20 rounded-full bg-[#75000F] px-[7px] py-1 text-[9px] font-bold text-white shadow-sm md:bottom-3 md:right-3 md:px-3 md:py-1.5 md:text-[10px]">
-                                {{ $r->ticket_type === 'gratis' ? 'Gratis' : 'Rp ' . number_format($r->price, 0, ',', '.') }}
-                            </span>
-                        </div>
-
-                        <div class="p-2.5 md:p-4">
-                            <p class="flex items-center gap-1.5 text-[9px] font-medium text-[#9B2C4A] md:text-[11px]">
-                                <svg class="size-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                    <rect x="3" y="5" width="18" height="16" rx="2"/>
-                                    <path stroke-linecap="round" d="M8 3v4M16 3v4M3 11h18"/>
-                                </svg>
-                                {{ $r->start_at->translatedFormat('l, d M • H:i') }} WIB
-                            </p>
-
-                            <h3 class="mt-2 line-clamp-2 text-xs font-bold text-[#4A0510] md:text-base">
-                                <a href="{{ route('event.detail', $r->share_slug) }}" class="transition hover:text-[#75000F] hover:underline">
-                                    {{ $r->title }}
-                                </a>
-                            </h3>
-                            @if ($r->organizer)
-                                <a href="{{ route('organizer.profile', ['id' => $r->organizer->id]) }}"
-                                   class="mt-1 inline-block max-w-full truncate text-[10px] font-semibold text-[#75000F] hover:underline md:text-[11px]">
-                                    {{ $r->organizer->organizerProfile?->organization_name ?? $r->organizer->name }}
-                                </a>
-                            @endif
-
-                            {{-- Desktop saja --}}
-                            <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-[#9B2C4A] max-md:hidden">{{ $r->description }}</p>
-
-                            <div class="mt-4 flex items-center gap-2 max-md:hidden">
-                                <div class="flex -space-x-2">
-                                    <span class="flex size-6 items-center justify-center rounded-full border-2 border-white bg-[#9B2C4A] text-[9px] font-bold text-white">A</span>
-                                    <span class="flex size-6 items-center justify-center rounded-full border-2 border-white bg-[#75000F] text-[9px] font-bold text-white">R</span>
-                                    <span class="flex size-6 items-center justify-center rounded-full border-2 border-white bg-[#F6BBCF] text-[9px] font-bold text-[#75000F]">B</span>
-                                </div>
-                                <span class="text-[11px] font-medium text-[#9B2C4A]">+{{ rand(20, 100) }} hadir</span>
-=======
                             <div class="event-price">
                                 <span class="price-label">Biaya tiket</span>
                                 <span class="price-value">{{ $harga($event) }}</span>
->>>>>>> Stashed changes
                             </div>
 
                         </div>

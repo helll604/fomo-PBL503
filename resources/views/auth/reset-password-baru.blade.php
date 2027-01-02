@@ -1,6 +1,7 @@
 @extends('layouts.auth')
 
 @section('title', 'Buat Password Baru')
+@section('hide_back', true)
 
 @section('content')
     <h1 class="text-2xl font-bold text-[#8B0A1F]">Buat Password Baru</h1>

@@ -43,6 +43,7 @@
     </div>
 
     <a href="{{ route('login.google') }}"
+       data-fomo-press
        class="flex w-full items-center justify-center gap-2 rounded-xl border border-[#FBD5DD] bg-white py-3 text-sm font-medium text-[#3B0A12] transition hover:bg-[#FFF5F7]">
         <svg class="h-4 w-4" viewBox="0 0 48 48" aria-hidden="true">
             <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/>
@@ -54,8 +55,28 @@
     </a>
 
     <a href="{{ route('register.role') }}"
+       data-fomo-press
        class="mt-3 block rounded-xl border border-[#FBD5DD] bg-white py-3 text-center text-sm text-[#3B0A12] transition hover:bg-[#FFF5F7]">
         Belum punya akun?
         <span class="font-semibold text-[#8B0A1F]">Daftar</span>
     </a>
+
+    @push('styles')
+        <style>
+            a[data-fomo-press]:hover,
+            a[data-fomo-press]:focus-visible,
+            a[data-fomo-press]:active,
+            a[data-fomo-press].is-pressed {
+                background-color: #75000F !important;
+                border-color: #75000F !important;
+                color: #FFFFFF !important;
+            }
+            a[data-fomo-press]:hover span,
+            a[data-fomo-press]:focus-visible span,
+            a[data-fomo-press]:active span,
+            a[data-fomo-press].is-pressed span {
+                color: #FFFFFF !important;
+            }
+        </style>
+    @endpush
 @endsection

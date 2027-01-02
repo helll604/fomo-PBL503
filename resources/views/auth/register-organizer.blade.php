@@ -12,8 +12,25 @@
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.2.1/build/css/intlTelInput.css">
     <style>
+        body {
+            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+        }
+        .fomo-back-btn:hover,
+        .fomo-back-btn:focus-visible,
+        .fomo-back-btn:active,
+        .fomo-back-btn.is-pressed {
+            background-color: #75000F !important;
+            border-color: #75000F !important;
+            color: #FFFFFF !important;
+        }
+        .fomo-back-btn:hover svg,
+        .fomo-back-btn:focus-visible svg,
+        .fomo-back-btn:active svg,
+        .fomo-back-btn.is-pressed svg {
+            stroke: #FFFFFF !important;
+        }
         .iti { width: 100%; font-family: 'Plus Jakarta Sans', sans-serif; }
-        .iti__selected-dial-code { color: #75000F; font-weight: 600; font-size: 12px; }
+        .iti__selected-dial-code { color: #8B0A1F; font-weight: 600; font-size: 12px; }
         .iti__dropdown-content { z-index: 10000; border: 1px solid #FBD5DD; border-radius: 12px; background: white; color: #3B0A12; font-size: 13px; box-shadow: 0 12px 30px #75000f20; }
         .iti__search-input { padding: 10px; border: 1px solid #FBD5DD; color: #3B0A12; outline: none; }
         .iti__highlight { background: #FFF0F3; }
@@ -22,61 +39,66 @@
     </style>
 </head>
 <body class="relative flex min-h-screen items-center justify-center
-             overflow-x-hidden bg-[#FFF5F5]
-             px-4 py-10 font-['Plus_Jakarta_Sans']
+             overflow-x-hidden overflow-y-auto bg-[#FFF5F5]
+             px-6 py-10 font-['Plus_Jakarta_Sans']
              text-[#3B0A12] antialiased"
       style="background-image: radial-gradient(rgba(139, 10, 31, 0.085) 1.5px, transparent 1.5px); background-size: 22px 22px;">
 
     {{-- BUBBLE DEKORASI BACKGROUND --}}
-    <div class="pointer-events-none absolute -left-20 top-10
+    <div class="pointer-events-none fixed -left-20 top-10
                 h-96 w-96 rounded-full
                 bg-[#FFD6DF]/50 blur-2xl">
     </div>
-    <div class="pointer-events-none absolute -right-20 top-[45%]
+    <div class="pointer-events-none fixed -right-20 top-[45%]
                 h-[420px] w-[420px] rounded-full
                 bg-[#FFD6DF]/50 blur-2xl">
     </div>
-    <div class="pointer-events-none absolute -bottom-20 left-[30%]
+    <div class="pointer-events-none fixed -bottom-20 left-[30%]
                 h-72 w-72 rounded-full
                 bg-[#FFD6DF]/40 blur-2xl">
     </div>
 
-    {{-- CARD UTAMA --}}
-    <div class="relative z-10 w-full max-w-2xl
-                rounded-3xl
-                border border-white/80
-                bg-[#FFF8F7]
-                shadow-[0_20px_60px_rgba(139,10,31,0.12)]">
+    <div class="relative z-10 w-full max-w-[400px] sm:max-w-2xl">
 
-        <div class="pointer-events-none absolute -right-10 -top-10
-                    h-36 w-36 rounded-full
-                    bg-[#FFE0E6]/70 blur-xl">
-        </div>
+        {{-- Tombol kembali ke Pilih Peran --}}
+        <a href="{{ route('register.role') }}"
+           class="fomo-back-btn mb-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-[#F5C6D0] bg-white px-3.5 py-1.5 text-xs font-medium text-[#8B0A1F] shadow-sm transition">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Kembali ke Pilih Peran
+        </a>
 
-        <div class="relative z-10 p-5 pb-8 sm:p-8 sm:pb-10">
+        {{-- CARD UTAMA --}}
+        <div class="rounded-3xl
+                    border border-white/80
+                    bg-white
+                    shadow-[0_20px_60px_rgba(139,10,31,0.12)]">
 
-            {{-- Header --}}
-            <div class="mb-6 text-center sm:text-left">
-                <h1 class="text-2xl font-bold text-[#8B0A1F]">
-                    Daftar ke FOMO
-                </h1>
-                <p class="mt-1 text-sm text-[#B5546A]">
-                    Buat akun penyelenggara untuk mengelola kegiatan dan menjangkau lebih banyak peserta.
-                </p>
-            </div>
+            <div class="p-5 sm:p-8">
 
-            {{-- TAMPILKAN ERROR VALIDASI --}}
-            @if ($errors->any())
-                <div class="relative mb-4 rounded border
-                            border-red-400 bg-red-100
-                            px-4 py-3 text-sm text-red-700">
-                    <ul class="list-disc pl-5">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                {{-- Header --}}
+                <div class="mb-6 text-left">
+                    <h1 class="text-2xl font-bold text-[#8B0A1F]">
+                        Daftar ke FOMO
+                    </h1>
+                    <p class="mt-1 text-sm text-[#B5546A]">
+                        Buat akun penyelenggara untuk mengelola kegiatan dan menjangkau lebih banyak peserta.
+                    </p>
                 </div>
-            @endif
+
+                {{-- TAMPILKAN ERROR VALIDASI --}}
+                @if ($errors->any())
+                    <div class="relative mb-4 rounded-xl border
+                                border-red-200 bg-red-50
+                                px-4 py-3 text-sm text-red-700">
+                        <ul class="list-disc pl-5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
             {{-- FORM PENDAFTARAN PENYELENGGARA --}}
             <form action="{{ route('register.organizer.submit') }}"
@@ -88,10 +110,10 @@
                 {{-- Nama Penyelenggara --}}
                 <div>
                     <div class="mb-1 flex flex-wrap items-center justify-between gap-x-2">
-                        <label class="text-sm font-semibold text-[#3B0A12]">
+                        <label class="text-xs font-semibold text-[#3B0A12]">
                             Nama Penyelenggara
                         </label>
-                        <span class="text-xs text-[#9B2C4A]">
+                        <span class="text-[11px] text-[#B5546A]">
                             (Komunitas / Perusahaan / Lembaga)
                         </span>
                     </div>
@@ -120,7 +142,7 @@
                 {{-- Nama PIC & WhatsApp --}}
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label class="mb-1 block text-sm font-semibold text-[#3B0A12]">
+                        <label class="mb-1 block text-xs font-semibold text-[#3B0A12]">
                             Nama Penanggung Jawab
                         </label>
                         <div class="relative">
@@ -147,7 +169,7 @@
                     </div>
 
                     <div class="min-w-0">
-                        <label for="inputWhatsapp" class="mb-1 block text-sm font-semibold text-[#3B0A12]">
+                        <label for="inputWhatsapp" class="mb-1 block text-xs font-semibold text-[#3B0A12]">
                             Nomor WhatsApp Aktif
                         </label>
                         <input type="tel" id="inputWhatsapp" name="whatsapp"
@@ -166,7 +188,7 @@
                 {{-- Alamat & Email --}}
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label class="mb-1 block text-sm font-semibold text-[#3B0A12]">
+                        <label class="mb-1 block text-xs font-semibold text-[#3B0A12]">
                             Alamat / Domisili
                         </label>
                         <div class="relative">
@@ -194,7 +216,7 @@
                     </div>
 
                     <div>
-                        <label class="mb-1 block text-sm font-semibold text-[#3B0A12]">
+                        <label class="mb-1 block text-xs font-semibold text-[#3B0A12]">
                             Email Resmi Penyelenggara
                         </label>
                         <div class="relative">
@@ -226,7 +248,7 @@
                 {{-- Password --}}
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label class="mb-1 block text-sm font-semibold text-[#3B0A12]">
+                        <label class="mb-1 block text-xs font-semibold text-[#3B0A12]">
                             Password
                         </label>
                         <div class="relative">
@@ -245,7 +267,7 @@
                                           focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                             <button type="button"
                                     onclick="togglePassword('password')"
-                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-[#E58BA0] transition hover:text-[#75000F]">
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-[#E58BA0] transition hover:text-[#8B0A1F]">
                                 <svg id="eye-password" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -259,7 +281,7 @@
                     </div>
 
                     <div>
-                        <label class="mb-1 block text-sm font-semibold text-[#3B0A12]">
+                        <label class="mb-1 block text-xs font-semibold text-[#3B0A12]">
                             Konfirmasi Password
                         </label>
                         <div class="relative">
@@ -278,7 +300,7 @@
                                           focus:border-[#8B0A1F] focus:ring-2 focus:ring-[#8B0A1F]/20">
                             <button type="button"
                                     onclick="togglePassword('password_confirmation')"
-                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-[#E58BA0] transition hover:text-[#75000F]">
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-[#E58BA0] transition hover:text-[#8B0A1F]">
                                 <svg id="eye-password_confirmation" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -292,20 +314,20 @@
                 </div>
 
                 {{-- BOX VIRTUAL ACCOUNT / REKENING --}}
-                <div class="mt-4 rounded-2xl border border-[#F5C6D0]
+                <div class="mt-4 rounded-2xl border border-[#FBD5DD]
                             bg-white p-4">
                     <div class="mb-4 flex items-start gap-3">
-                        <div class="rounded-full bg-white p-2 text-[#75000F]">
+                        <div class="rounded-full bg-[#FFF5F7] p-2 text-[#8B0A1F]">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                       d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                             </svg>
                         </div>
                         <div>
-                            <h3 class="text-sm font-bold text-[#75000F]">
+                            <h3 class="text-sm font-bold text-[#8B0A1F]">
                                 Nomor Virtual Account / Rekening Penyaluran Dana
                             </h3>
-                            <p class="mt-1 text-xs text-[#9B2C4A]">
+                            <p class="mt-1 text-xs text-[#B5546A]">
                                 Harus sama persis dengan nama penanggung jawab
                                 untuk verifikasi pencairan dana tiket.
                             </p>
@@ -316,7 +338,7 @@
                     <div class="space-y-3">
                         {{-- Pilih Bank --}}
                         <div>
-                            <label class="mb-1 block text-[11px] font-semibold text-[#9B2C4A]">
+                            <label class="mb-1 block text-[11px] font-semibold text-[#B5546A]">
                                 PILIH BANK / PENYEDIA VA
                             </label>
                             <select name="bank_type"
@@ -343,7 +365,7 @@
 
                         {{-- Nomor Rekening --}}
                         <div>
-                            <label class="mb-1 block text-[11px] font-semibold text-[#9B2C4A]">
+                            <label class="mb-1 block text-[11px] font-semibold text-[#B5546A]">
                                 NOMOR VIRTUAL ACCOUNT / REKENING BANK
                             </label>
                             <input type="text"
@@ -364,22 +386,16 @@
                         {{-- Nama Pemilik Rekening Otomatis --}}
                         <div class="mt-2 flex flex-wrap items-center gap-2 px-2">
                             <span class="flex h-4 w-4 items-center justify-center
-                                         rounded-full bg-[#75000F] text-white">
+                                         rounded-full bg-[#8B0A1F] text-white">
                                 <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                 </svg>
                             </span>
-                            <span class="text-[11px] text-[#9B2C4A]">
+                            <span class="text-[11px] text-[#B5546A]">
                                 Atas Nama:
                                 <strong class="uppercase text-[#3B0A12]" id="textPicName">
                                     NAMA PENANGGUNG JAWAB
                                 </strong>
-                            </span>
-                            <span class="ml-auto rounded bg-[#F6BBCF]
-                                         px-2 py-0.5 text-[9px]
-                                         font-bold uppercase tracking-wider
-                                         text-[#75000F]">
-                                Auto-Sync
                             </span>
                         </div>
                     </div>
@@ -387,44 +403,38 @@
 
                 {{-- TOMBOL SUBMIT --}}
                 <button type="submit"
-                        class="mt-6 flex w-full items-center justify-center
-                               gap-2 rounded-xl border border-transparent
+                        class="mt-6 w-full rounded-xl
                                bg-gradient-to-r from-[#8B0A1F] to-[#6B0716] px-4 py-3
                                text-sm font-semibold text-white shadow-lg shadow-[#8B0A1F]/30
                                transition hover:opacity-90
                                focus:outline-none focus:ring-2
                                focus:ring-[#8B0A1F] focus:ring-offset-2">
                     Daftar sebagai Penyelenggara
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                    </svg>
                 </button>
 
-                {{-- TEKS KETENTUAN --}}
-                <p class="mt-5 text-center text-[11px]
-                          leading-relaxed text-[#9B2C4A]">
-                    
-Dengan mendaftar, kamu menyetujui
-<a href="#" class="fomo-policy-link" data-policy-open="terms">
-    Syarat dan Ketentuan
-</a>
-serta
-<a href="#" class="fomo-policy-link" data-policy-open="privacy">
-    Kebijakan Privasi
-</a>.
-
+                {{-- Teks persetujuan --}}
+                <p class="text-center text-[11px] leading-relaxed text-[#B5546A]">
+                    Dengan mendaftar, kamu menyetujui
+                    <a href="#" class="fomo-policy-link" data-policy-open>Syarat dan Ketentuan</a>
+                    serta
+                    <a href="#" class="fomo-policy-link" data-policy-open>Kebijakan Privasi</a>.
                 </p>
-                @include('components.policy-modal')
+
+                {{-- Pop-up kebijakan, harus di dalam form --}}
+                <div style="margin: 0;">
+                    <x-policy-modal />
+                </div>
             </form>
 
             {{-- LINK LOGIN --}}
-            <div class="mt-8 text-center">
-                <p class="text-sm text-[#9B2C4A]">
+            <div class="mt-5 text-center">
+                <p class="text-xs text-[#B5546A]">
                     Sudah punya akun?
-                    <a href="{{ route('login') }}" class="font-bold text-[#75000F] hover:underline">
-                        Masuk di sini
+                    <a href="{{ route('login') }}" class="font-semibold text-[#8B0A1F] hover:underline">
+                        Masuk 
                     </a>
                 </p>
+            </div>
             </div>
         </div>
     </div>

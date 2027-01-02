@@ -9,8 +9,27 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+        }
+        .fomo-back-btn:hover,
+        .fomo-back-btn:focus-visible,
+        .fomo-back-btn:active,
+        .fomo-back-btn.is-pressed {
+            background-color: #75000F !important;
+            border-color: #75000F !important;
+            color: #FFFFFF !important;
+        }
+        .fomo-back-btn:hover svg,
+        .fomo-back-btn:focus-visible svg,
+        .fomo-back-btn:active svg,
+        .fomo-back-btn.is-pressed svg {
+            stroke: #FFFFFF !important;
+        }
+    </style>
 </head>
-<body class="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-[#FFF5F5] px-4 py-10 font-['Plus_Jakarta_Sans'] antialiased"
+<body class="relative flex min-h-screen items-center justify-center overflow-x-hidden overflow-y-auto bg-[#FFF5F5] px-6 py-10 font-['Plus_Jakarta_Sans'] antialiased"
       style="background-image: radial-gradient(rgba(139, 10, 31, 0.085) 1.5px, transparent 1.5px); background-size: 22px 22px;">
     <div class="pointer-events-none fixed -left-20 -top-16 h-96 w-96 rounded-full bg-[#FFD6DF]/50 blur-2xl"></div>
     <div class="pointer-events-none fixed -bottom-16 -right-20 h-[420px] w-[420px] rounded-full bg-[#FFD6DF]/50 blur-2xl"></div>
@@ -20,11 +39,13 @@
             $role = session('registration_data.role', 'peserta');
         @endphp
         <a href="{{ $role === 'penyelenggara' ? route('register.organizer') : route('register.form') }}"
-        class="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-[#FFF8F7] px-3 py-1.5 text-xs font-medium text-[#8B0A1F] shadow-sm transition hover:bg-white">
-            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+           class="fomo-back-btn mb-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-[#F5C6D0] bg-white px-3.5 py-1.5 text-xs font-medium text-[#8B0A1F] shadow-sm transition">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
             Kembali ke halaman Daftar
         </a>
-        <div class="rounded-3xl border border-white/80 bg-[#FFF8F7] p-5 sm:p-8 shadow-[0_20px_60px_rgba(139,10,31,0.12)]">
+        <div class="rounded-3xl border border-white/80 bg-white p-5 sm:p-8 shadow-[0_20px_60px_rgba(139,10,31,0.12)]">
             <h1 class="text-2xl font-bold text-[#8B0A1F]">Masukkan kode OTP</h1>
             <p class="mt-1.5 text-sm leading-relaxed text-[#B5546A]">
                 Kode 6 digit sudah dikirim ke
@@ -32,7 +53,9 @@
                 Masukkan kode untuk memverifikasi akunmu.
             </p>
             @if (session('success'))
-                <p class="mt-3 text-sm text-green-600">{{ session('success') }}</p>
+                <div class="mt-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-xs font-medium text-green-700">
+                    {{ session('success') }}
+                </div>
             @endif
             <form action="{{ route('register.otp.verify') }}" method="POST" class="mt-6">
                 @csrf
@@ -51,27 +74,24 @@
                 </div>
 
                 @if ($errors->any())
-                    <p class="mt-3 text-sm text-red-600">{{ $errors->first() }}</p>
+                    <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+                        {{ $errors->first() }}
+                    </div>
                 @endif
 
                 <button
                     type="submit"
-                    class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8B0A1F] to-[#6B0716] py-3 text-sm font-semibold text-white shadow-lg shadow-[#8B0A1F]/30 transition hover:opacity-90">
+                    class="mt-5 w-full rounded-xl bg-gradient-to-r from-[#8B0A1F] to-[#6B0716] py-3 text-sm font-semibold text-white shadow-lg shadow-[#8B0A1F]/30 transition hover:opacity-90">
                     Verifikasi Akun
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor"
-                        stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M5 12h14m0 0l-6-6m6 6l-6 6"/>
-                    </svg>
                 </button>
             </form>
 
-            <p id="timerInfo" class="mt-5 text-center text-xs text-[#9B2C4A]">
-                Belum dapat kode? Kirim ulang dalam <span id="timer" class="font-bold text-[#4A0510]">01:00</span>
+            <p id="timerInfo" class="mt-5 text-center text-xs text-[#B5546A]">
+                Belum dapat kode? Kirim ulang dalam <span id="timer" class="font-bold text-[#3B0A12]">01:00</span>
             </p>
             <form id="resendForm" action="{{ route('register.otp.resend') }}" method="POST" class="hidden mt-5">
                 @csrf
-                <button type="submit" class="w-full text-center text-xs font-bold text-[#75000F]">
+                <button type="submit" class="w-full text-center text-xs font-semibold text-[#8B0A1F] hover:underline">
                     Kirim ulang kode
                 </button>
             </form>

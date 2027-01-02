@@ -1,6 +1,8 @@
 @extends('layouts.auth')
 
 @section('title', 'Lupa Password')
+@section('back_url', route('login'))
+@section('back_label', 'Kembali ke Halaman Masuk')
 
 @section('content')
     <h1 class="text-2xl font-bold text-[#8B0A1F]">Lupa Password?</h1>
@@ -10,14 +12,14 @@
 
     {{-- Pesan Sukses jika email terkirim --}}
     @if (session('success'))
-        <div class="mt-4 rounded-lg bg-green-100 p-3 text-sm text-green-700">
+        <div class="mt-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-xs font-medium text-green-700">
             {{ session('success') }}
         </div>
     @endif
 
     {{-- Pesan Error jika email tidak ditemukan / gagal --}}
     @if ($errors->any())
-        <div class="mt-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">
+        <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
             {{ $errors->first() }}
         </div>
     @endif
@@ -38,10 +40,4 @@
             Kirim Kode OTP
         </button>
     </form>
-
-    <div class="mt-6 text-center">
-        <a href="{{ route('login') }}" class="text-sm font-semibold text-[#8B0A1F] hover:underline">
-            Kembali ke Login
-        </a>
-    </div>
 @endsection

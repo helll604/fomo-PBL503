@@ -29,3 +29,18 @@ input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear {
     display: none;
 }
+a.fomo-back-btn:hover,
+a.fomo-back-btn:focus-visible,
+a.fomo-back-btn:active,
+a.fomo-back-btn.is-pressed {
+    background-color: #75000F !important;
+    border-color: #75000F !important;
+    color: #FFFFFF !important;
+}
+
+a.fomo-back-btn:hover svg,
+a.fomo-back-btn:focus-visible svg,
+a.fomo-back-btn:active svg,
+a.fomo-back-btn.is-pressed svg {
+    stroke: #FFFFFF !important;
+}
